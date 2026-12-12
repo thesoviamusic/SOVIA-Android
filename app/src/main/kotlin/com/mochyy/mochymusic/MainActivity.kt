@@ -508,9 +508,14 @@ class MainActivity : ComponentActivity() {
                 database = database,
                 onSignedOut = { playerConnection?.player?.pause() },
             ) { nickname ->
+                com.mochyy.mochymusic.sovia.cloud.SoviaAutoBackupEffect(database, playerConnection)
                 LaunchedEffect(nickname) {
                     dataStore.edit { prefs ->
                         prefs[com.mochyy.mochymusic.constants.UsernameKey] = nickname
+                        com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.metadata?.creationTimestamp
+                            ?.takeIf { it > 0L }?.let {
+                                prefs[com.mochyy.mochymusic.constants.ProfileJoinedEpochDayKey] = it / 86400000L
+                            }
                         prefs[com.mochyy.mochymusic.constants.SetupCompletedKey] = true
                     }
                     markOnboardedOnThisInstall(this@MainActivity)

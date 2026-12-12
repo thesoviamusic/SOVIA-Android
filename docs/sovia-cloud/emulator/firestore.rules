@@ -62,5 +62,23 @@ match /soviaCloudV1/{uid}/library/{documentId} {
   allow delete: if owner() && documentId == 'snapshot';
 }
 
+// Atomic account backup: revision CAS prevents stale clients replacing a newer backup.
+match /soviaCloudV2/{uid}/state/{documentId} {
+  function owner() { return request.auth != null && request.auth.uid == uid && documentId == 'backup'; }
+  function valid() {
+    let d = request.resource.data;
+    return d.keys().hasAll(['schemaVersion','revision','previous','payload','deleted'])
+      && d.keys().hasOnly(['schemaVersion','revision','previous','payload','deleted'])
+      && d.schemaVersion == 2 && d.revision is string && d.revision.matches('^[0-9a-f]{32}$')
+      && d.previous is string && (d.previous == '' || d.previous.matches('^[0-9a-f]{32}$'))
+      && d.revision != d.previous && d.deleted is bool && d.payload is string
+      && d.payload.size() <= 720000 && ((d.deleted && d.payload == '') || (!d.deleted && d.payload.size() > 0));
+  }
+  allow get: if owner();
+  allow list, delete: if false;
+  allow create: if owner() && valid() && request.resource.data.previous == '';
+  allow update: if owner() && valid() && request.resource.data.previous == resource.data.revision;
+}
+
  }
 }

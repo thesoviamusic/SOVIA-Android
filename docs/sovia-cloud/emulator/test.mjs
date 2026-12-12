@@ -42,5 +42,20 @@ try {
  await assertFails(setDoc(lib(a,'alice','other'),snap));
  await assertFails(getDocs(collection(a,'soviaCloudV1','alice','library')));
  await assertSucceeds(deleteDoc(lib(a)));
+ // V2 atomic backup, owner-only access, compare-and-swap and tombstone behavior.
+ const v2=(c,u='alice')=>doc(c,'soviaCloudV2',u,'state','backup');
+ const firstRev='a'.repeat(32), secondRev='b'.repeat(32), thirdRev='c'.repeat(32);
+ const v2data={schemaVersion:2,revision:firstRev,previous:'',payload:'{"test":true}',deleted:false};
+ await assertFails(setDoc(v2(b),v2data)); await assertFails(setDoc(v2(n),v2data));
+ await assertSucceeds(setDoc(v2(a),v2data)); await assertSucceeds(getDoc(v2(a)));
+ await assertFails(getDoc(v2(b))); await assertFails(getDoc(v2(n)));
+ await assertFails(setDoc(v2(a),{...v2data,revision:secondRev,previous:'d'.repeat(32)}));
+ await assertFails(setDoc(v2(a),{...v2data,revision:secondRev,previous:firstRev,token:'bad'}));
+ await assertSucceeds(setDoc(v2(a),{...v2data,revision:secondRev,previous:firstRev}));
+ await assertFails(setDoc(v2(a),{...v2data,revision:thirdRev,previous:firstRev}));
+ await assertFails(deleteDoc(v2(a)));
+ await assertSucceeds(setDoc(v2(a),{...v2data,revision:thirdRev,previous:secondRev,payload:'',deleted:true}));
+ await assertFails(setDoc(v2(a),{...v2data,revision:'d'.repeat(32),previous:secondRev}));
+ await assertFails(setDoc(v2(a),{...v2data,revision:'d'.repeat(32),previous:thirdRev,payload:'x'.repeat(720001)}));
  console.log('PASS: owner, anonymous, cross-account, validation, immutability and deletion tests');
 } finally { await env.cleanup(); }

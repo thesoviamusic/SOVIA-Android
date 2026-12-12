@@ -1,27 +1,20 @@
 package com.mochyy.mochymusic.sovia.cloud
 
-import com.google.android.gms.tasks.Task
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.firestore.Source
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.db.entities.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDateTime
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 /** Explicit bounded snapshots of online liked songs and locally-created playlists.
  * No raw DB, credentials, local paths, artwork URLs, or audio are uploaded.
  * Restore is additive; existing playlists are not overwritten. */
 internal class SoviaLibraryBackup(private val db: MusicDatabase) {
     private val auth = FirebaseAuth.getInstance()
-    private val cloud = FirebaseFirestore.getInstance()
     private val maxChars = 180000
     private val maxTracks = 2000
     private val maxLists = 100
@@ -39,16 +32,6 @@ internal class SoviaLibraryBackup(private val db: MusicDatabase) {
         check(db.soviaCloudOwner()?.uid == uid) { "Bind this library in Cloud History first" }
         checkUid(uid)
         return uid
-    }
-    private fun ref(uid: String) = cloud.collection("soviaCloudV1").document(uid).collection("library").document("snapshot")
-    private suspend fun <T> Task<T>.resultAwait(): T = suspendCancellableCoroutine { c ->
-        addOnCompleteListener { t ->
-            if (c.isActive) {
-                if (t.isCanceled) c.cancel()
-                else if (t.isSuccessful) c.resume(t.result)
-                else c.resumeWithException(t.exception ?: IllegalStateException("Cloud request failed"))
-            }
-        }
     }
     private fun validId(s: String) = s.length in 1..512 && !s.contains('/') && s.none { Character.isISOControl(it) }
     private fun text(s: String, max: Int) = s.filterNot { Character.isISOControl(it) }.take(max).ifBlank { "Unknown" }
@@ -96,8 +79,8 @@ internal class SoviaLibraryBackup(private val db: MusicDatabase) {
         }
         return Snapshot(tracks, likes, lists)
     }
-    suspend fun backup(): String = withContext(Dispatchers.IO) {
-        val uid = owner()
+    suspend fun capturePayload(uid: String): String = withContext(Dispatchers.IO) {
+        check(owner() == uid)
         val tracks = linkedMapOf<String, Track>()
         fun add(song: SongEntity): String? {
             if (!online(song)) return null
@@ -123,20 +106,12 @@ internal class SoviaLibraryBackup(private val db: MusicDatabase) {
         parse(payload)
         check(db.soviaCloudOwner()?.uid == uid)
         checkUid(uid)
-        cloud.runTransaction { transaction ->
-            checkUid(uid)
-            transaction.set(ref(uid), mapOf("schemaVersion" to 1L, "payload" to payload))
-            true
-        }.resultAwait()
-        "Saved ${likes.size} liked tracks and ${lists.length()} playlists."
+        payload
     }
-    suspend fun restore(): String = withContext(Dispatchers.IO) {
-        val uid = owner()
-        val doc = ref(uid).get(Source.SERVER).resultAwait()
-        checkUid(uid)
-        if (!doc.exists()) return@withContext "No library snapshot found."
-        check(doc.getLong("schemaVersion") == 1L)
-        val snapshot = parse(doc.getString("payload") ?: error("Missing snapshot"))
+    fun validatePayload(raw: String) { parse(raw) }
+    suspend fun restorePayload(uid: String, raw: String): String = withContext(Dispatchers.IO) {
+        check(owner() == uid)
+        val snapshot = parse(raw)
         var likes = 0; var lists = 0; var skipped = 0
         db.withTransaction {
             checkUid(uid)
@@ -152,7 +127,7 @@ internal class SoviaLibraryBackup(private val db: MusicDatabase) {
             }
             for (id in snapshot.likes) {
                 checkUid(uid)
-                val song = ensure(id) ?: continue
+                val song = ensure(id) ?: error("Local song conflicts with backup")
                 if (!song.liked) {
                     update(song.copy(liked=true,likedDate=now,inLibrary=song.inLibrary ?: now,addedByLike=song.addedByLike || song.inLibrary == null))
                     likes++
@@ -160,21 +135,21 @@ internal class SoviaLibraryBackup(private val db: MusicDatabase) {
             }
             for (p in snapshot.lists) {
                 checkUid(uid)
-                if (playlistEntityBlocking(p.id) != null) { skipped++; continue }
+                val existing = playlistEntityBlocking(p.id)
+                if (existing != null) {
+                    check(existing.name == p.name && soviaPlaylistTrackIdsBlocking(p.id) == p.ids) { "Existing playlist conflicts with backup" }
+                    skipped++; continue
+                }
                 insert(PlaylistEntity(id=p.id,name=p.name,bookmarkedAt=now))
                 var position = 0
                 for (id in p.ids) {
-                    if (ensure(id) != null) insert(PlaylistSongMap(playlistId=p.id,songId=id,position=position++))
+                    check(ensure(id) != null) { "Local song conflicts with backup" }
+                    insert(PlaylistSongMap(playlistId=p.id,songId=id,position=position++))
                 }
                 lists++
             }
             checkUid(uid)
         }
         "Restored $likes likes and $lists playlists; $skipped existing playlists kept."
-    }
-    suspend fun deleteSnapshot(): String {
-        val uid = owner()
-        cloud.runTransaction { tx -> checkUid(uid); tx.delete(ref(uid)); true }.resultAwait()
-        return "Cloud library snapshot deleted. Local library unchanged."
     }
 }

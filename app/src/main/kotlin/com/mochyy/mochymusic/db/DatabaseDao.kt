@@ -1434,6 +1434,9 @@ interface DatabaseDao {
     @Query("SELECT * FROM sovia_cloud_owner WHERE slot = 1 LIMIT 1")
     fun soviaCloudOwnerBlocking(): SoviaCloudOwner?
 
+    @Query("SELECT songId FROM playlist_song_map WHERE playlistId = :id ORDER BY position")
+    fun soviaPlaylistTrackIdsBlocking(id: String): List<String>
+
     @Query("SELECT * FROM event WHERE syncId = :syncId LIMIT 1")
     fun soviaHistoryEventBlocking(syncId: String): Event?
 
