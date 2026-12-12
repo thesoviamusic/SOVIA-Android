@@ -289,7 +289,7 @@ extensions.configure<ApplicationExtension> {
         // not debuggable so ART uses the baseline profile, but no r8, so it builds about as fast as debug
         create("fast") {
             initWith(getByName("debug"))
-            applicationIdSuffix = ".fast"
+            applicationIdSuffix = ""
             isDebuggable = false
             isProfileable = true
             isMinifyEnabled = false
