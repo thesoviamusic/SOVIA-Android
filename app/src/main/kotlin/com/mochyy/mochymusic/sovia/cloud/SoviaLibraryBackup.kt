@@ -15,10 +15,10 @@ import java.time.LocalDateTime
  * Restore is additive; existing playlists are not overwritten. */
 internal class SoviaLibraryBackup(private val db: MusicDatabase) {
     private val auth = FirebaseAuth.getInstance()
-    private val maxChars = 180000
-    private val maxTracks = 2000
-    private val maxLists = 100
-    private val maxEntries = 4000
+    private val maxChars = 8 * 1024 * 1024
+    private val maxTracks = 20000
+    private val maxLists = 1000
+    private val maxEntries = 100000
     private data class Track(val id: String, val title: String, val duration: Int)
     private data class ListData(val id: String, val name: String, val ids: List<String>)
     private data class Snapshot(val tracks: Map<String, Track>, val likes: List<String>, val lists: List<ListData>)
@@ -38,7 +38,7 @@ internal class SoviaLibraryBackup(private val db: MusicDatabase) {
     private fun online(s: SongEntity) = !s.isLocal && !s.isUploaded && s.localUri.isNullOrBlank() && validId(s.id)
     private fun validPlaylist(id: String) = validId(id) && id.startsWith("LP") && id != PlaylistEntity.LIKED_PLAYLIST_ID && id != PlaylistEntity.DOWNLOADED_PLAYLIST_ID
     private fun parse(raw: String): Snapshot {
-        check(raw.length <= maxChars && raw.toByteArray(Charsets.UTF_8).size <= 720000)
+        check(raw.length <= maxChars && raw.toByteArray(Charsets.UTF_8).size <= maxChars)
         val root = JSONObject(raw)
         check(root.keys().asSequence().toSet() == setOf("tracks", "likes", "playlists"))
         val tracks = linkedMapOf<String, Track>()

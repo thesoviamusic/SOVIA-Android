@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /soviaCloudV2/{uid}/state/{documentId} {
+      function owner() { return request.auth != null && request.auth.uid == uid && documentId == 'backup'; }
+      function valid() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['schemaVersion','revision','previous','payload','deleted'])
+          && d.keys().hasOnly(['schemaVersion','revision','previous','payload','deleted'])
+          && d.schemaVersion is int && d.schemaVersion in [2,3]
+          && d.revision is string && d.revision.matches('^[0-9a-f]{32}$')
+          && d.previous is string && (d.previous == '' || d.previous.matches('^[0-9a-f]{32}$'))
+          && d.revision != d.previous && d.deleted is bool && d.payload is string
+          && ((d.schemaVersion == 2 && d.payload.size() <= 720000) || (d.schemaVersion == 3 && d.payload.size() <= 64000))
+          && ((d.deleted && d.payload == '') || (!d.deleted && d.payload.size() > 0));
+      }
+      allow get: if owner();
+      allow list, delete: if false;
+      allow create: if owner() && valid() && request.resource.data.previous == '';
+      allow update: if owner() && valid() && request.resource.data.previous == resource.data.revision
+        && request.resource.data.schemaVersion >= resource.data.schemaVersion;
+    }
+    match /soviaCloudV3/{uid}/chunks/{chunkId} {
+      function owner() { return request.auth != null && request.auth.uid == uid && chunkId.matches('^[0-9a-f]{64}$'); }
+      function valid() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['schemaVersion','payload']) && d.keys().hasOnly(['schemaVersion','payload'])
+          && d.schemaVersion is int && d.schemaVersion == 3 && d.payload is string
+          && d.payload.size() > 0 && d.payload.size() <= 270000;
+      }
+      allow get, delete: if owner();
+      allow list: if false;
+      allow create: if owner() && valid();
+      allow update: if owner() && valid() && request.resource.data == resource.data;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

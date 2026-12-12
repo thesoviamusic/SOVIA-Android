@@ -23,7 +23,7 @@ import java.util.UUID
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-/** A single, atomic account backup. No background uploads without explicit consent.
+/** Atomic chunked account backup. No background uploads without explicit consent.
  * A revision comparison prevents a stale phone from overwriting a newer backup. */
 internal class SoviaAutomaticBackup(context: Context, private val db: MusicDatabase) {
     private val app = context.applicationContext
@@ -32,8 +32,8 @@ internal class SoviaAutomaticBackup(context: Context, private val db: MusicDatab
     private val cloud = FirebaseFirestore.getInstance()
     private val local = app.getSharedPreferences("sovia_auto_backup_v2", Context.MODE_PRIVATE)
     private val pattern = Regex("^[0-9a-f]{32}$")
-    private val maxBytes = 720000
-    private val maxEvents = 10000
+    private val maxBytes = SoviaChunkBackup.MAX_RAW
+    private val maxEvents = SoviaChunkBackup.MAX_EVENTS
     private val maxPlayed = 604800000L
     // SOVIA R12: profile photos remain local-only.
     private val resumeKey = stringPreferencesKey("soviaCloudResumeV2")
@@ -103,7 +103,7 @@ internal class SoviaAutomaticBackup(context: Context, private val db: MusicDatab
                 for(e in page) {
                     val stamp=e.timestamp.toInstant(ZoneOffset.UTC).toEpochMilli()
                     if(!pattern.matches(e.syncId) || e.playTime !in 0L..maxPlayed || stamp<=0 || !add(e.songId)) continue
-                    check(events.length()<maxEvents) { "History exceeds backup limit; previous backup retained" }
+                    check(events.length()<maxEvents) { "History exceeds device safety limit; previous backup retained" }
                     events.put(JSONArray(listOf(e.syncId,e.songId,stamp,e.playTime)))
                 }
                 after=page.last().id
@@ -117,7 +117,7 @@ internal class SoviaAutomaticBackup(context: Context, private val db: MusicDatab
                 .put("preferences",JSONObject(SoviaAppearanceBackup(app,db).captureValues(uid)))
                 .put("tracks",rows).put("events",events).put("photo", "")
                 .put("resume",finalPoint?.let { JSONArray(listOf(it.id,it.position)) } ?: JSONObject.NULL)
-            val raw=root.toString();check(raw.toByteArray(Charsets.UTF_8).size<=maxBytes) { "Backup exceeds safe size; previous backup retained" }
+            val raw=root.toString();check(raw.toByteArray(Charsets.UTF_8).size<=maxBytes) { "Backup exceeds device safety limit; previous backup retained" }
             parse(raw);verifyOwner(uid);raw
         }
     }
@@ -170,14 +170,74 @@ internal class SoviaAutomaticBackup(context: Context, private val db: MusicDatab
             } else p.remove(resumeKey)
         }
     }
-    private suspend fun replace(uid:String,prior:String?,payload:String,deleted:Boolean=false):String {
-        verifyOwner(uid);val next=revision()
+    private fun chunkRef(uid: String, id: String) = cloud.collection("soviaCloudV3").document(uid).collection("chunks").document(id)
+    private fun version(doc: com.google.firebase.firestore.DocumentSnapshot): Long {
+        if (!doc.exists()) return 0L
+        val v = doc.getLong("schemaVersion") ?: error("Missing backup version")
+        check(v == 2L || v == 3L) { "Unsupported backup version" }
+        return v
+    }
+    private fun previousPieces(doc: com.google.firebase.firestore.DocumentSnapshot): Map<String, Int> {
+        if (version(doc) != 3L || doc.getBoolean("deleted") == true) return emptyMap()
+        return SoviaChunkBackup.readManifest(doc.getString("payload") ?: error("Missing backup manifest")).unique
+    }
+    private suspend fun load(uid: String, doc: com.google.firebase.firestore.DocumentSnapshot): String = withContext(Dispatchers.IO) {
+        verifyOwner(uid)
+        check(doc.exists() && doc.getBoolean("deleted") == false) { "No backup available" }
+        val payload = doc.getString("payload") ?: error("Missing backup payload")
+        if (version(doc) == 2L) {
+            check(payload.toByteArray(Charsets.UTF_8).size <= 720000)
+            return@withContext JSONObject(payload).put("photo", "").toString()
+        }
+        val manifest = SoviaChunkBackup.readManifest(payload)
+        val pieces = linkedMapOf<String, String>()
+        // Bound the number of concurrent requests. A changed revision is retried, never merged.
+        for (ids in manifest.unique.keys.chunked(4)) {
+            verify(uid)
+            val batch = coroutineScope {
+                ids.map { id -> async {
+                    val item = chunkRef(uid, id).get(Source.SERVER).awaitCloud()
+                    check(item.exists() && item.getLong("schemaVersion") == 3L) { "Missing backup piece; retry restore" }
+                    id to (item.getString("payload") ?: error("Missing backup piece payload"))
+                } }.awaitAll()
+            }
+            pieces.putAll(batch)
+        }
+        val raw = SoviaChunkBackup.unpack(manifest, pieces)
+        verifyOwner(uid)
+        val latest = ref(uid).get(Source.SERVER).awaitCloud()
+        check(latest.getString("revision") == doc.getString("revision") && latest.getBoolean("deleted") == false) {
+            "Backup changed during restore; retry on an empty device"
+        }
+        raw
+    }
+    private suspend fun replace(uid: String, prior: String?, payload: String, deleted: Boolean = false): String {
+        val packed = if (deleted) null else withContext(Dispatchers.IO) { SoviaChunkBackup.pack(payload) }
+        return replacePacked(uid, prior, packed)
+    }
+    private suspend fun replacePacked(uid: String, prior: String?, packed: SoviaChunkBackup.Packed?): String {
+        verifyOwner(uid)
+        val next = revision()
         cloud.runTransaction { tx ->
-            verify(uid);val doc=tx.get(ref(uid));val actual=doc.getString("revision")
-            if(actual!=prior || (doc.exists()&&actual==null)) throw IllegalStateException("Newer backup on another device; automatic backup paused")
-            tx.set(ref(uid),mapOf("schemaVersion" to 2L,"revision" to next,"previous" to (prior?:""),"payload" to payload,"deleted" to deleted))
+            verify(uid)
+            val doc = tx.get(ref(uid))
+            val actual = doc.getString("revision")
+            if (actual != prior || (doc.exists() && actual == null)) throw IllegalStateException("Newer backup on another device; automatic backup paused")
+            val old = previousPieces(doc)
+            val pieces = packed?.pieces.orEmpty()
+            SoviaChunkBackup.checkDelta(old, pieces)
+            // All changed pieces, removed pieces and the manifest commit atomically.
+            // A failed transaction leaves the entire previous revision intact.
+            for ((id, value) in pieces) if (id !in old) {
+                tx.set(chunkRef(uid, id), mapOf("schemaVersion" to 3L, "payload" to value))
+            }
+            for (id in old.keys - pieces.keys) tx.delete(chunkRef(uid, id))
+            tx.set(ref(uid), mapOf("schemaVersion" to 3L, "revision" to next, "previous" to (prior ?: ""),
+                "payload" to (packed?.manifest ?: ""), "deleted" to (packed == null)))
             true
-        }.awaitCloud();verify(uid);return next
+        }.awaitCloud()
+        verify(uid)
+        return next
     }
     /** Initial cloud creation is explicit. Existing account backups are never silently replaced. */
     suspend fun start(uid:String,player:PlayerConnection?)=lock.withLock {
@@ -188,7 +248,7 @@ internal class SoviaAutomaticBackup(context: Context, private val db: MusicDatab
     }
     suspend fun restore(uid:String)=lock.withLock {
         bind(uid);val doc=ref(uid).get(Source.SERVER).awaitCloud();verify(uid)
-        check(doc.exists()&&doc.getBoolean("deleted")==false&&doc.getLong("schemaVersion")==2L) { "No backup available" }
+        check(doc.exists()&&doc.getBoolean("deleted")==false&&version(doc) in 2L..3L) { "No backup available" }
         val rev=doc.getString("revision")?.takeIf { pattern.matches(it) } ?: error("Invalid backup revision")
         val pending=local.getString(stateKey(uid,"restoring"),null)
         if(pending!=rev) {
@@ -196,10 +256,9 @@ internal class SoviaAutomaticBackup(context: Context, private val db: MusicDatab
             check(local.edit().putString(stateKey(uid,"restoring"),rev).commit())
         }
         pause(uid,"Restoring account backup")
-        val raw=doc.getString("payload")?:error("Missing backup")
+        val raw=load(uid,doc)
         applySnapshot(uid,raw)
-        val sanitized = JSONObject(raw).put("photo", "").toString()
-        val next=replace(uid,rev,sanitized)
+        val next=replace(uid,rev,raw)
         state(uid,next,true,"Restored; automatic backup enabled on this device")
         local.edit().remove(stateKey(uid,"restoring")).commit()
     }
@@ -215,8 +274,9 @@ internal class SoviaAutomaticBackup(context: Context, private val db: MusicDatab
         val raw=capture(uid,player)
         val doc=ref(uid).get(Source.SERVER).awaitCloud();verify(uid)
         if(doc.getString("revision")!=prior||doc.getBoolean("deleted")!=false) { pause(uid,"Backup changed on another device; automatic backup paused");return@withLock }
-        if(doc.getString("payload")==raw) { state(uid,prior,true,"Up to date");return@withLock }
-        val next=try { replace(uid,prior,raw) } catch(e:IllegalStateException) { pause(uid,"Backup conflict; automatic backup paused");throw e }
+        val packed=withContext(Dispatchers.IO) { SoviaChunkBackup.pack(raw) }
+        if(version(doc)==3L && doc.getString("payload")==packed.manifest) { state(uid,prior,true,"Up to date");return@withLock }
+        val next=try { replacePacked(uid,prior,packed) } catch(e:IllegalStateException) { pause(uid,"Backup conflict; automatic backup paused");throw e }
         state(uid,next,true,"Backup saved")
     }
     suspend fun deleteBackup(uid:String)=lock.withLock {

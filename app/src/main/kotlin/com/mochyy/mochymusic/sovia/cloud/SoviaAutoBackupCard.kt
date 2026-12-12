@@ -70,7 +70,7 @@ internal fun SoviaAutoBackupCard() {
             Text(user.displayName.orEmpty().ifBlank { "SOVIA account" });user.email?.let { Text(it) }
             Text(if(SoviaHistoryPolicy.enabled) "Account backup: $status" else "Cloud release locked until production security verification.")
             if(SoviaHistoryPolicy.enabled) {
-                Text("Online history, supported likes/playlists, selected appearance and last online track position. Profile photos stay on this device. One active backup device; restore on an empty device. No audio or credentials.")
+                Text("Online history, supported likes/playlists, selected appearance and last online track position. Profile photos stay on this device. Compressed backup, one active device; restore on an empty device. No audio or credentials.")
                 if(enabled) {
                     Button(enabled=!busy,onClick={selected="sync"}) { Text("Back up now") }
                     OutlinedButton(enabled=!busy,onClick={selected="pause"}) { Text("Pause automatic backup") }
