@@ -77,11 +77,11 @@ jobs:
 
           echo "Original SOVIA signing key verified successfully."
 
-      - name: Build isolated ARM64 APK
+      - name: Build Universal APK
         shell: bash
         run: |
           set -euo pipefail
-          bash ./gradlew :app:assembleArm64GmsFast --max-workers=2 --console=plain 2>&1 | tee build-log.txt
+          bash ./gradlew :app:assembleUniversalGmsFast --max-workers=2 --console=plain 2>&1 | tee build-log.txt
 
       - name: Collect APK
         shell: bash
@@ -97,10 +97,10 @@ jobs:
             exit 1
           fi
 
-          cp "${apks[0]}" cloud-artifacts/SOVIA-ARM64-Test.apk
+          cp "${apks[0]}" cloud-artifacts/SOVIA-Universal-Test.apk
 
           cd cloud-artifacts
-          sha256sum SOVIA-ARM64-Test.apk > SHA256SUMS.txt
+          sha256sum SOVIA-Universal-Test.apk > SHA256SUMS.txt
 
       - name: Verify final APK signature
         shell: bash
@@ -109,7 +109,7 @@ jobs:
 
           SIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
 
-          RESULT="$("$SIGNER" verify --print-certs cloud-artifacts/SOVIA-ARM64-Test.apk)"
+          RESULT="$("$SIGNER" verify --print-certs cloud-artifacts/SOVIA-Universal-Test.apk)"
           printf '%s\n' "$RESULT"
 
           EXPECTED="Signer #1 certificate SHA-256 digest: 57b6b3395fe316a8ebecc0a06bd00db554f2354f97ed63ab806c0c35149d31b5"
@@ -129,7 +129,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SOVIA-ARM64-Test
+          name: SOVIA-Universal-Test
           path: cloud-artifacts/
           if-no-files-found: error
 
