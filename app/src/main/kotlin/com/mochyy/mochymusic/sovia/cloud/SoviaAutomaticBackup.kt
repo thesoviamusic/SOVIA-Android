@@ -1,9 +1,6 @@
 package com.mochyy.mochymusic.sovia.cloud
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.util.Base64
 import androidx.datastore.preferences.core.*
 import com.google.android.gms.tasks.Task
 import com.google.firebase.auth.FirebaseAuth
@@ -19,8 +16,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.ByteArrayOutputStream
-import java.io.File
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneOffset
@@ -40,7 +35,7 @@ internal class SoviaAutomaticBackup(context: Context, private val db: MusicDatab
     private val maxBytes = 720000
     private val maxEvents = 10000
     private val maxPlayed = 604800000L
-    private val photoKey = stringPreferencesKey("profilePicUri")
+    // SOVIA R12: profile photos remain local-only.
     private val resumeKey = stringPreferencesKey("soviaCloudResumeV2")
     private fun revision() = UUID.randomUUID().toString().replace("-", "")
     private fun validId(id: String) = id.length in 1..512 && '/' !in id && id.none { Character.isISOControl(it) }
@@ -83,35 +78,9 @@ internal class SoviaAutomaticBackup(context: Context, private val db: MusicDatab
         val raw = store.data.first()[resumeKey] ?: return null
         return runCatching { val j=JSONObject(raw); if(j.getString("uid")!=uid) null else Resume(j.getString("id"),j.getLong("position")) }.getOrNull()
     }
-    private fun photoBytes(path: String): String {
-        if(path.isBlank()) return ""
-        // Only the app's copied profile picture, never an arbitrary file, URL or content URI.
-        val file = File(path).canonicalFile
-        if(file.parentFile != app.filesDir.canonicalFile || !file.name.startsWith("profile_pic_") || !file.isFile) return ""
-        val bounds=BitmapFactory.Options().apply { inJustDecodeBounds=true }
-        BitmapFactory.decodeFile(file.path,bounds)
-        if(bounds.outWidth !in 1..24000 || bounds.outHeight !in 1..24000) return ""
-        var sample=1
-        while((maxOf(bounds.outWidth,bounds.outHeight)+sample-1)/sample>512) sample*=2
-        val bitmap=BitmapFactory.decodeFile(file.path,BitmapFactory.Options().apply { inSampleSize=sample }) ?: return ""
-        try {
-            val output=ByteArrayOutputStream()
-            if(!bitmap.compress(Bitmap.CompressFormat.JPEG,80,output) || output.size()>96000) return ""
-            return Base64.encodeToString(output.toByteArray(),Base64.NO_WRAP)
-        } finally { bitmap.recycle() }
-    }
-    private fun decodePhoto(encoded: String): ByteArray? {
-        if(encoded.isEmpty()) return null
-        check(encoded.length<=128000)
-        val bytes=Base64.decode(encoded,Base64.DEFAULT); check(bytes.size in 1..96000)
-        val b=BitmapFactory.Options().apply { inJustDecodeBounds=true }
-        BitmapFactory.decodeByteArray(bytes,0,bytes.size,b)
-        check(b.outWidth in 1..512 && b.outHeight in 1..512 && b.outMimeType=="image/jpeg")
-        return bytes
-    }
     private data class Track(val id:String,val title:String,val duration:Int,val artistId:String,val artist:String,val albumId:String,val album:String)
     private data class Play(val key:String,val id:String,val stamp:Long,val time:Long)
-    private data class Snapshot(val library:String,val prefs:JSONObject,val tracks:Map<String,Track>,val events:List<Play>,val photo:ByteArray?,val resume:Resume?)
+    private data class Snapshot(val library:String,val prefs:JSONObject,val tracks:Map<String,Track>,val events:List<Play>,val resume:Resume?)
     private suspend fun capture(uid:String,player:PlayerConnection?):String {
         val point=current(player)
         return withContext(Dispatchers.IO) {
@@ -144,10 +113,9 @@ internal class SoviaAutomaticBackup(context: Context, private val db: MusicDatab
             val old=resumePoint()
             val finalPoint=resumed ?: old?.takeIf { add(it.id) }
             val rows=JSONArray();tracks.values.forEach { t -> rows.put(JSONArray(listOf(t.id,t.title,t.duration,t.artistId,t.artist,t.albumId,t.album))) }
-            val prefs=store.data.first()
             val root=JSONObject().put("library",JSONObject(SoviaLibraryBackup(db).capturePayload(uid)))
                 .put("preferences",JSONObject(SoviaAppearanceBackup(app,db).captureValues(uid)))
-                .put("tracks",rows).put("events",events).put("photo",photoBytes(prefs[photoKey].orEmpty()))
+                .put("tracks",rows).put("events",events).put("photo", "")
                 .put("resume",finalPoint?.let { JSONArray(listOf(it.id,it.position)) } ?: JSONObject.NULL)
             val raw=root.toString();check(raw.toByteArray(Charsets.UTF_8).size<=maxBytes) { "Backup exceeds safe size; previous backup retained" }
             parse(raw);verifyOwner(uid);raw
@@ -167,7 +135,7 @@ internal class SoviaAutomaticBackup(context: Context, private val db: MusicDatab
         val ev=j.getJSONArray("events");check(ev.length()<=maxEvents);val keys=hashSetOf<String>()
         val plays=(0 until ev.length()).map { i -> val a=ev.getJSONArray(i);check(a.length()==4);val e=Play(a.getString(0),a.getString(1),a.getLong(2),a.getLong(3));check(pattern.matches(e.key)&&keys.add(e.key)&&e.id in tracks&&e.stamp>0&&e.time in 0L..maxPlayed);e }
         val resume=if(j.isNull("resume")) null else j.getJSONArray("resume").let { a -> check(a.length()==2);Resume(a.getString(0),a.getLong(1)).also { check(it.id in tracks && it.position in 0L..maxPlayed) } }
-        return Snapshot(j.getJSONObject("library").toString(),j.getJSONObject("preferences"),tracks,plays,decodePhoto(j.getString("photo")),resume)
+        return Snapshot(j.getJSONObject("library").toString(),j.getJSONObject("preferences"),tracks,plays,resume)
     }
     private suspend fun applySnapshot(uid:String,raw:String) = withContext(Dispatchers.IO) {
         verifyOwner(uid);val snap=parse(raw)
@@ -193,11 +161,14 @@ internal class SoviaAutomaticBackup(context: Context, private val db: MusicDatab
             }
         }
         lib.restorePayload(uid,snap.library);prefs.applyValues(uid,snap.prefs)
-        val photo=snap.photo?.let { bytes -> File(app.filesDir,"profile_pic_sovia_${revision()}.jpg").apply { writeBytes(bytes) }.absolutePath }
-        val previous=store.data.first()[photoKey]
-        try { store.edit { p -> verify(uid);if(photo!=null)p[photoKey]=photo else p.remove(photoKey);if(snap.resume!=null)p[resumeKey]=JSONObject().put("uid",uid).put("id",snap.resume.id).put("position",snap.resume.position).toString() else p.remove(resumeKey) } }
-        catch(e:Exception) { photo?.let { File(it).delete() };throw e }
-        if(previous!=null && previous!=photo) { val f=File(previous);if(f.parentFile==app.filesDir&&f.name.startsWith("profile_pic_")) f.delete() }
+        // Do not read, replace or delete any local profile picture on restore.
+        store.edit { p ->
+            verify(uid)
+            if (snap.resume != null) {
+                p[resumeKey] = JSONObject().put("uid", uid).put("id", snap.resume.id)
+                    .put("position", snap.resume.position).toString()
+            } else p.remove(resumeKey)
+        }
     }
     private suspend fun replace(uid:String,prior:String?,payload:String,deleted:Boolean=false):String {
         verifyOwner(uid);val next=revision()
@@ -227,7 +198,8 @@ internal class SoviaAutomaticBackup(context: Context, private val db: MusicDatab
         pause(uid,"Restoring account backup")
         val raw=doc.getString("payload")?:error("Missing backup")
         applySnapshot(uid,raw)
-        val next=replace(uid,rev,raw)
+        val sanitized = JSONObject(raw).put("photo", "").toString()
+        val next=replace(uid,rev,sanitized)
         state(uid,next,true,"Restored; automatic backup enabled on this device")
         local.edit().remove(stateKey(uid,"restoring")).commit()
     }

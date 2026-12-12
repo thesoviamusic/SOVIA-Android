@@ -70,7 +70,7 @@ internal fun SoviaAutoBackupCard() {
             Text(user.displayName.orEmpty().ifBlank { "SOVIA account" });user.email?.let { Text(it) }
             Text(if(SoviaHistoryPolicy.enabled) "Account backup: $status" else "Cloud release locked until production security verification.")
             if(SoviaHistoryPolicy.enabled) {
-                Text("Online history, supported likes/playlists, selected appearance, local profile photo and last online track position. One active backup device; restore on an empty device. No audio or credentials.")
+                Text("Online history, supported likes/playlists, selected appearance and last online track position. Profile photos stay on this device. One active backup device; restore on an empty device. No audio or credentials.")
                 if(enabled) {
                     Button(enabled=!busy,onClick={selected="sync"}) { Text("Back up now") }
                     OutlinedButton(enabled=!busy,onClick={selected="pause"}) { Text("Pause automatic backup") }
@@ -99,11 +99,11 @@ internal fun SoviaAutoBackupCard() {
     }
     val action=selected
     if(action!=null) AlertDialog(onDismissRequest={selected=null},title={Text("Confirm account action")},text={Text(when(action) {
-        "start" -> "Confirm this device's existing local library is yours. This binds it to your current account and backs up supported music metadata, listening history, selected appearance, local profile picture and last playback position. Automatic backup runs while the app is open. A previous active cloud backup will not be replaced."
-        "restore" -> "Restore your account's latest backup into an empty music library and make this device the new automatic backup writer. Existing appearance and profile picture are replaced."
+        "start" -> "Confirm this device's existing local library is yours. This binds it to your current account and backs up supported music metadata, listening history, selected appearance and last playback position. Profile photos stay on this device. Automatic backup runs while the app is open. A previous active cloud backup will not be replaced."
+        "restore" -> "Restore your account's latest backup into an empty music library and make this device the new automatic backup writer. Saved appearance replaces corresponding settings. Your local profile picture stays unchanged."
         "resume" -> "Resume this device's previous automatic backup only if no newer revision exists."
         "sync" -> "Save the current supported data to your account. Deleted local entries are omitted from the next snapshot."
-        "delete" -> "Erase the saved account backup, including history, picture and playback position. Local data stays intact. Other devices with stale revisions cannot silently restore the deleted cloud snapshot."
+        "delete" -> "Erase the saved account backup, including history and playback position. Local data stays intact. Other devices with stale revisions cannot silently restore the deleted cloud snapshot."
         "pause" -> "Stop automatic backup on this device. Existing cloud and local data stay intact."
         else -> "Sign out. Local data stays on this device."
     })},confirmButton={TextButton(onClick={
