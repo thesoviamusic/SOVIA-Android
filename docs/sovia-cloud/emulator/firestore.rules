@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+// Candidate only: merge into existing match /databases/{database}/documents.
+// Any overlapping allow can bypass this match. Review and emulator-test the entire deployed ruleset.
+match /soviaCloudV1/{uid}/listeningEvents/{eventId} {
+  function owner() { return request.auth != null && request.auth.uid == uid; }
+  function bounded(s, maxLen) { return s is string && s.size() <= maxLen; }
+  function validEvent() {
+    let d = request.resource.data;
+    let fields = ['songId','timestampMs','playTimeMs','title','durationSec','artistId','artistName','albumId','albumTitle'];
+    return eventId.matches('^[0-9a-f]{32}$') && d.keys().hasAll(fields) && d.keys().hasOnly(fields)
+      && bounded(d.songId, 1024) && d.songId.size() > 0 && !d.songId.matches('.*[/].*')
+      && d.timestampMs is int && d.timestampMs > 0
+      && d.playTimeMs is int && d.playTimeMs >= 0 && d.playTimeMs <= 604800000
+      && bounded(d.title, 512) && d.title.size() > 0
+      && d.durationSec is int && d.durationSec >= -1 && d.durationSec <= 604800
+      && bounded(d.artistId, 512) && bounded(d.artistName, 512)
+      && bounded(d.albumId, 512) && bounded(d.albumTitle, 512);
+  }
+  allow read: if owner();
+  allow create: if owner() && validEvent();
+  allow update: if owner() && validEvent() && request.resource.data == resource.data;
+  allow delete: if owner();
+}
+
+// Candidate only: merge inside match /databases/{database}/documents.
+match /soviaCloudV1/{uid}/preferences/{documentId} {
+  function owner() { return request.auth != null && request.auth.uid == uid; }
+  function boolIf(d, key) { return !(key in d) || d[key] is bool; }
+  function enumIf(d, key, options) { return !(key in d) || d[key] in options; }
+  function valid() {
+    let d = request.resource.data;
+    return documentId == 'appearance' && d.keys().hasOnly(['schemaVersion','dynamicTheme','pureBlack','pureBlackMiniPlayer','discRotatingAnimation','canvasThumbnailAnimation','homeStyle','playlistStyle','playerStyle','ipodTheme','selectedThemeColor'])
+      && d.schemaVersion is int && d.schemaVersion == 1
+      && boolIf(d,'dynamicTheme') && boolIf(d,'pureBlack') && boolIf(d,'pureBlackMiniPlayer')
+      && boolIf(d,'discRotatingAnimation') && boolIf(d,'canvasThumbnailAnimation')
+      && enumIf(d,'homeStyle',['MOCHYY','LISTEN_NOW','HOP_IN'])
+      && enumIf(d,'playlistStyle',['FLOW','CLASSIC','MINIMAL'])
+      && enumIf(d,'playerStyle',['FLAGSHIP','TURNTABLE','VIDEO','IPOD','POSTER','TIMELINE','LYRICS','BEDSIDE','BEDSIDE_TILES'])
+      && enumIf(d,'ipodTheme',['SILVER','BLACK','U2','TRUE_DARK'])
+      && (!('selectedThemeColor' in d) || (d.selectedThemeColor is int && d.selectedThemeColor >= -2147483648 && d.selectedThemeColor <= 2147483647));
+  }
+  allow get: if owner() && documentId == 'appearance';
+  allow list: if false;
+  allow create, update: if owner() && valid();
+  allow delete: if owner() && documentId == 'appearance';
+}
+
+// Candidate only: merge and test the complete production ruleset before enabling.
+match /soviaCloudV1/{uid}/library/{documentId} {
+  function owner() { return request.auth != null && request.auth.uid == uid; }
+  function valid() {
+    let d = request.resource.data;
+    return documentId == 'snapshot' && d.keys().hasAll(['schemaVersion','payload'])
+      && d.keys().hasOnly(['schemaVersion','payload']) && d.schemaVersion is int
+      && d.schemaVersion == 1 && d.payload is string && d.payload.size() <= 180000;
+  }
+  allow get: if owner() && documentId == 'snapshot';
+  allow list: if false;
+  allow create, update: if owner() && valid();
+  allow delete: if owner() && documentId == 'snapshot';
+}
+
+ }
+}

@@ -1,0 +1,22 @@
+// Candidate only: merge inside match /databases/{database}/documents.
+match /soviaCloudV1/{uid}/preferences/{documentId} {
+  function owner() { return request.auth != null && request.auth.uid == uid; }
+  function boolIf(d, key) { return !(key in d) || d[key] is bool; }
+  function enumIf(d, key, options) { return !(key in d) || d[key] in options; }
+  function valid() {
+    let d = request.resource.data;
+    return documentId == 'appearance' && d.keys().hasOnly(['schemaVersion','dynamicTheme','pureBlack','pureBlackMiniPlayer','discRotatingAnimation','canvasThumbnailAnimation','homeStyle','playlistStyle','playerStyle','ipodTheme','selectedThemeColor'])
+      && d.schemaVersion is int && d.schemaVersion == 1
+      && boolIf(d,'dynamicTheme') && boolIf(d,'pureBlack') && boolIf(d,'pureBlackMiniPlayer')
+      && boolIf(d,'discRotatingAnimation') && boolIf(d,'canvasThumbnailAnimation')
+      && enumIf(d,'homeStyle',['MOCHYY','LISTEN_NOW','HOP_IN'])
+      && enumIf(d,'playlistStyle',['FLOW','CLASSIC','MINIMAL'])
+      && enumIf(d,'playerStyle',['FLAGSHIP','TURNTABLE','VIDEO','IPOD','POSTER','TIMELINE','LYRICS','BEDSIDE','BEDSIDE_TILES'])
+      && enumIf(d,'ipodTheme',['SILVER','BLACK','U2','TRUE_DARK'])
+      && (!('selectedThemeColor' in d) || (d.selectedThemeColor is int && d.selectedThemeColor >= -2147483648 && d.selectedThemeColor <= 2147483647));
+  }
+  allow get: if owner() && documentId == 'appearance';
+  allow list: if false;
+  allow create, update: if owner() && valid();
+  allow delete: if owner() && documentId == 'appearance';
+}

@@ -1,0 +1,30 @@
+name: SOVIA cloud rules tests
+on:
+  push:
+    branches: [sovia-r06-sync]
+    paths:
+      - 'docs/sovia-cloud/**'
+      - '.github/workflows/sovia-cloud-rules.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: docs/sovia-cloud/emulator
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm test

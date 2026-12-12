@@ -223,6 +223,8 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         .graphicsLayer { alpha = contentAlpha }
                 ) {
                     RecommendedCard(recommendations = recommendations, open = open)
+                    com.mochyy.mochymusic.sovia.cloud.SoviaAccountCloudCard()
+                    com.mochyy.mochymusic.sovia.cloud.SoviaLibraryCloudCard()
                     com.mochyy.mochymusic.sovia.cloud.SoviaHistoryBackupCard()
 
                     Spacer(modifier = Modifier.height(18.dp))

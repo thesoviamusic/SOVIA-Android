@@ -1,0 +1,14 @@
+// Candidate only: merge and test the complete production ruleset before enabling.
+match /soviaCloudV1/{uid}/library/{documentId} {
+  function owner() { return request.auth != null && request.auth.uid == uid; }
+  function valid() {
+    let d = request.resource.data;
+    return documentId == 'snapshot' && d.keys().hasAll(['schemaVersion','payload'])
+      && d.keys().hasOnly(['schemaVersion','payload']) && d.schemaVersion is int
+      && d.schemaVersion == 1 && d.payload is string && d.payload.size() <= 180000;
+  }
+  allow get: if owner() && documentId == 'snapshot';
+  allow list: if false;
+  allow create, update: if owner() && valid();
+  allow delete: if owner() && documentId == 'snapshot';
+}
