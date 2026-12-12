@@ -29,6 +29,7 @@ import com.mochyy.mochymusic.db.entities.AlbumWithSongs
 import com.mochyy.mochymusic.db.entities.Artist
 import com.mochyy.mochymusic.db.entities.ArtistEntity
 import com.mochyy.mochymusic.db.entities.Event
+import com.mochyy.mochymusic.db.entities.SoviaCloudOwner
 import com.mochyy.mochymusic.db.entities.EventWithSong
 import com.mochyy.mochymusic.db.entities.FormatEntity
 import com.mochyy.mochymusic.db.entities.LyricsEntity
@@ -1419,6 +1420,31 @@ interface DatabaseDao {
 
     @Query("SELECT COUNT(*) FROM event")
     fun eventCount(): Flow<Int>
+
+    // Keyset pagination avoids loading the entire listening history into memory.
+    @Query("SELECT * FROM event WHERE id > :afterId ORDER BY id ASC LIMIT :limit")
+    suspend fun soviaHistoryPage(afterId: Long, limit: Int): List<Event>
+
+    @Query("SELECT * FROM event WHERE syncId = :syncId LIMIT 1")
+    suspend fun soviaHistoryEvent(syncId: String): Event?
+
+    @Query("SELECT * FROM sovia_cloud_owner WHERE slot = 1 LIMIT 1")
+    suspend fun soviaCloudOwner(): SoviaCloudOwner?
+
+    @Query("SELECT * FROM sovia_cloud_owner WHERE slot = 1 LIMIT 1")
+    fun soviaCloudOwnerBlocking(): SoviaCloudOwner?
+
+    @Query("SELECT * FROM event WHERE syncId = :syncId LIMIT 1")
+    fun soviaHistoryEventBlocking(syncId: String): Event?
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    fun soviaInsertRestoredHistory(event: Event): Long
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun soviaInsertCloudOwner(owner: SoviaCloudOwner): Long
+
+    @Query("UPDATE sovia_cloud_owner SET enabled = 0 WHERE slot = 1 AND uid = :uid")
+    suspend fun soviaDisableCloudOwner(uid: String): Int
 
     // lightweight distinct song ids for discovery filtering without loading every joined event row
     @Query("SELECT DISTINCT songId FROM event")

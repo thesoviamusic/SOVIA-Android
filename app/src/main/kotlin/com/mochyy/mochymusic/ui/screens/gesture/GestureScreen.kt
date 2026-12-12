@@ -127,7 +127,6 @@ fun GestureScreen(navController: NavController) = CustomisationScreen(navControl
 
 // the customize page's parts in order, with what a search or a settings result can find each one by
 private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List<String>, val words: String) {
-    ICONS(R.string.customise_icons, listOf("Icons", "App icon"), "icon icons app launcher home screen mochy outline anime material you white black dark transparent"),
     FONT(R.string.customise_font, listOf(FontHighlightKey), "font typeface ttf otf import system heading subheading global bold italic light customizer 폰트 글꼴"),
     ROUNDING(R.string.customise_cover_rounding, listOf("Cover rounding"), "cover rounding corner radius square rounded art"),
     PLAYLIST(R.string.customise_playlist_styles, listOf("Playlist styles"), "playlist styles flow classic minimal header"),
@@ -142,7 +141,7 @@ private enum class CustomiseSection(@StringRes val titleRes: Int, val keys: List
     GESTURE(R.string.customise_gesture, listOf("Gesture", "Swipe right", "Swipe left", "Swipe down anywhere to close"), "gesture swipe left right slide songs player close down");
 
     // launcher icons only switch on android 8+, where launchers draw adaptive icons
-    val available: Boolean get() = this != ICONS
+    val available: Boolean get() = true
 
     // every word typed has to show up in the section's english words, its names, or its title in the app's language
     fun matches(query: String, shownTitle: String): Boolean {
@@ -271,7 +270,6 @@ fun CustomisationScreen(navController: NavController) {
 private fun CustomiseSectionContent(section: CustomiseSection, fontSectionState: FontSectionState, bleedPager: Boolean = true) {
     val pagerBleed = if (bleedPager) Modifier.bleedHorizontally(CustomisePageMargin) else Modifier
     when (section) {
-        CustomiseSection.ICONS -> IconsSection()
         CustomiseSection.FONT -> FontSection(fontSectionState)
         CustomiseSection.ROUNDING -> {
             val (coverRadiusPx, onCoverRadiusChange) = rememberPreference(ThumbnailCornerRadiusKey, defaultValue = DefaultCoverRadius)

@@ -177,16 +177,8 @@ import com.mochyy.mochymusic.ui.screens.recap.recapBarcodeCaption
 import com.mochyy.mochymusic.ui.screens.recap.recapBarcodePayload
 import com.mochyy.mochymusic.ui.screens.recap.recapDots
 import com.mochyy.mochymusic.ui.screens.recap.rememberRecapTime
-import com.mochyy.mochymusic.core.updater.DiscordUrl
-import com.mochyy.mochymusic.ui.screens.settings.devspace.DevAvatar
-import com.mochyy.mochymusic.ui.screens.settings.devspace.DevPeople
-import com.mochyy.mochymusic.ui.screens.settings.devspace.openDevUrl
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.IdCardAspect
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProfileIdCard
-import com.mochyy.mochymusic.ui.screens.update.UpdateHeadline
-import com.mochyy.mochymusic.ui.screens.update.rememberUpdateState
-import com.mochyy.mochymusic.ui.screens.update.showAboutSheet
-import com.mochyy.mochymusic.ui.screens.update.showUpdateSheet
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.utils.stableSystemBars
 import com.mochyy.mochymusic.utils.rememberPreference
@@ -247,7 +239,6 @@ fun ProfileScreen(navController: NavController) {
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val zoomOutState = LocalZoomOutOverlayState.current
-    val updateState by rememberUpdateState()
     val obscured = LocalAppContentObscured.current
     val windowHeight = LocalWindowInfo.current.containerSize.height.toFloat()
     val statusBarTop = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding()
@@ -325,7 +316,7 @@ fun ProfileScreen(navController: NavController) {
     val time = rememberRecapTime(running = !storyCovering, held = { profile.holdsPage || obscured.value })
     val measurer = rememberTextMeasurer()
     val giant = remember {
-        GiantTextState("MOCHY", filledRows = 0..0).apply { color = { lerp(HeaderText, StoryTextDark, expand) } }
+        GiantTextState("SOVIA", filledRows = 0..0).apply { color = { lerp(HeaderText, StoryTextDark, expand) } }
     }
 
     // whether there's a recap waiting, so the pull hint can say so now and then
@@ -602,7 +593,7 @@ fun ProfileScreen(navController: NavController) {
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier
-                                .padding(start = HomeContentInset, end = HomeContentInset, top = statusBarTop + 80.dp)
+                                .padding(start = HomeContentInset, end = HomeContentInset, top = statusBarTop + 40.dp)
                                 .graphicsLayer {
                                     alpha = ((1f - expand * 3f) * (1f - collapseProgress * 1.6f)).coerceIn(0f, 1f) * contentIn.value
                                     translationY = (1f - contentIn.value) * 24.dp.toPx()
@@ -882,21 +873,6 @@ fun ProfileScreen(navController: NavController) {
                 }
             }
 
-            // ---- logo, and the greeting sliding into the bar beside it ----
-            Icon(
-                painter = painterResource(R.drawable.ic_mochy_mark),
-                contentDescription = "SOVIA",
-                tint = Color.White,
-                modifier = Modifier
-                    .padding(start = HomeContentInset, top = statusBarTop + TopBarLogoTop)
-                    .size(width = 31.dp, height = 34.dp)
-                    .graphicsLayer {
-                        val k = 1f - collapseProgress * 0.18f
-                        scaleX = k
-                        scaleY = k
-                        transformOrigin = TransformOrigin(0f, 0.5f)
-                    },
-            )
             val showTopBarGreeting by remember { derivedStateOf { collapseProgress > 0.01f } }
             if (showTopBarGreeting) {
                 Text(
@@ -905,7 +881,7 @@ fun ProfileScreen(navController: NavController) {
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
-                        .padding(start = HomeContentInset + 40.dp, end = HomeContentInset, top = statusBarTop + 37.dp)
+                        .padding(start = HomeContentInset, end = HomeContentInset, top = statusBarTop + 37.dp)
                         .graphicsLayer {
                             val p = ((collapseProgress - 0.35f) / 0.65f).coerceIn(0f, 1f)
                             alpha = easeOutCubic(p)
@@ -1094,184 +1070,6 @@ private fun TimeValue(value: String, unit: String, k: Float) {
             unit,
             style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(18f * k), color = Color.White),
             modifier = Modifier.padding(start = 1.dp, bottom = (6 * k).dp),
-        )
-    }
-}
-
-@Composable
-private fun VersionCard(
-    updateHeadline: String?,
-    onCardClick: () -> Unit,
-    onPillClick: () -> Unit,
-) {
-    BoxWithConstraints {
-        val k = widthScale(maxWidth.value)
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(22.dp))
-                .background(PageCard)
-                .clickable(onClick = onCardClick)
-                .padding(CardPadding),
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.profile_version_about_app), style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color(0xFF9A9A9A)))
-                Text(
-                    // "7.1.1 build#1093" -> "7.1.1"
-                    BuildConfig.VERSION_NAME.substringBefore(' '),
-                    style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = figureSp(44f * k), letterSpacing = (-2).sp, color = Color.White),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (updateHeadline != null) {
-                    Text(updateHeadline, style = TextStyle(fontFamily = InterFontFamily, fontSize = 12.sp, color = Color(0xFF88FF76)), maxLines = 2)
-                }
-            }
-            Spacer(Modifier.width(10.dp))
-            VersionCapsule(update = updateHeadline != null, onAbout = onPillClick)
-        }
-    }
-}
-
-/**
- * The version card's capsule: "About app", or stringResource(R.string.profile_capsule_update) once one is out. The swap pops - the
- * capsule squashes and springs back past its size while the new word grows in on a bounce and
- * the width springs to fit it.
- */
-@Composable
-private fun VersionCapsule(update: Boolean, onAbout: () -> Unit) {
-    val shown = if (update) stringResource(R.string.profile_capsule_update) else stringResource(R.string.profile_capsule_about)
-
-    // the pop: a quick squash, then a spring that carries past full size and settles
-    val pop = remember { Animatable(1f) }
-    var popped by remember { mutableStateOf(false) }
-    LaunchedEffect(shown) {
-        // not on first showing - only when the label actually changes
-        if (!popped) {
-            popped = true
-            return@LaunchedEffect
-        }
-        pop.animateTo(0.86f, tween(durationMillis = 90, easing = FastOutSlowInEasing))
-        pop.animateTo(1f, spring(dampingRatio = 0.38f, stiffness = 520f))
-    }
-
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .graphicsLayer {
-                scaleX = pop.value
-                scaleY = pop.value
-            }
-            .clip(CircleShape)
-            .background(Color(0xFF4D4D4D))
-            .clickable(onClick = onAbout)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-    ) {
-        AnimatedContent(
-            targetState = shown,
-            transitionSpec = {
-                // the new word grows in on a bounce as the old one shrinks away
-                val enter = scaleIn(
-                    animationSpec = spring(dampingRatio = 0.45f, stiffness = 420f),
-                    initialScale = 0.35f,
-                ) + fadeIn(tween(durationMillis = 160))
-                val exit = scaleOut(
-                    animationSpec = tween(durationMillis = 140, easing = FastOutSlowInEasing),
-                    targetScale = 0.35f,
-                ) + fadeOut(tween(durationMillis = 120))
-                // and the capsule's width springs to fit it, overshooting a touch
-                (enter togetherWith exit) using SizeTransform(clip = false) { _, _ ->
-                    spring(
-                        dampingRatio = 0.6f,
-                        stiffness = 380f,
-                        visibilityThreshold = IntSize.VisibilityThreshold,
-                    )
-                }
-            },
-            contentAlignment = Alignment.Center,
-            label = "versionCapsule",
-        ) { label ->
-            Text(
-                label,
-                style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, color = Color.White),
-                maxLines = 1,
-                softWrap = false,
-            )
-        }
-    }
-}
-
-@Composable
-private fun DeveloperCard(onClick: () -> Unit) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val spread by animateFloatAsState(
-        targetValue = if (pressed) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.55f, stiffness = 420f),
-        label = "devCardSpread",
-    )
-    val face = 30.dp
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
-            .background(PageCard)
-            .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-    ) {
-        // room for every face at rest, 40% of a face apart; pressed they spill to the right
-        Box(Modifier.size(width = face + face * 0.4f * (DevPeople.size - 1), height = face)) {
-            DevPeople.forEachIndexed { i, person ->
-                DevAvatar(
-                    person,
-                    Modifier
-                        .size(face)
-                        .graphicsLayer { translationX = i * face.toPx() * (0.4f + 0.35f * spread) }
-                        .border(1.5.dp, PageCard, CircleShape),
-                )
-            }
-        }
-        Spacer(Modifier.width(12.dp))
-        Text(
-            stringResource(R.string.profile_meet_dev_contributors),
-            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.6).sp, color = Color(0xFF9A9A9A)),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Composable
-private fun DiscordCard(onClick: () -> Unit) {
-    val face = 30.dp
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
-            .background(PageCard)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-    ) {
-        Image(
-            painter = rememberResourcePainter(R.drawable.mochy_discord),
-            contentDescription = stringResource(R.string.profile_discord_cd),
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(face)
-                .clip(CircleShape)
-                .background(Color.White),
-        )
-        Spacer(Modifier.width(12.dp))
-        Text(
-            stringResource(R.string.profile_join_discord),
-            style = TextStyle(fontFamily = InterFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp, letterSpacing = (-0.6).sp, color = Color.White),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
         )
     }
 }

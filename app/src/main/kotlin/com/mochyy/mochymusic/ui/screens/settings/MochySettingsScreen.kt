@@ -2,8 +2,6 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
-import com.mochyy.mochymusic.modules.browser.ModuleFeed
-import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
 import com.mochyy.mochymusic.ui.component.navigateToTab
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
@@ -73,8 +71,7 @@ internal val BubbleColor = Color(0xFF1C1C1E)
 private val SelectedBubbleColor = Color(0xFF3A3A3E)
 
 // the header holds the mochy mark with the big "Settings" under it, taller than search's title-only header
-private val SettingsTitleBlockHeight = 88.dp
-private val SettingsMarkSize = 32.dp
+private val SettingsTitleBlockHeight = 48.dp
 internal val IconBgColor = Color(0xFF333338)
 
 @Composable
@@ -226,15 +223,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         .graphicsLayer { alpha = contentAlpha }
                 ) {
                     RecommendedCard(recommendations = recommendations, open = open)
-
-                    // a build without the module feed (most forks) has no store to open
-                    if (ModuleFeed.FeedUrl.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(14.dp))
-                        ModuleStoreCard(
-                            onClick = { navController.navigate(ModuleBrowserRoute) },
-                            modifier = Modifier.padding(horizontal = 20.dp),
-                        )
-                    }
+                    com.mochyy.mochymusic.sovia.cloud.SoviaHistoryBackupCard()
 
                     Spacer(modifier = Modifier.height(18.dp))
 
@@ -346,12 +335,6 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
             titleBlockHeight = SettingsTitleBlockHeight,
             titleContent = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_mochy_mark),
-                        contentDescription = "SOVIA",
-                        tint = Color.White,
-                        modifier = Modifier.size(SettingsMarkSize),
-                    )
                     Text(
                         text = stringResource(R.string.settings),
                         fontFamily = InterFontFamily,
@@ -367,7 +350,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                 // at rest it sits beside the mark like the design, and drops to the search field's middle as the header folds
                 SearchAvatar(
                     modifier = Modifier.graphicsLayer {
-                        val lift = (SettingsTitleBlockHeight / 2 - SettingsMarkSize / 2).toPx()
+                        val lift = 0f
                         translationY = -(1f - collapseProgress) * lift
                     },
                     imageUrl = profilePicUri.ifBlank { null },

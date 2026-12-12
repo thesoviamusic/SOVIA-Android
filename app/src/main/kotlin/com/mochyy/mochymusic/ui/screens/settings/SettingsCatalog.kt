@@ -13,7 +13,6 @@ import com.mochyy.mochymusic.ui.screens.settings.importsync.YouTubeSyncRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationsRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.scrobbleServiceRoute
-import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
 
 internal data class SettingsEntry(
     val title: String,
@@ -57,7 +56,6 @@ internal fun findSettingsCategory(raw: String): SettingsCategoryDef? {
         "integrations" -> "integrations"
         "devices", "device_integration" -> "devices"
         "modules" -> "modules"
-        "store", "module_store", "module_browser" -> "module_store"
         else -> clean
     }
     return SettingsCategoriesCatalog.firstOrNull { it.id == mapped || it.route == clean }

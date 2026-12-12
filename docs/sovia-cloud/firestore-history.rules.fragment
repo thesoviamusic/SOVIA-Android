@@ -1,0 +1,22 @@
+// Candidate only: merge into existing match /databases/{database}/documents.
+// Any overlapping allow can bypass this match. Review and emulator-test the entire deployed ruleset.
+match /soviaCloudV1/{uid}/listeningEvents/{eventId} {
+  function owner() { return request.auth != null && request.auth.uid == uid; }
+  function bounded(s, maxLen) { return s is string && s.size() <= maxLen; }
+  function validEvent() {
+    let d = request.resource.data;
+    let fields = ['songId','timestampMs','playTimeMs','title','durationSec','artistId','artistName','albumId','albumTitle'];
+    return eventId.matches('^[0-9a-f]{32}$') && d.keys().hasAll(fields) && d.keys().hasOnly(fields)
+      && bounded(d.songId, 1024) && d.songId.size() > 0 && !d.songId.matches('.*[/].*')
+      && d.timestampMs is int && d.timestampMs > 0
+      && d.playTimeMs is int && d.playTimeMs >= 0 && d.playTimeMs <= 604800000
+      && bounded(d.title, 512) && d.title.size() > 0
+      && d.durationSec is int && d.durationSec >= -1 && d.durationSec <= 604800
+      && bounded(d.artistId, 512) && bounded(d.artistName, 512)
+      && bounded(d.albumId, 512) && bounded(d.albumTitle, 512);
+  }
+  allow read: if owner();
+  allow create: if owner() && validEvent();
+  allow update: if owner() && validEvent() && request.resource.data == resource.data;
+  allow delete: if owner();
+}

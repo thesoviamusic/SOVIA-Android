@@ -505,6 +505,7 @@ class MainActivity : ComponentActivity() {
         setContent(parent = motionRecomposer) {
             // SOVIA_R03_AUTH_GATE
             com.mochyy.mochymusic.sovia.auth.SoviaAuthGate(
+                database = database,
                 onSignedOut = { playerConnection?.player?.pause() },
             ) { nickname ->
                 LaunchedEffect(nickname) {
@@ -1569,7 +1570,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
             com.mochyy.mochymusic.ui.component.TopToaster.show(
-                if (done == 0) "Couldn't import that" else "Imported $done song${if (done != 1) "s" else ""} to Mochy",
+                if (done == 0) "Couldn't import that" else "Imported $done song${if (done != 1) "s" else ""} to SOVIA",
             )
         }
         return true

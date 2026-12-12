@@ -24,7 +24,7 @@ import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.FirebaseUser
 
 @Composable
-fun SoviaAuthGate(onSignedOut: () -> Unit, content: @Composable (String) -> Unit) {
+fun SoviaAuthGate(database: com.mochyy.mochymusic.db.MusicDatabase, onSignedOut: () -> Unit, content: @Composable (String) -> Unit) {
     val auth = remember { runCatching { FirebaseAuth.getInstance() }.getOrNull() }
     if (auth == null) {
         MaterialTheme(colorScheme = darkColorScheme()) {
@@ -48,11 +48,34 @@ fun SoviaAuthGate(onSignedOut: () -> Unit, content: @Composable (String) -> Unit
     } else {
         key(signedIn.uid) {
             var ready by remember { mutableStateOf(false) }
+            var ownerError by remember { mutableStateOf<String?>(null) }
             LaunchedEffect(signedIn.uid) {
-                SoviaNickname.name = signedIn.displayName?.trim().orEmpty()
-                ready = true
+                try {
+                    val owner = database.soviaCloudOwner()
+                    if (owner != null && owner.uid != signedIn.uid) {
+                        onSignedOut()
+                        ownerError = "This local library belongs to a different SOVIA account. Sign in with its original account."
+                    } else {
+                        SoviaNickname.name = signedIn.displayName?.trim().orEmpty()
+                        ready = true
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    onSignedOut()
+                    ownerError = "Could not verify the local library. Restart the app to retry."
+                }
             }
-            if (!ready) {
+            if (ownerError != null) {
+                MaterialTheme(colorScheme = darkColorScheme()) {
+                    Column(Modifier.fillMaxSize().background(Color(0xFF080808)).padding(24.dp),
+                        verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(ownerError.orEmpty(), color = Color.White)
+                        Spacer(Modifier.height(16.dp))
+                        Button(onClick = { auth.signOut() }) { Text("Sign out") }
+                    }
+                }
+            } else if (!ready) {
                 Box(Modifier.fillMaxSize().background(Color(0xFF080808)), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(color = Color.White)
                 }

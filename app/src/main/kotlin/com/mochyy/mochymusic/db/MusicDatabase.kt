@@ -21,6 +21,7 @@ import com.mochyy.mochymusic.db.entities.AlbumArtistMap
 import com.mochyy.mochymusic.db.entities.AlbumEntity
 import com.mochyy.mochymusic.db.entities.ArtistEntity
 import com.mochyy.mochymusic.db.entities.Event
+import com.mochyy.mochymusic.db.entities.SoviaCloudOwner
 import com.mochyy.mochymusic.db.entities.FormatEntity
 import com.mochyy.mochymusic.db.entities.LyricsEntity
 import com.mochyy.mochymusic.db.entities.PlayCountEntity
@@ -121,7 +122,7 @@ class MusicDatabase(
 }
 
 // bump this with every schema change and add its migration to AllMigrations, the import checks old exports against it too
-const val MusicDatabaseVersion = 47
+const val MusicDatabaseVersion = 49
 
 @Database(
     entities = [
@@ -137,6 +138,7 @@ const val MusicDatabaseVersion = 47
         FormatEntity::class,
         LyricsEntity::class,
         Event::class,
+        SoviaCloudOwner::class,
         RelatedSongMap::class,
         SetVideoIdEntity::class,
         PlayCountEntity::class,
@@ -219,6 +221,8 @@ val AllMigrations: Array<Migration>
         MIGRATION_44_45,
         MIGRATION_45_46,
         MIGRATION_46_47,
+        MIGRATION_47_48,
+        MIGRATION_48_49,
     )
 
 val MIGRATION_1_2 =
@@ -981,5 +985,25 @@ val MIGRATION_46_47 =
                     db.execSQL("ALTER TABLE `playlist_transition` ADD COLUMN `$col` REAL NOT NULL DEFAULT 1.0")
                 }
             }
+        }
+    }
+
+
+// SOVIA R05A: preserve old listening rows and assign stable cloud event identities.
+val MIGRATION_47_48 =
+    object : Migration(47, 48) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `event` ADD COLUMN `syncId` TEXT NOT NULL DEFAULT ''")
+            db.execSQL("UPDATE `event` SET `syncId` = lower(hex(randomblob(16))) WHERE `syncId` = ''")
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_event_syncId` ON `event` (`syncId`)")
+        }
+    }
+
+
+// SOVIA R05B: additive local cloud ownership table.
+val MIGRATION_48_49 =
+    object : Migration(48, 49) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `sovia_cloud_owner` (`slot` INTEGER NOT NULL, `uid` TEXT NOT NULL, `enabled` INTEGER NOT NULL, PRIMARY KEY(`slot`))")
         }
     }

@@ -17,7 +17,7 @@
     <string name="experimental_force_yt_blur_desc">Override the 120 px default; may increase GPU load</string>
     <string name="experimental_force_recap_title">Force show monthly recap</string>
     <string name="experimental_force_recap_desc">Unlock the recap early</string>
-    <string name="experimental_force_recap_detail">Unlock the recap behind the Mochy card now, before the 3rd or 10 songs</string>
+    <string name="experimental_force_recap_detail">Unlock the recap behind the SOVIA card now, before the 3rd or 10 songs</string>
     <string name="experimental_rewarp_title">Rewrap</string>
     <string name="experimental_rewarp_desc">Preview your yearly listening story</string>
     <string name="experimental_rewarp_detail">Opens your year in music as a story: your minutes, top artists, songs, album and genre, flowing from one page into the next</string>
@@ -46,7 +46,7 @@
     <string name="cipher_status_not_loaded">Not loaded</string>
     <string name="cipher_status_stale">Stale — refreshes on next playback</string>
     <string name="cipher_status_ready">Ready</string>
-    <string name="cipher_card_description">YouTube signs its stream URLs with a player script that changes periodically. mochy caches that script and re-downloads it automatically.</string>
+    <string name="cipher_card_description">YouTube signs its stream URLs with a player script that changes periodically. SOVIA caches that script and re-downloads it automatically.</string>
     <string name="cipher_player_id">Player ID</string>
     <string name="cipher_last_updated">Last updated</string>
     <string name="cipher_script_size">Script size</string>
