@@ -27,6 +27,16 @@ internal fun SoviaAutoBackupEffect(db: MusicDatabase, player: PlayerConnection?)
     val uid=FirebaseAuth.getInstance().currentUser?.uid ?: return
     val backup=remember(context,db,uid) { SoviaAutomaticBackup(context,db) }
     val latestPlayer by rememberUpdatedState(player)
+    LaunchedEffect(lifecycle,uid,db) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while(isActive) {
+                val progress = try { SoviaArtworkRepair.run(context,db,uid) }
+                    catch(e:CancellationException) { throw e }
+                    catch(_:Exception) { null }
+                delay(if(progress?.more == true) 90_000L else 15 * 60 * 1000L)
+            }
+        }
+    }
     LaunchedEffect(lifecycle,uid,backup) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while(isActive) {
@@ -79,6 +89,17 @@ internal fun SoviaAutoBackupCard() {
                     OutlinedButton(enabled=!busy,onClick={selected="restore"}) { Text("Restore & enable backup") }
                     TextButton(enabled=!busy,onClick={selected="resume"}) { Text("Resume previous backup") }
                 }
+                TextButton(enabled=!busy,onClick={
+                    busy=true;result=""
+                    scope.launch {
+                        try {
+                            val progress=SoviaArtworkRepair.run(context,db,uid)
+                            result="Recovered ${progress.fixed} artwork entries from the original catalog. Missing entries retry automatically."
+                        } catch(e:CancellationException) { throw e }
+                        catch(e:Exception) { result="Catalog repair unavailable. Check connection and account." }
+                        finally { busy=false }
+                    }
+                }) { Text("Refresh missing catalog artwork") }
                 TextButton(enabled=!busy,onClick={selected="delete"}) { Text("Delete cloud backup") }
                 val resume=point
                 if(resume!=null&&player!=null) OutlinedButton(enabled=!busy,onClick={
@@ -112,7 +133,13 @@ internal fun SoviaAutoBackupCard() {
             try {
                 when(action) {
                     "start" -> backup.start(uid,player)
-                    "restore" -> backup.restore(uid)
+                    "restore" -> {
+                        backup.restore(uid)
+                        // Cloud restore has already committed. Catalog repair is local and independent.
+                        try { SoviaArtworkRepair.run(context,db,uid) }
+                        catch(e:CancellationException) { throw e }
+                        catch(_:Exception) { }
+                    }
                     "resume" -> backup.resumeBackup(uid)
                     "sync" -> backup.sync(uid,player)
                     "pause" -> backup.disable(uid)

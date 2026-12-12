@@ -1421,6 +1421,28 @@ interface DatabaseDao {
     @Query("SELECT COUNT(*) FROM event")
     fun eventCount(): Flow<Int>
 
+    // R14B: local catalog repair; only missing artwork and absent catalog links.
+    @Query("SELECT id FROM song WHERE id > :after AND length(id) = 11 AND isLocal = 0 AND isUploaded = 0 AND (localUri IS NULL OR localUri = '') AND ((thumbnailUrl IS NULL OR trim(thumbnailUrl) = '') OR NOT EXISTS (SELECT 1 FROM song_artist_map WHERE songId = song.id)) ORDER BY id LIMIT :limit")
+    suspend fun soviaMissingSongArtwork(after: String, limit: Int): List<String>
+
+    @Query("SELECT id FROM artist WHERE id > :after AND isLocal = 0 AND substr(id,1,2) = 'UC' AND (thumbnailUrl IS NULL OR trim(thumbnailUrl) = '') ORDER BY id LIMIT :limit")
+    suspend fun soviaMissingArtistArtwork(after: String, limit: Int): List<String>
+
+    @Query("SELECT id FROM album WHERE id > :after AND isLocal = 0 AND isUploaded = 0 AND substr(id,1,4) = 'MPRE' AND (thumbnailUrl IS NULL OR trim(thumbnailUrl) = '') ORDER BY id LIMIT :limit")
+    suspend fun soviaMissingAlbumArtwork(after: String, limit: Int): List<String>
+
+    @Query("UPDATE song SET thumbnailUrl = :url WHERE id = :id AND isLocal = 0 AND isUploaded = 0 AND (localUri IS NULL OR localUri = '') AND (thumbnailUrl IS NULL OR trim(thumbnailUrl) = '')")
+    fun soviaFillSongArtwork(id: String, url: String): Int
+
+    @Query("UPDATE artist SET thumbnailUrl = :url WHERE id = :id AND isLocal = 0 AND (thumbnailUrl IS NULL OR trim(thumbnailUrl) = '')")
+    fun soviaFillArtistArtwork(id: String, url: String): Int
+
+    @Query("UPDATE album SET thumbnailUrl = :url WHERE id = :id AND isLocal = 0 AND isUploaded = 0 AND (thumbnailUrl IS NULL OR trim(thumbnailUrl) = '')")
+    fun soviaFillAlbumArtwork(id: String, url: String): Int
+
+    @Query("UPDATE song SET albumId = :albumId, albumName = CASE WHEN albumName IS NULL OR trim(albumName) = '' THEN :albumName ELSE albumName END WHERE id = :id AND isLocal = 0 AND isUploaded = 0 AND (localUri IS NULL OR localUri = '') AND (albumId IS NULL OR trim(albumId) = '')")
+    fun soviaFillSongAlbum(id: String, albumId: String, albumName: String): Int
+
     // Keyset pagination avoids loading the entire listening history into memory.
     @Query("SELECT * FROM event WHERE id > :afterId ORDER BY id ASC LIMIT :limit")
     suspend fun soviaHistoryPage(afterId: Long, limit: Int): List<Event>
