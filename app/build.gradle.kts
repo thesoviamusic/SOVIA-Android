@@ -25,11 +25,11 @@ extensions.configure<ApplicationExtension> {
     ndkVersion = "27.0.12077973"
 
     defaultConfig {
-        applicationId = "com.sovia.music.rebase"
+        applicationId = "com.sovia.music.dev"
         minSdk = 24
         targetSdk = 37
-        versionCode = 74
-        versionName = "8.5.1 build#1313"
+        versionCode = 112
+        versionName = "4.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
