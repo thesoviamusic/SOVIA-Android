@@ -222,7 +222,6 @@ import com.mochyy.mochymusic.utils.rememberPreference
 import com.mochyy.mochymusic.utils.reportException
 import com.valentinilk.shimmer.LocalShimmerTheme
 import dagger.hilt.android.AndroidEntryPoint
-import com.mochyy.mochymusic.ui.screens.setup.SetupWizardContainer
 import kotlinx.coroutines.Dispatchers
 import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.delay
@@ -504,12 +503,24 @@ class MainActivity : ComponentActivity() {
             lifecycle,
         )
         setContent(parent = motionRecomposer) {
-            mochyApp(
-                playerConnection = playerConnection,
-                database = database,
-                downloadUtil = downloadUtil,
-                syncUtils = syncUtils,
-            )
+            // SOVIA_R03_AUTH_GATE
+            com.mochyy.mochymusic.sovia.auth.SoviaAuthGate(
+                onSignedOut = { playerConnection?.player?.pause() },
+            ) { nickname ->
+                LaunchedEffect(nickname) {
+                    dataStore.edit { prefs ->
+                        prefs[com.mochyy.mochymusic.constants.UsernameKey] = nickname
+                        prefs[com.mochyy.mochymusic.constants.SetupCompletedKey] = true
+                    }
+                    markOnboardedOnThisInstall(this@MainActivity)
+                }
+                mochyApp(
+                    playerConnection = playerConnection,
+                    database = database,
+                    downloadUtil = downloadUtil,
+                    syncUtils = syncUtils,
+                )
+            }
         }
     }
 
@@ -930,17 +941,13 @@ class MainActivity : ComponentActivity() {
                 )
                 val swipeToSong by rememberPreference(SwipeToSongKey, false)
 
-                val setupCompleted by rememberPreference(com.mochyy.mochymusic.constants.SetupCompletedKey, false)
-                var forceShowSetup by remember { mutableStateOf(false) }
                 // Seeded once per process: a restored backup can say setup is done on an
                 // install that has never actually shown the wizard. Kept as state because
                 // finishing the wizard writes the marker and must dismiss it right away.
-                var onboardedHere by remember { mutableStateOf(hasOnboardedOnThisInstall(context)) }
                 // with more than one profile, who's listening is asked before the intro plays
                 var choosingProfile by remember { mutableStateOf(com.mochyy.mochymusic.ui.screens.profiles.ProfileGate.needed(context)) }
                 val profileSheet = remember { com.mochyy.mochymusic.ui.screens.profiles.ProfileSheetController() }
                 // a restore from setup restarts mochy with setup already marked done, so setup comes back once for the tutorial and the card
-                var finishingSetup by remember { mutableStateOf(com.mochyy.mochymusic.viewmodels.OnboardingViewModel.isResumingAfterRestore(context)) }
 
 
                 CompositionLocalProvider(
@@ -981,34 +988,7 @@ class MainActivity : ComponentActivity() {
                             navController.navigate("developer_space?person=$personIndex")
                         },
                     )
-                    com.mochyy.mochymusic.ui.screens.donate.DonatePromptScheduler(
-                        enabled = setupCompleted && onboardedHere && !forceShowSetup && !finishingSetup,
-                    )
-                        SetupWizardContainer(
-                            isVisible = !setupCompleted || !onboardedHere || forceShowSetup || finishingSetup,
-                            onSetupCompleted = { username, uri ->
-                                markOnboardedOnThisInstall(context)
-                                onboardedHere = true
-                                finishingSetup = false
-                                coroutineScope.launch(Dispatchers.IO) {
-                                    val savedUriStr = uri?.let { com.mochyy.mochymusic.ui.screens.profile.ProfileStore.copyPhoto(context, it) }.orEmpty()
-
-                                    dataStore.updateData { prefs ->
-                                        prefs.toMutablePreferences().apply {
-                                            set(com.mochyy.mochymusic.constants.SetupCompletedKey, true)
-                                            // finishing after a restore hands back the restored name, which a blank one must not wipe
-                                            if (username.isNotBlank()) {
-                                                set(com.mochyy.mochymusic.constants.UsernameKey, username)
-                                            }
-                                            if (savedUriStr.isNotEmpty()) {
-                                                set(com.mochyy.mochymusic.constants.ProfilePicUriKey, savedUriStr)
-                                            }
-                                        }
-                                    }
-                                }
-                                forceShowSetup = false
-                            }
-                        ) {
+                        androidx.compose.runtime.key("sovia-authenticated-shell") {
                             Scaffold(
                             snackbarHost = { SnackbarHost(snackbarHostState) },
                             topBar = {

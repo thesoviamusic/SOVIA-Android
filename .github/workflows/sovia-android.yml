@@ -77,6 +77,26 @@ jobs:
 
           echo "Original SOVIA signing key verified successfully."
 
+      - name: Restore SOVIA Firebase client configuration
+        shell: bash
+        env:
+          SOVIA_FIREBASE_CONFIG: ${{ secrets.SOVIA_FIREBASE_CONFIG_BASE64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${SOVIA_FIREBASE_CONFIG:?SOVIA Firebase configuration secret missing}"
+          printf '%s' "$SOVIA_FIREBASE_CONFIG" | base64 --decode > app/google-services.json
+          unset SOVIA_FIREBASE_CONFIG
+          python3 - <<'PYCONFIG'
+          import json
+          with open('app/google-services.json') as f:
+              data = json.load(f)
+          clients = [c for c in data.get('client', []) if c.get('client_info', {}).get('android_client_info', {}).get('package_name') == 'com.sovia.music.dev']
+          assert len(clients) == 1, 'Expected one SOVIA DEV Firebase client'
+          assert any(o.get('client_type') == 3 and o.get('client_id') for o in clients[0].get('oauth_client', [])), 'Google web OAuth client missing'
+          print('SOVIA Firebase client configuration verified.')
+          PYCONFIG
+
       - name: Build Universal APK
         shell: bash
         run: |
@@ -145,5 +165,5 @@ jobs:
         if: always()
         shell: bash
         run: |
-          rm -f "$HOME/.android/debug.keystore"
+          rm -f "$HOME/.android/debug.keystore" app/google-services.json
           

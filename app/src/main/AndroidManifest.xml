@@ -81,12 +81,12 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true"
         android:fullBackupContent="@xml/backup_rules"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/sovia_brand_launcher"
         android:label="SOVIA"
         tools:replace="android:label"
         android:networkSecurityConfig="@xml/network_security_config"
         android:requestLegacyExternalStorage="true"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:roundIcon="@mipmap/sovia_brand_launcher"
         android:supportsRtl="false"
         android:theme="@style/Theme.mochy"
         tools:targetApi="tiramisu">
@@ -218,9 +218,9 @@
             android:name=".IconDefault"
             android:enabled="true"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/ic_launcher_round"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
