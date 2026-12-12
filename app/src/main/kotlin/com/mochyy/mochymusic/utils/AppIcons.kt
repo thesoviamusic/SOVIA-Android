@@ -110,12 +110,12 @@ object AppIcons {
     }
 
     /** whether this launch's splash showed [icon] itself: only an anime one, and only on android 13+, which can pick a splash per launch */
-    fun splashShows(icon: AppIcon?): Boolean = icon?.family == AppIconFamily.Anime && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    fun splashShows(icon: AppIcon?): Boolean = false
 
     // the next launch's splash: the launcher icon for an anime one to bounce out of, the bare mark for the rest
     fun syncSplash(activity: Activity, icon: AppIcon = current(activity)) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        val theme = if (icon.family == AppIconFamily.Anime) R.style.Theme_App_Starting_Icon else R.style.Theme_App_Starting
+        val theme = R.style.Theme_App_Starting
         runCatching { activity.splashScreen.setSplashScreenTheme(theme) }
     }
 

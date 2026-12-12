@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="storage_overall">Genel</string>
-    <string name="storage_legend_mochy">Mochy</string>
+    <string name="storage_legend_mochy">SOVIA</string>
     <string name="storage_legend_yours">Depolaman</string>
     <string name="storage_free">%1$s boş</string>
     <string name="storage_measuring">Mochy\'nin ne kadar yer kapladığı hesaplanıyor…</string>

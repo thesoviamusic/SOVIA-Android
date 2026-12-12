@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="storage_overall">전체</string>
-    <string name="storage_legend_mochy">Mochy</string>
+    <string name="storage_legend_mochy">SOVIA</string>
     <string name="storage_legend_yours">내 저장공간</string>
     <string name="storage_free">%1$s 사용 가능</string>
     <string name="storage_measuring">Mochy가 사용하는 공간을 계산하는 중…</string>

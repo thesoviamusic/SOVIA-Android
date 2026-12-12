@@ -234,9 +234,9 @@
             android:name=".IconMarkWhite"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_mark_white"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_mark_white"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -250,9 +250,9 @@
             android:name=".IconMarkBlack"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_mark_black"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_mark_black"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -266,9 +266,9 @@
             android:name=".IconMarkMaterial"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_mark_material"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_mark_material"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -282,9 +282,9 @@
             android:name=".IconMarkTransparent"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_mark_transparent"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_mark_transparent"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -298,9 +298,9 @@
             android:name=".IconOutline"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_outline"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_outline"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -314,9 +314,9 @@
             android:name=".IconOutlineWhite"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_outline_white"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_outline_white"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -330,9 +330,9 @@
             android:name=".IconOutlineBlack"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_outline_black"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_outline_black"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -346,9 +346,9 @@
             android:name=".IconOutlineMaterial"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_outline_material"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_outline_material"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -362,9 +362,9 @@
             android:name=".IconOutlineTransparent"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_outline_transparent"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_outline_transparent"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -378,9 +378,9 @@
             android:name=".IconAnimeWhite"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_anime_white"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_anime_white"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -394,9 +394,9 @@
             android:name=".IconAnimeDark"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_anime_dark"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_anime_dark"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -410,9 +410,9 @@
             android:name=".IconAnimeMaterial"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_anime_material"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_anime_material"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -426,9 +426,9 @@
             android:name=".IconAnimeTransparent"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_anime_transparent"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_anime_transparent"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -443,9 +443,9 @@
             android:name=".IconMarkRed"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_mark_custom_red"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_mark_custom_red"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -459,9 +459,9 @@
             android:name=".IconMarkOrange"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_mark_custom_orange"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_mark_custom_orange"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -475,9 +475,9 @@
             android:name=".IconMarkYellow"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_mark_custom_yellow"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_mark_custom_yellow"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -491,9 +491,9 @@
             android:name=".IconMarkGreen"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_mark_custom_green"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_mark_custom_green"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -507,9 +507,9 @@
             android:name=".IconMarkTeal"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_mark_custom_teal"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_mark_custom_teal"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -523,9 +523,9 @@
             android:name=".IconMarkSky"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_mark_custom_sky"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_mark_custom_sky"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -539,9 +539,9 @@
             android:name=".IconMarkBlue"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_mark_custom_blue"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_mark_custom_blue"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -555,9 +555,9 @@
             android:name=".IconMarkIndigo"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_mark_custom_indigo"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_mark_custom_indigo"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -571,9 +571,9 @@
             android:name=".IconMarkPurple"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_mark_custom_purple"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_mark_custom_purple"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -587,9 +587,9 @@
             android:name=".IconMarkPink"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_mark_custom_pink"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_mark_custom_pink"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -603,9 +603,9 @@
             android:name=".IconMarkGraphite"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_mark_custom_graphite"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_mark_custom_graphite"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -619,9 +619,9 @@
             android:name=".IconMarkCream"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_mark_custom_cream"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_mark_custom_cream"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -635,9 +635,9 @@
             android:name=".IconOutlineRed"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_outline_custom_red"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_outline_custom_red"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -651,9 +651,9 @@
             android:name=".IconOutlineOrange"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_outline_custom_orange"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_outline_custom_orange"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -667,9 +667,9 @@
             android:name=".IconOutlineYellow"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_outline_custom_yellow"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_outline_custom_yellow"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -683,9 +683,9 @@
             android:name=".IconOutlineGreen"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_outline_custom_green"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_outline_custom_green"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -699,9 +699,9 @@
             android:name=".IconOutlineTeal"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_outline_custom_teal"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_outline_custom_teal"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -715,9 +715,9 @@
             android:name=".IconOutlineSky"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_outline_custom_sky"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_outline_custom_sky"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -731,9 +731,9 @@
             android:name=".IconOutlineBlue"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_outline_custom_blue"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_outline_custom_blue"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -747,9 +747,9 @@
             android:name=".IconOutlineIndigo"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_outline_custom_indigo"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_outline_custom_indigo"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -763,9 +763,9 @@
             android:name=".IconOutlinePurple"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_outline_custom_purple"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_outline_custom_purple"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -779,9 +779,9 @@
             android:name=".IconOutlinePink"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_outline_custom_pink"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_outline_custom_pink"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -795,9 +795,9 @@
             android:name=".IconOutlineGraphite"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_outline_custom_graphite"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_outline_custom_graphite"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -811,9 +811,9 @@
             android:name=".IconOutlineCream"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_outline_custom_cream"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_outline_custom_cream"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -827,9 +827,9 @@
             android:name=".IconAnimeRed"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_anime_custom_red"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_anime_custom_red"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -843,9 +843,9 @@
             android:name=".IconAnimeOrange"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_anime_custom_orange"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_anime_custom_orange"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -859,9 +859,9 @@
             android:name=".IconAnimeYellow"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_anime_custom_yellow"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_anime_custom_yellow"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -875,9 +875,9 @@
             android:name=".IconAnimeGreen"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_anime_custom_green"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_anime_custom_green"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -891,9 +891,9 @@
             android:name=".IconAnimeTeal"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_anime_custom_teal"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_anime_custom_teal"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -907,9 +907,9 @@
             android:name=".IconAnimeSky"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_anime_custom_sky"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_anime_custom_sky"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -923,9 +923,9 @@
             android:name=".IconAnimeBlue"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_anime_custom_blue"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_anime_custom_blue"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -939,9 +939,9 @@
             android:name=".IconAnimeIndigo"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_anime_custom_indigo"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_anime_custom_indigo"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -955,9 +955,9 @@
             android:name=".IconAnimePurple"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_anime_custom_purple"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_anime_custom_purple"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -971,9 +971,9 @@
             android:name=".IconAnimePink"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_anime_custom_pink"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_anime_custom_pink"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -987,9 +987,9 @@
             android:name=".IconAnimeGraphite"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_anime_custom_graphite"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_anime_custom_graphite"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -1003,9 +1003,9 @@
             android:name=".IconAnimeCream"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/app_icon_anime_custom_cream"
+            android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
-            android:roundIcon="@mipmap/app_icon_anime_custom_cream"
+            android:roundIcon="@mipmap/sovia_brand_launcher"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

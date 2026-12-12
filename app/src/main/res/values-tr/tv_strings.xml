@@ -93,7 +93,7 @@
     <string name="tv_link_pair">Bağla</string>
     <string name="tv_link_pairing">Bağlanıyor…</string>
     <string name="tv_link_channel">TV bağlantısı</string>
-    <string name="tv_mochy">Mochy</string>
+    <string name="tv_mochy">SOVIA</string>
     <string name="tv_mochy_version">Sürüm %1$s</string>
     <string name="tv_mochy_link_phone">Kütüphaneni getirmek için telefonunu bağla</string>
     <string name="tv_mochy_phone_control">Telefon bu TV\'yi kontrol edebilir</string>

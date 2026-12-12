@@ -171,7 +171,7 @@
     <string name="discord_ph_name">곡 이름</string>
     <string name="discord_ph_artist">아티스트 이름</string>
     <string name="discord_ph_album">앨범</string>
-    <string name="discord_ph_app">Mochy</string>
+    <string name="discord_ph_app">SOVIA</string>
     <string name="discord_ph_quality">형식과 비트레이트, 예: OPUS · 160 kbps</string>
     <string name="discord_ph_apple">Apple 로고 · Apple 기기에서만 표시됩니다</string>
     <string name="discord_enable_rich_presence">활동 상태 표시 사용</string>

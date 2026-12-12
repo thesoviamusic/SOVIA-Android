@@ -106,7 +106,7 @@
     <string name="tv_link_channel">Conexão com a TV</string>
 
     <!-- the tv's mochy page -->
-    <string name="tv_mochy">Mochy</string>
+    <string name="tv_mochy">SOVIA</string>
     <string name="tv_mochy_version">Versão %1$s</string>
     <string name="tv_mochy_link_phone">Conecte seu celular para transferir sua biblioteca</string>
     <string name="tv_mochy_phone_control">O celular pode controlar esta TV</string>

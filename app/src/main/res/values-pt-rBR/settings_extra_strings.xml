@@ -201,7 +201,7 @@
     <string name="discord_ph_name">Nome da música</string>
     <string name="discord_ph_artist">Nome do artista</string>
     <string name="discord_ph_album">Álbum</string>
-    <string name="discord_ph_app">Mochy</string>
+    <string name="discord_ph_app">SOVIA</string>
     <string name="discord_ph_quality">Formato e taxa de bits, como OPUS · 160 kbps</string>
     <string name="discord_ph_apple">Logotipo da Apple (somente dispositivos Apple podem exibi-lo)</string>
     <string name="discord_enable_rich_presence">Ativar Presença Avançada</string>

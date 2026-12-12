@@ -2,7 +2,7 @@
 <resources>
     <!-- usage at the top of the page -->
     <string name="storage_overall">Geral</string>
-    <string name="storage_legend_mochy">Mochy</string>
+    <string name="storage_legend_mochy">SOVIA</string>
     <string name="storage_legend_yours">Seu armazenamento</string>
     <string name="storage_free">%1$s livres</string>
     <string name="storage_measuring">Calculando quanto espaço o Mochy ocupa…</string>

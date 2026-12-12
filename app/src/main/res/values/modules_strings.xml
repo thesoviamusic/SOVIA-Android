@@ -84,7 +84,7 @@
     <string name="module_info_version">Version</string>
     <string name="module_info_author">Author</string>
     <string name="module_info_status">Status</string>
-    <string name="module_info_built_in">Built into Mochy</string>
+    <string name="module_info_built_in">Built into SOVIA</string>
     <string name="module_shader_problem">One of its shaders didn\'t load, so its player or bar shows the fallback there: %1$s</string>
     <string name="module_shader_needs_13">Its player shaders need Android 13, so this phone shows their fallbacks.</string>
     <string name="module_lyrics_shader_needs_13">Its custom lyrics shaders need Android 13, so this phone shows plain custom lyrics.</string>

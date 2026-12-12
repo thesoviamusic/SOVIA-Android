@@ -171,7 +171,7 @@
     <string name="discord_ph_name">Şarkı adı</string>
     <string name="discord_ph_artist">Sanatçı adı</string>
     <string name="discord_ph_album">Albüm</string>
-    <string name="discord_ph_app">Mochy</string>
+    <string name="discord_ph_app">SOVIA</string>
     <string name="discord_ph_quality">Format ve bit hızı, örneğin OPUS · 160 kbps</string>
     <string name="discord_ph_apple">Apple logosu (yalnızca Apple cihazları gösterebilir)</string>
     <string name="discord_enable_rich_presence">Zengin durumu etkinleştir</string>
