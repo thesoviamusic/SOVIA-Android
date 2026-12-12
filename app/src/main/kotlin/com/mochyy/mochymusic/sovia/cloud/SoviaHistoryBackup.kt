@@ -18,7 +18,7 @@ import kotlin.coroutines.resumeWithException
 
 /** Do not enable until the existing deployed Firestore rules have been reviewed and emulator tests pass. */
 internal object SoviaHistoryPolicy {
-    const val enabled = false
+    const val enabled = true
 }
 
 private suspend fun <T> Task<T>.soviaAwait(): T = suspendCancellableCoroutine { c ->
