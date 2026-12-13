@@ -45,6 +45,10 @@ internal fun SoviaAdLab(modifier: Modifier = Modifier) {
         Text("Firebase plan: ${runtime.effectivePlan(now).name}")
         Text(if (runtime.eligible(now)) "Local policy threshold reached; delivery remains OFF."
              else "Local delivery eligibility blocked or threshold not reached.")
+        val blockers = DisconnectedSoviaProvider.readiness.blockers(placement.requiredFormat(), runtime, now)
+        Text("Live provider: disconnected", style = MaterialTheme.typography.titleSmall)
+        Text("Delivery blockers: " + blockers.joinToString { it.name.replace('_', ' ').lowercase() },
+            style = MaterialTheme.typography.bodySmall)
         Text("Simulation controls below are separate from the real account and playback state.",
             style = MaterialTheme.typography.bodySmall)
         Row(verticalAlignment = Alignment.CenterVertically) {
