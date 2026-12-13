@@ -1456,6 +1456,60 @@ fun HomeScreen(
                     }
                 }
 
+                // SOVIA LOCAL AD LAB (offline, debug only)
+                if (com.mochyy.mochymusic.BuildConfig.DEBUG && !launchHold) {
+                    item(key = "sovia_local_ad_lab", contentType = "sovia_local_ad_lab") {
+                        var demoPremium by remember { mutableStateOf(false) }
+                        var demoSongCount by remember { mutableStateOf(0) }
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = HomeContentInset, vertical = 8.dp)
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Text("Local ad lab — DEBUG ONLY", style = MaterialTheme.typography.titleSmall)
+                            Text("Offline simulation. No advertiser or network requests.",
+                                style = MaterialTheme.typography.bodySmall)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("Simulated Premium", modifier = Modifier.weight(1f))
+                                androidx.compose.material3.Switch(
+                                    checked = demoPremium,
+                                    onCheckedChange = { demoPremium = it; demoSongCount = 0 },
+                                )
+                            }
+                            Text("Simulated completed songs: $demoSongCount / 4",
+                                style = MaterialTheme.typography.bodySmall)
+                            if (!demoPremium && demoSongCount >= 4) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth()
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(MaterialTheme.colorScheme.surface)
+                                        .padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Text("TEST AD · NOT SPONSORED", style = MaterialTheme.typography.labelSmall)
+                                    Text("Sample native placement", style = MaterialTheme.typography.titleMedium)
+                                    Text("Local placeholder for layout testing only.",
+                                        style = MaterialTheme.typography.bodySmall)
+                                    androidx.compose.material3.TextButton(onClick = { demoSongCount = 0 }) {
+                                        Text("Dismiss demo")
+                                    }
+                                }
+                            } else if (demoPremium) {
+                                Text("Demo ads disabled for simulated Premium.",
+                                    style = MaterialTheme.typography.bodySmall)
+                            }
+                            androidx.compose.material3.OutlinedButton(
+                                onClick = { demoSongCount = (demoSongCount + 1).coerceAtMost(4) },
+                                enabled = !demoPremium && demoSongCount < 4,
+                            ) { Text("Simulate song completed") }
+                        }
+                    }
+                }
+
                 // nothing but bones while the launch intro plays; the rows reveal once it lands
                 if (!launchHold) homeSections.forEach { section ->
                     when (section) {
