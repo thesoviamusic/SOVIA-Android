@@ -1457,7 +1457,7 @@ fun HomeScreen(
                 }
 
                 // Offline advertising QA only. No provider SDK or network requests.
-                if (com.mochyy.mochymusic.BuildConfig.DEBUG && !launchHold) {
+                if (com.mochyy.mochymusic.sovia.ads.SoviaAdRuntime.enabled && !launchHold) {
                     item(key = "sovia_local_ad_lab", contentType = "sovia_local_ad_lab") {
                         com.mochyy.mochymusic.sovia.ads.SoviaAdLab(
                             modifier = Modifier.padding(horizontal = HomeContentInset, vertical = 8.dp)

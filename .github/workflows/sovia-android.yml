@@ -5,6 +5,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      ad_qa:
+        description: 'Private Ads QA build (do not distribute)'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -101,7 +107,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          bash ./gradlew :app:assembleUniversalGmsFast --max-workers=2 --console=plain 2>&1 | tee build-log.txt
+          if [ "${{ inputs.ad_qa == true }}" = "true" ]; then
+            bash ./gradlew :app:testUniversalGmsFastUnitTest :app:assembleUniversalGmsFast -PsoviaAdQa=true --max-workers=2 --console=plain 2>&1 | tee build-log.txt
+          else
+            bash ./gradlew :app:assembleUniversalGmsFast --max-workers=2 --console=plain 2>&1 | tee build-log.txt
+          fi
 
       - name: Collect APK
         shell: bash

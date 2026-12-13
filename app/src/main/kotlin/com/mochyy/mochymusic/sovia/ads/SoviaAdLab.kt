@@ -16,7 +16,12 @@ import kotlinx.coroutines.delay
 /** Debug-only visual QA; no actual playback or Premium state access. */
 @Composable
 internal fun SoviaAdLab(modifier: Modifier = Modifier) {
-    if (!com.mochyy.mochymusic.BuildConfig.DEBUG) return
+    if (!SoviaAdRuntime.enabled) return
+    val runtime by SoviaAdRuntime.snapshot.collectAsState()
+    var now by remember { mutableStateOf(SoviaAdRuntime.now()) }
+    LaunchedEffect(Unit) {
+        while (true) { now = SoviaAdRuntime.now(); delay(1000) }
+    }
     var state by remember { mutableStateOf(AdLabState()) }
     var placement by remember { mutableStateOf(AdPlacement.HOME) }
     var category by remember { mutableStateOf(AdCategory.MUSIC) }
@@ -33,8 +38,14 @@ internal fun SoviaAdLab(modifier: Modifier = Modifier) {
             .background(MaterialTheme.colorScheme.surfaceVariant).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("SOVIA Ad Lab · DEBUG ONLY", style = MaterialTheme.typography.titleMedium)
-        Text("Offline QA. No real ads, tracking, revenue or playback interruption.",
+        Text("SOVIA Ad Lab · PRIVATE QA ONLY", style = MaterialTheme.typography.titleMedium)
+        Text("Private QA. No real ads, advertiser requests, revenue or playback interruption.",
+            style = MaterialTheme.typography.bodySmall)
+        Text("Actual playback completions: ${runtime.completed} / ${AdLabState.SONG_INTERVAL}")
+        Text("Firebase plan: ${runtime.effectivePlan(now).name}")
+        Text(if (runtime.eligible(now)) "Local policy threshold reached; delivery remains OFF."
+             else "Local delivery eligibility blocked or threshold not reached.")
+        Text("Simulation controls below are separate from the real account and playback state.",
             style = MaterialTheme.typography.bodySmall)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Simulated Premium", modifier = Modifier.weight(1f))

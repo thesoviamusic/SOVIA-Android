@@ -1023,6 +1023,7 @@ class MusicService :
 
     override fun onCreate() {
         super.onCreate()
+        runCatching { com.mochyy.mochymusic.sovia.ads.SoviaAdRuntime.start() }
         isRunning = true
 
         playerInitialized.value = false
@@ -4840,6 +4841,13 @@ class MusicService :
         playbackStats: PlaybackStats,
     ) {
         val mediaItem = eventTime.timeline.getWindow(eventTime.windowIndex, Timeline.Window()).mediaItem
+        if (com.mochyy.mochymusic.sovia.ads.SoviaAdRuntime.enabled && !dataStore.get(PauseListenHistoryKey, false)) {
+            runCatching {
+                com.mochyy.mochymusic.sovia.ads.SoviaAdRuntime.recordFinished(
+                    playbackStats.endedCount, playbackStats.totalPlayTimeMs, playbackStats.adPlaybackCount
+                )
+            }
+        }
         val historyDurationMs = dataStore[HistoryDuration]?.times(1000f) ?: 30000f
 
         if (playbackStats.totalPlayTimeMs >= historyDurationMs &&
@@ -5005,6 +5013,7 @@ class MusicService :
     }
 
     override fun onDestroy() {
+        runCatching { com.mochyy.mochymusic.sovia.ads.SoviaAdRuntime.stop() }
         isRunning = false
         androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.removeObserver(appLifecycleObserver)
         if (screenReceiverRegistered) {
