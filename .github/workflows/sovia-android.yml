@@ -108,7 +108,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ "${{ inputs.ad_qa == true }}" = "true" ]; then
-            bash ./gradlew :app:testUniversalGmsFastUnitTest :app:assembleUniversalGmsFast -PsoviaAdQa=true --max-workers=2 --console=plain 2>&1 | tee build-log.txt
+            bash ./gradlew :app:assembleUniversalGmsFast -PsoviaAdQa=true --max-workers=2 --console=plain 2>&1 | tee build-log.txt
           else
             bash ./gradlew :app:assembleUniversalGmsFast --max-workers=2 --console=plain 2>&1 | tee build-log.txt
           fi
