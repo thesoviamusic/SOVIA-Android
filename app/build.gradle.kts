@@ -30,8 +30,8 @@ extensions.configure<ApplicationExtension> {
         applicationId = "com.sovia.music.dev"
         minSdk = 24
         targetSdk = 37
-        versionCode = 112
-        versionName = "4.0.0"
+        versionCode = 113
+        versionName = "4.0.1"
         buildConfigField("boolean", "SOVIA_AD_QA", (project.providers.gradleProperty("soviaAdQa").orNull == "true").toString())
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

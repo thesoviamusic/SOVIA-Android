@@ -343,7 +343,11 @@ internal fun RowScope.NavTab(
     // Both icons stay loaded, so lighting a tab never shows an empty frame while its filled icon loads.
     val unlitIcon = coil3.compose.rememberAsyncImagePainter(model = screen.iconIdInactive)
     val litIcon = coil3.compose.rememberAsyncImagePainter(model = screen.iconIdActive)
-    val iconSize = if (screen == Screens.Home || screen == Screens.Search) 22.dp else 24.dp
+    val iconSize = when (screen) {
+        Screens.Settings -> 28.dp
+        Screens.Home, Screens.Search -> 22.dp
+        else -> 24.dp
+    }
 
     Box(
         modifier = Modifier
