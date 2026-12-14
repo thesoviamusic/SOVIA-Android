@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /** Opt-in QA bridge. All counts are in-memory and never leave the device. */
 internal object SoviaAdRuntime {
-    val enabled: Boolean get() = BuildConfig.DEBUG || BuildConfig.SOVIA_AD_QA
+    val enabled: Boolean get() = BuildConfig.SOVIA_AD_QA
     private val mutable = MutableStateFlow(PlaybackAdPolicy())
     val snapshot = mutable.asStateFlow()
     private var auth: FirebaseAuth? = null
