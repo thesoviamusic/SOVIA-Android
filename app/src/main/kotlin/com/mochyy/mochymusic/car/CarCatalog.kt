@@ -10,23 +10,23 @@ import com.music.innertube.models.PlaylistItem
 import com.music.innertube.models.SongItem
 import com.music.innertube.models.WatchEndpoint
 import com.music.innertube.models.YTItem
-import com.mochyy.mochymusic.constants.HideVideoSongsKey
-import com.mochyy.mochymusic.constants.SongSortType
+import com.sovia.music.constants.HideVideoSongsKey
+import com.sovia.music.constants.SongSortType
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.db.entities.Album
 import com.mochyy.mochymusic.db.entities.Artist
 import com.mochyy.mochymusic.db.entities.Playlist
 import com.mochyy.mochymusic.db.entities.Song
-import com.mochyy.mochymusic.extensions.filterVideoSongs
-import com.mochyy.mochymusic.extensions.toMediaItem
+import com.sovia.music.extensions.filterVideoSongs
+import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.queues.ListQueue
 import com.mochyy.mochymusic.playback.queues.Queue
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
-import com.mochyy.mochymusic.utils.dataStore
-import com.mochyy.mochymusic.utils.get
-import com.mochyy.mochymusic.viewmodels.HomeFeedCache
+import com.sovia.music.utils.dataStore
+import com.sovia.music.utils.get
+import com.sovia.music.viewmodels.HomeFeedCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -153,7 +153,7 @@ class CarCatalog(
     private fun Playlist.toCollection() = CarCollection(
         key = "playlist/$id",
         title = playlist.name,
-        subtitle = context.resources.getQuantityString(com.mochyy.mochymusic.R.plurals.n_song, songCount, songCount),
+        subtitle = context.resources.getQuantityString(com.sovia.music.R.plurals.n_song, songCount, songCount),
         thumbnail = playlist.thumbnailUrl ?: songThumbnails.firstOrNull { !it.isNullOrBlank() },
     ) { io { database.playlistSongs(id).first().map { it.song.toCarSong() } } }
 
@@ -167,7 +167,7 @@ class CarCatalog(
     private fun Artist.toCollection() = CarCollection(
         key = "artist/$id",
         title = artist.name,
-        subtitle = context.resources.getQuantityString(com.mochyy.mochymusic.R.plurals.n_song, songCount, songCount),
+        subtitle = context.resources.getQuantityString(com.sovia.music.R.plurals.n_song, songCount, songCount),
         thumbnail = artist.thumbnailUrl,
         round = true,
     ) { io { database.artistSongsByCreateDateAsc(id).first().asReversed().map { it.toCarSong() } } }

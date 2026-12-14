@@ -10,7 +10,7 @@ import android.os.IBinder
 import android.support.v4.media.session.MediaSessionCompat
 import androidx.media3.common.util.UnstableApi
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.link.LinkPlayer
+import com.sovia.music.link.LinkPlayer
 import com.mochyy.mochymusic.playback.MusicService
 import com.mochyy.mochymusic.playback.PlayerConnection
 import com.mochyy.mochymusic.playback.queues.Queue

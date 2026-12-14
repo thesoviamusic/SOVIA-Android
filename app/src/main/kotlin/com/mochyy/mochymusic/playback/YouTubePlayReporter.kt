@@ -2,8 +2,8 @@ package com.mochyy.mochymusic.playback
 
 import android.os.SystemClock
 import com.mochyy.mochymusic.models.MediaMetadata
-import com.mochyy.mochymusic.utils.YTPlayerUtils
-import com.mochyy.mochymusic.utils.reportException
+import com.sovia.music.utils.YTPlayerUtils
+import com.sovia.music.utils.reportException
 import com.music.innertube.YouTube
 import com.music.innertube.models.response.PlayerResponse.PlaybackTracking
 import kotlinx.coroutines.CompletableDeferred

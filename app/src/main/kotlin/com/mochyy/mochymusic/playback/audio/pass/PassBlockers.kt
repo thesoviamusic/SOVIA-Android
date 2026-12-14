@@ -4,23 +4,23 @@ package com.mochyy.mochymusic.playback.audio.pass
 
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
-import com.mochyy.mochymusic.constants.AudioNormalizationKey
-import com.mochyy.mochymusic.constants.CrossfadeEnabledKey
-import com.mochyy.mochymusic.constants.CrossmixMode
-import com.mochyy.mochymusic.constants.CrossmixModeKey
-import com.mochyy.mochymusic.constants.MusicHapticsEnabledKey
-import com.mochyy.mochymusic.constants.SkipSilenceKey
-import com.mochyy.mochymusic.constants.TransportEffect
-import com.mochyy.mochymusic.constants.TransportEffectKey
-import com.mochyy.mochymusic.constants.transitionModeOf
-import com.mochyy.mochymusic.eq.AudioLabStore
-import com.mochyy.mochymusic.eq.EqSettings
-import com.mochyy.mochymusic.eq.LoudnessSettings
-import com.mochyy.mochymusic.eq.PlaybackSettings
-import com.mochyy.mochymusic.eq.ReverbSettings
-import com.mochyy.mochymusic.eq.SpatialSettings
-import com.mochyy.mochymusic.eq.VolumeSettings
-import com.mochyy.mochymusic.extensions.toEnum
+import com.sovia.music.constants.AudioNormalizationKey
+import com.sovia.music.constants.CrossfadeEnabledKey
+import com.sovia.music.constants.CrossmixMode
+import com.sovia.music.constants.CrossmixModeKey
+import com.sovia.music.constants.MusicHapticsEnabledKey
+import com.sovia.music.constants.SkipSilenceKey
+import com.sovia.music.constants.TransportEffect
+import com.sovia.music.constants.TransportEffectKey
+import com.sovia.music.constants.transitionModeOf
+import com.sovia.music.eq.AudioLabStore
+import com.sovia.music.eq.EqSettings
+import com.sovia.music.eq.LoudnessSettings
+import com.sovia.music.eq.PlaybackSettings
+import com.sovia.music.eq.ReverbSettings
+import com.sovia.music.eq.SpatialSettings
+import com.sovia.music.eq.VolumeSettings
+import com.sovia.music.extensions.toEnum
 import kotlinx.serialization.Serializable
 
 /** each of these changes the sound on mochy's side, and an output that takes the song untouched can't, so songs play the normal way while one is on */

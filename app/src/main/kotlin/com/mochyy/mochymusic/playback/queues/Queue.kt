@@ -3,7 +3,7 @@
 package com.mochyy.mochymusic.playback.queues
 
 import androidx.media3.common.MediaItem
-import com.mochyy.mochymusic.extensions.metadata
+import com.sovia.music.extensions.metadata
 import com.mochyy.mochymusic.models.MediaMetadata
 
 interface Queue {

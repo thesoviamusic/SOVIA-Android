@@ -74,7 +74,7 @@
         <package android:name="com.mochy.mochymusic.debug" />
     </queries>
     <application
-        android:name=".App"
+        android:name="com.sovia.music.App"
         android:allowBackup="false"
         android:appCategory="audio"
         android:banner="@mipmap/tv_banner"
@@ -95,7 +95,7 @@
             android:required="false" />
 
         <activity
-            android:name=".ui.screens.CrashActivity"
+            android:name="com.sovia.music.ui.screens.CrashActivity"
             android:exported="false"
             android:theme="@style/Theme.mochy"
             android:excludeFromRecents="true"
@@ -103,7 +103,7 @@
 
         <!-- the big-screen app; the tv home screen only lists main + leanback launcher, so this is what a tv opens -->
         <activity
-            android:name=".ui.tv.TvActivity"
+            android:name="com.sovia.music.ui.tv.TvActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode"
@@ -117,7 +117,7 @@
 
         <!-- a turn of the phone only lays compose out again, so the open player, its video and any sheet carry on instead of starting over -->
         <activity
-            android:name=".MainActivity"
+            android:name="com.sovia.music.MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
@@ -213,15 +213,18 @@
 
         </activity>
 
+        <activity-alias android:name="com.mochyy.mochymusic.MainActivity"
+            android:targetActivity="com.sovia.music.MainActivity" android:exported="true" />
+
         <!-- the launcher icons: exactly one is enabled at a time (utils/AppIcons.kt), the default until another is picked -->
         <activity-alias
-            android:name=".IconDefault"
+            android:name="com.mochyy.mochymusic.IconDefault"
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -231,13 +234,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconMarkWhite"
+            android:name="com.mochyy.mochymusic.IconMarkWhite"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -247,13 +250,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconMarkBlack"
+            android:name="com.mochyy.mochymusic.IconMarkBlack"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -263,13 +266,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconMarkMaterial"
+            android:name="com.mochyy.mochymusic.IconMarkMaterial"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -279,13 +282,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconMarkTransparent"
+            android:name="com.mochyy.mochymusic.IconMarkTransparent"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -295,13 +298,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconOutline"
+            android:name="com.mochyy.mochymusic.IconOutline"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -311,13 +314,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconOutlineWhite"
+            android:name="com.mochyy.mochymusic.IconOutlineWhite"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -327,13 +330,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconOutlineBlack"
+            android:name="com.mochyy.mochymusic.IconOutlineBlack"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -343,13 +346,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconOutlineMaterial"
+            android:name="com.mochyy.mochymusic.IconOutlineMaterial"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -359,13 +362,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconOutlineTransparent"
+            android:name="com.mochyy.mochymusic.IconOutlineTransparent"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -375,13 +378,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconAnimeWhite"
+            android:name="com.mochyy.mochymusic.IconAnimeWhite"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -391,13 +394,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconAnimeDark"
+            android:name="com.mochyy.mochymusic.IconAnimeDark"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -407,13 +410,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconAnimeMaterial"
+            android:name="com.mochyy.mochymusic.IconAnimeMaterial"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -423,13 +426,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconAnimeTransparent"
+            android:name="com.mochyy.mochymusic.IconAnimeTransparent"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -440,13 +443,13 @@
         </activity-alias>
         <!-- each icon type on each custom colour, picked from the swatches under Customize -->
         <activity-alias
-            android:name=".IconMarkRed"
+            android:name="com.mochyy.mochymusic.IconMarkRed"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -456,13 +459,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconMarkOrange"
+            android:name="com.mochyy.mochymusic.IconMarkOrange"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -472,13 +475,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconMarkYellow"
+            android:name="com.mochyy.mochymusic.IconMarkYellow"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -488,13 +491,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconMarkGreen"
+            android:name="com.mochyy.mochymusic.IconMarkGreen"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -504,13 +507,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconMarkTeal"
+            android:name="com.mochyy.mochymusic.IconMarkTeal"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -520,13 +523,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconMarkSky"
+            android:name="com.mochyy.mochymusic.IconMarkSky"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -536,13 +539,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconMarkBlue"
+            android:name="com.mochyy.mochymusic.IconMarkBlue"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -552,13 +555,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconMarkIndigo"
+            android:name="com.mochyy.mochymusic.IconMarkIndigo"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -568,13 +571,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconMarkPurple"
+            android:name="com.mochyy.mochymusic.IconMarkPurple"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -584,13 +587,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconMarkPink"
+            android:name="com.mochyy.mochymusic.IconMarkPink"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -600,13 +603,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconMarkGraphite"
+            android:name="com.mochyy.mochymusic.IconMarkGraphite"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -616,13 +619,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconMarkCream"
+            android:name="com.mochyy.mochymusic.IconMarkCream"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -632,13 +635,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconOutlineRed"
+            android:name="com.mochyy.mochymusic.IconOutlineRed"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -648,13 +651,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconOutlineOrange"
+            android:name="com.mochyy.mochymusic.IconOutlineOrange"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -664,13 +667,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconOutlineYellow"
+            android:name="com.mochyy.mochymusic.IconOutlineYellow"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -680,13 +683,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconOutlineGreen"
+            android:name="com.mochyy.mochymusic.IconOutlineGreen"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -696,13 +699,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconOutlineTeal"
+            android:name="com.mochyy.mochymusic.IconOutlineTeal"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -712,13 +715,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconOutlineSky"
+            android:name="com.mochyy.mochymusic.IconOutlineSky"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -728,13 +731,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconOutlineBlue"
+            android:name="com.mochyy.mochymusic.IconOutlineBlue"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -744,13 +747,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconOutlineIndigo"
+            android:name="com.mochyy.mochymusic.IconOutlineIndigo"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -760,13 +763,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconOutlinePurple"
+            android:name="com.mochyy.mochymusic.IconOutlinePurple"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -776,13 +779,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconOutlinePink"
+            android:name="com.mochyy.mochymusic.IconOutlinePink"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -792,13 +795,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconOutlineGraphite"
+            android:name="com.mochyy.mochymusic.IconOutlineGraphite"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -808,13 +811,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconOutlineCream"
+            android:name="com.mochyy.mochymusic.IconOutlineCream"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -824,13 +827,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconAnimeRed"
+            android:name="com.mochyy.mochymusic.IconAnimeRed"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -840,13 +843,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconAnimeOrange"
+            android:name="com.mochyy.mochymusic.IconAnimeOrange"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -856,13 +859,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconAnimeYellow"
+            android:name="com.mochyy.mochymusic.IconAnimeYellow"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -872,13 +875,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconAnimeGreen"
+            android:name="com.mochyy.mochymusic.IconAnimeGreen"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -888,13 +891,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconAnimeTeal"
+            android:name="com.mochyy.mochymusic.IconAnimeTeal"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -904,13 +907,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconAnimeSky"
+            android:name="com.mochyy.mochymusic.IconAnimeSky"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -920,13 +923,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconAnimeBlue"
+            android:name="com.mochyy.mochymusic.IconAnimeBlue"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -936,13 +939,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconAnimeIndigo"
+            android:name="com.mochyy.mochymusic.IconAnimeIndigo"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -952,13 +955,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconAnimePurple"
+            android:name="com.mochyy.mochymusic.IconAnimePurple"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -968,13 +971,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconAnimePink"
+            android:name="com.mochyy.mochymusic.IconAnimePink"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -984,13 +987,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconAnimeGraphite"
+            android:name="com.mochyy.mochymusic.IconAnimeGraphite"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -1000,13 +1003,13 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
         <activity-alias
-            android:name=".IconAnimeCream"
+            android:name="com.mochyy.mochymusic.IconAnimeCream"
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/sovia_brand_launcher"
             android:label="SOVIA"
             android:roundIcon="@mipmap/sovia_brand_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity="com.sovia.music.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -1028,7 +1031,7 @@
 
         <!-- local songs' covers for Android Auto, widgets and the lock screen, which can't open files in Mochy's own folder; read only, covers folder only -->
         <provider
-            android:name="com.mochyy.mochymusic.importer.LocalArtworkProvider"
+            android:name="com.sovia.music.importer.LocalArtworkProvider"
             android:authorities="${applicationId}.localartwork"
             android:exported="true"
             tools:ignore="ExportedContentProvider" />
@@ -1041,7 +1044,7 @@
 
         <!-- Discord's login page sends the browser back here once the user says yes -->
         <activity
-            android:name=".discord.DiscordLoginActivity"
+            android:name="com.sovia.music.discord.DiscordLoginActivity"
             android:exported="true"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
@@ -1060,7 +1063,7 @@
 
         <!-- dropbox's and onedrive's sign-in pages send the browser back here for cloud backups -->
         <activity
-            android:name=".backup.CloudLoginActivity"
+            android:name="com.sovia.music.backup.CloudLoginActivity"
             android:exported="true"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
@@ -1079,7 +1082,7 @@
 
         <!-- the module feed's discord sign-in sends the browser back here with a session -->
         <activity
-            android:name=".modules.browser.ModuleBrowserLoginActivity"
+            android:name="com.sovia.music.modules.browser.ModuleBrowserLoginActivity"
             android:exported="true"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
@@ -1097,7 +1100,7 @@
         </activity>
 
         <service
-            android:name=".playback.MusicService"
+            android:name="com.mochyy.mochymusic.playback.MusicService"
             android:exported="true"
             android:foregroundServiceType="mediaPlayback"
             tools:ignore="ExportedService">
@@ -1115,7 +1118,7 @@
 
         <!-- mochy's own android auto screens: tabs, lists, the player and lyrics, all from google's car templates -->
         <service
-            android:name=".car.MochyCarAppService"
+            android:name="com.mochyy.mochymusic.car.MochyCarAppService"
             android:exported="true"
             tools:ignore="ExportedService">
             <intent-filter>
@@ -1126,7 +1129,7 @@
 
         <!-- "hey google, play … on mochy" on the phone: the assistant only offers apps that take this intent with no data, and the phone is often locked in the car -->
         <activity
-            android:name=".playback.voice.VoicePlayActivity"
+            android:name="com.mochyy.mochymusic.playback.voice.VoicePlayActivity"
             android:exported="true"
             android:excludeFromRecents="true"
             android:noHistory="true"
@@ -1142,12 +1145,12 @@
 
         <!-- keeps a paired tv able to reach this phone while mochy is closed -->
         <service
-            android:name=".link.phone.PhoneLinkService"
+            android:name="com.mochyy.mochymusic.link.phone.PhoneLinkService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
 
         <receiver
-            android:name=".link.phone.PhoneLinkBootReceiver"
+            android:name="com.mochyy.mochymusic.link.phone.PhoneLinkBootReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -1156,7 +1159,7 @@
         </receiver>
 
         <service
-            android:name=".playback.ExoDownloadService"
+            android:name="com.mochyy.mochymusic.playback.ExoDownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync">
             <intent-filter>
@@ -1182,7 +1185,7 @@
             android:value="8" />
         <!-- Music Widget -->
         <receiver
-            android:name=".widget.MusicWidgetReceiver"
+            android:name="com.mochyy.mochymusic.widget.MusicWidgetReceiver"
             android:exported="true"
             android:label="@string/widget_music_player">
             <intent-filter>
@@ -1199,7 +1202,7 @@
 
         <!-- Turntable Widget -->
         <receiver
-            android:name=".widget.TurntableWidgetReceiver"
+            android:name="com.mochyy.mochymusic.widget.TurntableWidgetReceiver"
             android:exported="true"
             android:label="@string/widget_turntable">
             <intent-filter>
@@ -1216,7 +1219,7 @@
 
         <!-- Now playing widgets: 2x2 card, 4x1 pill, 4x2 card -->
         <receiver
-            android:name=".widget.NowPlaying2x2WidgetReceiver"
+            android:name="com.mochyy.mochymusic.widget.NowPlaying2x2WidgetReceiver"
             android:exported="true"
             android:label="@string/widget_np_2x2">
             <intent-filter>
@@ -1229,7 +1232,7 @@
         </receiver>
 
         <receiver
-            android:name=".widget.NowPlaying4x1WidgetReceiver"
+            android:name="com.mochyy.mochymusic.widget.NowPlaying4x1WidgetReceiver"
             android:exported="true"
             android:label="@string/widget_np_4x1">
             <intent-filter>
@@ -1242,7 +1245,7 @@
         </receiver>
 
         <receiver
-            android:name=".widget.NowPlaying4x2WidgetReceiver"
+            android:name="com.mochyy.mochymusic.widget.NowPlaying4x2WidgetReceiver"
             android:exported="true"
             android:label="@string/widget_np_4x2">
             <intent-filter>
@@ -1257,7 +1260,7 @@
         <!-- Google Cast Options Provider -->
         <meta-data
             android:name="com.google.android.gms.cast.framework.OPTIONS_PROVIDER_CLASS_NAME"
-            android:value="com.mochyy.mochymusic.cast.CastOptionsProvider" />
+            android:value="com.sovia.music.cast.CastOptionsProvider" />
     </application>
 
 </manifest>

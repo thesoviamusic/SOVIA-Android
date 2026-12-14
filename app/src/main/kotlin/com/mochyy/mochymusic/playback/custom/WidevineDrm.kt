@@ -28,8 +28,8 @@ object WidevineDrm {
 
     private val client by lazy {
         OkHttpClient.Builder()
-            .dispatcher(com.mochyy.mochymusic.utils.AppProxy.dispatcher)
-            .connectionPool(com.mochyy.mochymusic.utils.AppProxy.connectionPool)
+            .dispatcher(com.sovia.music.utils.AppProxy.dispatcher)
+            .connectionPool(com.sovia.music.utils.AppProxy.connectionPool)
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
             .build()

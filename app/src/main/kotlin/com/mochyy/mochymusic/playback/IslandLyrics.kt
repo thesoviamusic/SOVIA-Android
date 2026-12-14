@@ -10,13 +10,13 @@ import android.content.Context
 import android.content.Intent
 import androidx.annotation.RequiresApi
 import androidx.media3.common.Player
-import com.mochyy.mochymusic.MainActivity
-import com.mochyy.mochymusic.R
+import com.sovia.music.MainActivity
+import com.sovia.music.R
 import com.mochyy.mochymusic.car.CarLyricLines
 import com.mochyy.mochymusic.car.CarLyricsSource
-import com.mochyy.mochymusic.constants.IslandLyricsKey
+import com.sovia.music.constants.IslandLyricsKey
 import com.mochyy.mochymusic.models.MediaMetadata
-import com.mochyy.mochymusic.utils.dataStore
+import com.sovia.music.utils.dataStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

@@ -17,16 +17,16 @@ import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadManager
 import androidx.media3.exoplayer.offline.DownloadNotificationHelper
-import com.mochyy.mochymusic.utils.followAppProxy
+import com.sovia.music.utils.followAppProxy
 import com.music.innertube.YouTube
-import com.mochyy.mochymusic.constants.AudioQuality
-import com.mochyy.mochymusic.constants.DownloadQuality
-import com.mochyy.mochymusic.constants.DownloadQualityKey
-import com.mochyy.mochymusic.constants.IpVersionKey
-import com.mochyy.mochymusic.constants.OfflineModeKey
+import com.sovia.music.constants.AudioQuality
+import com.sovia.music.constants.DownloadQuality
+import com.sovia.music.constants.DownloadQualityKey
+import com.sovia.music.constants.IpVersionKey
+import com.sovia.music.constants.OfflineModeKey
 import com.mochyy.mochymusic.module.TrackQuery
-import com.mochyy.mochymusic.modules.SourceModules
-import com.mochyy.mochymusic.utils.dataStore
+import com.sovia.music.modules.SourceModules
+import com.sovia.music.utils.dataStore
 import com.music.innertube.models.IpVersion
 import okhttp3.Dns
 import java.net.InetAddress
@@ -36,19 +36,19 @@ import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.db.entities.FormatEntity
 import com.mochyy.mochymusic.db.entities.LyricsEntity
 import com.mochyy.mochymusic.db.entities.SongEntity
-import com.mochyy.mochymusic.lyrics.LyricsHelper
+import com.sovia.music.lyrics.LyricsHelper
 import com.mochyy.mochymusic.models.TransferBatch
 import com.mochyy.mochymusic.models.TransferItem
 import com.mochyy.mochymusic.models.TransferState
 import com.mochyy.mochymusic.models.toMediaMetadata
-import com.mochyy.mochymusic.utils.OfflineMode
+import com.sovia.music.utils.OfflineMode
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import com.mochyy.mochymusic.di.DownloadCache
-import com.mochyy.mochymusic.ui.utils.resize
-import com.mochyy.mochymusic.utils.YTPlayerUtils
-import com.mochyy.mochymusic.utils.enumPreference
-import com.mochyy.mochymusic.utils.youtubeIdOrNull
+import com.sovia.music.di.DownloadCache
+import com.sovia.music.ui.utils.resize
+import com.sovia.music.utils.YTPlayerUtils
+import com.sovia.music.utils.enumPreference
+import com.sovia.music.utils.youtubeIdOrNull
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -125,9 +125,9 @@ constructor(
     // stream was two files glued together: the song played for a few seconds, then went silent.
     private val dataSourceFactory =
         ResolvingDataSource.Factory(
-            com.mochyy.mochymusic.link.LanHttpDataSource.Factory(
+            com.sovia.music.link.LanHttpDataSource.Factory(
                 OkHttpDataSource.Factory(
-                    com.mochyy.mochymusic.utils.AppProxy.sharedClient.newBuilder()
+                    com.sovia.music.utils.AppProxy.sharedClient.newBuilder()
                         .dns(object : Dns {
                             override fun lookup(hostname: String): List<InetAddress> {
                                 val addresses = Dns.SYSTEM.lookup(hostname)
@@ -148,7 +148,7 @@ constructor(
             if (mediaId.startsWith("LOCAL_")) throw java.io.IOException("$mediaId is a file on this phone, there's nothing to download")
 
             // a tv copying a song its linked phone already has takes the phone's file, the very same song and much quicker
-            com.mochyy.mochymusic.link.PhoneFiles.streamUrl(mediaId)?.let { return@Factory dataSpec.withUri(it.toUri()) }
+            com.sovia.music.link.PhoneFiles.streamUrl(mediaId)?.let { return@Factory dataSpec.withUri(it.toUri()) }
 
             moduleDownload(mediaId)?.let { found ->
                 return@Factory dataSpec.buildUpon()
@@ -309,7 +309,7 @@ constructor(
         downloads.value = result
 
         // drop expired stream urls and stale retry state when the ui hides and nothing is downloading
-        com.mochyy.mochymusic.utils.AppMemory.register { level ->
+        com.sovia.music.utils.AppMemory.register { level ->
             if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN && downloads.value.values.none { it.isUnderWay }) {
                 val now = System.currentTimeMillis()
                 songUrlCache.entries.removeIf { it.value.second <= now }

@@ -13,13 +13,13 @@ import coil3.imageLoader
 import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import coil3.toBitmap
-import com.mochyy.mochymusic.R
+import com.sovia.music.R
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.db.entities.LyricsEntity
 import com.mochyy.mochymusic.db.entities.Song
-import com.mochyy.mochymusic.songedit.LyricsFileReader
-import com.mochyy.mochymusic.ui.utils.resize
-import com.mochyy.mochymusic.utils.DocumentTree
+import com.sovia.music.songedit.LyricsFileReader
+import com.sovia.music.ui.utils.resize
+import com.sovia.music.utils.DocumentTree
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

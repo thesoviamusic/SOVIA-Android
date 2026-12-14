@@ -22,7 +22,7 @@ plugins {
 apply(plugin = "com.google.gms.google-services")
 
 extensions.configure<ApplicationExtension> {
-    namespace = "com.mochyy.mochymusic"
+    namespace = "com.sovia.music"
     compileSdk = 37
     ndkVersion = "27.0.12077973"
 
@@ -450,6 +450,7 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
+    implementation("net.i2p.crypto:eddsa:0.3.0")
     implementation("androidx.credentials:credentials:1.5.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")

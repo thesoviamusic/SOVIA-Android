@@ -4,10 +4,10 @@ package com.mochyy.mochymusic.widget
 
 import android.content.Context
 import android.os.SystemClock
-import com.mochyy.mochymusic.R
+import com.sovia.music.R
 import com.mochyy.mochymusic.car.CarLyricLines
 import com.mochyy.mochymusic.car.CarLyricsSource
-import com.mochyy.mochymusic.lyrics.LyricsUtils
+import com.sovia.music.lyrics.LyricsUtils
 import com.mochyy.mochymusic.models.MediaMetadata
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

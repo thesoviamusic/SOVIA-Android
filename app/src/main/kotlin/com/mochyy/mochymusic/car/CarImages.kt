@@ -15,8 +15,8 @@ import coil3.request.transformations
 import coil3.size.Size
 import coil3.toBitmap
 import coil3.transform.RoundedCornersTransformation
-import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.ui.utils.resize
+import com.sovia.music.R
+import com.sovia.music.ui.utils.resize
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll

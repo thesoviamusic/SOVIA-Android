@@ -14,7 +14,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import androidx.media3.database.StandaloneDatabaseProvider
 import androidx.media3.datasource.cache.SimpleCache
-import com.mochyy.mochymusic.R
+import com.sovia.music.R
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -72,10 +72,10 @@ object StoragePlaces {
     fun rootForPicked(picked: File): File = forProfile(if (picked.name.equals(PickedFolderName, ignoreCase = true)) picked else File(picked, PickedFolderName))
 
     // every profile but the first keeps its songs in a folder of its own on a card or a picked folder, two profiles sharing one would have the cache delete each other's songs
-    private fun forProfile(root: File): File = com.mochyy.mochymusic.profiles.Profiles.externalSubfolder()?.let { File(root, it) } ?: root
+    private fun forProfile(root: File): File = com.sovia.music.profiles.Profiles.externalSubfolder()?.let { File(root, it) } ?: root
 
     /** the song folders [profile] keeps outside the app's own storage, to delete with it; [noBackup] is its no_backup folder, wherever that is now */
-    fun outsideFoldersOf(context: Context, profile: com.mochyy.mochymusic.profiles.MochyProfile, noBackup: File): List<File> {
+    fun outsideFoldersOf(context: Context, profile: com.sovia.music.profiles.MochyProfile, noBackup: File): List<File> {
         val ownFolder = "profiles/${profile.id}"
         val drives = context.getExternalFilesDirs(null).filterNotNull().map { if (profile.primary) it else File(it, ownFolder) }
         val picked = StoredKind.entries.mapNotNull { kind ->
@@ -84,7 +84,7 @@ object StoragePlaces {
         return (drives + picked).distinct().flatMap { root ->
             // a profile's own folder goes whole, a shared root only loses the folders mochy made in it
             if (root.path.endsWith("/$ownFolder")) listOf(root)
-            else StoredKind.entries.map { File(root, it.folder) } + File(root, com.mochyy.mochymusic.importer.transfer.TransferRestore.DownloadsStagingName)
+            else StoredKind.entries.map { File(root, it.folder) } + File(root, com.sovia.music.importer.transfer.TransferRestore.DownloadsStagingName)
         }
     }
 

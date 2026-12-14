@@ -2,13 +2,13 @@ package com.mochyy.mochymusic.playback.audio
 
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.util.UnstableApi
-import com.mochyy.mochymusic.eq.audio.CustomEqualizerAudioProcessor
-import com.mochyy.mochymusic.eq.audio.EightDAudioProcessor
-import com.mochyy.mochymusic.eq.audio.LoudnessAudioProcessor
-import com.mochyy.mochymusic.eq.audio.ReverbAudioProcessor
-import com.mochyy.mochymusic.eq.audio.SpatialAudioProcessor
-import com.mochyy.mochymusic.eq.audio.StageAudioProcessor
-import com.mochyy.mochymusic.eq.mixer.MixerAudioProcessor
+import com.sovia.music.eq.audio.CustomEqualizerAudioProcessor
+import com.sovia.music.eq.audio.EightDAudioProcessor
+import com.sovia.music.eq.audio.LoudnessAudioProcessor
+import com.sovia.music.eq.audio.ReverbAudioProcessor
+import com.sovia.music.eq.audio.SpatialAudioProcessor
+import com.sovia.music.eq.audio.StageAudioProcessor
+import com.sovia.music.eq.mixer.MixerAudioProcessor
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 

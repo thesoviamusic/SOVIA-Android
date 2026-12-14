@@ -3,8 +3,8 @@
 package com.mochyy.mochymusic.playback
 
 import android.content.Context
-import com.mochyy.mochymusic.ui.component.TopToaster
-import com.mochyy.mochymusic.R
+import com.sovia.music.ui.component.TopToaster
+import com.sovia.music.R
 import androidx.compose.runtime.Stable
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
@@ -19,22 +19,22 @@ import androidx.media3.common.C
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.ShuffleOrder.DefaultShuffleOrder
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.extensions.currentMetadata
-import com.mochyy.mochymusic.lyrics.LyricsUtils
-import com.mochyy.mochymusic.lyrics.VideoLyricsSync
-import com.mochyy.mochymusic.extensions.getCurrentQueueIndex
-import com.mochyy.mochymusic.extensions.getQueueWindows
-import com.mochyy.mochymusic.extensions.isAutoplay
-import com.mochyy.mochymusic.extensions.isManualQueued
-import com.mochyy.mochymusic.extensions.withAutoplay
-import com.mochyy.mochymusic.extensions.metadata
+import com.sovia.music.extensions.currentMetadata
+import com.sovia.music.lyrics.LyricsUtils
+import com.sovia.music.lyrics.VideoLyricsSync
+import com.sovia.music.extensions.getCurrentQueueIndex
+import com.sovia.music.extensions.getQueueWindows
+import com.sovia.music.extensions.isAutoplay
+import com.sovia.music.extensions.isManualQueued
+import com.sovia.music.extensions.withAutoplay
+import com.sovia.music.extensions.metadata
 import com.mochyy.mochymusic.models.MediaMetadata
-import com.mochyy.mochymusic.songedit.SongEdits
+import com.sovia.music.songedit.SongEdits
 import com.mochyy.mochymusic.playback.MusicService.MusicBinder
-import com.mochyy.mochymusic.link.isTelevision
+import com.sovia.music.link.isTelevision
 import com.mochyy.mochymusic.playback.queues.Queue
-import com.mochyy.mochymusic.utils.NotRecommended
-import com.mochyy.mochymusic.utils.reportException
+import com.sovia.music.utils.NotRecommended
+import com.sovia.music.utils.reportException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -293,18 +293,18 @@ class PlayerConnection(
      * a map on another dispatcher), so a reader pairing them saw the new index against the old
      * list for a frame whenever both changed at once - clearing history, toggling shuffle.
      */
-    val queueSnapshot = MutableStateFlow(com.mochyy.mochymusic.ui.player.models.QueueState())
+    val queueSnapshot = MutableStateFlow(com.sovia.music.ui.player.models.QueueState())
     // reuse snapshot items instead of mapping a second copy of the whole queue
-    val queueItems: kotlinx.coroutines.flow.StateFlow<List<com.mochyy.mochymusic.ui.player.models.QueueItemData>> = queueSnapshot
+    val queueItems: kotlinx.coroutines.flow.StateFlow<List<com.sovia.music.ui.player.models.QueueItemData>> = queueSnapshot
         .map { it.items }
         .distinctUntilChanged()
         .stateIn(scope, SharingStarted.WhileSubscribed(5_000L), emptyList())
     private var snapshotWindows: List<Timeline.Window>? = null
-    private var snapshotItems: List<com.mochyy.mochymusic.ui.player.models.QueueItemData> = emptyList()
+    private var snapshotItems: List<com.sovia.music.ui.player.models.QueueItemData> = emptyList()
 
-    private fun toQueueItem(window: Timeline.Window): com.mochyy.mochymusic.ui.player.models.QueueItemData {
+    private fun toQueueItem(window: Timeline.Window): com.sovia.music.ui.player.models.QueueItemData {
         val mediaItem = window.mediaItem
-        return com.mochyy.mochymusic.ui.player.models.QueueItemData(
+        return com.sovia.music.ui.player.models.QueueItemData(
             uid = window.uid.hashCode(),
             mediaId = mediaItem.mediaId,
             title = mediaItem.mediaMetadata.title?.toString() ?: "",
@@ -323,7 +323,7 @@ class PlayerConnection(
             snapshotItems = windows.map(::toQueueItem)
             snapshotWindows = windows
         }
-        queueSnapshot.value = com.mochyy.mochymusic.ui.player.models.QueueState(
+        queueSnapshot.value = com.sovia.music.ui.player.models.QueueState(
             items = snapshotItems,
             currentIndex = currentWindowIndex.value,
             title = queueTitle.value.orEmpty(),
@@ -333,7 +333,7 @@ class PlayerConnection(
     // nudged by player callbacks so the position poller sleeps with zero wakeups while paused
     private val progressNudge = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    val progressState: kotlinx.coroutines.flow.StateFlow<com.mochyy.mochymusic.ui.player.models.ProgressState> =
+    val progressState: kotlinx.coroutines.flow.StateFlow<com.sovia.music.ui.player.models.ProgressState> =
         kotlinx.coroutines.flow.callbackFlow {
             while (true) {
                 isUiVisible.first { it }
@@ -345,7 +345,7 @@ class PlayerConnection(
                         val duration = effectiveDurationMs
                         moving = cast.castIsPlaying.value || cast.castIsBuffering.value
                         trySend(
-                            com.mochyy.mochymusic.ui.player.models.ProgressState(
+                            com.sovia.music.ui.player.models.ProgressState(
                                 position = position,
                                 duration = duration,
                                 percentage = if (duration > 0L) (position.toFloat() / duration).coerceIn(0f, 1f) else 0f,
@@ -358,7 +358,7 @@ class PlayerConnection(
                             val duration = p.duration.coerceAtLeast(0L)
                             moving = p.isPlaying || p.playbackState == Player.STATE_BUFFERING
                             trySend(
-                                com.mochyy.mochymusic.ui.player.models.ProgressState(
+                                com.sovia.music.ui.player.models.ProgressState(
                                     position = position,
                                     duration = duration,
                                     percentage = if (duration > 0L) position.toFloat() / duration else 0f,
@@ -376,7 +376,7 @@ class PlayerConnection(
         }.distinctUntilChanged().stateIn(
             scope,
             SharingStarted.WhileSubscribed(5_000L),
-            com.mochyy.mochymusic.ui.player.models.ProgressState(),
+            com.sovia.music.ui.player.models.ProgressState(),
         )
 
     val shuffleModeEnabled = MutableStateFlow(false)
@@ -420,16 +420,16 @@ class PlayerConnection(
         transition: com.mochyy.mochymusic.db.entities.PlaylistTransition,
         outDurationMs: Long,
         inDurationMs: Long,
-        outAnalysis: com.mochyy.mochymusic.crossmix.TrackAnalysis?,
-        inAnalysis: com.mochyy.mochymusic.crossmix.TrackAnalysis?,
+        outAnalysis: com.sovia.music.crossmix.TrackAnalysis?,
+        inAnalysis: com.sovia.music.crossmix.TrackAnalysis?,
     ) = service.startMixItPreview(outItem, inItem, transition, outDurationMs, inDurationMs, outAnalysis, inAnalysis)
 
     fun stopMixItPreview() = service.stopMixItPreview()
 
-    suspend fun analyzeTrackForMixIt(item: MediaItem): com.mochyy.mochymusic.crossmix.TrackAnalysis? =
+    suspend fun analyzeTrackForMixIt(item: MediaItem): com.sovia.music.crossmix.TrackAnalysis? =
         service.analyzeTrackForMixIt(item)
 
-    fun cachedTrackAnalysis(mediaId: String): com.mochyy.mochymusic.crossmix.TrackAnalysis? =
+    fun cachedTrackAnalysis(mediaId: String): com.sovia.music.crossmix.TrackAnalysis? =
         service.cachedTrackAnalysis(mediaId)
 
     fun cachedTrackBpm(mediaId: String): Int? =
@@ -503,11 +503,11 @@ class PlayerConnection(
     }
 
     // a device this phone steers takes the songs picked here; never on a tv, which steers nothing
-    private val remote: com.mochyy.mochymusic.link.remote.RemoteControl? by lazy {
+    private val remote: com.sovia.music.link.remote.RemoteControl? by lazy {
         if (context.isTelevision()) null
         else dagger.hilt.android.EntryPointAccessors.fromApplication(
             context.applicationContext,
-            com.mochyy.mochymusic.link.remote.RemoteControlEntryPoint::class.java,
+            com.sovia.music.link.remote.RemoteControlEntryPoint::class.java,
         ).remoteControl()
     }
 
@@ -911,9 +911,9 @@ class PlayerConnection(
                 val thumbnailUrl = songEntity.song.thumbnailUrl
                 // a cover file that was cleared away counts as none, so playing the song brings it back
                 if (songEntity.song.isLocal &&
-                    (thumbnailUrl == null || com.mochyy.mochymusic.importer.LocalArtwork.needsRepair(context, thumbnailUrl))
+                    (thumbnailUrl == null || com.sovia.music.importer.LocalArtwork.needsRepair(context, thumbnailUrl))
                 ) {
-                    val newThumbnailUrl = com.mochyy.mochymusic.importer.LocalArtwork.save(context, artworkData)
+                    val newThumbnailUrl = com.sovia.music.importer.LocalArtwork.save(context, artworkData)
                         ?: return@launch
                     database.query {
                         upsert(songEntity.song.copy(thumbnailUrl = newThumbnailUrl))
@@ -981,7 +981,7 @@ class PlayerConnection(
         }
     }
 
-    val uiState: com.mochyy.mochymusic.ui.player.PlayerUiState by lazy { com.mochyy.mochymusic.ui.player.PlayerUiState(this) }
+    val uiState: com.sovia.music.ui.player.PlayerUiState by lazy { com.sovia.music.ui.player.PlayerUiState(this) }
 
     fun dispose() {
         try {

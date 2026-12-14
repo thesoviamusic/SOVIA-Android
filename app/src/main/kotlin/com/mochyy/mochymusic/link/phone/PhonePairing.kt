@@ -3,11 +3,11 @@
 package com.mochyy.mochymusic.link.phone
 
 import android.content.Context
-import com.mochyy.mochymusic.link.DeviceKind
-import com.mochyy.mochymusic.link.LinkIdentity
-import com.mochyy.mochymusic.link.LinkPairingDoor
-import com.mochyy.mochymusic.link.LinkResponse
-import com.mochyy.mochymusic.link.PairingCode
+import com.sovia.music.link.DeviceKind
+import com.sovia.music.link.LinkIdentity
+import com.sovia.music.link.LinkPairingDoor
+import com.sovia.music.link.LinkResponse
+import com.sovia.music.link.PairingCode
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow

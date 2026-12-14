@@ -8,10 +8,10 @@ import androidx.car.app.connection.CarConnection
 import androidx.lifecycle.Observer
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import com.mochyy.mochymusic.constants.CarLyricsKey
-import com.mochyy.mochymusic.constants.NotificationLyricsKey
+import com.sovia.music.constants.CarLyricsKey
+import com.sovia.music.constants.NotificationLyricsKey
 import com.mochyy.mochymusic.models.MediaMetadata
-import com.mochyy.mochymusic.utils.dataStore
+import com.sovia.music.utils.dataStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

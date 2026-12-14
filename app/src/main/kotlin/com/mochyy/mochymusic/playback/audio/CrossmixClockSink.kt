@@ -3,10 +3,10 @@ package com.mochyy.mochymusic.playback.audio
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioSink
-import com.mochyy.mochymusic.eq.AudioFxService
-import com.mochyy.mochymusic.eq.audio.ReplayGainTags
-import com.mochyy.mochymusic.eq.audio.TrackLevel
-import com.mochyy.mochymusic.eq.audio.VolumeCurve
+import com.sovia.music.eq.AudioFxService
+import com.sovia.music.eq.audio.ReplayGainTags
+import com.sovia.music.eq.audio.TrackLevel
+import com.sovia.music.eq.audio.VolumeCurve
 import java.nio.ByteBuffer
 
 /**

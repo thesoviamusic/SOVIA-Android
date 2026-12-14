@@ -5,9 +5,9 @@ package com.mochyy.mochymusic.link.phone
 import android.content.SharedPreferences
 import androidx.compose.runtime.Immutable
 import androidx.core.content.edit
-import com.mochyy.mochymusic.link.DeviceKind
-import com.mochyy.mochymusic.modules.security.SecretGuard
-import com.mochyy.mochymusic.utils.SecretVault
+import com.sovia.music.link.DeviceKind
+import com.sovia.music.modules.security.SecretGuard
+import com.sovia.music.utils.SecretVault
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull

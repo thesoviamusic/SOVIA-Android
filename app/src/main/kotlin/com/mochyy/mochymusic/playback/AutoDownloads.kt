@@ -7,11 +7,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
-import com.mochyy.mochymusic.constants.AutoDownloadPlaylistsKey
+import com.sovia.music.constants.AutoDownloadPlaylistsKey
 import com.mochyy.mochymusic.db.Converters
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.utils.dataStore
-import com.mochyy.mochymusic.utils.rememberPreference
+import com.sovia.music.utils.dataStore
+import com.sovia.music.utils.rememberPreference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject

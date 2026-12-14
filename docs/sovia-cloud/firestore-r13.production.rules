@@ -33,6 +33,19 @@ service cloud.firestore {
       allow create: if owner() && valid();
       allow update: if owner() && valid() && request.resource.data == resource.data;
     }
+    // R19: one private pending support report per authenticated account.
+    match /soviaReports/{uid} {
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasAll(['category','message','versionCode','versionName','createdAt'])
+        && request.resource.data.keys().hasOnly(['category','message','versionCode','versionName','createdAt'])
+        && request.resource.data.category in ['Playback','Wrong artwork','Missing song','App bug','Account / cloud','Other']
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 10 && request.resource.data.message.size() <= 2000
+        && request.resource.data.versionCode is int && request.resource.data.versionCode > 0
+        && request.resource.data.versionName is string && request.resource.data.versionName.size() <= 80
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }

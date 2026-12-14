@@ -9,11 +9,11 @@ import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
-import com.mochyy.mochymusic.crossmix.CrossmixPlan
-import com.mochyy.mochymusic.crossmix.CrossmixRole
-import com.mochyy.mochymusic.crossmix.TrackAnalysis
+import com.sovia.music.crossmix.CrossmixPlan
+import com.sovia.music.crossmix.CrossmixRole
+import com.sovia.music.crossmix.TrackAnalysis
 import com.mochyy.mochymusic.db.entities.PlaylistTransition
-import com.mochyy.mochymusic.mixit.MixItPlanner
+import com.sovia.music.mixit.MixItPlanner
 import com.mochyy.mochymusic.playback.audio.CrossmixTransitionAudioProcessor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

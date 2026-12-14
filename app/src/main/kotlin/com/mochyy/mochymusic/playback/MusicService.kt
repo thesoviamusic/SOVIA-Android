@@ -82,92 +82,92 @@ import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.MoreExecutors
-import com.mochyy.mochymusic.utils.followAppProxy
+import com.sovia.music.utils.followAppProxy
 import com.music.innertube.YouTube
 import com.music.innertube.models.SongItem
 import com.music.innertube.models.WatchEndpoint
-import com.mochyy.mochymusic.MainActivity
-import com.mochyy.mochymusic.R
+import com.sovia.music.MainActivity
+import com.sovia.music.R
 import com.mochyy.mochymusic.car.CarLyrics
 import com.mochyy.mochymusic.car.CarLyricsPlayer
 import com.mochyy.mochymusic.car.CarLyricsSource
 import com.mochyy.mochymusic.widget.WidgetLyricTracker
-import com.mochyy.mochymusic.constants.AudioNormalizationKey
-import com.mochyy.mochymusic.constants.AudioOffload
-import com.mochyy.mochymusic.constants.AudioQualityKey
-import com.mochyy.mochymusic.constants.AutoDownloadOnLikeKey
-import com.mochyy.mochymusic.constants.AutoLoadMoreKey
-import com.mochyy.mochymusic.constants.AutoSkipNextOnErrorKey
-import com.mochyy.mochymusic.constants.DontSkipOnFailureKey
-import com.mochyy.mochymusic.constants.StreamFailureTimeoutKey
-import com.mochyy.mochymusic.constants.CrossfadeDurationKey
-import com.mochyy.mochymusic.constants.TransportEffect
-import com.mochyy.mochymusic.constants.TransportEffectKey
-import com.mochyy.mochymusic.constants.TransportFadeDefaultSeconds
-import com.mochyy.mochymusic.constants.TransportFadeEnabledKey
-import com.mochyy.mochymusic.constants.TransportFadeMaxSeconds
-import com.mochyy.mochymusic.constants.TransportFadeMinSeconds
-import com.mochyy.mochymusic.constants.TransportFadeSecondsKey
-import com.mochyy.mochymusic.constants.CrossfadeGaplessKey
-import com.mochyy.mochymusic.constants.SkipBlendKey
-import com.mochyy.mochymusic.constants.SkipBlendAheadKey
-import com.mochyy.mochymusic.constants.SkipBlendAheadMax
-import com.mochyy.mochymusic.constants.StudioForVideosKey
-import com.mochyy.mochymusic.constants.CrossmixMode
-import com.mochyy.mochymusic.constants.HiFiResamplerKey
-import com.mochyy.mochymusic.constants.HiResOutputKey
-import com.mochyy.mochymusic.constants.PreferUsbDacKey
-import com.mochyy.mochymusic.constants.UsbPassthroughKey
-import com.mochyy.mochymusic.constants.AudioPassMode
-import com.mochyy.mochymusic.constants.AudioPassModeKey
-import com.mochyy.mochymusic.constants.AudioPassFixedVolumeKey
-import com.mochyy.mochymusic.constants.UsbDriverKey
-import com.mochyy.mochymusic.constants.AudioPassRestoreKey
-import com.mochyy.mochymusic.constants.CrossmixLength
-import com.mochyy.mochymusic.constants.CrossmixLengthKey
-import com.mochyy.mochymusic.constants.CrossmixStartLatencyKey
-import com.mochyy.mochymusic.constants.CrossmixStuntsKey
-import com.mochyy.mochymusic.constants.CrossmixStyleAuto
-import com.mochyy.mochymusic.constants.CrossmixStyleKey
-import com.mochyy.mochymusic.constants.CrossmixTempoMatch
-import com.mochyy.mochymusic.constants.CrossmixTempoMatchKey
-import com.mochyy.mochymusic.crossmix.CrossmixAnalysisRepository
-import com.mochyy.mochymusic.crossmix.CrossmixRole
-import com.mochyy.mochymusic.crossmix.CrossmixSettings
-import com.mochyy.mochymusic.crossmix.CrossmixStyle
-import com.mochyy.mochymusic.constants.DisableLoadMoreWhenRepeatAllKey
+import com.sovia.music.constants.AudioNormalizationKey
+import com.sovia.music.constants.AudioOffload
+import com.sovia.music.constants.AudioQualityKey
+import com.sovia.music.constants.AutoDownloadOnLikeKey
+import com.sovia.music.constants.AutoLoadMoreKey
+import com.sovia.music.constants.AutoSkipNextOnErrorKey
+import com.sovia.music.constants.DontSkipOnFailureKey
+import com.sovia.music.constants.StreamFailureTimeoutKey
+import com.sovia.music.constants.CrossfadeDurationKey
+import com.sovia.music.constants.TransportEffect
+import com.sovia.music.constants.TransportEffectKey
+import com.sovia.music.constants.TransportFadeDefaultSeconds
+import com.sovia.music.constants.TransportFadeEnabledKey
+import com.sovia.music.constants.TransportFadeMaxSeconds
+import com.sovia.music.constants.TransportFadeMinSeconds
+import com.sovia.music.constants.TransportFadeSecondsKey
+import com.sovia.music.constants.CrossfadeGaplessKey
+import com.sovia.music.constants.SkipBlendKey
+import com.sovia.music.constants.SkipBlendAheadKey
+import com.sovia.music.constants.SkipBlendAheadMax
+import com.sovia.music.constants.StudioForVideosKey
+import com.sovia.music.constants.CrossmixMode
+import com.sovia.music.constants.HiFiResamplerKey
+import com.sovia.music.constants.HiResOutputKey
+import com.sovia.music.constants.PreferUsbDacKey
+import com.sovia.music.constants.UsbPassthroughKey
+import com.sovia.music.constants.AudioPassMode
+import com.sovia.music.constants.AudioPassModeKey
+import com.sovia.music.constants.AudioPassFixedVolumeKey
+import com.sovia.music.constants.UsbDriverKey
+import com.sovia.music.constants.AudioPassRestoreKey
+import com.sovia.music.constants.CrossmixLength
+import com.sovia.music.constants.CrossmixLengthKey
+import com.sovia.music.constants.CrossmixStartLatencyKey
+import com.sovia.music.constants.CrossmixStuntsKey
+import com.sovia.music.constants.CrossmixStyleAuto
+import com.sovia.music.constants.CrossmixStyleKey
+import com.sovia.music.constants.CrossmixTempoMatch
+import com.sovia.music.constants.CrossmixTempoMatchKey
+import com.sovia.music.crossmix.CrossmixAnalysisRepository
+import com.sovia.music.crossmix.CrossmixRole
+import com.sovia.music.crossmix.CrossmixSettings
+import com.sovia.music.crossmix.CrossmixStyle
+import com.sovia.music.constants.DisableLoadMoreWhenRepeatAllKey
 import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
-import com.mochyy.mochymusic.constants.HideExplicitKey
-import com.mochyy.mochymusic.constants.HideVideoSongsKey
-import com.mochyy.mochymusic.constants.HistoryDuration
-import com.mochyy.mochymusic.constants.MediaSessionConstants.CommandToggleLike
-import com.mochyy.mochymusic.constants.MediaSessionConstants.CommandToggleRepeatMode
-import com.mochyy.mochymusic.constants.MediaSessionConstants.CommandToggleShuffle
-import com.mochyy.mochymusic.constants.MediaSessionConstants.CommandToggleStartRadio
-import com.mochyy.mochymusic.constants.OfflineModeKey
-import com.mochyy.mochymusic.constants.PauseListenHistoryKey
-import com.mochyy.mochymusic.constants.MixWithOtherAppsKey
-import com.mochyy.mochymusic.constants.PauseOnMute
-import com.mochyy.mochymusic.constants.PersistentQueueKey
-import com.mochyy.mochymusic.constants.InfiniteQueueKey
-import com.mochyy.mochymusic.constants.PersistentShuffleAcrossQueuesKey
-import com.mochyy.mochymusic.constants.PlayerVolumeKey
-import com.mochyy.mochymusic.constants.RememberShuffleAndRepeatKey
-import com.mochyy.mochymusic.constants.RepeatModeKey
-import com.mochyy.mochymusic.constants.ResumeOnBluetoothConnectKey
-import com.mochyy.mochymusic.constants.ScrobbleDelayPercentKey
-import com.mochyy.mochymusic.constants.ScrobbleDelaySecondsKey
-import com.mochyy.mochymusic.constants.ScrobbleMinSongDurationKey
-import com.mochyy.mochymusic.constants.ShowLyricsKey
-import com.mochyy.mochymusic.constants.ShuffleModeKey
-import com.mochyy.mochymusic.constants.ShufflePlaylistFirstKey
-import com.mochyy.mochymusic.constants.SimilarContent
-import com.mochyy.mochymusic.constants.SkipSilenceInstantKey
-import com.mochyy.mochymusic.constants.SkipSilenceKey
-import com.mochyy.mochymusic.constants.StopPlaybackOnTaskRemovedKey
-import com.mochyy.mochymusic.constants.IpVersionKey
+import com.sovia.music.constants.HideExplicitKey
+import com.sovia.music.constants.HideVideoSongsKey
+import com.sovia.music.constants.HistoryDuration
+import com.sovia.music.constants.MediaSessionConstants.CommandToggleLike
+import com.sovia.music.constants.MediaSessionConstants.CommandToggleRepeatMode
+import com.sovia.music.constants.MediaSessionConstants.CommandToggleShuffle
+import com.sovia.music.constants.MediaSessionConstants.CommandToggleStartRadio
+import com.sovia.music.constants.OfflineModeKey
+import com.sovia.music.constants.PauseListenHistoryKey
+import com.sovia.music.constants.MixWithOtherAppsKey
+import com.sovia.music.constants.PauseOnMute
+import com.sovia.music.constants.PersistentQueueKey
+import com.sovia.music.constants.InfiniteQueueKey
+import com.sovia.music.constants.PersistentShuffleAcrossQueuesKey
+import com.sovia.music.constants.PlayerVolumeKey
+import com.sovia.music.constants.RememberShuffleAndRepeatKey
+import com.sovia.music.constants.RepeatModeKey
+import com.sovia.music.constants.ResumeOnBluetoothConnectKey
+import com.sovia.music.constants.ScrobbleDelayPercentKey
+import com.sovia.music.constants.ScrobbleDelaySecondsKey
+import com.sovia.music.constants.ScrobbleMinSongDurationKey
+import com.sovia.music.constants.ShowLyricsKey
+import com.sovia.music.constants.ShuffleModeKey
+import com.sovia.music.constants.ShufflePlaylistFirstKey
+import com.sovia.music.constants.SimilarContent
+import com.sovia.music.constants.SkipSilenceInstantKey
+import com.sovia.music.constants.SkipSilenceKey
+import com.sovia.music.constants.StopPlaybackOnTaskRemovedKey
+import com.sovia.music.constants.IpVersionKey
 import com.music.innertube.models.IpVersion
 import okhttp3.Dns
 import java.net.InetAddress
@@ -179,33 +179,33 @@ import com.mochyy.mochymusic.db.entities.FormatEntity
 import com.mochyy.mochymusic.db.entities.LyricsEntity
 import com.mochyy.mochymusic.db.entities.RelatedSongMap
 import com.mochyy.mochymusic.db.entities.Song
-import com.mochyy.mochymusic.di.DownloadCache
-import com.mochyy.mochymusic.di.PlayerCache
-import com.mochyy.mochymusic.eq.AudioFxService
-import com.mochyy.mochymusic.eq.AudioLabStore
-import com.mochyy.mochymusic.eq.EqualizerService
-import com.mochyy.mochymusic.eq.audio.CustomEqualizerAudioProcessor
-import com.mochyy.mochymusic.eq.audio.LoudnessAudioProcessor
-import com.mochyy.mochymusic.eq.audio.ReverbAudioProcessor
-import com.mochyy.mochymusic.eq.audio.EightDAudioProcessor
-import com.mochyy.mochymusic.eq.audio.SpatialAudioProcessor
-import com.mochyy.mochymusic.extensions.SilentHandler
-import com.mochyy.mochymusic.extensions.collect
-import com.mochyy.mochymusic.extensions.collectLatest
-import com.mochyy.mochymusic.extensions.currentMetadata
-import com.mochyy.mochymusic.extensions.findNextMediaItemById
-import com.mochyy.mochymusic.extensions.isAutoplay
-import com.mochyy.mochymusic.extensions.isManualQueued
-import com.mochyy.mochymusic.extensions.withAutoplay
-import com.mochyy.mochymusic.extensions.withManualQueued
-import com.mochyy.mochymusic.extensions.mediaItems
-import com.mochyy.mochymusic.extensions.metadata
-import com.mochyy.mochymusic.extensions.setOffloadEnabled
-import com.mochyy.mochymusic.extensions.toEnum
-import com.mochyy.mochymusic.extensions.toMediaItem
-import com.mochyy.mochymusic.extensions.toPersistQueue
-import com.mochyy.mochymusic.extensions.toQueue
-import com.mochyy.mochymusic.lyrics.LyricsHelper
+import com.sovia.music.di.DownloadCache
+import com.sovia.music.di.PlayerCache
+import com.sovia.music.eq.AudioFxService
+import com.sovia.music.eq.AudioLabStore
+import com.sovia.music.eq.EqualizerService
+import com.sovia.music.eq.audio.CustomEqualizerAudioProcessor
+import com.sovia.music.eq.audio.LoudnessAudioProcessor
+import com.sovia.music.eq.audio.ReverbAudioProcessor
+import com.sovia.music.eq.audio.EightDAudioProcessor
+import com.sovia.music.eq.audio.SpatialAudioProcessor
+import com.sovia.music.extensions.SilentHandler
+import com.sovia.music.extensions.collect
+import com.sovia.music.extensions.collectLatest
+import com.sovia.music.extensions.currentMetadata
+import com.sovia.music.extensions.findNextMediaItemById
+import com.sovia.music.extensions.isAutoplay
+import com.sovia.music.extensions.isManualQueued
+import com.sovia.music.extensions.withAutoplay
+import com.sovia.music.extensions.withManualQueued
+import com.sovia.music.extensions.mediaItems
+import com.sovia.music.extensions.metadata
+import com.sovia.music.extensions.setOffloadEnabled
+import com.sovia.music.extensions.toEnum
+import com.sovia.music.extensions.toMediaItem
+import com.sovia.music.extensions.toPersistQueue
+import com.sovia.music.extensions.toQueue
+import com.sovia.music.lyrics.LyricsHelper
 import com.mochyy.mochymusic.models.PersistPlayerState
 import com.mochyy.mochymusic.models.PersistQueue
 import com.mochyy.mochymusic.models.toMediaMetadata
@@ -222,9 +222,9 @@ import com.mochyy.mochymusic.playback.audio.pass.clearPassBlockers
 import com.mochyy.mochymusic.playback.audio.pass.PassBlockersBefore
 import com.mochyy.mochymusic.playback.audio.pass.restorePassBlockers
 import com.mochyy.mochymusic.playback.audio.pass.passBlockersOf
-import com.mochyy.mochymusic.constants.MusicHapticsEnabledKey
-import com.mochyy.mochymusic.constants.MusicHapticsSensitivityKey
-import com.mochyy.mochymusic.constants.HapticSensitivity
+import com.sovia.music.constants.MusicHapticsEnabledKey
+import com.sovia.music.constants.MusicHapticsSensitivityKey
+import com.sovia.music.constants.HapticSensitivity
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.os.VibrationEffect
@@ -235,21 +235,21 @@ import com.mochyy.mochymusic.playback.queues.Queue
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
 import com.mochyy.mochymusic.playback.queues.filterExplicit
 import com.mochyy.mochymusic.playback.queues.filterVideoSongs
-import com.mochyy.mochymusic.utils.NotRecommended
-import com.mochyy.mochymusic.utils.CoilBitmapLoader
-import com.mochyy.mochymusic.utils.NetworkConnectivityObserver
-import com.mochyy.mochymusic.scrobble.ScrobbleTimer
-import com.mochyy.mochymusic.scrobble.Scrobbler
-import com.mochyy.mochymusic.utils.SyncUtils
-import com.mochyy.mochymusic.utils.YTPlayerUtils
-import com.mochyy.mochymusic.constants.ShowStreamSourceToastKey
-import com.mochyy.mochymusic.constants.YtReportPlaysKey
-import com.mochyy.mochymusic.constants.ForcePlaybackKey
-import com.mochyy.mochymusic.constants.transitionModeOf
-import com.mochyy.mochymusic.constants.CrossmixAlwaysMixKey
-import com.mochyy.mochymusic.utils.dataStore
-import com.mochyy.mochymusic.utils.get
-import com.mochyy.mochymusic.utils.reportException
+import com.sovia.music.utils.NotRecommended
+import com.sovia.music.utils.CoilBitmapLoader
+import com.sovia.music.utils.NetworkConnectivityObserver
+import com.sovia.music.scrobble.ScrobbleTimer
+import com.sovia.music.scrobble.Scrobbler
+import com.sovia.music.utils.SyncUtils
+import com.sovia.music.utils.YTPlayerUtils
+import com.sovia.music.constants.ShowStreamSourceToastKey
+import com.sovia.music.constants.YtReportPlaysKey
+import com.sovia.music.constants.ForcePlaybackKey
+import com.sovia.music.constants.transitionModeOf
+import com.sovia.music.constants.CrossmixAlwaysMixKey
+import com.sovia.music.utils.dataStore
+import com.sovia.music.utils.get
+import com.sovia.music.utils.reportException
 import com.mochyy.mochymusic.widget.MochyWidgetManager
 import com.mochyy.mochymusic.widget.MusicWidgetReceiver
 import dagger.hilt.android.AndroidEntryPoint
@@ -347,11 +347,11 @@ class MusicService :
 
     /** the Discord status; it does nothing until the user signs in on the Discord page */
     @Inject
-    lateinit var discordPresence: com.mochyy.mochymusic.discord.DiscordPresence
+    lateinit var discordPresence: com.sovia.music.discord.DiscordPresence
 
     /** source modules (Apple Music): asked for a stream before YouTube */
     @Inject
-    lateinit var sourceModules: com.mochyy.mochymusic.modules.SourceModules
+    lateinit var sourceModules: com.sovia.music.modules.SourceModules
 
     @Inject
     lateinit var widgetManager: MochyWidgetManager
@@ -432,7 +432,7 @@ class MusicService :
     // tracks live playback so background timers rest completely while paused
     private val isPlayingFlow = MutableStateFlow(false)
 
-    private lateinit var audioQuality: com.mochyy.mochymusic.constants.AudioQuality
+    private lateinit var audioQuality: com.sovia.music.constants.AudioQuality
     private lateinit var ipVersion: IpVersion
 
     private var currentQueue: Queue = EmptyQueue
@@ -621,7 +621,7 @@ class MusicService :
     private val mixItPreviewActiveFlow = MutableStateFlow(false)
     private var mixItObserverJob: kotlinx.coroutines.Job? = null
     @Volatile private var activePlaylistMixItEnabled = false
-    @Volatile private var activePlaylistFallback = com.mochyy.mochymusic.mixit.MixItFallbackMode.APP_DEFAULT
+    @Volatile private var activePlaylistFallback = com.sovia.music.mixit.MixItFallbackMode.APP_DEFAULT
     @Volatile private var activePlaylistTransitions: Map<Pair<String, String>, com.mochyy.mochymusic.db.entities.PlaylistTransition> = emptyMap()
 
     private fun observeActivePlaylistMixIt(playlistId: String?) {
@@ -632,7 +632,7 @@ class MusicService :
         mixItObserverJob = null
         activePlaylistMixItEnabled = false
         activePlaylistMixItEnabledFlow.value = false
-        activePlaylistFallback = com.mochyy.mochymusic.mixit.MixItFallbackMode.APP_DEFAULT
+        activePlaylistFallback = com.sovia.music.mixit.MixItFallbackMode.APP_DEFAULT
         activePlaylistTransitions = emptyMap()
         if (playlistId == null) return
         mixItObserverJob = scope.launch {
@@ -642,7 +642,7 @@ class MusicService :
             ) { playlist, transitions ->
                 Triple(
                     playlist?.playlist?.mixItEnabled == true,
-                    com.mochyy.mochymusic.mixit.MixItFallbackMode.fromName(playlist?.playlist?.mixItFallback),
+                    com.sovia.music.mixit.MixItFallbackMode.fromName(playlist?.playlist?.mixItFallback),
                     transitions.associateBy { it.fromSongId to it.toSongId },
                 )
             }.collect { (enabled, fallback, map) ->
@@ -664,8 +664,8 @@ class MusicService :
         transition: com.mochyy.mochymusic.db.entities.PlaylistTransition,
         outDurationMs: Long,
         inDurationMs: Long,
-        outAnalysis: com.mochyy.mochymusic.crossmix.TrackAnalysis?,
-        inAnalysis: com.mochyy.mochymusic.crossmix.TrackAnalysis?,
+        outAnalysis: com.sovia.music.crossmix.TrackAnalysis?,
+        inAnalysis: com.sovia.music.crossmix.TrackAnalysis?,
     ) {
         mixItPreview.start(outItem, inItem, transition, outDurationMs, inDurationMs, outAnalysis, inAnalysis)
     }
@@ -674,10 +674,10 @@ class MusicService :
         if (mixItPreviewInit) mixItPreview.stop()
     }
 
-    suspend fun analyzeTrackForMixIt(item: MediaItem): com.mochyy.mochymusic.crossmix.TrackAnalysis? =
+    suspend fun analyzeTrackForMixIt(item: MediaItem): com.sovia.music.crossmix.TrackAnalysis? =
         crossmixAnalysisRepository.analyze(item, wholeTrack = true)
 
-    fun cachedTrackAnalysis(mediaId: String): com.mochyy.mochymusic.crossmix.TrackAnalysis? =
+    fun cachedTrackAnalysis(mediaId: String): com.sovia.music.crossmix.TrackAnalysis? =
         crossmixAnalysisRepository.cachedFromDisk(mediaId)
 
     fun cachedTrackBpm(mediaId: String): Int? =
@@ -690,7 +690,7 @@ class MusicService :
         val found = kotlinx.coroutines.withTimeoutOrNull(10_000L) {
             runCatching { lyricsHelper.getLyrics(metadata) }.getOrNull()
         } ?: return@withContext null
-        if (found.provider == com.mochyy.mochymusic.lyrics.LyricsHelper.NoConnectionProvider) return@withContext null
+        if (found.provider == com.sovia.music.lyrics.LyricsHelper.NoConnectionProvider) return@withContext null
         runCatching {
             database.query { upsert(LyricsEntity(id = metadata.id, lyrics = found.lyrics, provider = found.provider)) }
         }
@@ -746,18 +746,18 @@ class MusicService :
     private var videoAudioSyncInit = false
     private val videoAudioSync by lazy {
         videoAudioSyncInit = true
-        com.mochyy.mochymusic.lyrics.VideoAudioSync({ createDataSourceFactory() }, listeningOnlyStreams)
+        com.sovia.music.lyrics.VideoAudioSync({ createDataSourceFactory() }, listeningOnlyStreams)
     }
 
     // where songId's recording sits inside videoId's, found by listening to both; null when they don't share it
-    suspend fun matchSongToVideo(songId: String, videoId: String): com.mochyy.mochymusic.lyrics.SongVideoMap? {
+    suspend fun matchSongToVideo(songId: String, videoId: String): com.sovia.music.lyrics.SongVideoMap? {
         val current = withContext(Dispatchers.Main) { player.currentMediaItem }
-        fun sourceOf(id: String): com.mochyy.mochymusic.lyrics.VideoAudioSync.Source {
+        fun sourceOf(id: String): com.sovia.music.lyrics.VideoAudioSync.Source {
             if (current != null && current.mediaId == id) {
                 val (uri, key) = lyricsAudioSource(current)
-                return com.mochyy.mochymusic.lyrics.VideoAudioSync.Source(uri, key, listeningOnly = false)
+                return com.sovia.music.lyrics.VideoAudioSync.Source(uri, key, listeningOnly = false)
             }
-            return com.mochyy.mochymusic.lyrics.VideoAudioSync.Source(id.toUri(), id, listeningOnly = true)
+            return com.sovia.music.lyrics.VideoAudioSync.Source(id.toUri(), id, listeningOnly = true)
         }
         return videoAudioSync.match(sourceOf(songId), sourceOf(videoId))
     }
@@ -766,7 +766,7 @@ class MusicService :
     private var lyricsAutoSyncInit = false
     val lyricsAutoSync by lazy {
         lyricsAutoSyncInit = true
-        com.mochyy.mochymusic.lyrics.LyricsAutoSync(
+        com.sovia.music.lyrics.LyricsAutoSync(
             dataSourceFactory = { createDataSourceFactory() },
             saveOffset = { songId, offsetMs -> database.query { updateLyricsOffset(songId, offsetMs) } },
             onUnwatchedResult = ::announceLyricsSync,
@@ -774,7 +774,7 @@ class MusicService :
     }
 
     /** Lines the playing song's lyrics up with its singing: see [com.mochyy.mochymusic.lyrics.LyricsAutoSync]. */
-    fun autoSyncLyrics(lines: List<com.mochyy.mochymusic.lyrics.LyricsEntry>, currentOffsetMs: Int) {
+    fun autoSyncLyrics(lines: List<com.sovia.music.lyrics.LyricsEntry>, currentOffsetMs: Int) {
         val item = player.currentMediaItem ?: return
         val (uri, key) = lyricsAudioSource(item)
         val durationMs = player.duration.takeIf { it != C.TIME_UNSET && it > 0 }
@@ -797,10 +797,10 @@ class MusicService :
     }
 
     /** A sync that finished with its sheet closed says how it went in the banner. */
-    private fun announceLyricsSync(state: com.mochyy.mochymusic.lyrics.LyricsAutoSync.State) {
+    private fun announceLyricsSync(state: com.sovia.music.lyrics.LyricsAutoSync.State) {
         val text = when (state) {
-            is com.mochyy.mochymusic.lyrics.LyricsAutoSync.State.Synced -> "Lyrics synced to the singing"
-            is com.mochyy.mochymusic.lyrics.LyricsAutoSync.State.Failed -> state.message
+            is com.sovia.music.lyrics.LyricsAutoSync.State.Synced -> "Lyrics synced to the singing"
+            is com.sovia.music.lyrics.LyricsAutoSync.State.Failed -> state.message
             else -> return
         }
         Handler(Looper.getMainLooper()).post { showBanner(text) }
@@ -819,7 +819,7 @@ class MusicService :
     private var carLyrics: CarLyrics? = null
 
     // the line being sung floating over other apps, when it's turned on
-    private var floatingLyrics: com.mochyy.mochymusic.floating.FloatingLyrics? = null
+    private var floatingLyrics: com.sovia.music.floating.FloatingLyrics? = null
 
     // the line being sung as a live update, what hyperos 4 shows on its island; android 16+ only
     private var islandLyrics: IslandLyrics? = null
@@ -835,8 +835,8 @@ class MusicService :
     val playerFlow = _playerFlow.asStateFlow()
 
     private val playerSilenceProcessors = HashMap<Player, SilenceDetectorAudioProcessor>()
-    private val playerReplayGain = HashMap<Player, com.mochyy.mochymusic.eq.audio.ReplayGainTags>()
-    private val playerTrackLevels = HashMap<Player, com.mochyy.mochymusic.eq.audio.TrackLevel>()
+    private val playerReplayGain = HashMap<Player, com.sovia.music.eq.audio.ReplayGainTags>()
+    private val playerTrackLevels = HashMap<Player, com.sovia.music.eq.audio.TrackLevel>()
     // each player's equaliser, so it's unregistered when that player goes (crossfades make many)
     private val playerEqProcessors = HashMap<Player, CustomEqualizerAudioProcessor>()
     private val playerCrossmixProcessors = HashMap<Player, CrossmixTransitionAudioProcessor>()
@@ -1023,7 +1023,7 @@ class MusicService :
 
     override fun onCreate() {
         super.onCreate()
-        runCatching { com.mochyy.mochymusic.sovia.ads.SoviaAdRuntime.start() }
+        runCatching { com.sovia.music.sovia.ads.SoviaAdRuntime.start() }
         isRunning = true
 
         playerInitialized.value = false
@@ -1091,8 +1091,8 @@ class MusicService :
                     Triple(
                         prefs[MusicHapticsEnabledKey] ?: false,
                         prefs[MusicHapticsSensitivityKey]?.toEnum(HapticSensitivity.MEDIUM) ?: HapticSensitivity.MEDIUM,
-                        prefs[com.mochyy.mochymusic.constants.HapticFocusKey]?.toEnum(com.mochyy.mochymusic.constants.HapticFocus.VIBE)
-                            ?: com.mochyy.mochymusic.constants.HapticFocus.VIBE,
+                        prefs[com.sovia.music.constants.HapticFocusKey]?.toEnum(com.sovia.music.constants.HapticFocus.VIBE)
+                            ?: com.sovia.music.constants.HapticFocus.VIBE,
                     )
                 }
                 .distinctUntilChanged()
@@ -1136,7 +1136,7 @@ class MusicService :
         screenOnFlow.value = powerManager?.isInteractive != false
         carLyrics = CarLyrics(this, CarLyricsSource(database, lyricsHelper), currentMediaMetadata, { player }, cardPlayer.wrappedPlayer as CarLyricsPlayer, scope, screenOnFlow)
             .also { it.start() }
-        floatingLyrics = com.mochyy.mochymusic.floating.FloatingLyrics(
+        floatingLyrics = com.sovia.music.floating.FloatingLyrics(
             this, database, CarLyricsSource(database, lyricsHelper), currentMediaMetadata, playerFlow, scope,
         ).also { it.start() }
         if (Build.VERSION.SDK_INT >= 36) {
@@ -1170,7 +1170,7 @@ class MusicService :
         controllerFuture.addListener({ runCatching { controllerFuture.get() } }, MoreExecutors.directExecutor())
 
         // prune unbounded per-track caches when the ui hides while leaving playback and dac intact
-        unregisterMemoryTrim = com.mochyy.mochymusic.utils.AppMemory.register { level ->
+        unregisterMemoryTrim = com.sovia.music.utils.AppMemory.register { level ->
             if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
                 scope.launch { trimServiceCaches() }
             }
@@ -1181,7 +1181,7 @@ class MusicService :
 
         audioManager.registerAudioDeviceCallback(audioDeviceCallback, null)
 
-        audioQuality = dataStore.get(AudioQualityKey).toEnum(com.mochyy.mochymusic.constants.AudioQuality.AUTO)
+        audioQuality = dataStore.get(AudioQualityKey).toEnum(com.sovia.music.constants.AudioQuality.AUTO)
         ipVersion = dataStore.get(IpVersionKey).toEnum(IpVersion.AUTO)
         // a saved volume of (next to) nothing is almost always left over from the old saving bug
         // (the live volume saved while muted or mid-fade, and copied back into this setting): it
@@ -1219,7 +1219,7 @@ class MusicService :
         }
 
         // the hand edits from the song edit sheet, kept in memory for building queue items and the player
-        com.mochyy.mochymusic.songedit.SongEdits.follow(database, scope)
+        com.sovia.music.songedit.SongEdits.follow(database, scope)
 
         scope.launch {
             connectivityObserver.networkStatus.collect { isConnected ->
@@ -1237,8 +1237,8 @@ class MusicService :
         scope.launch {
             dataStore.data
                 .map { it[AudioQualityKey]?.let { value ->
-                    com.mochyy.mochymusic.constants.AudioQuality.entries.find { it.name == value }
-                } ?: com.mochyy.mochymusic.constants.AudioQuality.AUTO }
+                    com.sovia.music.constants.AudioQuality.entries.find { it.name == value }
+                } ?: com.sovia.music.constants.AudioQuality.AUTO }
                 .distinctUntilChanged()
                 .collect { newQuality ->
                     val oldQuality = audioQuality
@@ -1365,7 +1365,7 @@ class MusicService :
             ) {
                 val lyricsWithProvider = lyricsHelper.getLyrics(mediaMetadata)
                 // offline: nothing was found because nothing was asked; try again when online
-                if (lyricsWithProvider.provider != com.mochyy.mochymusic.lyrics.LyricsHelper.NoConnectionProvider) {
+                if (lyricsWithProvider.provider != com.sovia.music.lyrics.LyricsHelper.NoConnectionProvider) {
                     database.query {
                         upsert(
                             LyricsEntity(
@@ -1637,12 +1637,12 @@ class MusicService :
         val eqProcessor = CustomEqualizerAudioProcessor()
         equalizerService.addAudioProcessor(eqProcessor)
         // this player's song's ReplayGain, read from its file's tags when its tracks change
-        val replayGain = com.mochyy.mochymusic.eq.audio.ReplayGainTags()
+        val replayGain = com.sovia.music.eq.audio.ReplayGainTags()
         // and its own "even out songs" level: one shared level let a mix's next song play at the old song's
-        val trackLevel = com.mochyy.mochymusic.eq.audio.TrackLevel()
+        val trackLevel = com.sovia.music.eq.audio.TrackLevel()
         // the mixer comes first of the effects, so it still sees a surround song's own channels before the room folds them
-        val mixerProcessor = com.mochyy.mochymusic.eq.mixer.MixerAudioProcessor(audioLab.mixer)
-        val stageProcessor = com.mochyy.mochymusic.eq.audio.StageAudioProcessor(audioFx)
+        val mixerProcessor = com.sovia.music.eq.mixer.MixerAudioProcessor(audioLab.mixer)
+        val stageProcessor = com.sovia.music.eq.audio.StageAudioProcessor(audioFx)
         val spatialProcessor = SpatialAudioProcessor(audioFx)
         val reverbProcessor = ReverbAudioProcessor(audioFx)
         val loudnessProcessor = LoudnessAudioProcessor(audioFx, trackLevel)
@@ -1781,7 +1781,7 @@ class MusicService :
         player.setPreferredAudioDevice(audioOutputs.preferredDevice())
 
         player.apply {
-                val prefs = com.mochyy.mochymusic.utils.PreferencesCache.current(dataStore)
+                val prefs = com.sovia.music.utils.PreferencesCache.current(dataStore)
                 val offload = prefs[AudioOffload] ?: false
                 val transitions = transitionModeOf(prefs) != CrossmixMode.OFF || activePlaylistMixItEnabled
                 setOffloadEnabled(if (transitions) false else offload)
@@ -1822,7 +1822,7 @@ class MusicService :
 
         // 3d sims plays differently on headphones and on a speaker, so it follows wherever the music goes
         audioOutputs.devices.collect(scope) {
-            audioLab.setStageOutput(com.mochyy.mochymusic.eq.stage.StageOutput.of(this, audioOutputs.activeDevice()))
+            audioLab.setStageOutput(com.sovia.music.eq.stage.StageOutput.of(this, audioOutputs.activeDevice()))
         }
         // the room and the mixer render at 48 khz at most: at 192 khz they'd cost four to sixteen times the work for nothing anyone hears
         combine(audioLab.stage.map { it.enabled }, audioLab.mixer.state.map { it.enabled }) { stage, mixer -> stage || mixer }.distinctUntilChanged().collect(scope) { on ->
@@ -2038,7 +2038,7 @@ class MusicService :
         }
 
         waitingForNetworkConnection.value = true
-        com.mochyy.mochymusic.ui.component.TopToaster.error("Stream failed: no internet connection")
+        com.sovia.music.ui.component.TopToaster.error("Stream failed: no internet connection")
 
         retryJob?.cancel()
         retryJob = scope.launch {
@@ -2132,8 +2132,8 @@ class MusicService :
         codec ?: return
         val rate = sampleRate?.takeIf { it > 0 }
         val text = when {
-            !com.mochyy.mochymusic.modules.DeviceDecoders.canPlay(codec) -> "No $codec decoder available on this phone"
-            rate != null && !com.mochyy.mochymusic.modules.DeviceDecoders.canPlay(codec, rate) ->
+            !com.sovia.music.modules.DeviceDecoders.canPlay(codec) -> "No $codec decoder available on this phone"
+            rate != null && !com.sovia.music.modules.DeviceDecoders.canPlay(codec, rate) ->
                 "No $codec decoder for ${if (rate % 1000 == 0) "${rate / 1000}" else "%.1f".format(rate / 1000f)} kHz on this phone"
             else -> "This phone can't decode this $codec"
         }
@@ -2197,14 +2197,14 @@ class MusicService :
     private fun announceStreamFailure() {
         localFileProblem?.let { problem ->
             localFileProblem = null
-            com.mochyy.mochymusic.ui.component.TopToaster.error(getString(problem.message))
+            com.sovia.music.ui.component.TopToaster.error(getString(problem.message))
             return
         }
         val e = lastPlaybackError
         // no decoder for it here, and nowhere else had it: that's the whole reason
         val notice = player.currentMediaItem?.mediaId?.let { decoderNotices.remove(it) }
         if (notice != null && e != null && isDecoderError(e)) {
-            com.mochyy.mochymusic.ui.component.TopToaster.error(notice.text)
+            com.sovia.music.ui.component.TopToaster.error(notice.text)
             return
         }
         val reason = when {
@@ -2215,7 +2215,7 @@ class MusicService :
             e != null -> plainReason(e)
             else -> "unknown error"
         }
-        com.mochyy.mochymusic.ui.component.TopToaster.error("Stream failed: $reason")
+        com.sovia.music.ui.component.TopToaster.error("Stream failed: $reason")
     }
 
     /** A readable reason from the root cause, since IO_UNSPECIFIED alone says nothing. */
@@ -2534,11 +2534,11 @@ class MusicService :
 
     // autoplay after a playlist or an album ends is the switch's to say; a song's radio, tapped or started by hand, always carries on, and switching autoplay off for a playlist used to stop those too
     private fun keepsFindingMore(): Boolean =
-        isInfiniteQueueEnabled() || (!com.mochyy.mochymusic.utils.OfflineMode.isOn && (radioByChoice || currentQueue.isSongRadio))
+        isInfiniteQueueEnabled() || (!com.sovia.music.utils.OfflineMode.isOn && (radioByChoice || currentQueue.isSongRadio))
 
     private fun isInfiniteQueueEnabled(): Boolean {
         // its songs come from YouTube radios
-        if (com.mochyy.mochymusic.utils.OfflineMode.isOn) return false
+        if (com.sovia.music.utils.OfflineMode.isOn) return false
         val stored = dataStore.get(InfiniteQueueKey, true)
         val pending = pendingInfiniteQueue ?: return stored
         if (pending == stored) pendingInfiniteQueue = null
@@ -2550,7 +2550,7 @@ class MusicService :
      * e.g. the first request on a fresh install failed. Each retry waits twice as long as the last.
      */
     private fun scheduleRunwayRetry(generation: Int) {
-        if (runwayRetries >= MAX_RUNWAY_RETRIES || com.mochyy.mochymusic.utils.OfflineMode.isOn) return
+        if (runwayRetries >= MAX_RUNWAY_RETRIES || com.sovia.music.utils.OfflineMode.isOn) return
         val canGrow = currentQueue.hasOwnNextPage() ||
             (keepsFindingMore() && player.repeatMode == REPEAT_MODE_OFF)
         if (!canGrow) return
@@ -2757,7 +2757,7 @@ class MusicService :
     /** Returns the next batch of songs and whether they came from the infinite queue, or null if there's nothing to add. */
     private suspend fun loadMoreQueueItems(): Pair<List<MediaItem>, Boolean>? {
         // a queue's next page and the infinite queue are both online
-        if (com.mochyy.mochymusic.utils.OfflineMode.isOn) return null
+        if (com.sovia.music.utils.OfflineMode.isOn) return null
         val hideExplicit = dataStore.get(HideExplicitKey, false)
         val hideVideos = dataStore.get(HideVideoSongsKey, false)
 
@@ -3250,7 +3250,7 @@ class MusicService :
                 // YouTube's loudness numbers describe YouTube's stream: a song from a module plays
                 // another master, and evens out by its own ReplayGain in the sink instead
                 val fromModule = currentMediaId != null &&
-                    resolvedSourceIds[currentMediaId].let { it != null && it != com.mochyy.mochymusic.modules.SourceModules.YouTubeId }
+                    resolvedSourceIds[currentMediaId].let { it != null && it != com.sovia.music.modules.SourceModules.YouTubeId }
                 // multichannel dolby tracks keep their own mastering gain
                 val multichannel = withContext(Dispatchers.Main) { (target.audioFormat?.channelCount ?: 2) > 2 }
                 if (normalizeAudio && currentMediaId != null && !fromModule && !multichannel) {
@@ -3293,7 +3293,7 @@ class MusicService :
         }
     }
 
-    private fun updateEightDReverb(settings: com.mochyy.mochymusic.eq.EightDSettings) {
+    private fun updateEightDReverb(settings: com.sovia.music.eq.EightDSettings) {
         val level = settings.reverbLevel.coerceIn(0f, 1f)
         val sessionId = player.audioSessionId
         if (!settings.enabled || level <= 0f || player.playbackState == Player.STATE_IDLE ||
@@ -3781,7 +3781,7 @@ class MusicService :
         // Offline mode refused a song that isn't on the device before anything went out. Nothing
         // to retry or recover - and the recovery below clears the song's cache, which is what
         // offline playback plays from - so straight on to the next song that is on the device.
-        if (com.mochyy.mochymusic.utils.OfflineMode.isOn &&
+        if (com.sovia.music.utils.OfflineMode.isOn &&
             generateSequence<Throwable>(error) { it.cause }.any { it is com.music.innertube.OfflineModeException }
         ) {
             val next = nextOfflineIndex()
@@ -4153,7 +4153,7 @@ class MusicService :
 
     // one shared okhttp client for every track, prefetch and analyzer instead of spawning a new pool per song
     private val streamHttpClient: OkHttpClient by lazy {
-        com.mochyy.mochymusic.utils.AppProxy.sharedClient.newBuilder()
+        com.sovia.music.utils.AppProxy.sharedClient.newBuilder()
             .dns(object : Dns {
                 override fun lookup(hostname: String): List<InetAddress> {
                     val addresses = Dns.SYSTEM.lookup(hostname)
@@ -4259,7 +4259,7 @@ class MusicService :
         val song = currentSong.value?.takeIf { it.id == metadata.id }
         val facts = streamFacts.value[metadata.id]
         discordPresence.update(
-            com.mochyy.mochymusic.discord.NowPlaying(
+            com.sovia.music.discord.NowPlaying(
                 mediaId = metadata.id,
                 title = metadata.title,
                 artist = metadata.artists.joinToString { it.name },
@@ -4344,10 +4344,10 @@ class MusicService :
      */
     // what the error says to the listener: plain words for the failures we understand, the resolver's own line for the rest
     private fun friendlyReason(throwable: Throwable): String = when (throwable) {
-        is com.mochyy.mochymusic.utils.YouTubeBotCheckException -> getString(R.string.error_bot_check)
-        is com.mochyy.mochymusic.utils.YouTubePremiumOnlyException ->
+        is com.sovia.music.utils.YouTubeBotCheckException -> getString(R.string.error_bot_check)
+        is com.sovia.music.utils.YouTubePremiumOnlyException ->
             getString(if (YouTube.cookie == null) R.string.error_premium_only_login else R.string.error_premium_only)
-        is com.mochyy.mochymusic.utils.YouTubeRateLimitedException -> getString(R.string.error_rate_limited)
+        is com.sovia.music.utils.YouTubeRateLimitedException -> getString(R.string.error_rate_limited)
         else -> throwable.message ?: getString(R.string.error_unknown)
     }
 
@@ -4396,7 +4396,7 @@ class MusicService :
             // keeping its per-segment key for the cache. Taking it for a song id sent the segment
             // URL to YouTube as a video id, and the song failed as "unavailable".
             if (isResolvedUrlCacheKey(mediaId)) {
-                if (com.mochyy.mochymusic.utils.OfflineMode.isOn) throw com.music.innertube.OfflineModeException()
+                if (com.sovia.music.utils.OfflineMode.isOn) throw com.music.innertube.OfflineModeException()
                 return@Factory dataSpec
             }
 
@@ -4407,14 +4407,14 @@ class MusicService :
             // decoder said otherwise.
             if (mediaId.startsWith(ModuleCacheKeyPrefix)) {
                 // offline mode switched on mid-song: the rest of it isn't fetched either
-                if (com.mochyy.mochymusic.utils.OfflineMode.isOn) throw com.music.innertube.OfflineModeException()
+                if (com.sovia.music.utils.OfflineMode.isOn) throw com.music.innertube.OfflineModeException()
                 return@Factory dataSpec.withRequestHeaders(
                     dataSpec.httpRequestHeaders + moduleStreamHeaders[mediaId].orEmpty()
                 )
             }
 
             // a song streamed from the linked phone goes to the phone's address as it is
-            if (mediaId.startsWith(com.mochyy.mochymusic.link.PhoneFiles.CacheKeyPrefix)) return@Factory dataSpec
+            if (mediaId.startsWith(com.sovia.music.link.PhoneFiles.CacheKeyPrefix)) return@Factory dataSpec
 
             val shouldBypassCache = bypassCacheForQualityChange.contains(mediaId)
 
@@ -4431,7 +4431,7 @@ class MusicService :
 
                 // Offline mode: what isn't on the device isn't fetched, not even from a url
                 // already in hand. onPlayerError moves on to the next song that is.
-                if (com.mochyy.mochymusic.utils.OfflineMode.isOn) throw com.music.innertube.OfflineModeException()
+                if (com.sovia.music.utils.OfflineMode.isOn) throw com.music.innertube.OfflineModeException()
 
                 songUrlCache[mediaId]?.takeIf { it.second > System.currentTimeMillis() }?.let { cached ->
                     scope.launch(Dispatchers.IO) { recoverSong(mediaId) }
@@ -4445,7 +4445,7 @@ class MusicService :
                 Timber.tag("MusicService").i("BYPASSING CACHE for $mediaId due to quality change")
             }
 
-            if (com.mochyy.mochymusic.utils.OfflineMode.isOn) throw com.music.innertube.OfflineModeException()
+            if (com.sovia.music.utils.OfflineMode.isOn) throw com.music.innertube.OfflineModeException()
 
             Timber.tag("MusicService").i("FETCHING STREAM: $mediaId | quality=$audioQuality")
             val playbackData = runBlocking(Dispatchers.IO) {
@@ -4586,7 +4586,7 @@ class MusicService :
         val visible = androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.currentState
             .isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
         if (!visible) return
-        com.mochyy.mochymusic.ui.component.TopToaster.show(
+        com.sovia.music.ui.component.TopToaster.show(
             text = text,
             thumbnail = player.currentMediaItem?.mediaMetadata?.artworkUri?.toString(),
         )
@@ -4602,7 +4602,7 @@ class MusicService :
      */
     private fun forceFallBack(mediaId: String, includeYouTube: Boolean = false, announce: Boolean = true): Boolean {
         val failed = resolvedSourceIds[mediaId] ?: return false
-        if (failed == com.mochyy.mochymusic.modules.SourceModules.YouTubeId &&
+        if (failed == com.sovia.music.modules.SourceModules.YouTubeId &&
             (!includeYouTube || !dataStore.get(ForcePlaybackKey, false))
         ) {
             return false
@@ -4670,11 +4670,11 @@ class MusicService :
     private fun createRenderersFactory(
         chainProcessor: com.mochyy.mochymusic.playback.audio.AudioFxChainProcessor,
         crossmixProcessor: CrossmixTransitionAudioProcessor,
-        replayGain: com.mochyy.mochymusic.eq.audio.ReplayGainTags,
-        trackLevel: com.mochyy.mochymusic.eq.audio.TrackLevel,
+        replayGain: com.sovia.music.eq.audio.ReplayGainTags,
+        trackLevel: com.sovia.music.eq.audio.TrackLevel,
         spectrum: com.mochyy.mochymusic.playback.audio.AudioSpectrum,
         inspector: StreamInspector,
-        mixerProcessor: com.mochyy.mochymusic.eq.mixer.MixerAudioProcessor,
+        mixerProcessor: com.sovia.music.eq.mixer.MixerAudioProcessor,
     ) =
         object : DefaultRenderersFactory(this) {
             // the renderer below tells both the router and precision sink which file each song comes from,
@@ -4841,9 +4841,9 @@ class MusicService :
         playbackStats: PlaybackStats,
     ) {
         val mediaItem = eventTime.timeline.getWindow(eventTime.windowIndex, Timeline.Window()).mediaItem
-        if (com.mochyy.mochymusic.sovia.ads.SoviaAdRuntime.enabled && !dataStore.get(PauseListenHistoryKey, false)) {
+        if (com.sovia.music.sovia.ads.SoviaAdRuntime.enabled && !dataStore.get(PauseListenHistoryKey, false)) {
             runCatching {
-                com.mochyy.mochymusic.sovia.ads.SoviaAdRuntime.recordFinished(
+                com.sovia.music.sovia.ads.SoviaAdRuntime.recordFinished(
                     playbackStats.endedCount, playbackStats.totalPlayTimeMs, playbackStats.adPlaybackCount
                 )
             }
@@ -5013,7 +5013,7 @@ class MusicService :
     }
 
     override fun onDestroy() {
-        runCatching { com.mochyy.mochymusic.sovia.ads.SoviaAdRuntime.stop() }
+        runCatching { com.sovia.music.sovia.ads.SoviaAdRuntime.stop() }
         isRunning = false
         androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.removeObserver(appLifecycleObserver)
         if (screenReceiverRegistered) {
@@ -5275,7 +5275,7 @@ class MusicService :
     }
 
     private fun initializeCast() {
-        if (dataStore.get(com.mochyy.mochymusic.constants.EnableGoogleCastKey, true)) {
+        if (dataStore.get(com.sovia.music.constants.EnableGoogleCastKey, true)) {
             try {
                 castConnectionHandler = CastConnectionHandler(this, scope, this)
                 castConnectionHandler?.initialize()
@@ -5315,16 +5315,16 @@ class MusicService :
         if (activePlaylistMixItEnabled && currentId != null && nextId != null &&
             activePlaylistTransitions.containsKey(currentId to nextId)
         ) return
-        val effectiveFallback = if (activePlaylistMixItEnabled) activePlaylistFallback else com.mochyy.mochymusic.mixit.MixItFallbackMode.APP_DEFAULT
+        val effectiveFallback = if (activePlaylistMixItEnabled) activePlaylistFallback else com.sovia.music.mixit.MixItFallbackMode.APP_DEFAULT
         val effectiveMode = when (effectiveFallback) {
-            com.mochyy.mochymusic.mixit.MixItFallbackMode.CROSSMIX -> CrossmixMode.CROSSMIX
-            com.mochyy.mochymusic.mixit.MixItFallbackMode.AUTO_CROSSFADE -> CrossmixMode.AUTO_CROSSFADE
-            com.mochyy.mochymusic.mixit.MixItFallbackMode.OFF -> CrossmixMode.OFF
-            com.mochyy.mochymusic.mixit.MixItFallbackMode.APP_DEFAULT -> crossmixMode
+            com.sovia.music.mixit.MixItFallbackMode.CROSSMIX -> CrossmixMode.CROSSMIX
+            com.sovia.music.mixit.MixItFallbackMode.AUTO_CROSSFADE -> CrossmixMode.AUTO_CROSSFADE
+            com.sovia.music.mixit.MixItFallbackMode.OFF -> CrossmixMode.OFF
+            com.sovia.music.mixit.MixItFallbackMode.APP_DEFAULT -> crossmixMode
         }
         if (effectiveMode == CrossmixMode.CROSSMIX || effectiveMode == CrossmixMode.OFF) return
         val effectiveDuration = if (effectiveMode == CrossmixMode.AUTO_CROSSFADE) 5_000f else crossfadeDuration
-        if (effectiveFallback == com.mochyy.mochymusic.mixit.MixItFallbackMode.APP_DEFAULT && !crossfadeEnabled) return
+        if (effectiveFallback == com.sovia.music.mixit.MixItFallbackMode.APP_DEFAULT && !crossfadeEnabled) return
         if (player.duration == C.TIME_UNSET || player.duration <= effectiveDuration) return
         if (crossfadeGapless && isNextItemGapless()) return
 
@@ -5410,7 +5410,7 @@ class MusicService :
         prefetchJob?.cancel()
         if (!skipBlend || player.mediaItemCount == 0 || !canFetchAhead()) return
         // data saver keeps it to the next one, the extra songs are only worth it on a connection that doesn't count
-        val ahead = if (com.mochyy.mochymusic.utils.DataSaver.isActive(this)) 1 else blendAhead
+        val ahead = if (com.sovia.music.utils.DataSaver.isActive(this)) 1 else blendAhead
         val upcoming = upcomingIndices(ahead)
         // the next one first, then back, then the rest coming up
         val ids = (upcoming.take(1) + player.previousMediaItemIndex + upcoming.drop(1))
@@ -5431,12 +5431,12 @@ class MusicService :
 
     // only songs youtube plays get their start fetched ahead: a source module's stream is found and cached its own way
     private fun canFetchAhead(): Boolean =
-        !com.mochyy.mochymusic.utils.OfflineMode.isOn &&
-            sourceModules.order.value.firstOrNull { sourceModules.isUsable(it) } == com.mochyy.mochymusic.modules.SourceModules.YouTubeId
+        !com.sovia.music.utils.OfflineMode.isOn &&
+            sourceModules.order.value.firstOrNull { sourceModules.isUsable(it) } == com.sovia.music.modules.SourceModules.YouTubeId
 
     // an imported file, a download or a song on the linked phone: it starts at once with nothing to fetch
     private fun onThePhone(mediaId: String): Boolean =
-        mediaId.startsWith("LOCAL_") || isFullyDownloaded(mediaId) || com.mochyy.mochymusic.link.PhoneFiles.has(mediaId)
+        mediaId.startsWith("LOCAL_") || isFullyDownloaded(mediaId) || com.sovia.music.link.PhoneFiles.has(mediaId)
 
     // a picked song's stream found and its first seconds cached; the fetch runs on its own, so a pick that stops waiting still leaves it to the player
     private suspend fun warmPick(mediaId: String) {
@@ -5600,7 +5600,7 @@ class MusicService :
         } catch (e: Exception) {
             timber.log.Timber.e(e, "Failed to swap player in MediaSession")
             // release builds drop timber, and a failed swap leaves the notification on the old song while the new one plays
-            com.mochyy.mochymusic.utils.PlaybackLogManager.log(com.mochyy.mochymusic.utils.PlaybackLogLevel.ERROR, "Notification didn't move to the crossfaded song", e.toString())
+            com.sovia.music.utils.PlaybackLogManager.log(com.sovia.music.utils.PlaybackLogLevel.ERROR, "Notification didn't move to the crossfaded song", e.toString())
         }
 
         crossfadeJob = scope.launch {
@@ -5805,13 +5805,13 @@ class MusicService :
             )
         }
         // on a tv, the linked phone's downloads and song files stream from the phone over the wi-fi
-        com.mochyy.mochymusic.link.PhoneFiles.streamUrl(mediaId)?.let { url ->
+        com.sovia.music.link.PhoneFiles.streamUrl(mediaId)?.let { url ->
             forgetModuleFacts(mediaId)
             notePlayingFrom(mediaId, PlayingFrom(PlayingFrom.Device, "Your phone"))
             return com.mochyy.mochymusic.playback.custom.CustomStreamResult(
                 streamUrl = url,
                 source = "your phone",
-                cacheKey = com.mochyy.mochymusic.link.PhoneFiles.cacheKeyOf(mediaId),
+                cacheKey = com.sovia.music.link.PhoneFiles.cacheKeyOf(mediaId),
             )
         }
         return null
@@ -5820,9 +5820,9 @@ class MusicService :
     private suspend fun routeStream(mediaId: String): com.mochyy.mochymusic.playback.custom.CustomStreamResult? {
         // offline: no provider is asked; the song plays if it's cached, and is skipped if not.
         // An imported file is never looked for online, even one whose file has gone missing.
-        if (com.mochyy.mochymusic.utils.OfflineMode.isOn || mediaId.startsWith("LOCAL_")) return null
+        if (com.sovia.music.utils.OfflineMode.isOn || mediaId.startsWith("LOCAL_")) return null
         forcedRoutes[mediaId]?.let { forced ->
-            if (forced.providerId == com.mochyy.mochymusic.modules.SourceModules.YouTubeId) return youTubeRoute(mediaId)
+            if (forced.providerId == com.sovia.music.modules.SourceModules.YouTubeId) return youTubeRoute(mediaId)
             forcedModuleStream(mediaId, forced)?.let { return it }
             // the picked provider doesn't have it any more: the usual order takes over
             forcedRoutes.remove(mediaId)
@@ -5832,16 +5832,16 @@ class MusicService :
         if (skip.isEmpty()) decoderNotices.remove(mediaId)
         // songs that only YouTube has (and the common case of YouTube first) need no lookup
         val first = sourceModules.order.value.firstOrNull { it !in skip && sourceModules.isUsable(it) }
-        if (first == com.mochyy.mochymusic.modules.SourceModules.YouTubeId) return youTubeRoute(mediaId)
+        if (first == com.sovia.music.modules.SourceModules.YouTubeId) return youTubeRoute(mediaId)
         val track = trackQueryOf(mediaId)
         val route = sourceModules.route(track, skip) { id, passed ->
             if (!decoderNotices.containsKey(mediaId)) noteMissingDecoder(mediaId, passed.codec?.uppercase(), passed.sampleRateHz, from = id)
         }
         return when (route) {
-            is com.mochyy.mochymusic.modules.SourceModules.Route.Module -> moduleStream(mediaId, route.module, route.stream)
-            com.mochyy.mochymusic.modules.SourceModules.Route.YouTube -> youTubeRoute(mediaId)
-            com.mochyy.mochymusic.modules.SourceModules.Route.Exhausted -> {
-                val youTube = com.mochyy.mochymusic.modules.SourceModules.YouTubeId
+            is com.sovia.music.modules.SourceModules.Route.Module -> moduleStream(mediaId, route.module, route.stream)
+            com.sovia.music.modules.SourceModules.Route.YouTube -> youTubeRoute(mediaId)
+            com.sovia.music.modules.SourceModules.Route.Exhausted -> {
+                val youTube = com.sovia.music.modules.SourceModules.YouTubeId
                 when {
                     // YouTube is in the order after providers that don't have it: it plays there
                     youTube !in skip && sourceModules.isUsable(youTube) -> youTubeRoute(mediaId)
@@ -5856,7 +5856,7 @@ class MusicService :
 
     /** null hands the song to YouTube, which is all YouTube needs */
     private fun youTubeRoute(mediaId: String): com.mochyy.mochymusic.playback.custom.CustomStreamResult? {
-        val youTube = com.mochyy.mochymusic.modules.SourceModules.YouTubeId
+        val youTube = com.sovia.music.modules.SourceModules.YouTubeId
         resolvedSourceIds[mediaId] = youTube
         forgetModuleFacts(mediaId)
         notePlayingFrom(mediaId, PlayingFrom(youTube, "YouTube Music"))
@@ -5898,7 +5898,7 @@ class MusicService :
                 artists = it.artists.map { a -> a.name },
                 album = it.song.albumName ?: it.album?.title,
                 durationMs = it.song.duration.takeIf { d -> d > 0 }?.times(1000L),
-                videoId = com.mochyy.mochymusic.utils.youtubeIdOrNull(mediaId),
+                videoId = com.sovia.music.utils.youtubeIdOrNull(mediaId),
             )
         }
         // only the youtube path saves a new song, so without this every module was passed over for it
@@ -5908,7 +5908,7 @@ class MusicService :
             artists = queued.artists.map { it.name },
             album = queued.album?.title,
             durationMs = queued.duration.takeIf { it > 0 }?.times(1000L),
-            videoId = com.mochyy.mochymusic.utils.youtubeIdOrNull(mediaId),
+            videoId = com.sovia.music.utils.youtubeIdOrNull(mediaId),
         )
     }
 
@@ -5916,8 +5916,8 @@ class MusicService :
         val track = trackQueryOf(mediaId) ?: return null
         val result = module.resolve(track, sourceModules.picks(module.info.id))
         return (result as? com.mochyy.mochymusic.module.ResolveResult.Found)?.stream
-            ?.let(com.mochyy.mochymusic.modules.security.ModuleUrlGuard::sanitizeStream)
-            ?.takeIf { com.mochyy.mochymusic.modules.DeviceDecoders.canPlay(it) }
+            ?.let(com.sovia.music.modules.security.ModuleUrlGuard::sanitizeStream)
+            ?.takeIf { com.sovia.music.modules.DeviceDecoders.canPlay(it) }
     }
 
     // the stream the switch already found is used once; a later replay asks the provider again
@@ -5941,7 +5941,7 @@ class MusicService :
         override fun resumePlayback() = player.play()
 
         override suspend fun resolve(providerId: String, mediaId: String): ForcedRoute? = withContext(Dispatchers.IO) {
-            if (providerId == com.mochyy.mochymusic.modules.SourceModules.YouTubeId) {
+            if (providerId == com.sovia.music.modules.SourceModules.YouTubeId) {
                 YTPlayerUtils.playerResponseForPlayback(mediaId, null, audioQuality, connectivityManager).getOrNull()
                     ?: return@withContext null
                 return@withContext ForcedRoute(providerId, null)
@@ -6106,7 +6106,7 @@ class MusicService :
             } catch (e: Exception) {
                 Timber.tag(TAG).e(e, "Failed to swap player in MediaSession")
                 // release builds drop timber, and a failed swap leaves the notification on the old song while the new one plays
-                com.mochyy.mochymusic.utils.PlaybackLogManager.log(com.mochyy.mochymusic.utils.PlaybackLogLevel.ERROR, "Notification didn't move to the mixed-in song", e.toString())
+                com.sovia.music.utils.PlaybackLogManager.log(com.sovia.music.utils.PlaybackLogLevel.ERROR, "Notification didn't move to the mixed-in song", e.toString())
             }
 
             // the hooks a song change runs (loudness, scrobbling, queue top-up, saving the queue)
@@ -6171,12 +6171,12 @@ class MusicService :
                 sleepTimer.pauseWhenSongEnd -> return "The sleep timer stops after this song"
             }
             if (hasCustomTransition) return null
-            if (activePlaylistMixItEnabled && activePlaylistFallback != com.mochyy.mochymusic.mixit.MixItFallbackMode.APP_DEFAULT) {
+            if (activePlaylistMixItEnabled && activePlaylistFallback != com.sovia.music.mixit.MixItFallbackMode.APP_DEFAULT) {
                 return when (activePlaylistFallback) {
-                    com.mochyy.mochymusic.mixit.MixItFallbackMode.CROSSMIX -> null
-                    com.mochyy.mochymusic.mixit.MixItFallbackMode.AUTO_CROSSFADE -> "Unconfigured pairs use Auto Crossfade"
-                    com.mochyy.mochymusic.mixit.MixItFallbackMode.OFF -> "Unconfigured pairs have no transition"
-                    com.mochyy.mochymusic.mixit.MixItFallbackMode.APP_DEFAULT -> null
+                    com.sovia.music.mixit.MixItFallbackMode.CROSSMIX -> null
+                    com.sovia.music.mixit.MixItFallbackMode.AUTO_CROSSFADE -> "Unconfigured pairs use Auto Crossfade"
+                    com.sovia.music.mixit.MixItFallbackMode.OFF -> "Unconfigured pairs have no transition"
+                    com.sovia.music.mixit.MixItFallbackMode.APP_DEFAULT -> null
                 }
             }
             return when {
@@ -6216,7 +6216,7 @@ class MusicService :
             val found = kotlinx.coroutines.withTimeoutOrNull(10_000L) {
                 runCatching { lyricsHelper.getLyrics(metadata) }.getOrNull()
             } ?: return@withContext null
-            if (found.provider == com.mochyy.mochymusic.lyrics.LyricsHelper.NoConnectionProvider) return@withContext null
+            if (found.provider == com.sovia.music.lyrics.LyricsHelper.NoConnectionProvider) return@withContext null
             runCatching {
                 database.query { upsert(LyricsEntity(id = metadata.id, lyrics = found.lyrics, provider = found.provider)) }
             }

@@ -7,16 +7,16 @@ import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
-import com.mochyy.mochymusic.crossmix.CrossmixAnalysisRepository
-import com.mochyy.mochymusic.crossmix.CrossmixPlan
-import com.mochyy.mochymusic.crossmix.CrossmixPlanner
-import com.mochyy.mochymusic.crossmix.CrossmixRole
-import com.mochyy.mochymusic.crossmix.CrossmixSettings
-import com.mochyy.mochymusic.crossmix.CrossmixStyle
-import com.mochyy.mochymusic.crossmix.CrossmixTrackInput
+import com.sovia.music.crossmix.CrossmixAnalysisRepository
+import com.sovia.music.crossmix.CrossmixPlan
+import com.sovia.music.crossmix.CrossmixPlanner
+import com.sovia.music.crossmix.CrossmixRole
+import com.sovia.music.crossmix.CrossmixSettings
+import com.sovia.music.crossmix.CrossmixStyle
+import com.sovia.music.crossmix.CrossmixTrackInput
 import com.mochyy.mochymusic.db.entities.PlaylistTransition
-import com.mochyy.mochymusic.mixit.MixItLimits
-import com.mochyy.mochymusic.mixit.MixItPlanner
+import com.sovia.music.mixit.MixItLimits
+import com.sovia.music.mixit.MixItPlanner
 import com.mochyy.mochymusic.playback.audio.CrossmixTransitionAudioProcessor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -140,7 +140,7 @@ class CrossmixDirector(
         host.onStatus(status)
     }
 
-    private fun voiceSource(lyrics: String?, analysis: com.mochyy.mochymusic.crossmix.TrackAnalysis?): String = when {
+    private fun voiceSource(lyrics: String?, analysis: com.sovia.music.crossmix.TrackAnalysis?): String = when {
         lyrics != null && Regex("""\[\d{1,2}:\d{2}""").containsMatchIn(lyrics) -> "synced lyrics"
         analysis?.vocal?.isNotEmpty() == true -> "the sound"
         else -> "a guess"

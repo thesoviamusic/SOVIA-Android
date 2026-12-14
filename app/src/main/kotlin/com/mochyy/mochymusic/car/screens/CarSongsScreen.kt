@@ -11,7 +11,7 @@ import androidx.car.app.model.SectionedItemTemplate
 import androidx.car.app.model.Template
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.util.UnstableApi
-import com.mochyy.mochymusic.R
+import com.sovia.music.R
 import com.mochyy.mochymusic.car.CarApp
 import com.mochyy.mochymusic.car.CarSong
 import com.mochyy.mochymusic.playback.queues.ListQueue

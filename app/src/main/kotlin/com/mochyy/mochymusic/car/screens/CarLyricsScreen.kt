@@ -17,12 +17,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.util.UnstableApi
-import com.mochyy.mochymusic.R
+import com.sovia.music.R
 import com.mochyy.mochymusic.car.CarApp
 import com.mochyy.mochymusic.car.CarLyricLines
-import com.mochyy.mochymusic.constants.CarLyricsKey
+import com.sovia.music.constants.CarLyricsKey
 import com.mochyy.mochymusic.playback.MusicService
-import com.mochyy.mochymusic.utils.dataStore
+import com.sovia.music.utils.dataStore
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first

@@ -46,7 +46,7 @@ import com.mochyy.mochymusic.db.entities.SongEntity
 import com.mochyy.mochymusic.db.entities.SpeedDialItem
 import com.mochyy.mochymusic.db.entities.SortedSongAlbumMap
 import com.mochyy.mochymusic.db.entities.SortedSongArtistMap
-import com.mochyy.mochymusic.extensions.toSQLiteQuery
+import com.sovia.music.extensions.toSQLiteQuery
 import com.music.innertube.models.YTItem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine

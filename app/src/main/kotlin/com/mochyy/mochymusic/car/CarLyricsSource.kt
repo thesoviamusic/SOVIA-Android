@@ -4,9 +4,9 @@ package com.mochyy.mochymusic.car
 
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.db.entities.LyricsEntity
-import com.mochyy.mochymusic.lyrics.LyricsEntry
-import com.mochyy.mochymusic.lyrics.LyricsHelper
-import com.mochyy.mochymusic.lyrics.LyricsUtils
+import com.sovia.music.lyrics.LyricsEntry
+import com.sovia.music.lyrics.LyricsHelper
+import com.sovia.music.lyrics.LyricsUtils
 import com.mochyy.mochymusic.models.MediaMetadata
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first

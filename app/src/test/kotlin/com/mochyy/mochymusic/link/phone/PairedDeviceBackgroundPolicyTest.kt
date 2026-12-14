@@ -1,6 +1,6 @@
 package com.mochyy.mochymusic.link.phone
 
-import com.mochyy.mochymusic.link.DeviceKind
+import com.sovia.music.link.DeviceKind
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

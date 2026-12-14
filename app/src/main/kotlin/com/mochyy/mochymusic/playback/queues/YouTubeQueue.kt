@@ -7,9 +7,9 @@ import com.music.innertube.YouTube
 import com.music.innertube.models.SongItem
 import com.music.innertube.models.WatchEndpoint
 import com.music.innertube.pages.NextResult
-import com.mochyy.mochymusic.extensions.toMediaItem
+import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.models.MediaMetadata
-import com.mochyy.mochymusic.utils.NotRecommended
+import com.sovia.music.utils.NotRecommended
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext

@@ -1,4 +1,4 @@
-package com.mochyy.mochymusic.artistvideo
+package com.sovia.music.artistvideo
 
 import android.view.TextureView
 import android.view.ViewGroup

@@ -24,8 +24,8 @@ import coil3.request.crossfade
 import androidx.media3.common.Player
 import androidx.palette.graphics.Palette
 import coil3.toBitmap
-import com.mochyy.mochymusic.MainActivity
-import com.mochyy.mochymusic.R
+import com.sovia.music.MainActivity
+import com.sovia.music.R
 import com.mochyy.mochymusic.db.MusicDatabase
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers

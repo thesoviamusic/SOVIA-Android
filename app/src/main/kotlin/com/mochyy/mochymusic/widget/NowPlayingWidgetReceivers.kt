@@ -10,8 +10,8 @@ import android.content.Intent
 import android.os.Bundle
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
-import com.mochyy.mochymusic.MainActivity
-import com.mochyy.mochymusic.R
+import com.sovia.music.MainActivity
+import com.sovia.music.R
 import com.mochyy.mochymusic.playback.MusicService
 
 // the three now playing widgets, each its own receiver so the launcher lists them apart; they share the other widgets' actions

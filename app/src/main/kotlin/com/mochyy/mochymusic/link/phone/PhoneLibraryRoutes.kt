@@ -11,10 +11,10 @@ import androidx.media3.datasource.cache.ContentMetadata
 import androidx.media3.exoplayer.offline.Download
 import com.mochyy.mochymusic.db.InternalDatabase
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.importer.transfer.snapshotDatabase
-import com.mochyy.mochymusic.link.LinkRequest
-import com.mochyy.mochymusic.link.LinkResponse
-import com.mochyy.mochymusic.link.LinkRows
+import com.sovia.music.importer.transfer.snapshotDatabase
+import com.sovia.music.link.LinkRequest
+import com.sovia.music.link.LinkResponse
+import com.sovia.music.link.LinkRows
 import com.mochyy.mochymusic.playback.DownloadUtil
 import org.json.JSONArray
 import org.json.JSONObject

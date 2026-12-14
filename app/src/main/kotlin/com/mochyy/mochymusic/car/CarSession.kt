@@ -14,7 +14,7 @@ import com.mochyy.mochymusic.car.screens.CarTabsScreen
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.link.phone.PhoneLinkHost
 import com.mochyy.mochymusic.link.phone.PhonePairing
-import com.mochyy.mochymusic.lyrics.LyricsHelper
+import com.sovia.music.lyrics.LyricsHelper
 import kotlinx.coroutines.launch
 
 // one run of mochy on the car screen: binds the music service while it lasts and starts on the tabs

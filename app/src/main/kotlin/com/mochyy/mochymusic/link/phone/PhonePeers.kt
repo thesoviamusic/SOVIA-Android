@@ -3,11 +3,11 @@
 package com.mochyy.mochymusic.link.phone
 
 import android.content.Context
-import com.mochyy.mochymusic.link.DeviceKind
-import com.mochyy.mochymusic.link.LinkCredentials
-import com.mochyy.mochymusic.link.LinkIdentity
-import com.mochyy.mochymusic.link.LinkWire
-import com.mochyy.mochymusic.link.discoverPeers
+import com.sovia.music.link.DeviceKind
+import com.sovia.music.link.LinkCredentials
+import com.sovia.music.link.LinkIdentity
+import com.sovia.music.link.LinkWire
+import com.sovia.music.link.discoverPeers
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

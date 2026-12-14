@@ -9,9 +9,9 @@ import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.runtime.Composable
-import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.constants.IslandLyricsKey
-import com.mochyy.mochymusic.utils.rememberAllowedSwitch
+import com.sovia.music.R
+import com.sovia.music.constants.IslandLyricsKey
+import com.sovia.music.utils.rememberAllowedSwitch
 
 // live updates came with android 16, older phones never see the switch
 val IslandLyricsSupported: Boolean = Build.VERSION.SDK_INT >= 36

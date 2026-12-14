@@ -7,8 +7,8 @@ import android.provider.MediaStore
 import androidx.annotation.StringRes
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
-import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.importer.DeviceMusicScanner
+import com.sovia.music.R
+import com.sovia.music.importer.DeviceMusicScanner
 import java.io.FileNotFoundException
 
 /** why a song that's a file on the phone couldn't play, in words for the toast; trying again never fixes any of these */

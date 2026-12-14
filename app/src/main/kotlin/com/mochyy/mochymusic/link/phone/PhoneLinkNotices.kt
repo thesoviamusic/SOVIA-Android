@@ -15,9 +15,9 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
-import com.mochyy.mochymusic.MainActivity
-import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.ui.component.TopToaster
+import com.sovia.music.MainActivity
+import com.sovia.music.R
+import com.sovia.music.ui.component.TopToaster
 
 // the phone's side of "your tv and phone are in step": a banner while mochy is open, a quiet notification otherwise
 internal object PhoneLinkNotices {

@@ -7,7 +7,7 @@ import androidx.car.app.model.PaneTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import androidx.media3.common.util.UnstableApi
-import com.mochyy.mochymusic.R
+import com.sovia.music.R
 import com.mochyy.mochymusic.car.CarApp
 import com.mochyy.mochymusic.link.phone.PhoneLinkHost
 import kotlinx.coroutines.Job
