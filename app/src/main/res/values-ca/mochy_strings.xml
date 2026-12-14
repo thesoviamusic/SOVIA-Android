@@ -352,7 +352,7 @@
     <string name="wrapped_ready_title">EL TEU RECOPILATORI ESTÀ PREPARAT!</string>
     <string name="wrapped_ready_subtitle">És hora de veure què t\'ha encantat enguany.</string>
     <string name="wrapped_thank_you">Gràcies per escoltar</string>
-    <string name="wrapped_special_thanks">Un especial agraïment a MO Agamy per crear SOVIA</string>
+    <string name="wrapped_special_thanks">Thanks to the original Mochy developers and contributors.</string>
     <string name="wrapped_close">Tancar Recopilatori</string>
     <string name="wrapped_playlist_title">El teu Recopilatori %s</string>
     <string name="wrapped_create_playlist">Crear llista de reproducció</string>
@@ -630,9 +630,9 @@
     <string name="discord_rpc_preview">Previsualització de la Rich Presence</string>
     <string name="discord_presence">Presència</string>
     <string name="discord_connect_description">Inicia sessió a Discord per compartir el que estàs escoltant</string>
-    <string name="discord_playing_mochy">Reproduint mochy</string>
-    <string name="discord_watching_mochy">Veient mochy</string>
-    <string name="discord_competing_mochy">Competint a mochy</string>
+    <string name="discord_playing_mochy">Reproduint SOVIA</string>
+    <string name="discord_watching_mochy">Veient SOVIA</string>
+    <string name="discord_competing_mochy">Competint a SOVIA</string>
     <string name="discord_activity_name">Nom de l\'activitat</string>
     <string name="discord_activity_name_description">Nom personalitzat per a l\'activitat (buit de manera predeterminada)</string>
     <string name="discord_advanced_mode">Mode avançat</string>

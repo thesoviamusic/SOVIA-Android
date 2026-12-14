@@ -115,6 +115,7 @@ private val RouteOwners: List<Pair<String, String>> = listOf(
     "cipher_settings" to "settings",
     "playback_diagnostics" to "settings",
     "mochy_settings" to "settings",
+    "sovia_account_cloud" to "settings",
     "general_settings" to "settings",
     "playback_settings" to "settings",
     "now_playing_settings" to "settings",

@@ -33,6 +33,7 @@ internal data class SettingsCategoryDef(
 )
 
 internal val SettingsCategoriesCatalog: List<SettingsCategoryDef> = listOf(
+    SettingsCategoryDef("sovia_account_cloud", "sovia_account_cloud", R.string.sovia_account_cloud_title, R.drawable.cloud),
     SettingsCategoryDef("audio_lab", "audio_lab", R.string.settings_audio_lab_category, R.drawable.equalizer),
     SettingsCategoryDef("playback", PlaybackSettingsRoute, R.string.settings_playback_category, R.drawable.play),
     SettingsCategoryDef("now_playing", NowPlayingSettingsRoute, R.string.settings_now_playing, R.drawable.lyrics),

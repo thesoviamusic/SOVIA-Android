@@ -415,7 +415,7 @@
     <string name="wrapped_ready_title">WRAPPED CỦA BẠN ĐÃ SẴN SÀNG!</string>
     <string name="wrapped_ready_subtitle">Cùng xem bạn đã yêu thích gì trong năm nay.</string>
     <string name="wrapped_thank_you">Cảm ơn bạn đã lắng nghe</string>
-    <string name="wrapped_special_thanks">Cảm ơn đặc biệt tới mochydh đã tạo ra SOVIA</string>
+    <string name="wrapped_special_thanks">Thanks to the original Mochy developers and contributors.</string>
     <string name="wrapped_close">Đóng Wrapped</string>
     <string name="wrapped_playlist_title">Wrapped %s của bạn</string>
     <string name="wrapped_create_playlist">Tạo danh sách phát</string>
@@ -717,9 +717,9 @@
     <string name="discord_rpc_preview">Xem trước Rich Presence</string>
     <string name="discord_presence">Trạng thái hiện diện</string>
     <string name="discord_connect_description">Đăng nhập Discord để chia sẻ bài bạn đang nghe</string>
-    <string name="discord_playing_mochy">Đang chơi mochy</string>
-    <string name="discord_watching_mochy">Đang xem mochy</string>
-    <string name="discord_competing_mochy">Đang thi đấu trong mochy</string>
+    <string name="discord_playing_mochy">Đang chơi SOVIA</string>
+    <string name="discord_watching_mochy">Đang xem SOVIA</string>
+    <string name="discord_competing_mochy">Đang thi đấu trong SOVIA</string>
     <string name="discord_activity_name">Tên hoạt động</string>
     <string name="discord_activity_name_description">Tên tùy chỉnh cho hoạt động (để trống để dùng mặc định)</string>
     <string name="discord_advanced_mode">Chế độ nâng cao</string>
@@ -971,7 +971,7 @@
     <string name="speed_only_this_song_detail">%1$s giữ nguyên tốc độ và cao độ này. Các bài hát khác phát như bình thường.</string>
     <string name="discord_custom_pick">Chọn ảnh</string>
     <string name="discord_custom_change">Đổi ảnh</string>
-    <string name="discord_custom_note">Discord chỉ hiển thị ảnh từ web, nên Mochy sẽ đưa ảnh của bạn lên một nơi lưu trữ tệp miễn phí và hiển thị từ đó.</string>
+    <string name="discord_custom_note">Discord chỉ hiển thị ảnh từ web, nên SOVIA sẽ đưa ảnh của bạn lên một nơi lưu trữ tệp miễn phí và hiển thị từ đó.</string>
     <string name="discord_custom_failed">Không dùng được ảnh đó. Hãy thử ảnh khác.</string>
     <string name="search_in_playlist">Tìm trong danh sách phát này…</string>
     <string name="search_in_album">Tìm trong album này…</string>

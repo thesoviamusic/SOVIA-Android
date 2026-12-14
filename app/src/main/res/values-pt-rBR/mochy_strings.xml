@@ -499,7 +499,7 @@ do ano</string>
     <string name="wrapped_ready_title">SUA RETROSPECTIVA ESTÁ PRONTA!</string>
     <string name="wrapped_ready_subtitle">Veja agora o que você mais curtiu neste ano.</string>
     <string name="wrapped_thank_you">Obrigado por ouvir</string>
-    <string name="wrapped_special_thanks">Agradecimentos especiais a mochydh por criar o SOVIA</string>
+    <string name="wrapped_special_thanks">Thanks to the original Mochy developers and contributors.</string>
     <string name="wrapped_close">Fechar retrospectiva</string>
     <string name="wrapped_playlist_title">Sua Retrospectiva %s</string>
     <string name="wrapped_create_playlist">Criar playlist</string>
@@ -528,7 +528,7 @@ do ano</string>
     <string name="error_eq_apply_failed">Falha ao aplicar o perfil do equalizador: %1$s</string>
 
     <!-- mochyEqualizer Strings -->
-    <string name="mochy_equalizer">mochyEqualizer</string>
+    <string name="mochy_equalizer">SOVIA Equalizer</string>
     <string name="mochy_equalizer_desc">Ajuste acústico e efeitos em nível profissional</string>
     <string name="eq_simple">Simples</string>
     <string name="eq_advanced">Avançado</string>
@@ -553,7 +553,7 @@ do ano</string>
     <string name="eq_preset_dirac_music">Dirac Music</string>
     <string name="eq_preset_dirac_movie">Dirac Movie</string>
     <string name="eq_preset_dirac_game">Dirac Game</string>
-    <string name="eq_enable_title">mochyEqualizer</string>
+    <string name="eq_enable_title">SOVIA Equalizer</string>
     <string name="eq_enable_summary">Ativar/desativar processamento de áudio profissional</string>
     <string name="eq_label_mochy">Assinatura SOVIA</string>
     <string name="eq_label_dolby">Dolby Atmos</string>
@@ -848,14 +848,14 @@ do ano</string>
     <string name="discord_clear_on_pause">Limpar status ao pausar</string>
     <string name="discord_clear_on_pause_desc">Remove a música do seu perfil assim que você pausa e a exibe novamente quando retoma a reprodução.</string>
     <string name="discord_login_note">Abre a própria página de login do Discord no navegador. Sua senha permanece com o Discord.</string>
-    <string name="discord_permissions_note">A página do Discord também lista seus amigos e convites, pois essas permissões vêm agrupadas com o compartilhamento de status. O Mochy lê apenas seu nome e sua foto e mostra o que você está ouvindo.</string>
+    <string name="discord_permissions_note">A página do Discord também lista seus amigos e convites, pois essas permissões vêm agrupadas com o compartilhamento de status. O SOVIA lê apenas seu nome e sua foto e mostra o que você está ouvindo.</string>
     <string name="discord_button_text_variables">Variáveis: {song_name}, {artist_name}, {album_name}</string>
     <string name="discord_rpc_preview">Prévia da Presença Avançada</string>
     <string name="discord_presence">Presença</string>
     <string name="discord_connect_description">Entre com o Discord para compartilhar o que você está ouvindo</string>
-    <string name="discord_playing_mochy">Jogando Mochy</string>
-    <string name="discord_watching_mochy">Assistindo ao Mochy</string>
-    <string name="discord_competing_mochy">Competindo no Mochy</string>
+    <string name="discord_playing_mochy">Jogando SOVIA</string>
+    <string name="discord_watching_mochy">Assistindo ao SOVIA</string>
+    <string name="discord_competing_mochy">Competindo no SOVIA</string>
     <string name="discord_activity_name">Nome da atividade</string>
     <string name="discord_activity_name_description">Nome personalizado para a atividade (deixe vazio para usar o padrão)</string>
     <string name="discord_advanced_mode">Modo avançado</string>
@@ -1264,7 +1264,7 @@ acesso rápido</string>
     <string name="speed_only_this_song_detail">%1$s mantém esta velocidade e este tom. As outras músicas serão reproduzidas normalmente.</string>
     <string name="discord_custom_pick">Escolher uma imagem</string>
     <string name="discord_custom_change">Alterar imagem</string>
-    <string name="discord_custom_note">O Discord só exibe imagens da Web, então o Mochy envia a sua para um serviço gratuito de hospedagem de arquivos e a exibe por lá.</string>
+    <string name="discord_custom_note">O Discord só exibe imagens da Web, então o SOVIA envia a sua para um serviço gratuito de hospedagem de arquivos e a exibe por lá.</string>
     <string name="discord_custom_failed">Não foi possível usar essa imagem. Tente outra.</string>
     <string name="search_in_playlist">Pesquisar nesta playlist…</string>
     <string name="search_in_album">Pesquisar neste álbum…</string>

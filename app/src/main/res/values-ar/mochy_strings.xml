@@ -361,7 +361,7 @@
     <string name="wrapped_ready_title">ملخصك السنوي جاهز!</string>
     <string name="wrapped_ready_subtitle">حان الوقت لمعرفة ما أحببته في هذا السنة.</string>
     <string name="wrapped_thank_you">شكرًا لاستماعكم</string>
-    <string name="wrapped_special_thanks">شكر خاص لمصطفي العجمي لإنشاء متروليست</string>
+    <string name="wrapped_special_thanks">Thanks to the original Mochy developers and contributors.</string>
     <string name="wrapped_close">اغلاق ملخص السنة</string>
     <string name="wrapped_playlist_title">ملخصك السنوي لـ %s</string>
     <string name="wrapped_create_playlist">إنشاء قائمة تشغيل</string>
@@ -645,9 +645,9 @@
     <string name="discord_rpc_preview">معاينة الحالة الغنية</string>
     <string name="discord_presence">التواجد</string>
     <string name="discord_connect_description">سجّل الدخول باستخدام Discord للمشاركة ما تستمع إليه</string>
-    <string name="discord_playing_mochy">تشغيل mochy</string>
-    <string name="discord_watching_mochy">مشاهدة mochy</string>
-    <string name="discord_competing_mochy">التنافس في mochy</string>
+    <string name="discord_playing_mochy">تشغيل SOVIA</string>
+    <string name="discord_watching_mochy">مشاهدة SOVIA</string>
+    <string name="discord_competing_mochy">التنافس في SOVIA</string>
     <string name="discord_activity_name">اسم النشاط</string>
     <string name="discord_activity_name_description">اسم مخصص للنشاط (اتركه فارغًا للافتراضي)</string>
     <string name="discord_advanced_mode">الوضع المتقدم</string>

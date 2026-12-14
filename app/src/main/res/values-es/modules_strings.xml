@@ -198,10 +198,10 @@
     <string name="module_store_terms_intro">Al usar la Tienda de Módulos, aceptas lo siguiente.</string>
     <string-array name="module_store_terms">
         <item>Lo que solicitamos de tu cuenta de Discord</item>
-        <item>Al iniciar sesión, solicitamos tu ID de usuario, nombre, avatar y tu presencia en Mochy\'s Bar. Nunca accedemos a tus mensajes ni contraseñas.</item>
+        <item>Al iniciar sesión, solicitamos tu ID de usuario, nombre, avatar y tu presencia en SOVIA\'s Bar. Nunca accedemos a tus mensajes ni contraseñas.</item>
         <item>Lo que almacenamos</item>
         <item>El servidor verifica tu sesión periódicamente. Puedes cerrar sesión cuando quieras.</item>
-        <item>Permanecer en Mochy\'s Bar</item>
+        <item>Permanecer en SOVIA\'s Bar</item>
         <item>Si abandonas el servidor, perderás el acceso a la tienda. Los módulos ya añadidos seguirán funcionando.</item>
         <item>Módulos de la comunidad</item>
         <item>Los módulos son creados por usuarios de la comunidad. Instala únicamente módulos de confianza.</item>

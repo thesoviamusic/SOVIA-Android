@@ -92,8 +92,8 @@
     <string name="tv_on">Bật</string>
     <string name="tv_off">Tắt</string>
     <string name="tv_mochy_updates">Cập nhật</string>
-    <string name="tv_mochy_support">Ủng hộ Mochy</string>
-    <string name="tv_mochy_support_detail">Giúp Mochy tiếp tục phát triển</string>
+    <string name="tv_mochy_support">Ủng hộ SOVIA</string>
+    <string name="tv_mochy_support_detail">Giúp SOVIA tiếp tục phát triển</string>
     <string name="tv_playing_next">Phát tiếp theo</string>
     <string name="tv_queue_empty">Không còn gì xếp hàng sau bài hát này</string>
     <string name="tv_queue_play_now">Phát ngay</string>

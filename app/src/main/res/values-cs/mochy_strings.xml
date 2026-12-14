@@ -355,7 +355,7 @@
     <string name="wrapped_ready_title">TVŮJ WRAPPED JE READY!</string>
     <string name="wrapped_ready_subtitle">Je čas podívat se, co se ti tento rok líbilo.</string>
     <string name="wrapped_thank_you">Děkujeme za poslouchání</string>
-    <string name="wrapped_special_thanks">Zvláštní poděkování patří MO Agamy za vytvoření mochyu</string>
+    <string name="wrapped_special_thanks">Thanks to the original Mochy developers and contributors.</string>
     <string name="wrapped_close">Zavřít Wrapped</string>
     <string name="wrapped_playlist_title">Váš %s Wrapped</string>
     <string name="wrapped_create_playlist">Vytvořit playlist</string>
@@ -635,9 +635,9 @@
     <string name="discord_rpc_preview">Náhled stavu na Discordu</string>
     <string name="discord_presence">Stav</string>
     <string name="discord_connect_description">Přihlaste se k Discordu pro sdílení hudby, kterou posloucháte</string>
-    <string name="discord_playing_mochy">Hraje mochy</string>
-    <string name="discord_watching_mochy">Sleduje mochy</string>
-    <string name="discord_competing_mochy">Soupeří v mochy</string>
+    <string name="discord_playing_mochy">Hraje SOVIA</string>
+    <string name="discord_watching_mochy">Sleduje SOVIA</string>
+    <string name="discord_competing_mochy">Soupeří v SOVIA</string>
     <string name="discord_activity_name">Název aktivity</string>
     <string name="discord_activity_name_description">Vlastní název aktivity (ponechte prázdné pro výchozí)</string>
     <string name="discord_advanced_mode">Pokročilý režim</string>

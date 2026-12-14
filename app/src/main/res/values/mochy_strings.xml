@@ -496,7 +496,7 @@
     <string name="wrapped_ready_title">YOUR WRAPPED IS READY!</string>
     <string name="wrapped_ready_subtitle">Time to see what you loved this year.</string>
     <string name="wrapped_thank_you">Thank you for listening</string>
-    <string name="wrapped_special_thanks">Special thanks to mochydh for creating SOVIA</string>
+    <string name="wrapped_special_thanks">Thanks to the original Mochy developers and contributors.</string>
     <string name="wrapped_close">Close wrapped</string>
     <string name="wrapped_playlist_title">Your %s Wrapped</string>
     <string name="wrapped_create_playlist">Create playlist</string>
@@ -527,7 +527,7 @@
     <string name="error_eq_apply_failed">Failed to apply EQ profile: %1$s</string>
 
     <!-- mochyEqualizer Strings -->
-    <string name="mochy_equalizer">mochyEqualizer</string>
+    <string name="mochy_equalizer">SOVIA Equalizer</string>
     <string name="mochy_equalizer_desc">Pro-grade acoustic tuning &amp; effects</string>
     <string name="eq_simple">Simple</string>
     <string name="eq_advanced">Advanced</string>
@@ -552,7 +552,7 @@
     <string name="eq_preset_dirac_music">Dirac Music</string>
     <string name="eq_preset_dirac_movie">Dirac Movie</string>
     <string name="eq_preset_dirac_game">Dirac Game</string>
-    <string name="eq_enable_title">mochyEqualizer</string>
+    <string name="eq_enable_title">SOVIA Equalizer</string>
     <string name="eq_enable_summary">Toggle professional audio processing</string>
     <string name="eq_label_mochy">SOVIA Signature</string>
     <string name="eq_label_dolby">Dolby Atmos</string>
@@ -847,14 +847,14 @@
     <string name="discord_clear_on_pause">Clear status when paused</string>
     <string name="discord_clear_on_pause_desc">Takes the song off your profile as soon as you pause, and puts it back when you play again.</string>
     <string name="discord_login_note">Opens Discord\'s own login page in your browser. Your password stays with Discord.</string>
-    <string name="discord_permissions_note">Discord\'s page also lists your friends and invites, because they come bundled with status sharing. Mochy only reads your name and picture, and shows what you\'re playing.</string>
+    <string name="discord_permissions_note">Discord\'s page also lists your friends and invites, because they come bundled with status sharing. SOVIA only reads your name and picture, and shows what you\'re playing.</string>
     <string name="discord_button_text_variables">Variables: {song_name}, {artist_name}, {album_name}</string>
     <string name="discord_rpc_preview">Rich Presence Preview</string>
     <string name="discord_presence">Presence</string>
     <string name="discord_connect_description">Sign in with Discord to share what you\'re listening to</string>
-    <string name="discord_playing_mochy">Playing mochy</string>
-    <string name="discord_watching_mochy">Watching mochy</string>
-    <string name="discord_competing_mochy">Competing in mochy</string>
+    <string name="discord_playing_mochy">Playing SOVIA</string>
+    <string name="discord_watching_mochy">Watching SOVIA</string>
+    <string name="discord_competing_mochy">Competing in SOVIA</string>
     <string name="discord_activity_name">Activity name</string>
     <string name="discord_activity_name_description">Custom name for the activity (leave empty for default)</string>
     <string name="discord_advanced_mode">Advanced mode</string>
@@ -1281,7 +1281,7 @@
     <string name="speed_only_this_song_detail">%1$s keeps this speed and pitch. Other songs play as usual.</string>
     <string name="discord_custom_pick">Choose a picture</string>
     <string name="discord_custom_change">Change picture</string>
-    <string name="discord_custom_note">Discord only shows pictures from the web, so Mochy puts yours on a free file host and shows it from there.</string>
+    <string name="discord_custom_note">Discord only shows pictures from the web, so SOVIA puts yours on a free file host and shows it from there.</string>
     <string name="discord_custom_failed">Couldn\'t use that picture. Try another one.</string>
     <string name="search_in_playlist">Search in this playlist…</string>
     <string name="search_in_album">Search in this album…</string>
@@ -1319,4 +1319,5 @@
     <string name="menu_resync_paste">Paste its %1$s link</string>
     <string name="menu_choose_version">Choose different version</string>
     <string name="menu_choose_version_desc">Wrong recording? Pick the right one from a list</string>
+    <string name="sovia_account_cloud_title">Account &amp; Cloud</string>
 </resources>

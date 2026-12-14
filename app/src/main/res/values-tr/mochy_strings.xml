@@ -437,7 +437,7 @@
     <string name="wrapped_ready_title">ÖZETİNİZ HAZIR!</string>
     <string name="wrapped_ready_subtitle">Bu yıl neleri sevdiğini görme zamanı.</string>
     <string name="wrapped_thank_you">Dinlediğin için teşekkürler</string>
-    <string name="wrapped_special_thanks">SOVIA\'i oluşturduğu için MO Agamy\'ye özel teşekkürler</string>
+    <string name="wrapped_special_thanks">Thanks to the original Mochy developers and contributors.</string>
     <string name="wrapped_close">Özeti kapat</string>
     <string name="wrapped_playlist_title">%s Özetin</string>
     <string name="wrapped_create_playlist">Çalma listesi oluştur</string>
@@ -462,7 +462,7 @@
     <string name="import_error_title">İçe Aktarma Hatası</string>
     <string name="error_title">Hata</string>
     <string name="error_eq_apply_failed">Ekolayzır profilini kaydederken sorun oluştu: %1$s</string>
-    <string name="mochy_equalizer">mochyEqualizer</string>
+    <string name="mochy_equalizer">SOVIA Equalizer</string>
     <string name="mochy_equalizer_desc">Profesyonel seviye akustik ayar ve efektler</string>
     <string name="eq_simple">Basit</string>
     <string name="eq_advanced">Gelişmiş</string>
@@ -487,7 +487,7 @@
     <string name="eq_preset_dirac_music">Dirac Müzik</string>
     <string name="eq_preset_dirac_movie">Dirac Film</string>
     <string name="eq_preset_dirac_game">Dirac Oyun</string>
-    <string name="eq_enable_title">mochyEqualizer</string>
+    <string name="eq_enable_title">SOVIA Equalizer</string>
     <string name="eq_enable_summary">Profesyonel ses işlemeyi aç veya kapat</string>
     <string name="eq_label_mochy">SOVIA İmzası</string>
     <string name="eq_label_dolby">Dolby Atmos</string>
@@ -756,14 +756,14 @@
     <string name="discord_clear_on_pause">Duraklatınca durumu temizle</string>
     <string name="discord_clear_on_pause_desc">Duraklattığın anda şarkıyı profilinden kaldırır, tekrar çaldığında geri koyar.</string>
     <string name="discord_login_note">Discord\'un kendi giriş sayfasını tarayıcında açar. Şifren Discord\'da kalır.</string>
-    <string name="discord_permissions_note">Discord\'un sayfası arkadaşlarını ve davetlerini de listeler, çünkü bunlar durum paylaşımıyla birlikte gelir. Mochy yalnızca adını ve resmini okur, ne çaldığını gösterir.</string>
+    <string name="discord_permissions_note">Discord\'un sayfası arkadaşlarını ve davetlerini de listeler, çünkü bunlar durum paylaşımıyla birlikte gelir. SOVIA yalnızca adını ve resmini okur, ne çaldığını gösterir.</string>
     <string name="discord_button_text_variables">Değişkenler: {song_name}, {artist_name}, {album_name}</string>
     <string name="discord_rpc_preview">Zengin Görünüm Önizlemesi</string>
     <string name="discord_presence">Görünüm</string>
     <string name="discord_connect_description">Ne dinlediğini paylaşmak için Discord\'a giriş yap</string>
-    <string name="discord_playing_mochy">mochy oynatılıyor</string>
-    <string name="discord_watching_mochy">mochy izlenliyor</string>
-    <string name="discord_competing_mochy">mochy\'te yarış</string>
+    <string name="discord_playing_mochy">SOVIA oynatılıyor</string>
+    <string name="discord_watching_mochy">SOVIA izlenliyor</string>
+    <string name="discord_competing_mochy">SOVIA\'te yarış</string>
     <string name="discord_activity_name">Aktivite adı</string>
     <string name="discord_activity_name_description">Aktivite için özel ad (boş bırakılırsa varsayılan kullanılır)</string>
     <string name="discord_advanced_mode">Gelişmiş seçenekler</string>
@@ -1110,7 +1110,7 @@
     <string name="speed_only_this_song_detail">%1$s bu hızı ve perdeyi korur. Diğer şarkılar her zamanki gibi çalar.</string>
     <string name="discord_custom_pick">Bir resim seç</string>
     <string name="discord_custom_change">Resmi değiştir</string>
-    <string name="discord_custom_note">Discord yalnızca web\'den resim gösterir, bu yüzden Mochy seninkini ücretsiz bir dosya sunucusuna koyar ve oradan gösterir.</string>
+    <string name="discord_custom_note">Discord yalnızca web\'den resim gösterir, bu yüzden SOVIA seninkini ücretsiz bir dosya sunucusuna koyar ve oradan gösterir.</string>
     <string name="discord_custom_failed">O resim kullanılamadı. Başka bir tane dene.</string>
     <string name="search_in_playlist">Bu çalma listesinde ara…</string>
     <string name="search_in_album">Bu albümde ara…</string>

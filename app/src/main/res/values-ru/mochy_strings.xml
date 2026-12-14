@@ -355,7 +355,7 @@
     <string name="wrapped_ready_title">ВАШ WRAPPED ГОТОВ!</string>
     <string name="wrapped_ready_subtitle">Время узнать, что вам понравилось в этом году.</string>
     <string name="wrapped_thank_you">Спасибо за прослушивание</string>
-    <string name="wrapped_special_thanks">Особая благодарность MO Agamy за создание SOVIA</string>
+    <string name="wrapped_special_thanks">Thanks to the original Mochy developers and contributors.</string>
     <string name="wrapped_close">Закрыть Wrapped</string>
     <string name="wrapped_playlist_title">Ваш Wrapped %s</string>
     <string name="wrapped_create_playlist">Создать плейлист</string>
@@ -635,9 +635,9 @@
     <string name="discord_rpc_preview">Предпросмотр Rich Presence</string>
     <string name="discord_presence">Присутствие</string>
     <string name="discord_connect_description">Войдите через Discord, чтобы поделиться тем, что вы слушаете</string>
-    <string name="discord_playing_mochy">Играет в mochy</string>
-    <string name="discord_watching_mochy">Смотрит mochy</string>
-    <string name="discord_competing_mochy">Соревнуется в mochy</string>
+    <string name="discord_playing_mochy">Играет в SOVIA</string>
+    <string name="discord_watching_mochy">Смотрит SOVIA</string>
+    <string name="discord_competing_mochy">Соревнуется в SOVIA</string>
     <string name="discord_activity_name">Название активности</string>
     <string name="discord_activity_name_description">Пользовательское название активности (оставьте пустым для значения по умолчанию)</string>
     <string name="discord_advanced_mode">Расширенный режим</string>

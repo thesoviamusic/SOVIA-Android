@@ -347,7 +347,7 @@
     <string name="wrapped_ready_title">WRAPPED-UL TĂU ESTE GATA!</string>
     <string name="wrapped_ready_subtitle">Este timpul să vedem ce ai apreciat în acest an.</string>
     <string name="wrapped_thank_you">Mulțumim pentru ascultare</string>
-    <string name="wrapped_special_thanks">Mulțumire speciale lui MO Agamy pentru crearea SOVIA</string>
+    <string name="wrapped_special_thanks">Thanks to the original Mochy developers and contributors.</string>
     <string name="wrapped_close">Închide Wrapped</string>
     <string name="wrapped_playlist_title">Wrapped-ul tău %s</string>
     <string name="wrapped_create_playlist">Creează playlist</string>
@@ -625,9 +625,9 @@
     <string name="discord_rpc_preview">Previzualizare Rich Presence</string>
     <string name="discord_presence">Prezență</string>
     <string name="discord_connect_description">Autentifică-te cu Discord pentru a partaja ce asculți</string>
-    <string name="discord_playing_mochy">Se joacă mochy</string>
-    <string name="discord_watching_mochy">Vizionează mochy</string>
-    <string name="discord_competing_mochy">Concurează pe mochy</string>
+    <string name="discord_playing_mochy">Se joacă SOVIA</string>
+    <string name="discord_watching_mochy">Vizionează SOVIA</string>
+    <string name="discord_competing_mochy">Concurează pe SOVIA</string>
     <string name="discord_activity_name">Numele activității</string>
     <string name="discord_activity_name_description">Nume personalizat pentru activitate (lasă gol pentru numele prestabilit)</string>
     <string name="discord_advanced_mode">Mod avansat</string>

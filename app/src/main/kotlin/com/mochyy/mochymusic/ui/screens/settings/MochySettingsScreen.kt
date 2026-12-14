@@ -223,7 +223,6 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         .graphicsLayer { alpha = contentAlpha }
                 ) {
                     RecommendedCard(recommendations = recommendations, open = open)
-                    com.mochyy.mochymusic.sovia.cloud.SoviaAutoBackupCard()
 
                     Spacer(modifier = Modifier.height(18.dp))
 
@@ -246,6 +245,13 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         // in the order of the design: sound first, then how the app acts and looks, then the rest
+                        CategoryBubble(
+                            title = stringResource(R.string.sovia_account_cloud_title),
+                            iconRes = R.drawable.cloud,
+                            selected = selected == "sovia_account_cloud",
+                            onClick = { open("sovia_account_cloud") }
+                        )
+
                         CategoryBubble(
                             title = stringResource(R.string.settings_audio_lab_category),
                             iconRes = R.drawable.equalizer,

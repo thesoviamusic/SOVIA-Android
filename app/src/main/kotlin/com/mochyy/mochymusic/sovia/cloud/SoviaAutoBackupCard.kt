@@ -4,6 +4,15 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.shape.CircleShape
+import androidx.navigation.NavController
+import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.ui.component.SettingsItem
+import com.mochyy.mochymusic.ui.component.AppSwitch
+import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
+import com.mochyy.mochymusic.ui.screens.settings.SettingsSection
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -52,12 +61,37 @@ internal fun SoviaAutoBackupEffect(db: MusicDatabase, player: PlayerConnection?)
 }
 
 @Composable
+internal fun SoviaAccountCloudScreen(navController: NavController) {
+    SubSettingsScaffold(
+        title = stringResource(R.string.sovia_account_cloud_title),
+        onBack = { navController.navigateUp() },
+    ) {
+        SoviaAutoBackupCard()
+    }
+}
+
+@Composable
 internal fun SoviaAutoBackupCard() {
     val context=LocalContext.current
     val db=LocalDatabase.current
     val player=LocalPlayerConnection.current
     val auth=remember { FirebaseAuth.getInstance() }
-    val user=auth.currentUser ?: return
+    var signedInUser by remember(auth) { mutableStateOf(auth.currentUser) }
+    DisposableEffect(auth) {
+        val listener = FirebaseAuth.AuthStateListener { signedInUser = it.currentUser }
+        auth.addAuthStateListener(listener)
+        onDispose { auth.removeAuthStateListener(listener) }
+    }
+    val user=signedInUser
+    if (user == null) {
+        SettingsSection(null, listOf(SettingsItem(
+            title = { Text("Signed out") },
+            descriptionText = "Sign in to manage your account backup.",
+            icon = painterResource(R.drawable.person),
+            iconShape = CircleShape,
+        )))
+        return
+    }
     val uid=user.uid
     val backup=remember(context,db,uid) { SoviaAutomaticBackup(context,db) }
     val scope=rememberCoroutineScope()
@@ -74,22 +108,43 @@ internal fun SoviaAutoBackupCard() {
             delay(2500)
         }
     }
-    Card(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=10.dp)) {
-        Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-            Text("SOVIA Account & Cloud",style=MaterialTheme.typography.titleMedium)
-            Text(user.displayName.orEmpty().ifBlank { "SOVIA account" });user.email?.let { Text(it) }
-            Text(if(SoviaHistoryPolicy.enabled) "Account backup: $status" else "Cloud release locked until production security verification.")
-            if(SoviaHistoryPolicy.enabled) {
-                Text("Online history, supported likes/playlists, selected appearance and last online track position. Profile photos stay on this device. Compressed backup, one active device; restore on an empty device. No audio or credentials.")
-                if(enabled) {
-                    Button(enabled=!busy,onClick={selected="sync"}) { Text("Back up now") }
-                    OutlinedButton(enabled=!busy,onClick={selected="pause"}) { Text("Pause automatic backup") }
-                } else {
-                    Button(enabled=!busy,onClick={selected="start"}) { Text("Create account backup") }
-                    OutlinedButton(enabled=!busy,onClick={selected="restore"}) { Text("Restore & enable backup") }
-                    TextButton(enabled=!busy,onClick={selected="resume"}) { Text("Resume previous backup") }
-                }
-                TextButton(enabled=!busy,onClick={
+    val cloudIcon = painterResource(R.drawable.cloud)
+    val personIcon = painterResource(R.drawable.person)
+    val infoIcon = painterResource(R.drawable.info)
+    fun actionRow(title: String, description: String? = null, run: () -> Unit): SettingsItem =
+        SettingsItem(title = { Text(title) }, descriptionText = description,
+            icon = cloudIcon, iconShape = CircleShape, enabled = !busy, onClick = run)
+
+    SettingsSection("Account", listOf(
+        SettingsItem(title = { Text(user.displayName.orEmpty().ifBlank { "SOVIA account" }) },
+            description = { user.email?.let { Text(it) } }, icon = personIcon, iconShape = CircleShape),
+        actionRow("Sign out") { selected = "logout" },
+    ))
+    SettingsSection("Cloud backup", listOf(
+        SettingsItem(title = { Text(if (SoviaHistoryPolicy.enabled) "Backup status" else "Cloud unavailable") },
+            description = { Text(if (SoviaHistoryPolicy.enabled) status else "Pending security verification") },
+            icon = cloudIcon, iconShape = CircleShape),
+    ))
+    if (SoviaHistoryPolicy.enabled) {
+        val rows = mutableListOf<SettingsItem>()
+        rows += SettingsItem(
+            title = { Text("Automatic backup") },
+            descriptionText = "While the app is open",
+            icon = cloudIcon, iconShape = CircleShape, enabled = !busy,
+            onClick = { selected = if (enabled) "pause" else "start" },
+            trailingContent = {
+                AppSwitch(checked = enabled, enabled = !busy,
+                    onCheckedChange = { selected = if (it) "start" else "pause" })
+            },
+        )
+        if (enabled) {
+            rows += actionRow("Back up now") { selected = "sync" }
+        } else {
+            rows += actionRow("Create account backup") { selected = "start" }
+            rows += actionRow("Restore & enable backup", "Requires an empty music library") { selected = "restore" }
+            rows += actionRow("Resume previous backup") { selected = "resume" }
+        }
+        rows += actionRow("Refresh missing artwork") {
                     busy=true;result=""
                     scope.launch {
                         try {
@@ -99,10 +154,11 @@ internal fun SoviaAutoBackupCard() {
                         catch(e:Exception) { result="Catalog repair unavailable. Check connection and account." }
                         finally { busy=false }
                     }
-                }) { Text("Refresh missing catalog artwork") }
-                TextButton(enabled=!busy,onClick={selected="delete"}) { Text("Delete cloud backup") }
-                val resume=point
-                if(resume!=null&&player!=null) OutlinedButton(enabled=!busy,onClick={
+
+        }
+        val resume = point
+        if (resume != null && player != null) {
+            rows += actionRow("Continue last restored track") {
                     scope.launch {
                         try {
                             val song=db.getSongById(resume.id)
@@ -111,13 +167,25 @@ internal fun SoviaAutoBackupCard() {
                         } catch(e:CancellationException) { throw e }
                         catch(e:Exception) { result="Could not resume this track." }
                     }
-                }) { Text("Continue last restored track") }
+
             }
-            if(busy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            if(result.isNotBlank()) Text(result)
-            OutlinedButton(enabled=!busy,onClick={selected="logout"}) { Text("Sign out") }
         }
+        SettingsSection("Backup controls", rows)
+        SettingsSection("Manage data", listOf(actionRow("Delete cloud backup") { selected = "delete" }))
     }
+    SettingsSection("Privacy", listOf(
+        SettingsItem(title = { Text("What is backed up") },
+            description = { Text("Supported library, history, appearance and last online track position.") },
+            icon = infoIcon, iconShape = CircleShape),
+        SettingsItem(title = { Text("Stored on this device") },
+            description = { Text("Profile photos, audio and credentials are not included in cloud backups.") },
+            icon = infoIcon, iconShape = CircleShape),
+        SettingsItem(title = { Text("One active backup device") },
+            description = { Text("Restore into an empty library. Your local data is not deleted by deleting a cloud backup.") },
+            icon = infoIcon, iconShape = CircleShape),
+    ))
+    if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+    if (result.isNotBlank()) Text(result, modifier = Modifier.padding(vertical = 8.dp))
     val action=selected
     if(action!=null) AlertDialog(onDismissRequest={selected=null},title={Text("Confirm account action")},text={Text(when(action) {
         "start" -> "Confirm this device's existing local library is yours. This binds it to your current account and backs up supported music metadata, listening history, selected appearance and last playback position. Profile photos stay on this device. Automatic backup runs while the app is open. A previous active cloud backup will not be replaced."

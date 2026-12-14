@@ -352,7 +352,7 @@
     <string name="wrapped_ready_title">IL TUO WRAPPED È PRONTO!</string>
     <string name="wrapped_ready_subtitle">È l\'ora di vedere cosa hai amato quest\'anno.</string>
     <string name="wrapped_thank_you">Grazie per aver ascoltato</string>
-    <string name="wrapped_special_thanks">Un ringraziamento speciale a MO Agami per aver creato SOVIA</string>
+    <string name="wrapped_special_thanks">Thanks to the original Mochy developers and contributors.</string>
     <string name="wrapped_close">Chiudi wrapped</string>
     <string name="wrapped_playlist_title">Il tuo Wrapped %s</string>
     <string name="wrapped_create_playlist">Crea playlist</string>
@@ -630,9 +630,9 @@
     <string name="discord_rpc_preview">Anteprima della Rich Presence</string>
     <string name="discord_presence">Presenza</string>
     <string name="discord_connect_description">Accedi con Discord per condividere ciò che stai ascoltando</string>
-    <string name="discord_playing_mochy">Riproducendo musica su mochy</string>
-    <string name="discord_watching_mochy">Guardando video su mochy</string>
-    <string name="discord_competing_mochy">Competendo su mochy</string>
+    <string name="discord_playing_mochy">Riproducendo musica su SOVIA</string>
+    <string name="discord_watching_mochy">Guardando video su SOVIA</string>
+    <string name="discord_competing_mochy">Competendo su SOVIA</string>
     <string name="discord_activity_name">Nome dell\'attività</string>
     <string name="discord_activity_name_description">Nome personalizzato per l\'attività (lascia vuoto per predefinito)</string>
     <string name="discord_advanced_mode">Modalità avanzata</string>

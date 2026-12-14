@@ -411,6 +411,10 @@ fun NavGraphBuilder.navigationBuilder(
         }
     }
 
+    composable("sovia_account_cloud") {
+        com.mochyy.mochymusic.sovia.cloud.SoviaAccountCloudScreen(navController = navController)
+    }
+
     // app behaviour kept general's route, so old links and search results still land on it
     composable("general_settings") {
         com.mochyy.mochymusic.ui.screens.settings.AppBehaviourSettingsScreen(navController = navController)
