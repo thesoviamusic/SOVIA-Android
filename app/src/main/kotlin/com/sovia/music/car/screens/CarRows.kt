@@ -1,6 +1,6 @@
 // CarRows.kt
 
-package com.mochyy.mochymusic.car.screens
+package com.sovia.music.car.screens
 
 import androidx.car.app.model.Action
 import androidx.car.app.model.CarIcon

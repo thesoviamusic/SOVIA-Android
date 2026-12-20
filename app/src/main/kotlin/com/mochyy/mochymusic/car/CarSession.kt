@@ -10,7 +10,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.util.UnstableApi
-import com.mochyy.mochymusic.car.screens.CarTabsScreen
+import com.sovia.music.car.screens.CarTabsScreen
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.link.phone.PhoneLinkHost
 import com.mochyy.mochymusic.link.phone.PhonePairing

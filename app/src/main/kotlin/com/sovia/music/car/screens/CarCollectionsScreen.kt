@@ -1,6 +1,6 @@
 // CarCollectionsScreen.kt
 
-package com.mochyy.mochymusic.car.screens
+package com.sovia.music.car.screens
 
 import androidx.car.app.Screen
 import androidx.car.app.model.Action

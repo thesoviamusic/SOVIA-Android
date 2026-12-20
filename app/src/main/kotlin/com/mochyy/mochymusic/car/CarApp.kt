@@ -9,8 +9,8 @@ import androidx.car.app.constraints.ConstraintManager
 import androidx.car.app.media.MediaPlaybackManager
 import androidx.lifecycle.LifecycleCoroutineScope
 import androidx.media3.common.util.UnstableApi
-import com.mochyy.mochymusic.car.screens.CarLyricsScreen
-import com.mochyy.mochymusic.car.screens.CarNowPlayingScreen
+import com.sovia.music.car.screens.CarLyricsScreen
+import com.sovia.music.car.screens.CarNowPlayingScreen
 import com.mochyy.mochymusic.link.phone.PhoneLinkHost
 import com.mochyy.mochymusic.link.phone.PhonePairing
 import com.mochyy.mochymusic.playback.queues.Queue

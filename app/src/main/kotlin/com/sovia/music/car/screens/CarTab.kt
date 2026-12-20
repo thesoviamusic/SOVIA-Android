@@ -1,6 +1,6 @@
 // CarTab.kt
 
-package com.mochyy.mochymusic.car.screens
+package com.sovia.music.car.screens
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
