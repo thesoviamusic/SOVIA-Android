@@ -754,7 +754,8 @@ class ModuleRegistry @Inject constructor(
         override fun loadClass(name: String, resolve: Boolean): Class<*> {
             val isMochyInternal = name.startsWith("com.mochyy.mochymusic.") && !name.startsWith("com.mochyy.mochymusic.module.")
             val isInnerTube = name.startsWith("com.music.innertube.")
-            if (isMochyInternal || isInnerTube) throw ClassNotFoundException("lol nope: $name")
+            val isSoviaInternal = name == "com.sovia.music" || name.startsWith("com.sovia.music.")
+            if (isMochyInternal || isSoviaInternal || isInnerTube) throw ClassNotFoundException("lol nope: $name")
             return super.loadClass(name, resolve)
         }
     }

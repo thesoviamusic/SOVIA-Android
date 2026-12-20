@@ -47,9 +47,9 @@ import com.sovia.music.extensions.toMediaItem
 import com.sovia.music.extensions.toggleRepeatMode
 import com.sovia.music.importer.LocalArtwork
 import com.mochyy.mochymusic.models.toMediaMetadata
-import com.mochyy.mochymusic.playback.voice.VoicePicker
-import com.mochyy.mochymusic.playback.voice.VoiceRequest
-import com.mochyy.mochymusic.playback.voice.VoiceSearch
+import com.sovia.music.playback.voice.VoicePicker
+import com.sovia.music.playback.voice.VoiceRequest
+import com.sovia.music.playback.voice.VoiceSearch
 import com.sovia.music.utils.dataStore
 import com.sovia.music.utils.get
 import com.sovia.music.utils.reportException
