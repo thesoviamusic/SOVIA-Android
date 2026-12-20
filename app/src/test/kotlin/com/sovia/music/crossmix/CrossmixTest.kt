@@ -2,7 +2,7 @@ package com.sovia.music.crossmix
 
 import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor
-import com.mochyy.mochymusic.playback.audio.CrossmixTransitionAudioProcessor
+import com.sovia.music.playback.audio.CrossmixTransitionAudioProcessor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

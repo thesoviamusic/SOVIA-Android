@@ -27,7 +27,7 @@ import com.sovia.music.modules.skin.EnterKind
 import com.sovia.music.modules.skin.MotionKind
 import com.sovia.music.modules.skin.SkinEnter
 import com.sovia.music.modules.skin.SkinMotion
-import com.mochyy.mochymusic.playback.audio.AudioSpectrum
+import com.sovia.music.playback.audio.AudioSpectrum
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine

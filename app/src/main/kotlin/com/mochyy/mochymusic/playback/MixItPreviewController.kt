@@ -14,7 +14,7 @@ import com.sovia.music.crossmix.CrossmixRole
 import com.sovia.music.crossmix.TrackAnalysis
 import com.sovia.music.db.entities.PlaylistTransition
 import com.sovia.music.mixit.MixItPlanner
-import com.mochyy.mochymusic.playback.audio.CrossmixTransitionAudioProcessor
+import com.sovia.music.playback.audio.CrossmixTransitionAudioProcessor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

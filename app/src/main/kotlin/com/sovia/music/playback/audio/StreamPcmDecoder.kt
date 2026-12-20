@@ -1,6 +1,6 @@
 // StreamPcmDecoder.kt
 
-package com.mochyy.mochymusic.playback.audio
+package com.sovia.music.playback.audio
 
 import android.media.MediaCodec
 import android.media.MediaDataSource

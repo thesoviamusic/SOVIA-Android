@@ -59,7 +59,7 @@ import androidx.compose.ui.unit.sp
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
 import com.sovia.music.constants.UsbPassthroughKey
-import com.mochyy.mochymusic.playback.audio.AudioOutputs
+import com.sovia.music.playback.audio.AudioOutputs
 import com.sovia.music.ui.component.RemoteFocus
 import com.sovia.music.ui.component.SheetIcon
 import com.sovia.music.utils.rememberPreference

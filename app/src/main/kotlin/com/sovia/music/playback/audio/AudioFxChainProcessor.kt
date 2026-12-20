@@ -1,4 +1,4 @@
-package com.mochyy.mochymusic.playback.audio
+package com.sovia.music.playback.audio
 
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.util.UnstableApi

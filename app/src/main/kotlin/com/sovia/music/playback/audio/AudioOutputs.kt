@@ -1,6 +1,6 @@
 // AudioOutputs.kt
 
-package com.mochyy.mochymusic.playback.audio
+package com.sovia.music.playback.audio
 
 import android.content.Context
 import android.media.AudioAttributes

@@ -26,7 +26,7 @@ import com.mochyy.mochymusic.playback.MusicService
 import com.mochyy.mochymusic.playback.PlayerConnection
 import com.mochyy.mochymusic.playback.StreamDetails
 import com.mochyy.mochymusic.playback.StreamFacts
-import com.mochyy.mochymusic.playback.audio.AudioOutputs
+import com.sovia.music.playback.audio.AudioOutputs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay

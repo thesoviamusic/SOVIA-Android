@@ -10,7 +10,7 @@ import android.content.pm.PackageManager
 import android.media.AudioDeviceInfo
 import android.os.Build
 import androidx.core.content.ContextCompat
-import com.mochyy.mochymusic.playback.audio.AudioOutputs
+import com.sovia.music.playback.audio.AudioOutputs
 
 /** where the music is playing, and whether that's a speaker (3d sound made for two ears doesn't work there) */
 data class StageOutput(

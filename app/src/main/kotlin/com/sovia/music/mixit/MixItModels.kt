@@ -7,7 +7,7 @@ import com.sovia.music.db.entities.PlaylistTransition
 
 /**
  * Audio effects a user can put on the outgoing track (Song 1) or incoming track (Song 2) inside
- * the Mix It Transition Editor. Every entry maps directly onto [com.mochyy.mochymusic.playback.audio.CrossmixTransitionAudioProcessor].
+ * the Mix It Transition Editor. Every entry maps directly onto [com.sovia.music.playback.audio.CrossmixTransitionAudioProcessor].
  */
 enum class MixItEffect(
     val label: String,
@@ -343,7 +343,7 @@ enum class MixItPreset(
 
 /**
  * Immutable DSP specification carried by [com.mochyy.mochymusic.crossmix.CrossmixPlan] and
- * [com.mochyy.mochymusic.playback.audio.CrossmixTransitionAudioProcessor.Script] when playing a
+ * [com.sovia.music.playback.audio.CrossmixTransitionAudioProcessor.Script] when playing a
  * user-crafted Mix It transition.
  */
 @Immutable

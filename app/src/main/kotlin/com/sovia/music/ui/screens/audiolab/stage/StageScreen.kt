@@ -30,7 +30,7 @@ import com.sovia.music.eq.stage.StagePresets
 import com.sovia.music.eq.stage.StageSettings
 import com.sovia.music.eq.stage.StageSpeakers
 import com.sovia.music.eq.stage.StageWalls
-import com.mochyy.mochymusic.playback.audio.AudioOutputs
+import com.sovia.music.playback.audio.AudioOutputs
 import com.sovia.music.ui.component.LocalZoomOutOverlayState
 import com.sovia.music.ui.screens.audiolab.AudioLabPage
 import com.sovia.music.ui.screens.audiolab.LabCard

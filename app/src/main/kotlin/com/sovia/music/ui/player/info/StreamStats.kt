@@ -11,8 +11,8 @@ import com.mochyy.mochymusic.playback.PlayingFrom
 import com.mochyy.mochymusic.playback.StreamDetails
 import com.mochyy.mochymusic.playback.StreamFacts
 import com.mochyy.mochymusic.playback.StreamInspector
-import com.mochyy.mochymusic.playback.audio.AudioOutputs
-import com.mochyy.mochymusic.playback.audio.SincResampler
+import com.sovia.music.playback.audio.AudioOutputs
+import com.sovia.music.playback.audio.SincResampler
 import java.util.Locale
 import kotlin.math.log2
 import kotlin.math.roundToInt

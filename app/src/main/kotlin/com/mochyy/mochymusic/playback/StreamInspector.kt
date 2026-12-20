@@ -88,7 +88,7 @@ class StreamInspector : AnalyticsListener {
                 bitrate = format.averageBitrate.takeIf { it > 0 } ?: format.bitrate.takeIf { it > 0 } ?: old.bitrate,
                 sampleRate = format.sampleRate.takeIf { it > 0 },
                 channels = format.channelCount.takeIf { it > 0 },
-                sourceBitDepth = com.mochyy.mochymusic.playback.audio.AudioDecoderPolicy.sourceBitDepth(format),
+                sourceBitDepth = com.sovia.music.playback.audio.AudioDecoderPolicy.sourceBitDepth(format),
             )
         }
     }
@@ -136,7 +136,7 @@ class StreamInspector : AnalyticsListener {
     }
 
     // what the precision sink is doing to the song's samples; arrives on the playback thread
-    fun onProcessing(resampler: com.mochyy.mochymusic.playback.audio.SincResampler?, dithered: Boolean) {
+    fun onProcessing(resampler: com.sovia.music.playback.audio.SincResampler?, dithered: Boolean) {
         val from = resampler?.inRate
         val to = resampler?.outRate
         val taps = resampler?.taps

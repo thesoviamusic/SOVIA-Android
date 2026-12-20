@@ -31,7 +31,7 @@ import kotlin.math.sin
 /**
  * Pure, zero-allocation DSP evaluator for user-crafted Mix It transitions.
  *
- * Called per 32-sample block on the audio thread inside [com.mochyy.mochymusic.playback.audio.CrossmixTransitionAudioProcessor].
+ * Called per 32-sample block on the audio thread inside [com.sovia.music.playback.audio.CrossmixTransitionAudioProcessor].
  * Guarantees every song is untouched before beat 0, silent before entry (Incoming), cleanly quiet
  * after length + tailBeats (Outgoing), and back to untouched dry signal once settled (Incoming).
  */

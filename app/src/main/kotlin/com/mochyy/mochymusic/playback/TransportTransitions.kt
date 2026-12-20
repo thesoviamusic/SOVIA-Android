@@ -7,7 +7,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import com.sovia.music.constants.TransportEffect
 import com.sovia.music.crossmix.CrossmixRole
 import com.sovia.music.crossmix.CrossmixStyle
-import com.mochyy.mochymusic.playback.audio.CrossmixTransitionAudioProcessor
+import com.sovia.music.playback.audio.CrossmixTransitionAudioProcessor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

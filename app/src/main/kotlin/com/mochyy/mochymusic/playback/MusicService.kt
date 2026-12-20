@@ -209,10 +209,10 @@ import com.sovia.music.lyrics.LyricsHelper
 import com.mochyy.mochymusic.models.PersistPlayerState
 import com.mochyy.mochymusic.models.PersistQueue
 import com.mochyy.mochymusic.models.toMediaMetadata
-import com.mochyy.mochymusic.playback.audio.SilenceDetectorAudioProcessor
-import com.mochyy.mochymusic.playback.audio.HapticAudioProcessor
-import com.mochyy.mochymusic.playback.audio.CrossmixClockSink
-import com.mochyy.mochymusic.playback.audio.CrossmixTransitionAudioProcessor
+import com.sovia.music.playback.audio.SilenceDetectorAudioProcessor
+import com.sovia.music.playback.audio.HapticAudioProcessor
+import com.sovia.music.playback.audio.CrossmixClockSink
+import com.sovia.music.playback.audio.CrossmixTransitionAudioProcessor
 import com.mochyy.mochymusic.playback.audio.pass.LabSound
 import com.mochyy.mochymusic.playback.audio.pass.AudioPass
 import com.mochyy.mochymusic.playback.audio.pass.PassRouterSink
@@ -372,7 +372,7 @@ class MusicService :
         private set
 
     /** the outputs, the one picked in the player, the usb dac's mixer, and whether 32-bit float may pass */
-    val audioOutputs by lazy { com.mochyy.mochymusic.playback.audio.AudioOutputs(this) }
+    val audioOutputs by lazy { com.sovia.music.playback.audio.AudioOutputs(this) }
 
     /** the exclusive output every player shares: bit-perfect, aaudio exclusive and the direct usb driver */
     val audioPass by lazy { AudioPass(this, audioOutputs) }
@@ -841,10 +841,10 @@ class MusicService :
     private val playerEqProcessors = HashMap<Player, CustomEqualizerAudioProcessor>()
     private val playerCrossmixProcessors = HashMap<Player, CrossmixTransitionAudioProcessor>()
     // each player's ear for the visualizer; weak, so a player let go takes its own with it
-    private val playerSpectra = java.util.WeakHashMap<Player, com.mochyy.mochymusic.playback.audio.AudioSpectrum>()
+    private val playerSpectra = java.util.WeakHashMap<Player, com.sovia.music.playback.audio.AudioSpectrum>()
 
     /** what [player] is playing, as bands for the visualizer (the main thread's) */
-    fun spectrumOf(player: Player): com.mochyy.mochymusic.playback.audio.AudioSpectrum? = playerSpectra[player]
+    fun spectrumOf(player: Player): com.sovia.music.playback.audio.AudioSpectrum? = playerSpectra[player]
 
 
     private val instantSilenceSkipEnabled = MutableStateFlow(false)
@@ -1650,7 +1650,7 @@ class MusicService :
 
         val silenceProcessor = SilenceDetectorAudioProcessor { handleLongSilenceDetected() }
         val crossmixProcessor = CrossmixTransitionAudioProcessor()
-        val spectrum = com.mochyy.mochymusic.playback.audio.AudioSpectrum()
+        val spectrum = com.sovia.music.playback.audio.AudioSpectrum()
         val inspector = StreamInspector()
 
         val hapticVibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -1715,7 +1715,7 @@ class MusicService :
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
 
-        val chainProcessor = com.mochyy.mochymusic.playback.audio.AudioFxChainProcessor(
+        val chainProcessor = com.sovia.music.playback.audio.AudioFxChainProcessor(
             eq = eqProcessor,
             mixer = mixerProcessor,
             stage = stageProcessor,
@@ -4668,11 +4668,11 @@ class MusicService :
     }
 
     private fun createRenderersFactory(
-        chainProcessor: com.mochyy.mochymusic.playback.audio.AudioFxChainProcessor,
+        chainProcessor: com.sovia.music.playback.audio.AudioFxChainProcessor,
         crossmixProcessor: CrossmixTransitionAudioProcessor,
         replayGain: com.sovia.music.eq.audio.ReplayGainTags,
         trackLevel: com.sovia.music.eq.audio.TrackLevel,
-        spectrum: com.mochyy.mochymusic.playback.audio.AudioSpectrum,
+        spectrum: com.sovia.music.playback.audio.AudioSpectrum,
         inspector: StreamInspector,
         mixerProcessor: com.sovia.music.eq.mixer.MixerAudioProcessor,
     ) =
@@ -4680,14 +4680,14 @@ class MusicService :
             // the renderer below tells both the router and precision sink which file each song comes from,
             // so float is only requested for >16-bit sources and lossless checks know the container format
             private var router: PassRouterSink? = null
-            private var precision: com.mochyy.mochymusic.playback.audio.PrecisionSink? = null
+            private var precision: com.sovia.music.playback.audio.PrecisionSink? = null
 
             override fun buildAudioSink(
                 context: Context,
                 enableFloatOutput: Boolean,
                 enableAudioTrackPlaybackParams: Boolean,
             ): AudioSink {
-                val precisionSink = com.mochyy.mochymusic.playback.audio.PrecisionSink(
+                val precisionSink = com.sovia.music.playback.audio.PrecisionSink(
                     DefaultAudioSink
                         .Builder(this@MusicService)
                         // float is only ever let through by PrecisionSink, while nothing it would skip is on
@@ -4726,7 +4726,7 @@ class MusicService :
                 val audioCodecSelector = MediaCodecSelector { mimeType, requiresSecureDecoder, requiresTunnelingDecoder ->
                     val decoders = mediaCodecSelector.getDecoderInfos(mimeType, requiresSecureDecoder, requiresTunnelingDecoder)
                     val ffmpegHandles = runCatching { FfmpegLibrary.isAvailable() && FfmpegLibrary.supportsFormat(mimeType) }.getOrDefault(false)
-                    com.mochyy.mochymusic.playback.audio.AudioDecoderPolicy.selectDecoders(mimeType, decoders, ffmpegHandles)
+                    com.sovia.music.playback.audio.AudioDecoderPolicy.selectDecoders(mimeType, decoders, ffmpegHandles)
                 }
                 out.add(object : MediaCodecAudioRenderer(
                     context, codecAdapterFactory, audioCodecSelector, enableDecoderFallback, eventHandler, eventListener, audioSink,
@@ -4756,7 +4756,7 @@ class MusicService :
                             codecInfo.codecMimeType != androidx.media3.common.MimeTypes.AUDIO_RAW &&
                             newFormat.channelCount > 0 &&
                             newFormat.sampleRate > 0 &&
-                            com.mochyy.mochymusic.playback.audio.AudioDecoderPolicy.shouldRequestFloatForMediaCodec(newFormat) &&
+                            com.sovia.music.playback.audio.AudioDecoderPolicy.shouldRequestFloatForMediaCodec(newFormat) &&
                             audioSink.getFormatSupport(
                                 androidx.media3.common.util.Util.getPcmFormat(
                                     C.ENCODING_PCM_FLOAT,
@@ -4790,7 +4790,7 @@ class MusicService :
                             val superRequestedFloat = mediaFormat.containsKey(android.media.MediaFormat.KEY_PCM_ENCODING) &&
                                 mediaFormat.getInteger(android.media.MediaFormat.KEY_PCM_ENCODING) == android.media.AudioFormat.ENCODING_PCM_FLOAT
                             val allowFloat = superRequestedFloat &&
-                                com.mochyy.mochymusic.playback.audio.AudioDecoderPolicy.shouldRequestFloatForMediaCodec(format)
+                                com.sovia.music.playback.audio.AudioDecoderPolicy.shouldRequestFloatForMediaCodec(format)
                             if (!allowFloat) {
                                 // explicitly request 16-bit integer PCM so decoders never output float on 16-bit or unknown-depth audio
                                 mediaFormat.setInteger(

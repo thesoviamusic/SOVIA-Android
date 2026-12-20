@@ -5,7 +5,7 @@ package com.mochyy.mochymusic.playback.audio.pass
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.util.UnstableApi
-import com.mochyy.mochymusic.playback.audio.AudioDecoderPolicy
+import com.sovia.music.playback.audio.AudioDecoderPolicy
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs

@@ -78,7 +78,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
-import com.mochyy.mochymusic.playback.audio.AudioOutputs
+import com.sovia.music.playback.audio.AudioOutputs
 import com.sovia.music.ui.player.PlayerPageTransition
 import com.sovia.music.ui.player.rememberMusicVolume
 import com.sovia.music.ui.player.studio.PlayerMenuAction

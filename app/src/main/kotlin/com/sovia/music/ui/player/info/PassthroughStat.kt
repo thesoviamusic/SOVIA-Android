@@ -11,7 +11,7 @@ import com.sovia.music.constants.AudioPassMode
 import com.sovia.music.constants.AudioPassModeKey
 import com.sovia.music.constants.UsbPassthroughKey
 import com.mochyy.mochymusic.playback.MusicService
-import com.mochyy.mochymusic.playback.audio.AudioOutputs
+import com.sovia.music.playback.audio.AudioOutputs
 import com.mochyy.mochymusic.playback.audio.pass.AudioPass
 import com.sovia.music.ui.screens.audiolab.androidName
 import com.sovia.music.ui.screens.audiolab.label

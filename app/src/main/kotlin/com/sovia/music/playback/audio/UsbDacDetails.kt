@@ -1,6 +1,6 @@
 // UsbDacDetails.kt
 
-package com.mochyy.mochymusic.playback.audio
+package com.sovia.music.playback.audio
 
 import android.content.Context
 import android.hardware.usb.UsbConstants

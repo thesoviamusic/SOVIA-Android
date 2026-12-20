@@ -66,7 +66,7 @@ import com.sovia.music.constants.CrossmixModeKey
 import com.sovia.music.constants.DefaultTransitionMode
 import com.sovia.music.eq.EqPresets
 import com.sovia.music.eq.EqSettings
-import com.mochyy.mochymusic.playback.audio.AudioOutputs
+import com.sovia.music.playback.audio.AudioOutputs
 import com.sovia.music.ui.component.damageBoundary
 import com.sovia.music.ui.component.pressBounce
 import com.sovia.music.ui.theme.InterFontFamily

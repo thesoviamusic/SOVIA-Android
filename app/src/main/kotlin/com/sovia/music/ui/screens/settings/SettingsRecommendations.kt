@@ -66,7 +66,7 @@ import com.sovia.music.constants.SwipeRightActionKey
 import com.sovia.music.constants.transitionModeOf
 import com.sovia.music.di.AudioLabEntryPoint
 import com.sovia.music.eq.EqSettings
-import com.mochyy.mochymusic.playback.audio.AudioOutputs
+import com.sovia.music.playback.audio.AudioOutputs
 import com.sovia.music.scrobble.ScrobbleSite
 import com.sovia.music.ui.component.SettingsHighlight
 import com.sovia.music.ui.screens.devices.DeviceIntegrationRoute
