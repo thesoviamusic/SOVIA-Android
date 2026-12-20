@@ -48,7 +48,7 @@ import com.sovia.music.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.ExoDownloadService
-import com.mochyy.mochymusic.playback.queues.ListQueue
+import com.sovia.music.playback.queues.ListQueue
 import com.sovia.music.ui.component.DefaultDialog
 import com.sovia.music.ui.component.Material3MenuGroup
 import com.sovia.music.ui.component.Material3MenuItemData

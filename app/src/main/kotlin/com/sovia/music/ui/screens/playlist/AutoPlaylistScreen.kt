@@ -79,7 +79,7 @@ import com.sovia.music.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
 import com.sovia.music.importer.ImportSource
 import com.mochyy.mochymusic.playback.ExoDownloadService
-import com.mochyy.mochymusic.playback.queues.ListQueue
+import com.sovia.music.playback.queues.ListQueue
 import com.sovia.music.ui.component.DefaultDialog
 import com.sovia.music.ui.component.DraggableScrollbar
 import com.sovia.music.ui.component.EmptyPlaceholder

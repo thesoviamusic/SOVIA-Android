@@ -53,8 +53,8 @@ import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.PlayerConnection
-import com.mochyy.mochymusic.playback.queues.YouTubeAlbumRadio
-import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.sovia.music.playback.queues.YouTubeAlbumRadio
+import com.sovia.music.playback.queues.YouTubeQueue
 import com.music.innertube.models.AlbumItem
 import com.music.innertube.models.ArtistItem
 import com.music.innertube.models.PlaylistItem

@@ -61,8 +61,8 @@ import com.sovia.music.LocalDatabase
 import com.sovia.music.LocalPlayerAwareWindowInsets
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
-import com.mochyy.mochymusic.playback.queues.YouTubePlaylistQueue
-import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.sovia.music.playback.queues.YouTubePlaylistQueue
+import com.sovia.music.playback.queues.YouTubeQueue
 import com.sovia.music.extensions.toMediaItem
 import com.sovia.music.ui.component.LocalMenuState
 import com.sovia.music.ui.component.SongSwipeBox

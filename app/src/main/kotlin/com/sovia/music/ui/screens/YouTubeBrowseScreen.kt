@@ -35,7 +35,7 @@ import com.sovia.music.constants.GridItemSize
 import com.sovia.music.constants.GridItemsSizeKey
 import com.sovia.music.constants.GridThumbnailHeight
 import com.mochyy.mochymusic.models.toMediaMetadata
-import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.sovia.music.playback.queues.YouTubeQueue
 import com.sovia.music.ui.component.IconButton
 import com.sovia.music.ui.component.LocalMenuState
 import com.sovia.music.ui.component.YouTubeGridItem

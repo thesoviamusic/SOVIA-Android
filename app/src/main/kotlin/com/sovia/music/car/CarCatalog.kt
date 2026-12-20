@@ -21,9 +21,9 @@ import com.sovia.music.extensions.filterVideoSongs
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.models.toMediaMetadata
-import com.mochyy.mochymusic.playback.queues.ListQueue
-import com.mochyy.mochymusic.playback.queues.Queue
-import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.sovia.music.playback.queues.ListQueue
+import com.sovia.music.playback.queues.Queue
+import com.sovia.music.playback.queues.YouTubeQueue
 import com.sovia.music.utils.dataStore
 import com.sovia.music.utils.get
 import com.sovia.music.viewmodels.HomeFeedCache

@@ -129,8 +129,8 @@ import com.sovia.music.LocalPlayerAwareWindowInsets
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.models.ArtistGroup
 import com.mochyy.mochymusic.models.toMediaMetadata
-import com.mochyy.mochymusic.playback.queues.ListQueue
-import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.sovia.music.playback.queues.ListQueue
+import com.sovia.music.playback.queues.YouTubeQueue
 import com.sovia.music.R
 import com.sovia.music.ui.component.ArtistListCard
 import com.sovia.music.ui.component.BonesHost

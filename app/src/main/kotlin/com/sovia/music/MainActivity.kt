@@ -183,7 +183,7 @@ import com.mochyy.mochymusic.playback.DownloadUtil
 import com.mochyy.mochymusic.playback.MusicService
 import com.mochyy.mochymusic.playback.MusicService.MusicBinder
 import com.mochyy.mochymusic.playback.PlayerConnection
-import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.sovia.music.playback.queues.YouTubeQueue
 import com.sovia.music.ui.component.AppNavigationBar
 import com.sovia.music.ui.component.navigateToTab
 import com.sovia.music.ui.component.onTabTapped

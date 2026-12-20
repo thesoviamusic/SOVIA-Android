@@ -21,10 +21,10 @@ import com.mochyy.mochymusic.db.MusicDatabase
 import com.sovia.music.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.models.toMediaMetadata
-import com.mochyy.mochymusic.playback.queues.ListQueue
-import com.mochyy.mochymusic.playback.queues.Queue
-import com.mochyy.mochymusic.playback.queues.YouTubePlaylistQueue
-import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.sovia.music.playback.queues.ListQueue
+import com.sovia.music.playback.queues.Queue
+import com.sovia.music.playback.queues.YouTubePlaylistQueue
+import com.sovia.music.playback.queues.YouTubeQueue
 import com.sovia.music.utils.dataStore
 import com.sovia.music.utils.get
 import kotlinx.coroutines.CancellationException

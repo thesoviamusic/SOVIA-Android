@@ -1,6 +1,6 @@
 // ListQueue.kt
 
-package com.mochyy.mochymusic.playback.queues
+package com.sovia.music.playback.queues
 
 import androidx.media3.common.MediaItem
 import com.mochyy.mochymusic.models.MediaMetadata

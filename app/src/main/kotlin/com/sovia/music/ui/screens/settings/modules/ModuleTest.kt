@@ -53,7 +53,7 @@ import com.mochyy.mochymusic.module.DiagnosticStep
 import com.mochyy.mochymusic.module.TrackQuery
 import com.sovia.music.utils.youtubeIdOrNull
 import com.sovia.music.modules.ModuleEntry
-import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.sovia.music.playback.queues.YouTubeQueue
 import com.sovia.music.ui.theme.InterFontFamily
 import com.sovia.music.viewmodels.ModulesViewModel
 import com.music.innertube.models.WatchEndpoint

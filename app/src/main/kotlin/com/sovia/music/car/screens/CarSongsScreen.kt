@@ -14,7 +14,7 @@ import androidx.media3.common.util.UnstableApi
 import com.sovia.music.R
 import com.sovia.music.car.CarApp
 import com.sovia.music.car.CarSong
-import com.mochyy.mochymusic.playback.queues.ListQueue
+import com.sovia.music.playback.queues.ListQueue
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 

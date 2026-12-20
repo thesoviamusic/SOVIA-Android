@@ -51,8 +51,8 @@ import com.sovia.music.LocalPlayerAwareWindowInsets
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.models.toMediaMetadata
-import com.mochyy.mochymusic.playback.queues.ListQueue
-import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.sovia.music.playback.queues.ListQueue
+import com.sovia.music.playback.queues.YouTubeQueue
 import com.sovia.music.ui.component.HomeCardHighlight
 import com.sovia.music.ui.component.HomeVideoCard
 import com.sovia.music.ui.component.LocalMenuState

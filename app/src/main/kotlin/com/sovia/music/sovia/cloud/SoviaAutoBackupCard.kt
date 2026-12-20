@@ -24,7 +24,7 @@ import com.sovia.music.LocalPlayerConnection
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.playback.PlayerConnection
 import com.sovia.music.extensions.toMediaItem
-import com.mochyy.mochymusic.playback.queues.ListQueue
+import com.sovia.music.playback.queues.ListQueue
 import kotlinx.coroutines.*
 
 /** Runs once per signed-in foreground session. No hidden service, no polling while app is backgrounded. */

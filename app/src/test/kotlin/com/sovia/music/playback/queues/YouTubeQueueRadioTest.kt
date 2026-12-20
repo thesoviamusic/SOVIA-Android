@@ -1,4 +1,4 @@
-package com.mochyy.mochymusic.playback.queues
+package com.sovia.music.playback.queues
 
 import com.music.innertube.models.WatchEndpoint
 import com.mochyy.mochymusic.models.MediaMetadata

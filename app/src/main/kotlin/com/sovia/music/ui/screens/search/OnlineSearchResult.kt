@@ -90,7 +90,7 @@ import com.sovia.music.db.entities.SearchHistory
 import com.sovia.music.extensions.toMediaItem
 import com.sovia.music.extensions.togglePlayPause
 import com.mochyy.mochymusic.models.toMediaMetadata
-import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.sovia.music.playback.queues.YouTubeQueue
 import com.sovia.music.ui.component.GlassState
 import com.sovia.music.ui.component.LocalMenuState
 import com.sovia.music.ui.component.RoundedHighlight

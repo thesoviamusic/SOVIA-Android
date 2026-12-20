@@ -43,7 +43,7 @@ import com.sovia.music.constants.ProfilePicUriKey
 import com.sovia.music.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
 import com.sovia.music.models.TransferBatch
-import com.mochyy.mochymusic.playback.queues.ListQueue
+import com.sovia.music.playback.queues.ListQueue
 import com.sovia.music.ui.component.GlassState
 import com.sovia.music.ui.component.LikedCover
 import com.sovia.music.ui.component.LocalMenuState

@@ -57,8 +57,8 @@ import com.sovia.music.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.playback.ExoDownloadService
 import com.sovia.music.playlistcover.PlaylistCoverStore
-import com.mochyy.mochymusic.playback.queues.ListQueue
-import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.sovia.music.playback.queues.ListQueue
+import com.sovia.music.playback.queues.YouTubeQueue
 import com.sovia.music.ui.component.DefaultDialog
 import com.sovia.music.ui.component.LocalMenuState
 import com.sovia.music.ui.component.showEditPlaylistSheet

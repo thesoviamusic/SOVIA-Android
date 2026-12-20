@@ -13,7 +13,7 @@ import com.mochyy.mochymusic.db.MusicDatabase
 import com.sovia.music.link.LinkPlayer
 import com.mochyy.mochymusic.playback.MusicService
 import com.mochyy.mochymusic.playback.PlayerConnection
-import com.mochyy.mochymusic.playback.queues.Queue
+import com.sovia.music.playback.queues.Queue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

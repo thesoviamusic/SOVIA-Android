@@ -121,7 +121,7 @@
 -keep class com.mochyy.mochymusic.models.PersistPlayerState { *; }
 -keep class com.mochyy.mochymusic.models.QueueData { *; }
 -keep class com.mochyy.mochymusic.models.QueueType { *; }
--keep class com.mochyy.mochymusic.playback.queues.** { *; }
+-keep class com.sovia.music.playback.queues.** { *; }
 
 # Keep serialization methods for queue persistence
 -keepclassmembers class * implements java.io.Serializable {

@@ -32,7 +32,7 @@ import com.mochyy.mochymusic.models.MediaMetadata
 import com.sovia.music.songedit.SongEdits
 import com.mochyy.mochymusic.playback.MusicService.MusicBinder
 import com.sovia.music.link.isTelevision
-import com.mochyy.mochymusic.playback.queues.Queue
+import com.sovia.music.playback.queues.Queue
 import com.sovia.music.utils.NotRecommended
 import com.sovia.music.utils.reportException
 import kotlinx.coroutines.CoroutineScope

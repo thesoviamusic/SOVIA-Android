@@ -18,7 +18,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.extensions.toMediaItem
-import com.mochyy.mochymusic.playback.queues.ListQueue
+import com.sovia.music.playback.queues.ListQueue
 import com.sovia.music.ui.component.LocalMenuState
 import com.sovia.music.ui.component.SongSwipeBox
 import com.sovia.music.ui.component.librarySwipeAction

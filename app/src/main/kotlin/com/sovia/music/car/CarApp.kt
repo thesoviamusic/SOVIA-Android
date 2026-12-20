@@ -13,7 +13,7 @@ import com.sovia.music.car.screens.CarLyricsScreen
 import com.sovia.music.car.screens.CarNowPlayingScreen
 import com.mochyy.mochymusic.link.phone.PhoneLinkHost
 import com.mochyy.mochymusic.link.phone.PhonePairing
-import com.mochyy.mochymusic.playback.queues.Queue
+import com.sovia.music.playback.queues.Queue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

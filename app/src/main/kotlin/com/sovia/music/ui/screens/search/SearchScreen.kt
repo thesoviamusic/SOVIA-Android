@@ -83,8 +83,8 @@ import com.sovia.music.constants.ProfilePicUriKey
 import com.sovia.music.db.entities.SearchHistory
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.models.toMediaMetadata
-import com.mochyy.mochymusic.playback.queues.ListQueue
-import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.sovia.music.playback.queues.ListQueue
+import com.sovia.music.playback.queues.YouTubeQueue
 import com.sovia.music.ui.component.GlassState
 import com.sovia.music.ui.component.glassRoot
 import com.sovia.music.utils.rememberPreference

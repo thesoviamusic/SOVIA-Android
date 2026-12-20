@@ -87,8 +87,8 @@ import com.sovia.music.modules.skin.PageBlock
 import com.sovia.music.modules.skin.PlaylistSource
 import com.sovia.music.modules.skin.SkinBlurDirection
 import com.sovia.music.modules.skin.SongSource
-import com.mochyy.mochymusic.playback.queues.ListQueue
-import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.sovia.music.playback.queues.ListQueue
+import com.sovia.music.playback.queues.YouTubeQueue
 import com.sovia.music.ui.component.BlurDirection
 import com.sovia.music.ui.component.GlassPillBackground
 import com.sovia.music.ui.component.GlassState

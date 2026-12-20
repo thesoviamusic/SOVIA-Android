@@ -117,7 +117,7 @@ import com.sovia.music.extensions.move
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.ExoDownloadService
-import com.mochyy.mochymusic.playback.queues.ListQueue
+import com.sovia.music.playback.queues.ListQueue
 import com.sovia.music.ui.component.HomeCardHighlight
 import com.sovia.music.ui.component.BoneColor
 import com.sovia.music.ui.component.DefaultDialog

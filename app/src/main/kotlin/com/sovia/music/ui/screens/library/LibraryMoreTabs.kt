@@ -24,7 +24,7 @@ import com.sovia.music.db.entities.EventWithSong
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.playback.PlayerConnection
-import com.mochyy.mochymusic.playback.queues.ListQueue
+import com.sovia.music.playback.queues.ListQueue
 import com.sovia.music.ui.screens.historyDayHeading
 import com.sovia.music.ui.screens.search.SearchHorizontalPadding
 import com.sovia.music.ui.screens.search.SearchLoadingDots

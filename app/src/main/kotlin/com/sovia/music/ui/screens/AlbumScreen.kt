@@ -63,7 +63,7 @@ import com.sovia.music.constants.HideExplicitKey
 import com.sovia.music.constants.HideVideoSongsKey
 import com.sovia.music.db.entities.Album
 import com.sovia.music.extensions.toMediaItem
-import com.mochyy.mochymusic.playback.queues.LocalAlbumRadio
+import com.sovia.music.playback.queues.LocalAlbumRadio
 import com.sovia.music.ui.component.HomeCardHighlight
 import com.sovia.music.ui.component.HomeCardSpacing
 import com.sovia.music.ui.component.HomeCoverCard

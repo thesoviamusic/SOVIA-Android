@@ -83,7 +83,7 @@ import com.sovia.music.modules.skin.SkinBlurDirection
 import com.sovia.music.modules.skin.SkinPage
 import com.sovia.music.modules.skin.StackAlign
 import com.mochyy.mochymusic.playback.ExoDownloadService
-import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.sovia.music.playback.queues.YouTubeQueue
 import com.sovia.music.ui.component.BlurDirection
 import com.sovia.music.ui.component.CreatePlaylistDialog
 import com.sovia.music.ui.component.GlassPillBackground

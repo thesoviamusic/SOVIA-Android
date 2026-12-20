@@ -14,7 +14,7 @@ import com.mochyy.mochymusic.link.phone.LiveDevice
 import com.mochyy.mochymusic.link.phone.PairedDevice
 import com.mochyy.mochymusic.link.phone.PhoneLinkHost
 import com.mochyy.mochymusic.models.MediaMetadata
-import com.mochyy.mochymusic.playback.queues.Queue
+import com.sovia.music.playback.queues.Queue
 import com.sovia.music.ui.component.TopToaster
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn

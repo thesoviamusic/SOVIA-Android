@@ -53,7 +53,7 @@ import com.mochyy.mochymusic.models.MediaMetadata
 import com.sovia.music.modules.skin.ActiveSkin
 import com.sovia.music.modules.skin.PageBlock
 import com.sovia.music.modules.skin.PageControl
-import com.mochyy.mochymusic.playback.queues.ListQueue
+import com.sovia.music.playback.queues.ListQueue
 import com.sovia.music.ui.player.styles.AlternatePlayerStyle
 import com.sovia.music.ui.player.styles.LocalModuleStyle
 import com.sovia.music.ui.player.styles.StyleActions

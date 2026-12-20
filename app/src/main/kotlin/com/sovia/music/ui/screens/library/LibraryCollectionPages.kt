@@ -20,7 +20,7 @@ import com.sovia.music.R
 import com.sovia.music.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.playback.PlayerConnection
-import com.mochyy.mochymusic.playback.queues.ListQueue
+import com.sovia.music.playback.queues.ListQueue
 import com.sovia.music.ui.component.LocalMenuState
 import com.sovia.music.ui.menu.AlbumMenu
 import com.sovia.music.ui.menu.ArtistMenu

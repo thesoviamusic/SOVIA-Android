@@ -36,7 +36,7 @@ import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
 import com.sovia.music.db.entities.SpeedDialItem
 import com.sovia.music.db.entities.ArtistEntity
-import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.sovia.music.playback.queues.YouTubeQueue
 import com.sovia.music.ui.component.Material3MenuGroup
 import com.sovia.music.ui.component.Material3MenuItemData
 import com.sovia.music.ui.component.NewAction

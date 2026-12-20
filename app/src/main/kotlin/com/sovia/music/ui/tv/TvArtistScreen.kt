@@ -44,7 +44,7 @@ import com.music.innertube.models.ArtistItem
 import com.music.innertube.models.SongItem
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
-import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.sovia.music.playback.queues.YouTubeQueue
 import com.sovia.music.viewmodels.ArtistViewModel
 
 // the artist page from the concept: their photo across the page, who they are and what's new on the left, their music on the right

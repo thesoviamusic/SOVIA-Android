@@ -29,7 +29,7 @@ import com.sovia.music.constants.ArtistSongSortDescendingKey
 import com.sovia.music.constants.ArtistSongSortType
 import com.sovia.music.constants.ArtistSongSortTypeKey
 import com.sovia.music.extensions.toMediaItem
-import com.mochyy.mochymusic.playback.queues.ListQueue
+import com.sovia.music.playback.queues.ListQueue
 import com.sovia.music.ui.component.LocalMenuState
 import com.sovia.music.ui.component.SongSwipeBox
 import com.sovia.music.ui.component.detail.CreatorUi

@@ -76,7 +76,7 @@ import com.sovia.music.db.entities.SpeedDialItem
 import com.sovia.music.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.playback.ExoDownloadService
-import com.mochyy.mochymusic.playback.queues.ListQueue
+import com.sovia.music.playback.queues.ListQueue
 import com.sovia.music.ui.component.AlbumListItem
 import com.sovia.music.ui.component.ListDialog
 import com.sovia.music.ui.component.ListItem

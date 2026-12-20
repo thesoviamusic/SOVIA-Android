@@ -6,11 +6,11 @@ import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.models.PersistQueue
 import com.mochyy.mochymusic.models.QueueData
 import com.mochyy.mochymusic.models.QueueType
-import com.mochyy.mochymusic.playback.queues.ListQueue
-import com.mochyy.mochymusic.playback.queues.LocalAlbumRadio
-import com.mochyy.mochymusic.playback.queues.Queue
-import com.mochyy.mochymusic.playback.queues.YouTubeAlbumRadio
-import com.mochyy.mochymusic.playback.queues.YouTubeQueue
+import com.sovia.music.playback.queues.ListQueue
+import com.sovia.music.playback.queues.LocalAlbumRadio
+import com.sovia.music.playback.queues.Queue
+import com.sovia.music.playback.queues.YouTubeAlbumRadio
+import com.sovia.music.playback.queues.YouTubeQueue
 
 fun Queue.toPersistQueue(
     title: String?,

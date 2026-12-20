@@ -37,7 +37,7 @@ import com.sovia.music.constants.ArtistSongSortType
 import com.sovia.music.db.entities.SpeedDialItem
 import com.sovia.music.db.entities.Artist
 import com.sovia.music.extensions.toMediaItem
-import com.mochyy.mochymusic.playback.queues.ListQueue
+import com.sovia.music.playback.queues.ListQueue
 import com.sovia.music.ui.component.ArtistListItem
 import com.sovia.music.ui.component.Material3MenuGroup
 import com.sovia.music.ui.component.Material3MenuItemData
