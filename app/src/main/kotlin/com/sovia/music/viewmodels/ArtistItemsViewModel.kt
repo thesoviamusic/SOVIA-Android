@@ -12,7 +12,7 @@ import com.music.innertube.models.filterExplicit
 import com.music.innertube.models.filterVideoSongs
 import com.sovia.music.constants.HideExplicitKey
 import com.sovia.music.constants.HideVideoSongsKey
-import com.mochyy.mochymusic.models.ItemsPage
+import com.sovia.music.models.ItemsPage
 import com.sovia.music.utils.dataStore
 import com.sovia.music.utils.get
 import com.sovia.music.utils.reportException

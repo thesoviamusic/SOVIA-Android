@@ -42,7 +42,7 @@ import com.sovia.music.constants.HideLibraryImportBannerKey
 import com.sovia.music.constants.ProfilePicUriKey
 import com.mochyy.mochymusic.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
-import com.mochyy.mochymusic.models.TransferBatch
+import com.sovia.music.models.TransferBatch
 import com.mochyy.mochymusic.playback.queues.ListQueue
 import com.sovia.music.ui.component.GlassState
 import com.sovia.music.ui.component.LikedCover

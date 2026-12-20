@@ -10,9 +10,9 @@ import com.sovia.music.R
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.db.entities.ImportSession
 import com.mochyy.mochymusic.db.entities.ImportSessionSong
-import com.mochyy.mochymusic.models.TransferBatch
-import com.mochyy.mochymusic.models.TransferItem
-import com.mochyy.mochymusic.models.TransferState
+import com.sovia.music.models.TransferBatch
+import com.sovia.music.models.TransferItem
+import com.sovia.music.models.TransferState
 import com.sovia.music.ui.component.TopToaster
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException

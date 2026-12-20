@@ -127,7 +127,7 @@ import com.mochyy.mochymusic.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
 import com.sovia.music.LocalPlayerAwareWindowInsets
 import com.sovia.music.LocalPlayerConnection
-import com.mochyy.mochymusic.models.ArtistGroup
+import com.sovia.music.models.ArtistGroup
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.queues.ListQueue
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue

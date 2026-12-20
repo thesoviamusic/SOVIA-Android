@@ -18,7 +18,7 @@ import com.music.innertube.pages.SearchSummaryPage
 import com.sovia.music.constants.HideExplicitKey
 import com.sovia.music.constants.HideVideoSongsKey
 import com.sovia.music.constants.HideYoutubeShortsKey
-import com.mochyy.mochymusic.models.ItemsPage
+import com.sovia.music.models.ItemsPage
 import com.sovia.music.utils.dataStore
 import com.sovia.music.utils.get
 import com.sovia.music.utils.reportException

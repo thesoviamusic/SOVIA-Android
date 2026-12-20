@@ -37,9 +37,9 @@ import com.mochyy.mochymusic.db.entities.FormatEntity
 import com.mochyy.mochymusic.db.entities.LyricsEntity
 import com.mochyy.mochymusic.db.entities.SongEntity
 import com.sovia.music.lyrics.LyricsHelper
-import com.mochyy.mochymusic.models.TransferBatch
-import com.mochyy.mochymusic.models.TransferItem
-import com.mochyy.mochymusic.models.TransferState
+import com.sovia.music.models.TransferBatch
+import com.sovia.music.models.TransferItem
+import com.sovia.music.models.TransferState
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.sovia.music.utils.OfflineMode
 import kotlinx.coroutines.sync.Mutex

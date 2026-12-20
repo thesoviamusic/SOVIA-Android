@@ -37,9 +37,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sovia.music.R
-import com.mochyy.mochymusic.models.TransferBatch
-import com.mochyy.mochymusic.models.TransferItem
-import com.mochyy.mochymusic.models.TransferState
+import com.sovia.music.models.TransferBatch
+import com.sovia.music.models.TransferItem
+import com.sovia.music.models.TransferState
 import com.sovia.music.ui.component.CreatePlaylistDialog
 import com.sovia.music.ui.component.PopupSheetHandle
 import com.sovia.music.ui.component.PopupSheetState

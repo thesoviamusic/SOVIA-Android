@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.sovia.music.R
-import com.mochyy.mochymusic.models.ArtistGroup
+import com.sovia.music.models.ArtistGroup
 import com.music.innertube.models.YTItem
 
 @Composable

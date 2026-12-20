@@ -1,6 +1,6 @@
 // SimilarRecommendation.kt
 
-package com.mochyy.mochymusic.models
+package com.sovia.music.models
 
 import com.music.innertube.models.YTItem
 import com.mochyy.mochymusic.db.entities.LocalItem

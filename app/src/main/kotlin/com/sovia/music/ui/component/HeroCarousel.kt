@@ -111,7 +111,7 @@ import com.sovia.music.constants.CanvasWifiOnlyKey
 import com.sovia.music.constants.DisableBlurKey
 import com.mochyy.mochymusic.db.entities.LocalItem
 import com.mochyy.mochymusic.models.MediaMetadata
-import com.mochyy.mochymusic.models.SimilarRecommendation
+import com.sovia.music.models.SimilarRecommendation
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.PlayerConnection
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue

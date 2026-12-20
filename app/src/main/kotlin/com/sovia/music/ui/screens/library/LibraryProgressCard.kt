@@ -53,8 +53,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mochyy.mochymusic.models.TransferBatch
-import com.mochyy.mochymusic.models.TransferState
+import com.sovia.music.models.TransferBatch
+import com.sovia.music.models.TransferState
 import com.sovia.music.ui.screens.search.SearchColors
 import kotlinx.coroutines.delay
 

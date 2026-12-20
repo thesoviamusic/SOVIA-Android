@@ -50,7 +50,7 @@ import com.sovia.music.constants.ListThumbnailSize
 import com.sovia.music.constants.PlaylistSortType
 import com.mochyy.mochymusic.db.entities.Playlist
 import com.mochyy.mochymusic.db.entities.Song
-import com.mochyy.mochymusic.models.ItemsPage
+import com.sovia.music.models.ItemsPage
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.sovia.music.ui.component.CreatePlaylistDialog
 import com.sovia.music.ui.component.DefaultDialog

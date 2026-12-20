@@ -3,7 +3,7 @@
 // What the Library's progress card and progress sheet show, whichever job is running: songs being
 // downloaded for offline, or files being imported from the phone.
 
-package com.mochyy.mochymusic.models
+package com.sovia.music.models
 
 import androidx.compose.runtime.Immutable
 

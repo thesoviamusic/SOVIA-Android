@@ -2,7 +2,7 @@
 
 package com.sovia.music.utils
 
-import com.mochyy.mochymusic.models.ArtistGroup
+import com.sovia.music.models.ArtistGroup
 import com.music.innertube.pages.ArtistPage
 import java.util.concurrent.ConcurrentHashMap
 

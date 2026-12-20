@@ -44,8 +44,8 @@ import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.db.entities.SpeedDialItem
 import com.sovia.music.extensions.filterVideoSongs
 import com.sovia.music.extensions.toEnum
-import com.mochyy.mochymusic.models.ArtistGroup
-import com.mochyy.mochymusic.models.SimilarRecommendation
+import com.sovia.music.models.ArtistGroup
+import com.sovia.music.models.SimilarRecommendation
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.playback.PlayerConnection
 import com.sovia.music.utils.ArtistVideos
