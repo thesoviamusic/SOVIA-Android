@@ -9,8 +9,8 @@ import androidx.car.app.SessionInfo
 import androidx.car.app.validation.HostValidator
 import androidx.media3.common.util.UnstableApi
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.link.phone.PhoneLinkHost
-import com.mochyy.mochymusic.link.phone.PhonePairing
+import com.sovia.music.link.phone.PhoneLinkHost
+import com.sovia.music.link.phone.PhonePairing
 import com.sovia.music.car.CarSession
 import com.sovia.music.lyrics.LyricsHelper
 import dagger.hilt.android.AndroidEntryPoint

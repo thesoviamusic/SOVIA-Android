@@ -1,4 +1,4 @@
-package com.mochyy.mochymusic.link.phone
+package com.sovia.music.link.phone
 
 import com.sovia.music.link.DeviceKind
 import org.junit.Assert.assertFalse

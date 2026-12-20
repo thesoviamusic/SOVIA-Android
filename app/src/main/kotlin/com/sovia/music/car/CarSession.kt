@@ -12,8 +12,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.util.UnstableApi
 import com.sovia.music.car.screens.CarTabsScreen
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.link.phone.PhoneLinkHost
-import com.mochyy.mochymusic.link.phone.PhonePairing
+import com.sovia.music.link.phone.PhoneLinkHost
+import com.sovia.music.link.phone.PhonePairing
 import com.sovia.music.lyrics.LyricsHelper
 import kotlinx.coroutines.launch
 

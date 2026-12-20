@@ -1,6 +1,6 @@
 // PairedDevices.kt
 
-package com.mochyy.mochymusic.link.phone
+package com.sovia.music.link.phone
 
 import android.content.SharedPreferences
 import androidx.compose.runtime.Immutable

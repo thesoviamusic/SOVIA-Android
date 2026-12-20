@@ -284,7 +284,7 @@ class MainActivity : ComponentActivity() {
 
     // made only when first used, so a phone with nothing paired never builds it on the way in
     @Inject
-    lateinit var phoneLink: dagger.Lazy<com.mochyy.mochymusic.link.phone.PhoneLinkHost>
+    lateinit var phoneLink: dagger.Lazy<com.sovia.music.link.phone.PhoneLinkHost>
 
     private lateinit var navController: NavHostController
     private var pendingIntent: Intent? = null
@@ -350,7 +350,7 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         playerConnection?.isUiVisible?.value = true
         // paired phones are checked on only when at least one device is paired, keeping PhoneLinkHost lazy otherwise
-        if (!isTelevision() && com.mochyy.mochymusic.link.phone.PhoneLinkHost.hasPairedDevices(this)) {
+        if (!isTelevision() && com.sovia.music.link.phone.PhoneLinkHost.hasPairedDevices(this)) {
             phoneLink.get().appShown()
         }
 
@@ -369,7 +369,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         playerConnection?.isUiVisible?.value = false
-        if (!isTelevision() && com.mochyy.mochymusic.link.phone.PhoneLinkHost.hasPairedDevices(this)) {
+        if (!isTelevision() && com.sovia.music.link.phone.PhoneLinkHost.hasPairedDevices(this)) {
             phoneLink.get().appHidden()
         }
         // drop the recorded backdrop display list and idle video players while the window is hidden
@@ -404,7 +404,7 @@ class MainActivity : ComponentActivity() {
 
     // only a phone with something paired can be steering anything, so nothing of the link wakes up for everyone else
     private fun steeringRemote(): com.sovia.music.link.remote.RemoteControl? {
-        if (isTelevision() || !com.mochyy.mochymusic.link.phone.PhoneLinkHost.hasPairedDevices(this)) return null
+        if (isTelevision() || !com.sovia.music.link.phone.PhoneLinkHost.hasPairedDevices(this)) return null
         return dagger.hilt.android.EntryPointAccessors.fromApplication(
             applicationContext,
             com.sovia.music.link.remote.RemoteControlEntryPoint::class.java,
@@ -986,7 +986,7 @@ class MainActivity : ComponentActivity() {
                     ) {
                     com.sovia.music.ui.screens.devices.DeviceIntegrationOpener(requests = openDevicesRequests)
                     // a phone paired before android 17 can't reach its devices until it's allowed on the wi-fi again
-                    val linkPaired = remember { !isTelevision() && com.mochyy.mochymusic.link.phone.PhoneLinkHost.hasPairedDevices(this@MainActivity) }
+                    val linkPaired = remember { !isTelevision() && com.sovia.music.link.phone.PhoneLinkHost.hasPairedDevices(this@MainActivity) }
                     com.sovia.music.link.AskForLocalNetwork(wanted = linkPaired, onGranted = { phoneLink.get().advertiseAgain() })
                     com.sovia.music.ui.screens.update.UpdateNotificationOpener(
                         requests = openUpdateRequests,

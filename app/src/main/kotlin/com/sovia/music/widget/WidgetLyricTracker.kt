@@ -1,6 +1,6 @@
 // WidgetLyricTracker.kt
 
-package com.mochyy.mochymusic.widget
+package com.sovia.music.widget
 
 import android.content.Context
 import android.os.SystemClock

@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import com.sovia.music.link.phone.PhoneLinkHost
 
 // keeps the phone reachable for its paired devices while mochy is closed, with a quiet notification saying so
 @AndroidEntryPoint

@@ -42,8 +42,8 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.sovia.music.R
 import com.sovia.music.link.DeviceKind
-import com.mochyy.mochymusic.link.phone.PhoneLinkHost
-import com.mochyy.mochymusic.link.phone.PhonePairing
+import com.sovia.music.link.phone.PhoneLinkHost
+import com.sovia.music.link.phone.PhonePairing
 import com.sovia.music.link.remote.RemoteControl
 import com.sovia.music.ui.component.AppSwitch
 import com.sovia.music.ui.component.RemoteFocus

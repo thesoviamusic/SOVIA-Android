@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.sovia.music.R
 import com.sovia.music.link.DeviceKind
-import com.mochyy.mochymusic.link.phone.PairedDevice
+import com.sovia.music.link.phone.PairedDevice
 import com.sovia.music.ui.component.DefaultDialog
 import com.sovia.music.ui.component.PopupSheetHandle
 import com.sovia.music.ui.component.PopupSheetState

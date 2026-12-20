@@ -1,6 +1,6 @@
 // PhoneLinkNotices.kt
 
-package com.mochyy.mochymusic.link.phone
+package com.sovia.music.link.phone
 
 import android.Manifest
 import android.content.Context
@@ -18,6 +18,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import com.sovia.music.MainActivity
 import com.sovia.music.R
 import com.sovia.music.ui.component.TopToaster
+import com.mochyy.mochymusic.link.phone.PhoneLinkService
 
 // the phone's side of "your tv and phone are in step": a banner while mochy is open, a quiet notification otherwise
 internal object PhoneLinkNotices {

@@ -1,6 +1,6 @@
 // PhoneLinkHost.kt
 
-package com.mochyy.mochymusic.link.phone
+package com.sovia.music.link.phone
 
 import android.content.Context
 import androidx.core.content.edit
@@ -46,6 +46,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.mochyy.mochymusic.link.phone.PhoneLinkService
 
 // the phone's half of the link: remembers paired devices and keeps a small server up so they can sync, stream and steer each other
 @Singleton

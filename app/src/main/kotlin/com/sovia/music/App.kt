@@ -65,7 +65,7 @@ class App : Application(), SingletonImageLoader.Factory {
 
     // only built once a tv is paired, it pulls in the downloads
     @Inject
-    lateinit var phoneLink: dagger.Lazy<com.mochyy.mochymusic.link.phone.PhoneLinkHost>
+    lateinit var phoneLink: dagger.Lazy<com.sovia.music.link.phone.PhoneLinkHost>
 
     override fun attachBaseContext(base: Context) {
         super.attachBaseContext(base)
@@ -150,7 +150,7 @@ class App : Application(), SingletonImageLoader.Factory {
         applicationScope.launch(Dispatchers.IO) {
             // only boot the background link service at process start when the user opted in and a paired tv needs it;
             // otherwise MainActivity.onStart brings the link up while on screen and tears it down when closed
-            if (isTelevision() || !com.mochyy.mochymusic.link.phone.PhoneLinkHost.shouldStartInBackground(this@App)) return@launch
+            if (isTelevision() || !com.sovia.music.link.phone.PhoneLinkHost.shouldStartInBackground(this@App)) return@launch
             com.sovia.music.ui.launch.LaunchGate.awaitIntro()
             phoneLink.get().refresh()
             com.mochyy.mochymusic.link.phone.PhoneLinkService.start(this@App)

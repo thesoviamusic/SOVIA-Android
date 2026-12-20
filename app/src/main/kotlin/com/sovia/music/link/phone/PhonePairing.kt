@@ -1,6 +1,6 @@
 // PhonePairing.kt
 
-package com.mochyy.mochymusic.link.phone
+package com.sovia.music.link.phone
 
 import android.content.Context
 import com.sovia.music.link.DeviceKind

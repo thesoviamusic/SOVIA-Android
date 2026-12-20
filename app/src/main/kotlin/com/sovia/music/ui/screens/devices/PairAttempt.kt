@@ -8,8 +8,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.sovia.music.R
 import com.sovia.music.link.LinkPeer
-import com.mochyy.mochymusic.link.phone.PairException
-import com.mochyy.mochymusic.link.phone.PhoneLinkHost
+import com.sovia.music.link.phone.PairException
+import com.sovia.music.link.phone.PhoneLinkHost
 
 // where a pairing attempt is, for the line under the code
 sealed interface PairUi {

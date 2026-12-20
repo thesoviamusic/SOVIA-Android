@@ -10,9 +10,9 @@ import com.sovia.music.extensions.metadata
 import com.sovia.music.link.LinkPlayer
 import com.sovia.music.link.LinkSongs
 import com.sovia.music.link.isTelevision
-import com.mochyy.mochymusic.link.phone.LiveDevice
-import com.mochyy.mochymusic.link.phone.PairedDevice
-import com.mochyy.mochymusic.link.phone.PhoneLinkHost
+import com.sovia.music.link.phone.LiveDevice
+import com.sovia.music.link.phone.PairedDevice
+import com.sovia.music.link.phone.PhoneLinkHost
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.sovia.music.playback.queues.Queue
 import com.sovia.music.ui.component.TopToaster

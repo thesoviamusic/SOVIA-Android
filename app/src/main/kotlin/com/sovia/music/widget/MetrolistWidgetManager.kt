@@ -1,6 +1,6 @@
 // MetrolistWidgetManager.kt
 
-package com.mochyy.mochymusic.widget
+package com.sovia.music.widget
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -33,6 +33,12 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.mochyy.mochymusic.widget.MusicWidgetReceiver
+import com.mochyy.mochymusic.widget.NowPlaying2x2WidgetReceiver
+import com.mochyy.mochymusic.widget.NowPlaying4x1WidgetReceiver
+import com.mochyy.mochymusic.widget.NowPlaying4x2WidgetReceiver
+import com.mochyy.mochymusic.widget.NowPlayingWidgetIntents
+import com.mochyy.mochymusic.widget.TurntableWidgetReceiver
 
 @Singleton
 class MochyWidgetManager @Inject constructor(

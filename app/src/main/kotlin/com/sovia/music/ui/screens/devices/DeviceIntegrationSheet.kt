@@ -49,9 +49,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sovia.music.R
-import com.mochyy.mochymusic.link.phone.LiveDevice
-import com.mochyy.mochymusic.link.phone.PairedDevice
-import com.mochyy.mochymusic.link.phone.PhoneLinkHost
+import com.sovia.music.link.phone.LiveDevice
+import com.sovia.music.link.phone.PairedDevice
+import com.sovia.music.link.phone.PhoneLinkHost
 import com.sovia.music.ui.component.LocalZoomOutOverlayState
 import com.sovia.music.ui.component.PopupSheetHandle
 import com.sovia.music.ui.component.PopupSheetState

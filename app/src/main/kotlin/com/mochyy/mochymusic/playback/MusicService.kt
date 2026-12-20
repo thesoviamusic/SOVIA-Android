@@ -91,7 +91,7 @@ import com.sovia.music.R
 import com.sovia.music.car.CarLyrics
 import com.sovia.music.car.CarLyricsPlayer
 import com.sovia.music.car.CarLyricsSource
-import com.mochyy.mochymusic.widget.WidgetLyricTracker
+import com.sovia.music.widget.WidgetLyricTracker
 import com.sovia.music.constants.AudioNormalizationKey
 import com.sovia.music.constants.AudioOffload
 import com.sovia.music.constants.AudioQualityKey
@@ -250,7 +250,7 @@ import com.sovia.music.constants.CrossmixAlwaysMixKey
 import com.sovia.music.utils.dataStore
 import com.sovia.music.utils.get
 import com.sovia.music.utils.reportException
-import com.mochyy.mochymusic.widget.MochyWidgetManager
+import com.sovia.music.widget.MochyWidgetManager
 import com.mochyy.mochymusic.widget.MusicWidgetReceiver
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope

@@ -9,7 +9,7 @@ import androidx.car.app.model.Template
 import androidx.media3.common.util.UnstableApi
 import com.sovia.music.R
 import com.sovia.music.car.CarApp
-import com.mochyy.mochymusic.link.phone.PhoneLinkHost
+import com.sovia.music.link.phone.PhoneLinkHost
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
