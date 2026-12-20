@@ -29,7 +29,7 @@ import com.sovia.music.modules.SourceModules
 import com.music.innertube.YouTube
 import com.music.innertube.models.SongItem
 import org.json.JSONObject
-import com.mochyy.mochymusic.playback.custom.WidevineDrm
+import com.sovia.music.playback.custom.WidevineDrm
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

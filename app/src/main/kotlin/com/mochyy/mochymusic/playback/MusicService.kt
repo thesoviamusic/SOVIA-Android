@@ -758,7 +758,7 @@ class MusicService :
     fun testCrossmix() = crossmixDirector.testMix()
 
     /** the stream each song was handed to the player as, when it wasn't the plain YouTube one */
-    private val playingStreams = java.util.concurrent.ConcurrentHashMap<String, com.mochyy.mochymusic.playback.custom.CustomStreamResult>()
+    private val playingStreams = java.util.concurrent.ConcurrentHashMap<String, com.sovia.music.playback.custom.CustomStreamResult>()
 
     // streams opened only to be listened to (a music video matched against its song); a failure there isn't the user's playback failing
     private val listeningOnlyStreams: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
@@ -2242,7 +2242,7 @@ class MusicService :
     /** A readable reason from the root cause, since IO_UNSPECIFIED alone says nothing. */
     private fun plainReason(e: PlaybackException): String {
         val causes = generateSequence<Throwable>(e) { it.cause }.toList()
-        val noProvider = causes.firstOrNull { it is com.mochyy.mochymusic.playback.custom.NoProviderException }
+        val noProvider = causes.firstOrNull { it is com.sovia.music.playback.custom.NoProviderException }
         return when {
             noProvider != null -> noProvider.message.orEmpty()
             causes.any { it is java.net.SocketTimeoutException } -> "connection timed out"
@@ -3832,7 +3832,7 @@ class MusicService :
         // every provider that's on was already asked: retrying would only ask them all again, so
         // straight on with the reason. Without a connection it waits for one like any other song.
         if (isNetworkConnected.value &&
-            generateSequence<Throwable>(error) { it.cause }.any { it is com.mochyy.mochymusic.playback.custom.NoProviderException }
+            generateSequence<Throwable>(error) { it.cause }.any { it is com.sovia.music.playback.custom.NoProviderException }
         ) {
             failStream()
             return
@@ -4657,7 +4657,7 @@ class MusicService :
 
         return object : androidx.media3.exoplayer.source.MediaSource.Factory by defaultFactory {
             override fun createMediaSource(mediaItem: androidx.media3.common.MediaItem): androidx.media3.exoplayer.source.MediaSource {
-                return com.mochyy.mochymusic.playback.custom.DynamicResolvingMediaSource(
+                return com.sovia.music.playback.custom.DynamicResolvingMediaSource(
                     originalMediaItem = mediaItem,
                     mediaSourceFactoryProvider = { drmManager ->
                         val factory = DefaultMediaSourceFactory(
@@ -5800,7 +5800,7 @@ class MusicService :
      * song played that module's online stream instead, and otherwise it was announced as playing
      * from YouTube Music.
      */
-    private suspend fun deviceStream(mediaItem: androidx.media3.common.MediaItem): com.mochyy.mochymusic.playback.custom.CustomStreamResult? {
+    private suspend fun deviceStream(mediaItem: androidx.media3.common.MediaItem): com.sovia.music.playback.custom.CustomStreamResult? {
         val mediaId = mediaItem.mediaId
         val uri = mediaItem.localConfiguration?.uri
         val file = when {
@@ -5814,13 +5814,13 @@ class MusicService :
             forgetModuleFacts(mediaId)
             notePlayingFrom(mediaId, PlayingFrom(PlayingFrom.Device, "This device"))
             // announced as "Playing from this device"
-            return com.mochyy.mochymusic.playback.custom.CustomStreamResult(streamUrl = file, source = "this device")
+            return com.sovia.music.playback.custom.CustomStreamResult(streamUrl = file, source = "this device")
         }
         if (isFullyDownloaded(mediaId)) {
             forgetModuleFacts(mediaId)
             notePlayingFrom(mediaId, PlayingFrom(PlayingFrom.Downloads, "Your downloads"))
             // the same item: the data source finds the download under its media id
-            return com.mochyy.mochymusic.playback.custom.CustomStreamResult(
+            return com.sovia.music.playback.custom.CustomStreamResult(
                 streamUrl = uri?.toString() ?: mediaId,
                 source = "your downloads",
             )
@@ -5829,7 +5829,7 @@ class MusicService :
         com.sovia.music.link.PhoneFiles.streamUrl(mediaId)?.let { url ->
             forgetModuleFacts(mediaId)
             notePlayingFrom(mediaId, PlayingFrom(PlayingFrom.Device, "Your phone"))
-            return com.mochyy.mochymusic.playback.custom.CustomStreamResult(
+            return com.sovia.music.playback.custom.CustomStreamResult(
                 streamUrl = url,
                 source = "your phone",
                 cacheKey = com.sovia.music.link.PhoneFiles.cacheKeyOf(mediaId),
@@ -5838,7 +5838,7 @@ class MusicService :
         return null
     }
 
-    private suspend fun routeStream(mediaId: String): com.mochyy.mochymusic.playback.custom.CustomStreamResult? {
+    private suspend fun routeStream(mediaId: String): com.sovia.music.playback.custom.CustomStreamResult? {
         // offline: no provider is asked; the song plays if it's cached, and is skipped if not.
         // An imported file is never looked for online, even one whose file has gone missing.
         if (com.sovia.music.utils.OfflineMode.isOn || mediaId.startsWith("LOCAL_")) return null
@@ -5868,15 +5868,15 @@ class MusicService :
                     youTube !in skip && sourceModules.isUsable(youTube) -> youTubeRoute(mediaId)
                     // the user turned YouTube off to hear only their other providers
                     !sourceModules.isEnabled(youTube) ->
-                        throw com.mochyy.mochymusic.playback.custom.NoProviderException("none of your providers have it, and YouTube Music is off")
-                    else -> throw com.mochyy.mochymusic.playback.custom.NoProviderException("every provider failed on it")
+                        throw com.sovia.music.playback.custom.NoProviderException("none of your providers have it, and YouTube Music is off")
+                    else -> throw com.sovia.music.playback.custom.NoProviderException("every provider failed on it")
                 }
             }
         }
     }
 
     /** null hands the song to YouTube, which is all YouTube needs */
-    private fun youTubeRoute(mediaId: String): com.mochyy.mochymusic.playback.custom.CustomStreamResult? {
+    private fun youTubeRoute(mediaId: String): com.sovia.music.playback.custom.CustomStreamResult? {
         val youTube = com.sovia.music.modules.SourceModules.YouTubeId
         resolvedSourceIds[mediaId] = youTube
         forgetModuleFacts(mediaId)
@@ -5888,7 +5888,7 @@ class MusicService :
         mediaId: String,
         module: com.mochyy.mochymusic.module.SourceModule,
         stream: com.mochyy.mochymusic.module.SourceStream,
-    ): com.mochyy.mochymusic.playback.custom.CustomStreamResult {
+    ): com.sovia.music.playback.custom.CustomStreamResult {
         resolvedSourceIds[mediaId] = module.info.id
         // the youtube path saves the song, a module has to as well or its plays never reach history
         scope.launch(Dispatchers.IO) { recoverSong(mediaId) }
@@ -5897,7 +5897,7 @@ class MusicService :
         streamFacts.update { it + (mediaId to StreamFacts(codec = stream.codec, fromModule = true)) }
         notePlayingFrom(mediaId, PlayingFrom(module.info.id, module.info.name, stream.qualityLabel, stream.matched.id))
         Timber.tag("StreamFetch").i("$mediaId plays from ${module.info.name}: ${stream.matched.title} · ${stream.qualityLabel}")
-        return com.mochyy.mochymusic.playback.custom.CustomStreamResult(
+        return com.sovia.music.playback.custom.CustomStreamResult(
             streamUrl = stream.url,
             isHls = stream.format == com.mochyy.mochymusic.module.StreamFormat.Hls,
             isDash = stream.format == com.mochyy.mochymusic.module.StreamFormat.Dash,
@@ -5942,7 +5942,7 @@ class MusicService :
     }
 
     // the stream the switch already found is used once; a later replay asks the provider again
-    private suspend fun forcedModuleStream(mediaId: String, forced: ForcedRoute): com.mochyy.mochymusic.playback.custom.CustomStreamResult? {
+    private suspend fun forcedModuleStream(mediaId: String, forced: ForcedRoute): com.sovia.music.playback.custom.CustomStreamResult? {
         val module = sourceModules.module(forced.providerId) ?: return null
         val stream = forced.freshStream?.also { forced.freshStream = null }
             ?: runCatching { resolveWith(module, mediaId) }.getOrNull()

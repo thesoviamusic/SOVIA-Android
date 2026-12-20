@@ -1,4 +1,4 @@
-package com.mochyy.mochymusic.module.jiosaavn
+package com.sovia.music.module.jiosaavn
 
 import com.mochyy.mochymusic.module.AccountState
 import com.mochyy.mochymusic.module.CatalogTrack

@@ -1,4 +1,4 @@
-package com.mochyy.mochymusic.module.jiosaavn
+package com.sovia.music.module.jiosaavn
 
 import com.mochyy.mochymusic.module.HttpRequest
 import com.mochyy.mochymusic.module.HttpResponse

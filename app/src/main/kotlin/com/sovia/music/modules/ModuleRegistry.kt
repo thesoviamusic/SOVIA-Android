@@ -29,7 +29,7 @@ import com.mochyy.mochymusic.module.ModuleHost
 import com.mochyy.mochymusic.module.ModuleStorage
 import com.mochyy.mochymusic.module.applemusic.AppleMusicModule
 import com.mochyy.mochymusic.module.bridge.BridgedModule
-import com.mochyy.mochymusic.module.jiosaavn.JioSaavnModule
+import com.sovia.music.module.jiosaavn.JioSaavnModule
 import com.mochyy.mochymusic.module.monochrome.MonochromeModule
 import com.sovia.music.modules.code.CodeModules
 import com.sovia.music.modules.code.CodeSkinModule

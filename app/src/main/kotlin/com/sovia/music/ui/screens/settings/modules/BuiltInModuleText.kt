@@ -6,7 +6,7 @@ import androidx.compose.ui.res.stringResource
 import com.sovia.music.R
 import com.mochyy.mochymusic.module.ModuleChoice
 import com.mochyy.mochymusic.module.applemusic.AppleMusicModule
-import com.mochyy.mochymusic.module.jiosaavn.JioSaavnModule
+import com.sovia.music.module.jiosaavn.JioSaavnModule
 import com.mochyy.mochymusic.module.monochrome.MonochromeModule
 import com.sovia.music.modules.ModuleEntry
 import com.sovia.music.modules.ModuleOrigin
