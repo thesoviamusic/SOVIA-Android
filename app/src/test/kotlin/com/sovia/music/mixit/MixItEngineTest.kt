@@ -9,7 +9,7 @@ import com.sovia.music.crossmix.FxParams
 import com.sovia.music.crossmix.StreamingTrackAnalyzer
 import com.sovia.music.crossmix.TrackAnalysis
 import com.sovia.music.crossmix.WaveformRateHz
-import com.mochyy.mochymusic.db.entities.PlaylistTransition
+import com.sovia.music.db.entities.PlaylistTransition
 import com.mochyy.mochymusic.playback.audio.CrossmixTransitionAudioProcessor
 import com.sovia.music.ui.mixit.waveformBarNorms
 import org.junit.Assert.assertEquals

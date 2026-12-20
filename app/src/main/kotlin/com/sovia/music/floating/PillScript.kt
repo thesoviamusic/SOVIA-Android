@@ -3,7 +3,7 @@
 package com.sovia.music.floating
 
 import androidx.compose.runtime.Immutable
-import com.mochyy.mochymusic.db.entities.LyricsEntity
+import com.sovia.music.db.entities.LyricsEntity
 import com.sovia.music.lyrics.LyricsEntry
 import com.sovia.music.lyrics.LyricsUtils
 import com.sovia.music.lyrics.WordTimestamp

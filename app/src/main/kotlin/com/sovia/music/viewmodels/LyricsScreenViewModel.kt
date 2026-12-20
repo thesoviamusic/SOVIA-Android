@@ -5,7 +5,7 @@ package com.sovia.music.viewmodels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.LyricsEntity
+import com.sovia.music.db.entities.LyricsEntity
 import com.sovia.music.lyrics.LyricsHelper
 import com.mochyy.mochymusic.models.MediaMetadata
 import dagger.hilt.android.lifecycle.HiltViewModel

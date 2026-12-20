@@ -41,8 +41,8 @@ import com.sovia.music.constants.HideVideoSongsKey
 import com.sovia.music.constants.MediaSessionConstants
 import com.sovia.music.constants.SongSortType
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.PlaylistEntity
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.PlaylistEntity
+import com.sovia.music.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
 import com.sovia.music.extensions.toggleRepeatMode
 import com.sovia.music.importer.LocalArtwork
@@ -962,7 +962,7 @@ constructor(
         singleItemStyle = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_CATEGORY_LIST_ITEM,
     )
 
-    private fun com.mochyy.mochymusic.db.entities.Playlist.toBrowsableMediaItem() = browsableMediaItem(
+    private fun com.sovia.music.db.entities.Playlist.toBrowsableMediaItem() = browsableMediaItem(
         "${MusicService.PLAYLIST}/$id",
         playlist.name,
         context.resources.getQuantityString(

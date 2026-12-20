@@ -19,7 +19,7 @@ import androidx.media3.common.C
 import com.sovia.music.LocalAppContentObscured
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.FormatEntity
+import com.sovia.music.db.entities.FormatEntity
 import com.sovia.music.modules.SourceModules
 import com.sovia.music.modules.skin.SkinAudioField
 import com.mochyy.mochymusic.playback.MusicService

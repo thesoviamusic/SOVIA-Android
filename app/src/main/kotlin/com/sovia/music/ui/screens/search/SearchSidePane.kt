@@ -37,7 +37,7 @@ import com.sovia.music.R
 import com.sovia.music.constants.OfflineModeKey
 import com.sovia.music.constants.PauseSearchHistoryKey
 import com.sovia.music.constants.ProfilePicUriKey
-import com.mochyy.mochymusic.db.entities.SearchHistory
+import com.sovia.music.db.entities.SearchHistory
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
 import com.sovia.music.ui.component.GlassState
 import com.sovia.music.ui.component.RemoteFocus

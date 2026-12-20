@@ -3,9 +3,9 @@
 package com.sovia.music.importer
 
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.ImportedPlaylist
-import com.mochyy.mochymusic.db.entities.ImportedPlaylistTrack
-import com.mochyy.mochymusic.db.entities.PlaylistEntity
+import com.sovia.music.db.entities.ImportedPlaylist
+import com.sovia.music.db.entities.ImportedPlaylistTrack
+import com.sovia.music.db.entities.PlaylistEntity
 import kotlinx.coroutines.flow.first
 import java.time.LocalDateTime
 

@@ -12,7 +12,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import com.sovia.music.crossmix.CrossmixPlan
 import com.sovia.music.crossmix.CrossmixRole
 import com.sovia.music.crossmix.TrackAnalysis
-import com.mochyy.mochymusic.db.entities.PlaylistTransition
+import com.sovia.music.db.entities.PlaylistTransition
 import com.sovia.music.mixit.MixItPlanner
 import com.mochyy.mochymusic.playback.audio.CrossmixTransitionAudioProcessor
 import kotlinx.coroutines.CoroutineScope

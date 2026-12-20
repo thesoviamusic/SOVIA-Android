@@ -14,7 +14,7 @@ import com.music.innertube.utils.YouTubeUrlParser
 import com.sovia.music.constants.HideExplicitKey
 import com.sovia.music.constants.HideVideoSongsKey
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.SearchHistory
+import com.sovia.music.db.entities.SearchHistory
 import com.sovia.music.utils.dataStore
 import com.sovia.music.utils.get
 import dagger.hilt.android.lifecycle.HiltViewModel

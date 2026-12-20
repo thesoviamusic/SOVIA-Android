@@ -31,7 +31,7 @@ import coil3.request.allowHardware
 import coil3.size.Scale
 import coil3.toBitmap
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.PlaylistEntity
+import com.sovia.music.db.entities.PlaylistEntity
 import com.sovia.music.ui.utils.resize
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers

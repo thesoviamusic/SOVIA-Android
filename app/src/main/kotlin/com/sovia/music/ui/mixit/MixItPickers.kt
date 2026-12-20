@@ -56,8 +56,8 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.sovia.music.R
 import com.sovia.music.crossmix.TrackAnalysis
-import com.mochyy.mochymusic.db.entities.PlaylistTransition
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.PlaylistTransition
+import com.sovia.music.db.entities.Song
 import com.sovia.music.mixit.MixItBeatMatchMode
 import com.sovia.music.mixit.MixItEffect
 import com.sovia.music.mixit.MixItFallbackMode

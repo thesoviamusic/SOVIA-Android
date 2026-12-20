@@ -6,7 +6,7 @@ import android.content.Context
 import android.util.LruCache
 import com.sovia.music.constants.SyncLyricsToVideoKey
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.LyricsEntity
+import com.sovia.music.db.entities.LyricsEntity
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.sovia.music.utils.OfflineMode
 import com.sovia.music.utils.SongVersions

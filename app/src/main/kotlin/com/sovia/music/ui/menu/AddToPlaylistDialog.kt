@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.sovia.music.LocalDatabase
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.Playlist
+import com.sovia.music.db.entities.Playlist
 import com.sovia.music.ui.component.CreatePlaylistDialog
 import com.sovia.music.ui.component.DefaultDialog
 import com.sovia.music.ui.component.LocalMenuState

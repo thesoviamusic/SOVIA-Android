@@ -10,7 +10,7 @@ import androidx.compose.runtime.Immutable
 import com.sovia.music.R
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.db.RecapEventRow
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Song
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.DayOfWeek

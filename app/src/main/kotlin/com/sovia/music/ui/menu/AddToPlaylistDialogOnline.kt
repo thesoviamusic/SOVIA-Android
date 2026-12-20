@@ -48,8 +48,8 @@ import com.sovia.music.constants.AddToPlaylistSortDescendingKey
 import com.sovia.music.constants.AddToPlaylistSortTypeKey
 import com.sovia.music.constants.ListThumbnailSize
 import com.sovia.music.constants.PlaylistSortType
-import com.mochyy.mochymusic.db.entities.Playlist
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Playlist
+import com.sovia.music.db.entities.Song
 import com.sovia.music.models.ItemsPage
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.sovia.music.ui.component.CreatePlaylistDialog

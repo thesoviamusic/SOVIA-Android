@@ -19,7 +19,7 @@ import com.sovia.music.crossmix.recede
 import com.sovia.music.crossmix.smooth
 import com.sovia.music.crossmix.sweepDown
 import com.sovia.music.crossmix.sweepUp
-import com.mochyy.mochymusic.db.entities.PlaylistTransition
+import com.sovia.music.db.entities.PlaylistTransition
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.max

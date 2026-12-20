@@ -4,7 +4,7 @@ package com.sovia.music.importer
 
 import android.content.Context
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.ImportSession
+import com.sovia.music.db.entities.ImportSession
 import com.sovia.music.extensions.isUserLoggedIn
 import com.sovia.music.importer.account.AccountImportException
 import dagger.hilt.android.qualifiers.ApplicationContext

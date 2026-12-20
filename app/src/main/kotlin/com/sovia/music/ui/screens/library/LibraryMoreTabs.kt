@@ -20,7 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.EventWithSong
+import com.sovia.music.db.entities.EventWithSong
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.playback.PlayerConnection

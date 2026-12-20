@@ -17,7 +17,7 @@ import androidx.navigation.NavController
 import com.sovia.music.LocalDatabase
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.playback.PlayerConnection
 import com.mochyy.mochymusic.playback.queues.ListQueue

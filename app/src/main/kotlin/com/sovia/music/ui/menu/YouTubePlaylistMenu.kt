@@ -66,10 +66,10 @@ import com.sovia.music.R
 import com.sovia.music.constants.ListThumbnailSize
 import com.sovia.music.constants.ThumbnailCornerRadius
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.Playlist
-import com.mochyy.mochymusic.db.entities.SpeedDialItem
-import com.mochyy.mochymusic.db.entities.PlaylistEntity
-import com.mochyy.mochymusic.db.entities.PlaylistSongMap
+import com.sovia.music.db.entities.Playlist
+import com.sovia.music.db.entities.SpeedDialItem
+import com.sovia.music.db.entities.PlaylistEntity
+import com.sovia.music.db.entities.PlaylistSongMap
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.models.toMediaMetadata

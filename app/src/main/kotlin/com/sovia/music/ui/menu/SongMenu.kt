@@ -67,11 +67,11 @@ import com.sovia.music.LocalSyncUtils
 import com.sovia.music.R
 import com.sovia.music.constants.ListItemHeight
 import com.sovia.music.constants.ListThumbnailSize
-import com.mochyy.mochymusic.db.entities.ArtistEntity
-import com.mochyy.mochymusic.db.entities.Event
-import com.mochyy.mochymusic.db.entities.SpeedDialItem
-import com.mochyy.mochymusic.db.entities.PlaylistSong
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.ArtistEntity
+import com.sovia.music.db.entities.Event
+import com.sovia.music.db.entities.SpeedDialItem
+import com.sovia.music.db.entities.PlaylistSong
+import com.sovia.music.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.ExoDownloadService

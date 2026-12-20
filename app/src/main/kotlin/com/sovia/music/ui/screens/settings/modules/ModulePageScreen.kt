@@ -67,7 +67,7 @@ import com.sovia.music.LocalDownloadUtil
 import com.sovia.music.LocalPlayerAwareWindowInsets
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.SpeedDialItem
+import com.sovia.music.db.entities.SpeedDialItem
 import com.sovia.music.di.ModulesEntryPoint
 import com.sovia.music.extensions.toggleRepeatMode
 import com.mochyy.mochymusic.models.MediaMetadata

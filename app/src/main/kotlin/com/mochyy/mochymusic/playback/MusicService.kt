@@ -174,11 +174,11 @@ import java.net.InetAddress
 import java.net.Inet4Address
 import java.net.Inet6Address
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.Event
-import com.mochyy.mochymusic.db.entities.FormatEntity
-import com.mochyy.mochymusic.db.entities.LyricsEntity
-import com.mochyy.mochymusic.db.entities.RelatedSongMap
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Event
+import com.sovia.music.db.entities.FormatEntity
+import com.sovia.music.db.entities.LyricsEntity
+import com.sovia.music.db.entities.RelatedSongMap
+import com.sovia.music.db.entities.Song
 import com.sovia.music.di.DownloadCache
 import com.sovia.music.di.PlayerCache
 import com.sovia.music.eq.AudioFxService
@@ -622,7 +622,7 @@ class MusicService :
     private var mixItObserverJob: kotlinx.coroutines.Job? = null
     @Volatile private var activePlaylistMixItEnabled = false
     @Volatile private var activePlaylistFallback = com.sovia.music.mixit.MixItFallbackMode.APP_DEFAULT
-    @Volatile private var activePlaylistTransitions: Map<Pair<String, String>, com.mochyy.mochymusic.db.entities.PlaylistTransition> = emptyMap()
+    @Volatile private var activePlaylistTransitions: Map<Pair<String, String>, com.sovia.music.db.entities.PlaylistTransition> = emptyMap()
 
     private fun observeActivePlaylistMixIt(playlistId: String?) {
         if (activePlaylistId == playlistId && (playlistId == null || mixItObserverJob?.isActive == true)) return
@@ -661,7 +661,7 @@ class MusicService :
     fun startMixItPreview(
         outItem: MediaItem,
         inItem: MediaItem,
-        transition: com.mochyy.mochymusic.db.entities.PlaylistTransition,
+        transition: com.sovia.music.db.entities.PlaylistTransition,
         outDurationMs: Long,
         inDurationMs: Long,
         outAnalysis: com.sovia.music.crossmix.TrackAnalysis?,
@@ -4231,7 +4231,7 @@ class MusicService :
     private val artistPhotos = java.util.concurrent.ConcurrentHashMap<String, String>()
     private val artistPhotoAsked = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
-    private fun artistPhotoFor(artists: List<com.mochyy.mochymusic.db.entities.ArtistEntity>?): String? {
+    private fun artistPhotoFor(artists: List<com.sovia.music.db.entities.ArtistEntity>?): String? {
         val artist = artists?.firstOrNull { it.isYouTubeArtist } ?: return null
         artistPhotos[artist.id]?.let { return it }
         if (artistPhotoAsked.add(artist.id)) {
@@ -6158,7 +6158,7 @@ class MusicService :
             updateFinePositionWake()
         }
 
-        override fun customTransition(outMediaId: String, inMediaId: String): com.mochyy.mochymusic.db.entities.PlaylistTransition? {
+        override fun customTransition(outMediaId: String, inMediaId: String): com.sovia.music.db.entities.PlaylistTransition? {
             if (!activePlaylistMixItEnabled) return null
             return activePlaylistTransitions[outMediaId to inMediaId]
         }

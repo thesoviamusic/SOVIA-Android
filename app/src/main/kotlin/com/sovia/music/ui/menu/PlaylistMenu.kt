@@ -50,10 +50,10 @@ import com.sovia.music.LocalDatabase
 import com.sovia.music.LocalDownloadUtil
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.Playlist
-import com.mochyy.mochymusic.db.entities.SpeedDialItem
-import com.mochyy.mochymusic.db.entities.PlaylistSong
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Playlist
+import com.sovia.music.db.entities.SpeedDialItem
+import com.sovia.music.db.entities.PlaylistSong
+import com.sovia.music.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.playback.ExoDownloadService
 import com.sovia.music.playlistcover.PlaylistCoverStore

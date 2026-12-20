@@ -3,10 +3,10 @@ package com.sovia.music.sovia.cloud
 import android.content.Context
 import com.google.firebase.auth.FirebaseAuth
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.AlbumEntity
-import com.mochyy.mochymusic.db.entities.ArtistEntity
-import com.mochyy.mochymusic.db.entities.SongAlbumMap
-import com.mochyy.mochymusic.db.entities.SongArtistMap
+import com.sovia.music.db.entities.AlbumEntity
+import com.sovia.music.db.entities.ArtistEntity
+import com.sovia.music.db.entities.SongAlbumMap
+import com.sovia.music.db.entities.SongArtistMap
 import com.music.innertube.YouTube
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex

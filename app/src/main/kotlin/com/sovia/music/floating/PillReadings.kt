@@ -8,7 +8,7 @@ import com.sovia.music.constants.LyricsRomanizeAsMainKey
 import com.sovia.music.constants.TranslateLanguageKey
 import com.sovia.music.constants.TranslateModeKey
 import com.sovia.music.constants.TranslateSourceLanguageKey
-import com.mochyy.mochymusic.db.entities.LyricsEntity
+import com.sovia.music.db.entities.LyricsEntity
 import com.sovia.music.lyrics.GoogleTranslateEngine
 import com.sovia.music.lyrics.LyricsEntry
 import com.sovia.music.lyrics.LyricsTranslationHelper

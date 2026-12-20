@@ -11,8 +11,8 @@ import com.sovia.music.constants.ArtistSortType
 import com.sovia.music.constants.PlaylistSortType
 import com.sovia.music.constants.SongSortType
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.Album
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Album
+import com.sovia.music.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
 import com.sovia.music.ui.player.ipod.IpodList
 import com.sovia.music.ui.player.ipod.IpodMainList

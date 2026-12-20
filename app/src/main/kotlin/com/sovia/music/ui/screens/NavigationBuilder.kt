@@ -6,7 +6,7 @@ import android.app.Activity
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import com.mochyy.mochymusic.db.entities.FormatEntity
+import com.sovia.music.db.entities.FormatEntity
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -81,8 +81,8 @@ import com.sovia.music.constants.DarkModeKey
 import com.sovia.music.ui.theme.ForceDarkTheme
 import com.sovia.music.constants.PlaylistSortType
 import com.sovia.music.constants.PureBlackKey
-import com.mochyy.mochymusic.db.entities.ArtistEntity
-import com.mochyy.mochymusic.db.entities.SongArtistMap
+import com.sovia.music.db.entities.ArtistEntity
+import com.sovia.music.db.entities.SongArtistMap
 import com.mochyy.mochymusic.db.entities.SongEntity
 import com.sovia.music.ui.component.ContainerCloseEasing
 import com.sovia.music.ui.component.ContainerCloseMillis

@@ -33,7 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Song
 import com.sovia.music.importer.ImportSource
 import com.sovia.music.ui.component.PopupSheetHandle
 import com.sovia.music.ui.component.PopupSheetState

@@ -1,7 +1,7 @@
 package com.sovia.music.utils
 
 import android.util.Log
-import com.mochyy.mochymusic.db.entities.ArtistEntity
+import com.sovia.music.db.entities.ArtistEntity
 import com.sovia.music.ui.utils.resize
 import com.music.innertube.YouTube
 import com.music.innertube.models.ArtistItem

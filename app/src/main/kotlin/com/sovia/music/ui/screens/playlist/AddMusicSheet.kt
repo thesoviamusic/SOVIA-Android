@@ -47,7 +47,7 @@ import com.sovia.music.LocalDatabase
 import com.sovia.music.constants.HideExplicitKey
 import com.sovia.music.constants.HideVideoSongsKey
 import com.sovia.music.constants.SongSortType
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Song
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.sovia.music.ui.component.PopupSheetHandle

@@ -8,8 +8,8 @@ import android.net.Uri
 import android.os.Build
 import com.sovia.music.R
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.ImportSession
-import com.mochyy.mochymusic.db.entities.ImportSessionSong
+import com.sovia.music.db.entities.ImportSession
+import com.sovia.music.db.entities.ImportSessionSong
 import com.sovia.music.models.TransferBatch
 import com.sovia.music.models.TransferItem
 import com.sovia.music.models.TransferState

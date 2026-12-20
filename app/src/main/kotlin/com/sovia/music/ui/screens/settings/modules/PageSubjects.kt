@@ -15,8 +15,8 @@ import androidx.navigation.NavBackStackEntry
 import com.sovia.music.LocalDatabase
 import com.sovia.music.R
 import com.sovia.music.constants.SongSortType
-import com.mochyy.mochymusic.db.entities.Album
-import com.mochyy.mochymusic.db.entities.Playlist
+import com.sovia.music.db.entities.Album
+import com.sovia.music.db.entities.Playlist
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.sovia.music.modules.security.SecretGuard

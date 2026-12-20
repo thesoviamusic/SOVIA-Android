@@ -15,7 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
 import com.sovia.music.ui.component.SongSwipeBox
 import com.sovia.music.ui.component.librarySwipeAction

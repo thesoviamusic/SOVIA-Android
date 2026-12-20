@@ -18,7 +18,7 @@ import com.music.innertube.models.SongItem
 import com.music.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_OMV
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.constants.YtVideoBackgroundLyricsSyncKey
-import com.mochyy.mochymusic.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
+import com.sovia.music.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
 import com.sovia.music.songedit.SongEdits
 import com.sovia.music.utils.VideoStreams
 import com.sovia.music.utils.YTPlayerUtils

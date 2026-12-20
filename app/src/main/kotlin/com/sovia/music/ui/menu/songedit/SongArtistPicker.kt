@@ -47,7 +47,7 @@ import coil3.compose.AsyncImage
 import com.music.innertube.YouTube
 import com.music.innertube.models.ArtistItem
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.ArtistEntity
+import com.sovia.music.db.entities.ArtistEntity
 import com.mochyy.mochymusic.db.entities.EditedArtist
 import com.sovia.music.ui.component.RemoteFocus
 import com.sovia.music.ui.component.SheetSearchField

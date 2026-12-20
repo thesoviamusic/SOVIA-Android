@@ -18,35 +18,35 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import com.sovia.music.db.Converters
 import com.sovia.music.db.daos.SpeedDialDao
-import com.mochyy.mochymusic.db.entities.AlbumArtistMap
-import com.mochyy.mochymusic.db.entities.AlbumEntity
-import com.mochyy.mochymusic.db.entities.ArtistEntity
-import com.mochyy.mochymusic.db.entities.Event
-import com.mochyy.mochymusic.db.entities.SoviaCloudOwner
-import com.mochyy.mochymusic.db.entities.FormatEntity
-import com.mochyy.mochymusic.db.entities.LyricsEntity
-import com.mochyy.mochymusic.db.entities.PlayCountEntity
-import com.mochyy.mochymusic.db.entities.PlaylistEntity
-import com.mochyy.mochymusic.db.entities.ImportSession
-import com.mochyy.mochymusic.db.entities.ImportSessionSong
-import com.mochyy.mochymusic.db.entities.ImportedPlaylist
-import com.mochyy.mochymusic.db.entities.ImportedPlaylistTrack
-import com.mochyy.mochymusic.db.entities.ImportedSong
-import com.mochyy.mochymusic.db.entities.PlaylistEvent
-import com.mochyy.mochymusic.db.entities.PlaylistSongMap
-import com.mochyy.mochymusic.db.entities.PlaylistSongMapPreview
-import com.mochyy.mochymusic.db.entities.PlaylistTransition
-import com.mochyy.mochymusic.db.entities.RecognitionHistory
-import com.mochyy.mochymusic.db.entities.RelatedSongMap
-import com.mochyy.mochymusic.db.entities.SearchHistory
-import com.mochyy.mochymusic.db.entities.SetVideoIdEntity
-import com.mochyy.mochymusic.db.entities.SongAlbumMap
-import com.mochyy.mochymusic.db.entities.SongArtistMap
+import com.sovia.music.db.entities.AlbumArtistMap
+import com.sovia.music.db.entities.AlbumEntity
+import com.sovia.music.db.entities.ArtistEntity
+import com.sovia.music.db.entities.Event
+import com.sovia.music.db.entities.SoviaCloudOwner
+import com.sovia.music.db.entities.FormatEntity
+import com.sovia.music.db.entities.LyricsEntity
+import com.sovia.music.db.entities.PlayCountEntity
+import com.sovia.music.db.entities.PlaylistEntity
+import com.sovia.music.db.entities.ImportSession
+import com.sovia.music.db.entities.ImportSessionSong
+import com.sovia.music.db.entities.ImportedPlaylist
+import com.sovia.music.db.entities.ImportedPlaylistTrack
+import com.sovia.music.db.entities.ImportedSong
+import com.sovia.music.db.entities.PlaylistEvent
+import com.sovia.music.db.entities.PlaylistSongMap
+import com.sovia.music.db.entities.PlaylistSongMapPreview
+import com.sovia.music.db.entities.PlaylistTransition
+import com.sovia.music.db.entities.RecognitionHistory
+import com.sovia.music.db.entities.RelatedSongMap
+import com.sovia.music.db.entities.SearchHistory
+import com.sovia.music.db.entities.SetVideoIdEntity
+import com.sovia.music.db.entities.SongAlbumMap
+import com.sovia.music.db.entities.SongArtistMap
 import com.mochyy.mochymusic.db.entities.SongEdit
 import com.mochyy.mochymusic.db.entities.SongEntity
-import com.mochyy.mochymusic.db.entities.SpeedDialItem
-import com.mochyy.mochymusic.db.entities.SortedSongAlbumMap
-import com.mochyy.mochymusic.db.entities.SortedSongArtistMap
+import com.sovia.music.db.entities.SpeedDialItem
+import com.sovia.music.db.entities.SortedSongAlbumMap
+import com.sovia.music.db.entities.SortedSongArtistMap
 import com.sovia.music.extensions.toSQLiteQuery
 import com.music.innertube.models.YTItem
 import kotlinx.coroutines.flow.Flow
@@ -72,7 +72,7 @@ class MusicDatabase(
      * point enforcing it, and scattering the limit check across each menu's onClick would drift
      * the moment one of them was written (or edited) without it.
      */
-    suspend fun pinToSpeedDial(item: com.mochyy.mochymusic.db.entities.SpeedDialItem) {
+    suspend fun pinToSpeedDial(item: com.sovia.music.db.entities.SpeedDialItem) {
         if (speedDialDao.count() >= SpeedDialDao.MaxPinned) {
             speedDialDao.oldest()?.let { speedDialDao.delete(it.id) }
         }

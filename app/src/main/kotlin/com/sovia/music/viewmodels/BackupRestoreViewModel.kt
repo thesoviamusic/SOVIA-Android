@@ -11,8 +11,8 @@ import com.sovia.music.MainActivity
 import com.sovia.music.R
 import com.mochyy.mochymusic.db.InternalDatabase
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.ArtistEntity
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.ArtistEntity
+import com.sovia.music.db.entities.Song
 import com.mochyy.mochymusic.db.entities.SongEntity
 import com.sovia.music.extensions.div
 import com.sovia.music.extensions.tryOrNull

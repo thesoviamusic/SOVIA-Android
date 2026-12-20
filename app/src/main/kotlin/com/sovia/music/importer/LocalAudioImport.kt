@@ -17,12 +17,12 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.MetadataRetriever
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.AlbumArtistMap
-import com.mochyy.mochymusic.db.entities.AlbumEntity
-import com.mochyy.mochymusic.db.entities.ArtistEntity
-import com.mochyy.mochymusic.db.entities.FormatEntity
-import com.mochyy.mochymusic.db.entities.SongAlbumMap
-import com.mochyy.mochymusic.db.entities.SongArtistMap
+import com.sovia.music.db.entities.AlbumArtistMap
+import com.sovia.music.db.entities.AlbumEntity
+import com.sovia.music.db.entities.ArtistEntity
+import com.sovia.music.db.entities.FormatEntity
+import com.sovia.music.db.entities.SongAlbumMap
+import com.sovia.music.db.entities.SongArtistMap
 import com.mochyy.mochymusic.db.entities.SongEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -106,7 +106,7 @@ suspend fun importLocalAudio(
 
             embeddedLyrics?.let { lyrics ->
                 upsert(
-                    com.mochyy.mochymusic.db.entities.LyricsEntity(
+                    com.sovia.music.db.entities.LyricsEntity(
                         id = songId,
                         lyrics = lyrics,
                         provider = com.sovia.music.lyrics.EmbeddedLyrics.Provider,

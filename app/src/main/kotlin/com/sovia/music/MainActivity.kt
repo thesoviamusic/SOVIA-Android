@@ -176,7 +176,7 @@ import com.sovia.music.constants.PauseSearchHistoryKey
 import com.sovia.music.constants.PureBlackKey
 import com.sovia.music.constants.SelectedThemeColorKey
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.SearchHistory
+import com.sovia.music.db.entities.SearchHistory
 import com.sovia.music.extensions.toEnum
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.DownloadUtil

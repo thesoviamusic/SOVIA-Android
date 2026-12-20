@@ -75,7 +75,7 @@ import com.sovia.music.constants.SongSortDescendingKey
 import com.sovia.music.constants.SongSortType
 import com.sovia.music.constants.SongSortTypeKey
 import com.sovia.music.constants.YtmSyncKey
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
 import com.sovia.music.importer.ImportSource
 import com.mochyy.mochymusic.playback.ExoDownloadService

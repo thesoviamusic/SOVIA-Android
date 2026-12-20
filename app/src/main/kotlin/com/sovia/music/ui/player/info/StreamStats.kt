@@ -6,7 +6,7 @@ import android.content.Context
 import androidx.annotation.StringRes
 import androidx.media3.common.C
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.FormatEntity
+import com.sovia.music.db.entities.FormatEntity
 import com.mochyy.mochymusic.playback.PlayingFrom
 import com.mochyy.mochymusic.playback.StreamDetails
 import com.mochyy.mochymusic.playback.StreamFacts

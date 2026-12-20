@@ -80,7 +80,7 @@ import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
 import com.sovia.music.constants.PauseSearchHistoryKey
 import com.sovia.music.constants.ProfilePicUriKey
-import com.mochyy.mochymusic.db.entities.SearchHistory
+import com.sovia.music.db.entities.SearchHistory
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.queues.ListQueue

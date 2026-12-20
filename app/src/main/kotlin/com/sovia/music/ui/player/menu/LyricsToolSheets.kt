@@ -63,7 +63,7 @@ import com.sovia.music.constants.TranslateLanguageKey
 import com.sovia.music.constants.TranslateLyricsKey
 import com.sovia.music.constants.TranslateSourceLanguageKey
 import com.sovia.music.constants.YouTubeCaptionTranslationKey
-import com.mochyy.mochymusic.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
+import com.sovia.music.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
 import com.sovia.music.lyrics.LyricsProviderRegistry
 import com.sovia.music.lyrics.LyricsTranslationHelper
 import com.sovia.music.lyrics.LyricsUtils

@@ -2,7 +2,7 @@ package com.sovia.music.sovia.cloud
 
 import com.google.firebase.auth.FirebaseAuth
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.SoviaCloudOwner
+import com.sovia.music.db.entities.SoviaCloudOwner
 
 /** Local binding guard only. No Firestore access or upload is performed here.
  *  Before wiring sync, isolate each account's local playback/library and review legacy data.

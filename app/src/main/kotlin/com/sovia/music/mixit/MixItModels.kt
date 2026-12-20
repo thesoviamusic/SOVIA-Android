@@ -3,7 +3,7 @@
 package com.sovia.music.mixit
 
 import androidx.compose.runtime.Immutable
-import com.mochyy.mochymusic.db.entities.PlaylistTransition
+import com.sovia.music.db.entities.PlaylistTransition
 
 /**
  * Audio effects a user can put on the outgoing track (Song 1) or incoming track (Song 2) inside

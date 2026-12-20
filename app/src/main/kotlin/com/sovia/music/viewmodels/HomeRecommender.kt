@@ -5,8 +5,8 @@ package com.sovia.music.viewmodels
 import android.content.Context
 import androidx.core.content.edit
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.Artist
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Artist
+import com.sovia.music.db.entities.Song
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.sovia.music.utils.ListeningGenres
 import com.sovia.music.utils.NotRecommended

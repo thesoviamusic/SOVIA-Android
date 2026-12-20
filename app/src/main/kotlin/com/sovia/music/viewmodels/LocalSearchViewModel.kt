@@ -7,11 +7,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.sovia.music.constants.HideVideoSongsKey
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.Album
-import com.mochyy.mochymusic.db.entities.Artist
-import com.mochyy.mochymusic.db.entities.LocalItem
-import com.mochyy.mochymusic.db.entities.Playlist
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Album
+import com.sovia.music.db.entities.Artist
+import com.sovia.music.db.entities.LocalItem
+import com.sovia.music.db.entities.Playlist
+import com.sovia.music.db.entities.Song
 import com.sovia.music.utils.dataStore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext

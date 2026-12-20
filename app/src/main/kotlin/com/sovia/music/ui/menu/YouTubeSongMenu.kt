@@ -65,7 +65,7 @@ import com.sovia.music.R
 import com.sovia.music.constants.ListItemHeight
 import com.sovia.music.constants.ListThumbnailSize
 import com.sovia.music.constants.ThumbnailCornerRadius
-import com.mochyy.mochymusic.db.entities.SpeedDialItem
+import com.sovia.music.db.entities.SpeedDialItem
 import com.mochyy.mochymusic.db.entities.SongEntity
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.models.MediaMetadata

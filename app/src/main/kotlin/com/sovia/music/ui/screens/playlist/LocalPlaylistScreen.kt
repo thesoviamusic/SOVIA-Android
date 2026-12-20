@@ -111,8 +111,8 @@ import com.sovia.music.ui.mixit.showMixItPlaylistOptions
 import com.sovia.music.ui.mixit.showMixItTransitionEditor
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
-import com.mochyy.mochymusic.db.entities.PlaylistEvent
-import com.mochyy.mochymusic.db.entities.PlaylistSongMap
+import com.sovia.music.db.entities.PlaylistEvent
+import com.sovia.music.db.entities.PlaylistSongMap
 import com.sovia.music.extensions.move
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.models.toMediaMetadata
@@ -189,7 +189,7 @@ fun LocalPlaylistScreen(
     val imported by viewModel.imported.collectAsState()
     val songs by viewModel.playlistSongs.collectAsState()
     val transitions by viewModel.transitions.collectAsState()
-    val mutableSongs = remember { mutableStateListOf<com.mochyy.mochymusic.db.entities.PlaylistSong>() }
+    val mutableSongs = remember { mutableStateListOf<com.sovia.music.db.entities.PlaylistSong>() }
     val playlistLength = remember(songs) { songs.fastSumBy { it.song.song.duration } }
     val (sortType, onSortTypeChange) = rememberEnumPreference(PlaylistSongSortTypeKey, PlaylistSongSortType.CUSTOM)
     val (sortDescending, onSortDescendingChange) = rememberPreference(PlaylistSongSortDescendingKey, true)
@@ -459,7 +459,7 @@ fun LocalPlaylistScreen(
     }
 
     fun play(
-        items: List<com.mochyy.mochymusic.db.entities.PlaylistSong>,
+        items: List<com.sovia.music.db.entities.PlaylistSong>,
         startIndex: Int = 0,
         shuffled: Boolean = false,
     ) {
@@ -1099,7 +1099,7 @@ fun LocalPlaylistScreen(
 
 private fun queueMatchesPlaylistOrder(
     playerConnection: com.mochyy.mochymusic.playback.PlayerConnection,
-    songs: List<com.mochyy.mochymusic.db.entities.PlaylistSong>,
+    songs: List<com.sovia.music.db.entities.PlaylistSong>,
 ): Boolean {
     val p = playerConnection.player
     if (p.shuffleModeEnabled || p.mediaItemCount < songs.size) return false

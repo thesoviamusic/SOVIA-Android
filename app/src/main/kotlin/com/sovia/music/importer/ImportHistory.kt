@@ -6,7 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.ImportSession
+import com.sovia.music.db.entities.ImportSession
 import com.mochyy.mochymusic.db.entities.SongEntity
 import com.sovia.music.extensions.isSyncEnabled
 import com.sovia.music.utils.SyncUtils

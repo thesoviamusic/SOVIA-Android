@@ -67,7 +67,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sovia.music.crossmix.TrackAnalysis
-import com.mochyy.mochymusic.db.entities.PlaylistTransition
+import com.sovia.music.db.entities.PlaylistTransition
 import com.sovia.music.mixit.MixItEffect
 import com.sovia.music.mixit.MixItLimits
 import com.sovia.music.mixit.MixItPlanner

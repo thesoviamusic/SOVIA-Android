@@ -71,7 +71,7 @@ import com.sovia.music.R
 import com.sovia.music.constants.LyricsHighBloomKey
 import com.sovia.music.constants.LyricsMotionStyle
 import com.sovia.music.constants.LyricsMotionStyleKey
-import com.mochyy.mochymusic.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
+import com.sovia.music.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
 import com.sovia.music.lyrics.LyricsEntry
 import com.sovia.music.lyrics.LyricsTranslationHelper
 import com.sovia.music.lyrics.LyricsUtils

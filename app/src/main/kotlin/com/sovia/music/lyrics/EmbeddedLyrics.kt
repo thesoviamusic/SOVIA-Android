@@ -11,7 +11,7 @@ import java.nio.charset.Charset
 
 object EmbeddedLyrics {
 
-    /** What [LyricsEntity.provider][com.mochyy.mochymusic.db.entities.LyricsEntity] says for these. */
+    /** What [LyricsEntity.provider][com.sovia.music.db.entities.LyricsEntity] says for these. */
     const val Provider = "Embedded"
 
     /** Random access to a file's bytes. */

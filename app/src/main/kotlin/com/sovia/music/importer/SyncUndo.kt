@@ -7,7 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.room.withTransaction
 import com.sovia.music.constants.YtSyncHoldKey
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.PlaylistSongMap
+import com.sovia.music.db.entities.PlaylistSongMap
 import com.mochyy.mochymusic.db.entities.SongEntity
 import com.sovia.music.utils.dataStore
 import com.music.innertube.YouTube

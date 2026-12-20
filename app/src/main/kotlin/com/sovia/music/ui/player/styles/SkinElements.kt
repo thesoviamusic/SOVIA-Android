@@ -50,7 +50,7 @@ import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
 import com.sovia.music.constants.FloatingLyricsKey
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.SpeedDialItem
+import com.sovia.music.db.entities.SpeedDialItem
 import com.sovia.music.di.ModulesEntryPoint
 import com.sovia.music.extensions.toggleRepeatMode
 import com.sovia.music.modules.security.ModuleActionGuard

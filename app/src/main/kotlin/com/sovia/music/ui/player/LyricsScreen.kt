@@ -96,7 +96,7 @@ import coil3.request.allowHardware
 import coil3.toBitmap
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
+import com.sovia.music.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
 import androidx.media3.common.Player
 import com.sovia.music.extensions.togglePlayPause
 import com.sovia.music.extensions.toggleRepeatMode

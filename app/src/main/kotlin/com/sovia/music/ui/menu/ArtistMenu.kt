@@ -34,8 +34,8 @@ import com.sovia.music.LocalDatabase
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
 import com.sovia.music.constants.ArtistSongSortType
-import com.mochyy.mochymusic.db.entities.SpeedDialItem
-import com.mochyy.mochymusic.db.entities.Artist
+import com.sovia.music.db.entities.SpeedDialItem
+import com.sovia.music.db.entities.Artist
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.playback.queues.ListQueue
 import com.sovia.music.ui.component.ArtistListItem

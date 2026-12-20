@@ -14,7 +14,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.TextFieldValue
 import com.sovia.music.LocalDatabase
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.PlaylistEntity
+import com.sovia.music.db.entities.PlaylistEntity
 import com.sovia.music.importer.PlaylistSourceRecord
 import com.sovia.music.ui.component.TextFieldDialog
 import kotlinx.coroutines.Dispatchers

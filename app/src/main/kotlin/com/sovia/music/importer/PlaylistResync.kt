@@ -4,7 +4,7 @@ package com.sovia.music.importer
 
 import android.content.Context
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.ImportedPlaylist
+import com.sovia.music.db.entities.ImportedPlaylist
 import com.sovia.music.extensions.isUserLoggedIn
 import com.sovia.music.importer.account.AccountService
 import com.sovia.music.importer.account.ResyncTarget

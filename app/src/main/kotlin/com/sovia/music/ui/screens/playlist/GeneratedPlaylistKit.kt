@@ -282,7 +282,7 @@ fun rememberSongsDownloadState(songIds: List<String>): Int {
 /** what the menu's download line does from each state: start them, or take them back off */
 fun toggleSongsDownload(
     context: android.content.Context,
-    songs: List<com.mochyy.mochymusic.db.entities.Song>,
+    songs: List<com.sovia.music.db.entities.Song>,
     state: Int,
 ) {
     val service = com.mochyy.mochymusic.playback.ExoDownloadService::class.java

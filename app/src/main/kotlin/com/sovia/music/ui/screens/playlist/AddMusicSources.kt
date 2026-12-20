@@ -13,7 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.sovia.music.constants.HideExplicitKey
 import com.sovia.music.constants.HideVideoSongsKey
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Song
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.sovia.music.ui.component.isImportedFile
 import com.sovia.music.ui.menu.addToPlaylistKeepingSync

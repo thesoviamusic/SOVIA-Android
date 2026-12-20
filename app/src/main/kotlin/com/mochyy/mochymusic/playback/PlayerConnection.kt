@@ -417,7 +417,7 @@ class PlayerConnection(
     fun startMixItPreview(
         outItem: MediaItem,
         inItem: MediaItem,
-        transition: com.mochyy.mochymusic.db.entities.PlaylistTransition,
+        transition: com.sovia.music.db.entities.PlaylistTransition,
         outDurationMs: Long,
         inDurationMs: Long,
         outAnalysis: com.sovia.music.crossmix.TrackAnalysis?,
@@ -879,7 +879,7 @@ class PlayerConnection(
                 if (isLocal) {
                     database.query {
                         upsert(
-                            com.mochyy.mochymusic.db.entities.FormatEntity(
+                            com.sovia.music.db.entities.FormatEntity(
                                 id = mediaItem.mediaId,
                                 itag = -1,
                                 mimeType = format.sampleMimeType?.split(";")?.get(0) ?: "audio/flac",

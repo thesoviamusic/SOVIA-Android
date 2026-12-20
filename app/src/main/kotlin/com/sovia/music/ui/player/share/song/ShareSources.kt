@@ -13,7 +13,7 @@ import coil3.request.allowHardware
 import coil3.request.transformations
 import coil3.toBitmap
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.LyricsEntity
+import com.sovia.music.db.entities.LyricsEntity
 import com.sovia.music.lyrics.LyricsHelper
 import com.sovia.music.lyrics.LyricsUtils
 import com.mochyy.mochymusic.playback.MusicService

@@ -8,9 +8,9 @@ package com.sovia.music.viewmodels
 
 import androidx.compose.runtime.Immutable
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.Artist
-import com.mochyy.mochymusic.db.entities.Playlist
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Artist
+import com.sovia.music.db.entities.Playlist
+import com.sovia.music.db.entities.Song
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.Dp
 import com.sovia.music.R
 import com.sovia.music.constants.AudioQuality
 import com.sovia.music.constants.EnableSpatialAudioKey
-import com.mochyy.mochymusic.db.entities.FormatEntity
+import com.sovia.music.db.entities.FormatEntity
 import com.sovia.music.utils.rememberPreference
 
 @Composable

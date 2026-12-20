@@ -17,7 +17,7 @@ import com.sovia.music.LocalDatabase
 import com.sovia.music.R
 import com.sovia.music.constants.InnerTubeCookieKey
 import com.sovia.music.constants.YtSyncNewPlaylistsKey
-import com.mochyy.mochymusic.db.entities.PlaylistEntity
+import com.sovia.music.db.entities.PlaylistEntity
 import com.sovia.music.extensions.isSyncEnabled
 import com.sovia.music.playlistcover.CoverChoice
 import com.sovia.music.playlistcover.PlaylistCoverStyle

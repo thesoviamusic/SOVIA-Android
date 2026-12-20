@@ -3,8 +3,8 @@
 package com.sovia.music.importer
 
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.PlaylistEntity
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.PlaylistEntity
+import com.sovia.music.db.entities.Song
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext

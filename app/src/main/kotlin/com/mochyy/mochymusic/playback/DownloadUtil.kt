@@ -33,8 +33,8 @@ import java.net.InetAddress
 import java.net.Inet4Address
 import java.net.Inet6Address
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.FormatEntity
-import com.mochyy.mochymusic.db.entities.LyricsEntity
+import com.sovia.music.db.entities.FormatEntity
+import com.sovia.music.db.entities.LyricsEntity
 import com.mochyy.mochymusic.db.entities.SongEntity
 import com.sovia.music.lyrics.LyricsHelper
 import com.sovia.music.models.TransferBatch
@@ -447,7 +447,7 @@ constructor(
         while (true) {
             downloads.first { map -> map.values.any { it.isUnderWay } }
             val ids = LinkedHashSet<String>()
-            val songs = HashMap<String, com.mochyy.mochymusic.db.entities.Song?>()
+            val songs = HashMap<String, com.sovia.music.db.entities.Song?>()
             while (true) {
                 // the manager may only be read on the thread it was made on
                 val running = kotlinx.coroutines.withContext(Dispatchers.Main) {
@@ -509,7 +509,7 @@ constructor(
     private val Download.isUnderWay: Boolean
         get() = state == Download.STATE_QUEUED || state == Download.STATE_DOWNLOADING || state == Download.STATE_RESTARTING
 
-    private fun transferItem(id: String, download: Download?, song: com.mochyy.mochymusic.db.entities.Song?): TransferItem =
+    private fun transferItem(id: String, download: Download?, song: com.sovia.music.db.entities.Song?): TransferItem =
         TransferItem(
             key = id,
             title = song?.song?.title

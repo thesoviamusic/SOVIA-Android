@@ -8,7 +8,7 @@ import androidx.compose.ui.res.stringResource
 import com.sovia.music.R
 import com.music.innertube.YouTube
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.PlaylistEntity
+import com.sovia.music.db.entities.PlaylistEntity
 import com.sovia.music.playlistcover.CoverChoice
 import com.sovia.music.playlistcover.PlaylistCoverStore
 import com.sovia.music.playlistcover.PlaylistCoverStyle

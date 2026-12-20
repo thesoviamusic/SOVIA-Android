@@ -9,7 +9,7 @@ import com.sovia.music.api.OpenRouterService
 import com.sovia.music.api.OpenRouterStreamingService
 import com.sovia.music.constants.LanguageCodeToName
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.LyricsEntity
+import com.sovia.music.db.entities.LyricsEntity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

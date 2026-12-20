@@ -24,7 +24,7 @@ import com.sovia.music.constants.FloatingLyricsKey
 import com.sovia.music.constants.FloatingLyricsXKey
 import com.sovia.music.constants.FloatingLyricsYKey
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.LyricsEntity
+import com.sovia.music.db.entities.LyricsEntity
 import com.sovia.music.lyrics.LyricsTranslationHelper
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.sovia.music.ui.player.LineReading

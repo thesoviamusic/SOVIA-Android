@@ -16,7 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.res.stringResource
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Song
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 

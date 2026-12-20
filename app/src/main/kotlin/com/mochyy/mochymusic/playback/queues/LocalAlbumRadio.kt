@@ -5,7 +5,7 @@ package com.mochyy.mochymusic.playback.queues
 import androidx.media3.common.MediaItem
 import com.music.innertube.YouTube
 import com.music.innertube.models.WatchEndpoint
-import com.mochyy.mochymusic.db.entities.AlbumWithSongs
+import com.sovia.music.db.entities.AlbumWithSongs
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.models.MediaMetadata
 import kotlinx.coroutines.Dispatchers.IO

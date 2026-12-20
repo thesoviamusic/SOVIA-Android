@@ -49,10 +49,10 @@ import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
 import com.sovia.music.constants.CONTENT_TYPE_LIST
 import com.sovia.music.constants.ListItemHeight
-import com.mochyy.mochymusic.db.entities.Album
-import com.mochyy.mochymusic.db.entities.Artist
-import com.mochyy.mochymusic.db.entities.Playlist
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Album
+import com.sovia.music.db.entities.Artist
+import com.sovia.music.db.entities.Playlist
+import com.sovia.music.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.playback.queues.ListQueue
 import com.sovia.music.ui.component.AlbumListItem

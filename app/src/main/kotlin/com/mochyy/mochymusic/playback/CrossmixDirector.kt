@@ -14,7 +14,7 @@ import com.sovia.music.crossmix.CrossmixRole
 import com.sovia.music.crossmix.CrossmixSettings
 import com.sovia.music.crossmix.CrossmixStyle
 import com.sovia.music.crossmix.CrossmixTrackInput
-import com.mochyy.mochymusic.db.entities.PlaylistTransition
+import com.sovia.music.db.entities.PlaylistTransition
 import com.sovia.music.mixit.MixItLimits
 import com.sovia.music.mixit.MixItPlanner
 import com.mochyy.mochymusic.playback.audio.CrossmixTransitionAudioProcessor

@@ -34,8 +34,8 @@ import com.music.innertube.models.ArtistItem
 import com.sovia.music.LocalDatabase
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.SpeedDialItem
-import com.mochyy.mochymusic.db.entities.ArtistEntity
+import com.sovia.music.db.entities.SpeedDialItem
+import com.sovia.music.db.entities.ArtistEntity
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
 import com.sovia.music.ui.component.Material3MenuGroup
 import com.sovia.music.ui.component.Material3MenuItemData

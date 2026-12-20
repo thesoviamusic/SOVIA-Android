@@ -36,12 +36,12 @@ import com.sovia.music.constants.InnerTubeCookieKey
 import com.sovia.music.constants.QuickPicks
 import com.sovia.music.constants.QuickPicksKey
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.Album
-import com.mochyy.mochymusic.db.entities.LocalItem
-import com.mochyy.mochymusic.db.entities.Playlist
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Album
+import com.sovia.music.db.entities.LocalItem
+import com.sovia.music.db.entities.Playlist
+import com.sovia.music.db.entities.Song
 import com.mochyy.mochymusic.models.toMediaMetadata
-import com.mochyy.mochymusic.db.entities.SpeedDialItem
+import com.sovia.music.db.entities.SpeedDialItem
 import com.sovia.music.extensions.filterVideoSongs
 import com.sovia.music.extensions.toEnum
 import com.sovia.music.models.ArtistGroup
@@ -119,7 +119,7 @@ class HomeViewModel @Inject constructor(
     val keepListening = MutableStateFlow<List<LocalItem>?>(null)
     val similarRecommendations = MutableStateFlow<List<SimilarRecommendation>?>(null)
     val accountPlaylists = MutableStateFlow<List<PlaylistItem>?>(null)
-    val localPlaylists = MutableStateFlow<List<com.mochyy.mochymusic.db.entities.Playlist>?>(null)
+    val localPlaylists = MutableStateFlow<List<com.sovia.music.db.entities.Playlist>?>(null)
 
     /**
      * A new install's hero: one song from each artist picked in onboarding, until there's history.
@@ -263,7 +263,7 @@ class HomeViewModel @Inject constructor(
                                 year = item.album.year,
                                 thumbnail = item.thumbnailUrl ?: ""
                             )
-                            is com.mochyy.mochymusic.db.entities.Playlist -> com.music.innertube.models.PlaylistItem(
+                            is com.sovia.music.db.entities.Playlist -> com.music.innertube.models.PlaylistItem(
                                 id = item.id,
                                 title = item.title,
                                 author = Artist(name = "Local Playlist", id = null),
@@ -295,7 +295,7 @@ class HomeViewModel @Inject constructor(
                                 thumbnail = item.thumbnailUrl ?: "",
                                 explicit = false
                             )
-                            is com.mochyy.mochymusic.db.entities.Playlist -> com.music.innertube.models.PlaylistItem(
+                            is com.sovia.music.db.entities.Playlist -> com.music.innertube.models.PlaylistItem(
                                 id = item.id,
                                 title = item.title,
                                 author = Artist(name = "Local Playlist", id = null),
@@ -528,8 +528,8 @@ class HomeViewModel @Inject constructor(
         val lastPlayedLikedSongs = context.dataStore.get(LastPlayedLikedSongsTimeKey, 0L)
         if (System.currentTimeMillis() - lastPlayedLikedSongs < 86400000L * 7) {
             val likedCount = database.likedSongsCount().first()
-            val likedPlaylistEntity = com.mochyy.mochymusic.db.entities.Playlist(
-                playlist = com.mochyy.mochymusic.db.entities.PlaylistEntity(id = "liked", name = context.getString(R.string.liked), thumbnailUrl = likedCoverImage()),
+            val likedPlaylistEntity = com.sovia.music.db.entities.Playlist(
+                playlist = com.sovia.music.db.entities.PlaylistEntity(id = "liked", name = context.getString(R.string.liked), thumbnailUrl = likedCoverImage()),
                 songCount = likedCount,
                 songThumbnails = listOf()
             )
@@ -700,8 +700,8 @@ class HomeViewModel @Inject constructor(
         val lastPlayedLikedSongs = context.dataStore.get(LastPlayedLikedSongsTimeKey, 0L)
         if (System.currentTimeMillis() - lastPlayedLikedSongs < 86400000L * 7) {
             val likedCount = database.likedSongsCount().first()
-            val likedPlaylistEntity = com.mochyy.mochymusic.db.entities.Playlist(
-                playlist = com.mochyy.mochymusic.db.entities.PlaylistEntity(id = "liked", name = context.getString(R.string.liked), thumbnailUrl = likedCoverImage()),
+            val likedPlaylistEntity = com.sovia.music.db.entities.Playlist(
+                playlist = com.sovia.music.db.entities.PlaylistEntity(id = "liked", name = context.getString(R.string.liked), thumbnailUrl = likedCoverImage()),
                 songCount = likedCount,
                 songThumbnails = listOf()
             )
@@ -714,7 +714,7 @@ class HomeViewModel @Inject constructor(
         localPlaylists.value = playlists.distinctBy { it.id }
 
         allLocalItems.value = (quickPicks.value.orEmpty() + forgottenFavorites.value.orEmpty() + keepListening.value.orEmpty())
-            .filter { it is Song || it is Album || it is com.mochyy.mochymusic.db.entities.Playlist }
+            .filter { it is Song || it is Album || it is com.sovia.music.db.entities.Playlist }
     }
 
     private suspend fun loadSimilarRecommendations() {
@@ -828,7 +828,7 @@ class HomeViewModel @Inject constructor(
                 rec.items.forEach { item ->
                     when {
                         item is ArtistItem -> addToGroup(item.id ?: item.title, item.title, item.thumbnail, item.id, null)
-                        seed is com.mochyy.mochymusic.db.entities.Artist -> addToGroup(seed.id, seed.title, seed.thumbnailUrl, seed.id, item)
+                        seed is com.sovia.music.db.entities.Artist -> addToGroup(seed.id, seed.title, seed.thumbnailUrl, seed.id, item)
                         else -> {
                             val itemArtist = when (item) {
                                 is SongItem -> item.artists.firstOrNull()

@@ -15,8 +15,8 @@ import com.sovia.music.constants.SongSortDescendingKey
 import com.sovia.music.constants.SongSortType
 import com.sovia.music.constants.SongSortTypeKey
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.ImportedSong
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.ImportedSong
+import com.sovia.music.db.entities.Song
 import com.sovia.music.extensions.filterExplicit
 import com.sovia.music.extensions.filterVideoSongs
 import com.sovia.music.extensions.toEnum

@@ -109,7 +109,7 @@ import com.sovia.music.canvas.CanvasArtwork
 import com.sovia.music.constants.CanvasThumbnailAnimationKey
 import com.sovia.music.constants.CanvasWifiOnlyKey
 import com.sovia.music.constants.DisableBlurKey
-import com.mochyy.mochymusic.db.entities.LocalItem
+import com.sovia.music.db.entities.LocalItem
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.sovia.music.models.SimilarRecommendation
 import com.mochyy.mochymusic.models.toMediaMetadata
@@ -372,7 +372,7 @@ internal fun heroCarouselItems(
     dailyDiscover: List<DailyDiscoverItem>?,
     extras: List<HeroCarouselItem>,
     playlistPicks: List<PlaylistPickItem>,
-    keepListening: List<com.mochyy.mochymusic.db.entities.LocalItem>?,
+    keepListening: List<com.sovia.music.db.entities.LocalItem>?,
     starterItems: List<HeroCarouselItem>,
     showGacha: Boolean,
     speedDial: SpeedDialHeroItem? = null,
@@ -402,7 +402,7 @@ internal fun heroCarouselItems(
 
     val regular = count { !it.isSpecialCard }
     if (regular < 5) {
-        keepListening?.filterIsInstance<com.mochyy.mochymusic.db.entities.Song>()
+        keepListening?.filterIsInstance<com.sovia.music.db.entities.Song>()
             ?.filter { song -> none { it.mediaId == song.id } }
             ?.take(5 - regular)
             ?.forEach { song ->
@@ -423,11 +423,11 @@ private val HeroCarouselItem.isSpecialCard: Boolean get() = this is GachaItem ||
  */
 internal fun extraHeroPicks(
     similar: List<SimilarRecommendation>?,
-    onRepeat: List<com.mochyy.mochymusic.db.entities.Song>?,
-    forgotten: List<com.mochyy.mochymusic.db.entities.Song>?,
+    onRepeat: List<com.sovia.music.db.entities.Song>?,
+    forgotten: List<com.sovia.music.db.entities.Song>?,
 ): List<HeroCarouselItem> = buildList {
     similar.orEmpty()
-        .sortedBy { if (it.title is com.mochyy.mochymusic.db.entities.Artist) 0 else 1 }
+        .sortedBy { if (it.title is com.sovia.music.db.entities.Artist) 0 else 1 }
         .take(4)
         .forEach { row ->
             val pick = row.items.firstOrNull { it is SongItem && !it.thumbnail.isNullOrEmpty() }
@@ -435,9 +435,9 @@ internal fun extraHeroPicks(
                 ?: return@forEach
             val seed = row.title
             val reason = when (seed) {
-                is com.mochyy.mochymusic.db.entities.Artist ->
+                is com.sovia.music.db.entities.Artist ->
                     HeroLabel("Because you listen to", seed.thumbnailUrl, seed.title, roundCover = true, textRes = R.string.pc_hero_because_listen)
-                is com.mochyy.mochymusic.db.entities.Album -> HeroLabel("Because you played", seed.thumbnailUrl, seed.title, textRes = R.string.pc_hero_because_played)
+                is com.sovia.music.db.entities.Album -> HeroLabel("Because you played", seed.thumbnailUrl, seed.title, textRes = R.string.pc_hero_because_played)
                 else -> HeroLabel("Similar to", seed.thumbnailUrl, seed.title, textRes = R.string.pc_hero_similar_to)
             }
             add(RelatedPickItem(pick, reason))
@@ -597,8 +597,8 @@ fun HeroCarousel(
     starterItems: List<HeroCarouselItem> = emptyList(),
     playlistPicks: List<PlaylistPickItem> = emptyList(),
     similarRecommendations: List<SimilarRecommendation>? = null,
-    onRepeat: List<com.mochyy.mochymusic.db.entities.Song>? = null,
-    forgottenFavorites: List<com.mochyy.mochymusic.db.entities.Song>? = null,
+    onRepeat: List<com.sovia.music.db.entities.Song>? = null,
+    forgottenFavorites: List<com.sovia.music.db.entities.Song>? = null,
     speedDialCovers: List<String> = emptyList(),
     onSummonSpeedDial: () -> Unit = {},
     rewrap: RewrapHeroCard? = null,

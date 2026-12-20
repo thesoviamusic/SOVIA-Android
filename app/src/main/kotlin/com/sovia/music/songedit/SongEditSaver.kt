@@ -5,10 +5,10 @@ package com.sovia.music.songedit
 import android.content.Context
 import android.net.Uri
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.ArtistEntity
+import com.sovia.music.db.entities.ArtistEntity
 import com.mochyy.mochymusic.db.entities.EditedArtist
-import com.mochyy.mochymusic.db.entities.LyricsEntity
-import com.mochyy.mochymusic.db.entities.SongArtistMap
+import com.sovia.music.db.entities.LyricsEntity
+import com.sovia.music.db.entities.SongArtistMap
 import com.mochyy.mochymusic.db.entities.SongEdit
 import com.mochyy.mochymusic.playback.SongTuning
 import com.sovia.music.viewmodels.LyricsMenuViewModel

@@ -8,7 +8,7 @@ import com.sovia.music.constants.LyricsOrderOverrideKey
 import com.sovia.music.constants.LyricsProviderOrderKey
 import com.sovia.music.constants.PreferredLyricsProvider
 import com.sovia.music.constants.PreferredLyricsProviderKey
-import com.mochyy.mochymusic.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
+import com.sovia.music.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
 import com.sovia.music.extensions.toEnum
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.sovia.music.utils.NetworkConnectivityObserver

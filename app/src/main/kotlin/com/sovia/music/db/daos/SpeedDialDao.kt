@@ -4,7 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import com.mochyy.mochymusic.db.entities.SpeedDialItem
+import com.sovia.music.db.entities.SpeedDialItem
 import kotlinx.coroutines.flow.Flow
 
 @Dao

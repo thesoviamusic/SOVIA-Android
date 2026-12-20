@@ -10,10 +10,10 @@ import androidx.core.net.toUri
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.ArtistEntity
-import com.mochyy.mochymusic.db.entities.LyricsEntity
-import com.mochyy.mochymusic.db.entities.Song
-import com.mochyy.mochymusic.db.entities.SongArtistMap
+import com.sovia.music.db.entities.ArtistEntity
+import com.sovia.music.db.entities.LyricsEntity
+import com.sovia.music.db.entities.Song
+import com.sovia.music.db.entities.SongArtistMap
 import com.sovia.music.lyrics.EmbeddedLyrics
 import com.sovia.music.utils.dataStore
 import kotlinx.coroutines.CancellationException

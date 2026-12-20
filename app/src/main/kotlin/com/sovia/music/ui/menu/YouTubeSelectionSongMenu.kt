@@ -121,7 +121,7 @@ fun YouTubeSelectionSongMenu(
             songSelection.map { song ->
 
                 val metadata = song.toMediaMetadata()
-                com.mochyy.mochymusic.db.entities.Song(
+                com.sovia.music.db.entities.Song(
                     song = com.mochyy.mochymusic.db.entities.SongEntity(
                         id = metadata.id,
                         title = metadata.title,
@@ -137,13 +137,13 @@ fun YouTubeSelectionSongMenu(
                         libraryRemoveToken = metadata.libraryRemoveToken
                     ),
                     artists = metadata.artists.map { artist ->
-                        com.mochyy.mochymusic.db.entities.ArtistEntity(
+                        com.sovia.music.db.entities.ArtistEntity(
                             id = artist.id ?: "",
                             name = artist.name
                         )
                     },
                     album = metadata.album?.let { album ->
-                        com.mochyy.mochymusic.db.entities.AlbumEntity(
+                        com.sovia.music.db.entities.AlbumEntity(
                             id = album.id,
                             title = album.title,
                             thumbnailUrl = metadata.thumbnailUrl,

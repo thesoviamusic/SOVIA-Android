@@ -85,8 +85,8 @@ import com.sovia.music.constants.ShowArtistBackgroundVideoKey
 import com.sovia.music.constants.ShowArtistDescriptionKey
 import com.sovia.music.constants.ShowArtistSubscriberCountKey
 import com.sovia.music.constants.ShowMonthlyListenersKey
-import com.mochyy.mochymusic.db.entities.Album
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Album
+import com.sovia.music.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.queues.ListQueue

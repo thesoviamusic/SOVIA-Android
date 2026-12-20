@@ -29,7 +29,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.sovia.music.LocalPlayerAwareWindowInsets
 import com.sovia.music.LocalPlayerConnection
-import com.mochyy.mochymusic.db.entities.Album
+import com.sovia.music.db.entities.Album
 import com.sovia.music.ui.component.LocalMenuState
 import com.sovia.music.ui.component.containerTransformSource
 import com.sovia.music.ui.component.detail.PlaylistDetailScaffold

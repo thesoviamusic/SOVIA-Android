@@ -96,10 +96,10 @@ import com.sovia.music.constants.ListItemHeight
 import com.sovia.music.constants.ListThumbnailSize
 import com.sovia.music.constants.SmallGridThumbnailHeight
 import com.sovia.music.constants.ThumbnailCornerRadius
-import com.mochyy.mochymusic.db.entities.Album
-import com.mochyy.mochymusic.db.entities.Artist
-import com.mochyy.mochymusic.db.entities.Playlist
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Album
+import com.sovia.music.db.entities.Artist
+import com.sovia.music.db.entities.Playlist
+import com.sovia.music.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.sovia.music.ui.utils.resize

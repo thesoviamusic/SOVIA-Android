@@ -58,7 +58,7 @@ constructor(
                             }
                     }
             // null until the first read, so a page can tell loading from never played
-            }.flowOn(Dispatchers.Default).stateIn<Map<LocalDate, List<com.mochyy.mochymusic.db.entities.EventWithSong>>?>(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+            }.flowOn(Dispatchers.Default).stateIn<Map<LocalDate, List<com.sovia.music.db.entities.EventWithSong>>?>(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     init {
         fetchRemoteHistory()

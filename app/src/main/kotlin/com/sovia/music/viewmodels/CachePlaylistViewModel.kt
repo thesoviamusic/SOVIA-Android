@@ -9,7 +9,7 @@ import androidx.media3.datasource.cache.SimpleCache
 import com.sovia.music.constants.HideExplicitKey
 import com.sovia.music.constants.HideVideoSongsKey
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Song
 import com.sovia.music.di.DownloadCache
 import com.sovia.music.di.PlayerCache
 import com.sovia.music.extensions.filterExplicit

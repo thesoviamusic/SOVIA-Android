@@ -33,7 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.PlaylistTransition
+import com.sovia.music.db.entities.PlaylistTransition
 import com.sovia.music.mixit.MixItPlanner
 import com.sovia.music.ui.component.detail.PlaylistInset
 import com.sovia.music.ui.component.pressBounce

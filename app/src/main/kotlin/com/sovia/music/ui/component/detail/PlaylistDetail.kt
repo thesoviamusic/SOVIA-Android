@@ -117,7 +117,7 @@ import com.sovia.music.LocalDetailAccentColor
 import com.sovia.music.R
 import com.sovia.music.constants.PlaylistStyle
 import com.sovia.music.constants.PlaylistStyleKey
-import com.mochyy.mochymusic.db.entities.ArtistEntity
+import com.sovia.music.db.entities.ArtistEntity
 import com.sovia.music.ui.component.BlurDirection
 import com.sovia.music.ui.component.BoneColor
 import com.sovia.music.ui.component.Bone

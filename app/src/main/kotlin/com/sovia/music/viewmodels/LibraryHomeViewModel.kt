@@ -12,9 +12,9 @@ import com.sovia.music.constants.ArtistSortType
 import com.sovia.music.constants.PlaylistSortType
 import com.sovia.music.constants.SongSortType
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.Artist
-import com.mochyy.mochymusic.db.entities.Song
-import com.mochyy.mochymusic.db.entities.SpeedDialItem
+import com.sovia.music.db.entities.Artist
+import com.sovia.music.db.entities.Song
+import com.sovia.music.db.entities.SpeedDialItem
 import com.sovia.music.importer.ImportProgress
 import com.sovia.music.importer.ImportSource
 import com.sovia.music.importer.MusicImportService

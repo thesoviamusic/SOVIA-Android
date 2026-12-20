@@ -75,9 +75,9 @@ import com.music.innertube.models.YTItem
 import com.sovia.music.LocalDatabase
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.Artist
-import com.mochyy.mochymusic.db.entities.LocalItem
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Artist
+import com.sovia.music.db.entities.LocalItem
+import com.sovia.music.db.entities.Song
 import com.sovia.music.link.tv.TvProfile
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.sovia.music.ui.component.HeroCarouselItem

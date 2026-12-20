@@ -9,8 +9,8 @@ import com.sovia.music.constants.YtExcludeImportsKey
 import com.sovia.music.constants.YtPullHistoryKey
 import com.sovia.music.constants.YtSyncHoldKey
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.Event
-import com.mochyy.mochymusic.db.entities.PlaylistEntity
+import com.sovia.music.db.entities.Event
+import com.sovia.music.db.entities.PlaylistEntity
 import com.sovia.music.extensions.isUserLoggedIn
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.sovia.music.utils.SyncUtils

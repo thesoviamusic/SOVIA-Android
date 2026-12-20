@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.Playlist
+import com.sovia.music.db.entities.Playlist
 import com.sovia.music.importer.ImportProgress
 import com.sovia.music.importer.ImportSource
 import com.sovia.music.ui.screens.search.SearchHorizontalPadding

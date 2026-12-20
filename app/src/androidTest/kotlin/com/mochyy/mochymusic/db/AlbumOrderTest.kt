@@ -3,11 +3,11 @@ package com.mochyy.mochymusic.db
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.mochyy.mochymusic.db.entities.AlbumArtistMap
-import com.mochyy.mochymusic.db.entities.AlbumEntity
-import com.mochyy.mochymusic.db.entities.ArtistEntity
-import com.mochyy.mochymusic.db.entities.SongAlbumMap
-import com.mochyy.mochymusic.db.entities.SongArtistMap
+import com.sovia.music.db.entities.AlbumArtistMap
+import com.sovia.music.db.entities.AlbumEntity
+import com.sovia.music.db.entities.ArtistEntity
+import com.sovia.music.db.entities.SongAlbumMap
+import com.sovia.music.db.entities.SongArtistMap
 import com.mochyy.mochymusic.db.entities.SongEntity
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async

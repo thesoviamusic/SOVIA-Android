@@ -21,7 +21,7 @@ import com.sovia.music.constants.HideVideoSongsKey
 import com.sovia.music.constants.HideYoutubeShortsKey
 import com.sovia.music.constants.ShowArtistVideoKey
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.ArtistEntity
+import com.sovia.music.db.entities.ArtistEntity
 import com.sovia.music.extensions.filterExplicit
 import com.sovia.music.extensions.filterExplicitAlbums
 import com.sovia.music.utils.ArtistHeader

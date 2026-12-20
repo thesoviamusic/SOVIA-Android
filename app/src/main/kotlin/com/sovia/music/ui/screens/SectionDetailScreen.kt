@@ -30,10 +30,10 @@ import androidx.navigation.NavController
 import com.sovia.music.LocalPlayerAwareWindowInsets
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.Album
-import com.mochyy.mochymusic.db.entities.Artist
-import com.mochyy.mochymusic.db.entities.Playlist
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Album
+import com.sovia.music.db.entities.Artist
+import com.sovia.music.db.entities.Playlist
+import com.sovia.music.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.queues.ListQueue
@@ -318,7 +318,7 @@ fun SectionDetailScreen(
 }
 
 private fun rowKey(item: Any): String = when (item) {
-    is com.mochyy.mochymusic.db.entities.LocalItem -> item.id
+    is com.sovia.music.db.entities.LocalItem -> item.id
     is SongItem -> item.id
     is AlbumItem -> item.id
     is ArtistItem -> item.id
@@ -332,7 +332,7 @@ private fun rowThumbnail(item: Any): String? = when (item) {
     is Album -> item.album.thumbnailUrl
     // a library playlist's own thumbnailUrl is always null; its covers live in thumbnails
     is Playlist -> item.thumbnails.firstOrNull()
-    is com.mochyy.mochymusic.db.entities.LocalItem -> item.thumbnailUrl
+    is com.sovia.music.db.entities.LocalItem -> item.thumbnailUrl
     is AlbumItem -> item.thumbnail
     is ArtistItem -> item.thumbnail
     is PlaylistItem -> item.thumbnail

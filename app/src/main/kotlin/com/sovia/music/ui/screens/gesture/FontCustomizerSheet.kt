@@ -820,7 +820,7 @@ private val FontRole.labelRes: Int
 private suspend fun loadRandomPreviewTracks(database: MusicDatabase): List<PreviewTrack> = withContext(Dispatchers.IO) {
     runCatching {
         val pool = LinkedHashMap<String, PreviewTrack>()
-        fun collect(songs: List<com.mochyy.mochymusic.db.entities.Song>) {
+        fun collect(songs: List<com.sovia.music.db.entities.Song>) {
             for (song in songs) {
                 val art = song.song.thumbnailUrl?.takeIf { it.isNotBlank() } ?: continue
                 if (pool.containsKey(art)) continue

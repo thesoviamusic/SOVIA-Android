@@ -39,8 +39,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.sovia.music.LocalDatabase
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.Playlist
-import com.mochyy.mochymusic.db.entities.PlaylistSong
+import com.sovia.music.db.entities.Playlist
+import com.sovia.music.db.entities.PlaylistSong
 import com.mochyy.mochymusic.playback.AutoDownloads
 import com.sovia.music.ui.component.AppSwitch
 import com.sovia.music.ui.component.Material3MenuGroup

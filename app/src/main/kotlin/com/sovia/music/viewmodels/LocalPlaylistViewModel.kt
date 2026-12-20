@@ -11,8 +11,8 @@ import com.sovia.music.constants.PlaylistSongSortDescendingKey
 import com.sovia.music.constants.PlaylistSongSortType
 import com.sovia.music.constants.PlaylistSongSortTypeKey
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.PlaylistSong
-import com.mochyy.mochymusic.db.entities.PlaylistTransition
+import com.sovia.music.db.entities.PlaylistSong
+import com.sovia.music.db.entities.PlaylistTransition
 import com.sovia.music.extensions.reversed
 import com.sovia.music.extensions.toEnum
 import com.sovia.music.mixit.MixItFallbackMode

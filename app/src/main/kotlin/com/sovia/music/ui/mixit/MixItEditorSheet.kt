@@ -53,8 +53,8 @@ import com.sovia.music.LocalDatabase
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
 import com.sovia.music.crossmix.TrackAnalysis
-import com.mochyy.mochymusic.db.entities.PlaylistTransition
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.PlaylistTransition
+import com.sovia.music.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
 import com.sovia.music.lyrics.LyricsEntry
 import com.sovia.music.lyrics.LyricsUtils

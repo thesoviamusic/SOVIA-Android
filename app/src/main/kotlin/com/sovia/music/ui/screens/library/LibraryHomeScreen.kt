@@ -40,7 +40,7 @@ import com.sovia.music.R
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.constants.HideLibraryImportBannerKey
 import com.sovia.music.constants.ProfilePicUriKey
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Song
 import com.sovia.music.extensions.toMediaItem
 import com.sovia.music.models.TransferBatch
 import com.mochyy.mochymusic.playback.queues.ListQueue

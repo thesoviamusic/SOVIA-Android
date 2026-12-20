@@ -66,7 +66,7 @@ import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.Playlist
+import com.sovia.music.db.entities.Playlist
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.mochyy.mochymusic.playback.queues.YouTubeQueue
 import com.sovia.music.ui.component.HomeCardCornerRadius

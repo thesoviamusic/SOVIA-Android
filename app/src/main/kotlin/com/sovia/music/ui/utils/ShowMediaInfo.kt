@@ -51,8 +51,8 @@ import com.music.innertube.models.MediaInfo
 import com.sovia.music.LocalDatabase
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.FormatEntity
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.FormatEntity
+import com.sovia.music.db.entities.Song
 import com.sovia.music.ui.component.LocalBottomSheetPageState
 import com.sovia.music.ui.component.shimmer.ShimmerHost
 import com.sovia.music.ui.component.shimmer.TextPlaceholder

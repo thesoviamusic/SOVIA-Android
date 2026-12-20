@@ -13,7 +13,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.Album
+import com.sovia.music.db.entities.Album
 import com.sovia.music.extensions.toMediaItem
 import com.sovia.music.importer.ImportSource
 import com.mochyy.mochymusic.playback.queues.ListQueue

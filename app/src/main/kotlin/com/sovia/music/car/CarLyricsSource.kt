@@ -3,7 +3,7 @@
 package com.sovia.music.car
 
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.LyricsEntity
+import com.sovia.music.db.entities.LyricsEntity
 import com.sovia.music.lyrics.LyricsEntry
 import com.sovia.music.lyrics.LyricsHelper
 import com.sovia.music.lyrics.LyricsUtils

@@ -3,7 +3,7 @@
 package com.sovia.music.models
 
 import com.music.innertube.models.YTItem
-import com.mochyy.mochymusic.db.entities.LocalItem
+import com.sovia.music.db.entities.LocalItem
 
 data class SimilarRecommendation(
     val title: LocalItem,

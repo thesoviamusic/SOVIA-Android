@@ -14,9 +14,9 @@ import androidx.navigation.NavController
 import com.music.innertube.models.PlaylistItem
 import com.music.innertube.models.WatchEndpoint
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.Album
-import com.mochyy.mochymusic.db.entities.Artist
-import com.mochyy.mochymusic.db.entities.Playlist
+import com.sovia.music.db.entities.Album
+import com.sovia.music.db.entities.Artist
+import com.sovia.music.db.entities.Playlist
 import com.sovia.music.ui.menu.AlbumMenu
 import com.sovia.music.ui.menu.ArtistMenu
 import com.sovia.music.ui.menu.PlaylistMenu

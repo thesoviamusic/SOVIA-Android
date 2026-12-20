@@ -7,8 +7,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.LyricsEntity
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.LyricsEntity
+import com.sovia.music.db.entities.Song
 import com.sovia.music.lyrics.LyricsHelper
 import com.sovia.music.lyrics.LyricsProviderRegistry
 import com.sovia.music.lyrics.LyricsResult

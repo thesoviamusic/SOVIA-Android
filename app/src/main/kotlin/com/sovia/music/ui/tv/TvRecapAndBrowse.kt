@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.sovia.music.LocalDatabase
 import com.sovia.music.R
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.Song
 import com.sovia.music.ui.screens.recap.RecapAvailability
 import com.sovia.music.ui.screens.recap.RecapRepository
 import com.sovia.music.viewmodels.GenreViewModel

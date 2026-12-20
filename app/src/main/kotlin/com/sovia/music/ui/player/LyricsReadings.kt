@@ -58,7 +58,7 @@ fun LyricsReadings(
     songId: String?,
     database: MusicDatabase,
     /** the stored row, for a translation saved with it */
-    lyricsEntity: com.mochyy.mochymusic.db.entities.LyricsEntity?,
+    lyricsEntity: com.sovia.music.db.entities.LyricsEntity?,
 ) {
     val context = LocalContext.current
     // every language switch, in the order of RomanizeLanguageKeys; the list never changes, so reading them in a loop is safe

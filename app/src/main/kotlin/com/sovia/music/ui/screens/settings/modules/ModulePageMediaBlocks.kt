@@ -73,9 +73,9 @@ import com.sovia.music.constants.DisableBlurKey
 import com.sovia.music.constants.PlaylistSortType
 import com.sovia.music.constants.SongSortType
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.Album
-import com.mochyy.mochymusic.db.entities.Artist
-import com.mochyy.mochymusic.db.entities.Playlist
+import com.sovia.music.db.entities.Album
+import com.sovia.music.db.entities.Artist
+import com.sovia.music.db.entities.Playlist
 import com.sovia.music.extensions.metadata
 import com.sovia.music.extensions.toMediaItem
 import com.sovia.music.lyrics.LyricsUtils
@@ -1205,7 +1205,7 @@ internal fun PageSpeedDialBlock(block: PageBlock.SpeedDial, page: PageContext) {
         )
         return
     }
-    val openItem: (com.mochyy.mochymusic.db.entities.SpeedDialItem) -> Unit = { item ->
+    val openItem: (com.sovia.music.db.entities.SpeedDialItem) -> Unit = { item ->
         when (item.type) {
             "SONG" -> connection?.playQueue(YouTubeQueue(WatchEndpoint(videoId = item.id)))
             "ALBUM" -> page.navController.navigate("album/${Uri.encode(item.id)}")
@@ -1447,7 +1447,7 @@ private fun MediaThumb(url: String?, fallbackIcon: Int, size: androidx.compose.u
 }
 
 private val NullMetaFlow = MutableStateFlow<MediaMetadata?>(null)
-private val NullDbSongFlow = MutableStateFlow<com.mochyy.mochymusic.db.entities.Song?>(null)
+private val NullDbSongFlow = MutableStateFlow<com.sovia.music.db.entities.Song?>(null)
 private val FalseFlow = MutableStateFlow(false)
 private val ZeroIntFlow = MutableStateFlow(0)
 private val EmptyQueueFlow = MutableStateFlow<List<androidx.media3.common.Timeline.Window>>(emptyList())

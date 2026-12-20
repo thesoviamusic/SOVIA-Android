@@ -62,7 +62,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.constants.PlayerStyle
-import com.mochyy.mochymusic.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
+import com.sovia.music.db.entities.LyricsEntity.Companion.LYRICS_NOT_FOUND
 import com.sovia.music.lyrics.LyricsEntry
 import com.sovia.music.lyrics.LyricsUtils
 import com.sovia.music.utils.makeTimeString

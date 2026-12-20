@@ -59,7 +59,7 @@ import com.music.innertube.models.SongItem
 import com.music.innertube.pages.SearchSummary
 import com.sovia.music.R
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.SearchHistory
+import com.sovia.music.db.entities.SearchHistory
 import com.sovia.music.viewmodels.MoodAndGenresViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers

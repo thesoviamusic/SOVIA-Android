@@ -34,8 +34,8 @@ import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
 import com.sovia.music.constants.SongSortType
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.LocalItem
-import com.mochyy.mochymusic.db.entities.Song
+import com.sovia.music.db.entities.LocalItem
+import com.sovia.music.db.entities.Song
 import com.sovia.music.importer.ImportSource
 import com.sovia.music.link.PhoneFiles
 import com.mochyy.mochymusic.playback.CachedSongs

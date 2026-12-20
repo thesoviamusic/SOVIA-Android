@@ -5,11 +5,11 @@ package com.sovia.music.importer
 import android.content.Context
 import com.sovia.music.constants.YtExcludeImportsKey
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.db.entities.ImportSessionSong
-import com.mochyy.mochymusic.db.entities.ImportedPlaylist
-import com.mochyy.mochymusic.db.entities.ImportedSong
-import com.mochyy.mochymusic.db.entities.PlaylistEntity
-import com.mochyy.mochymusic.db.entities.PlaylistSongMap
+import com.sovia.music.db.entities.ImportSessionSong
+import com.sovia.music.db.entities.ImportedPlaylist
+import com.sovia.music.db.entities.ImportedSong
+import com.sovia.music.db.entities.PlaylistEntity
+import com.sovia.music.db.entities.PlaylistSongMap
 import com.sovia.music.extensions.isUserLoggedIn
 import com.mochyy.mochymusic.models.toMediaMetadata
 import com.sovia.music.utils.dataStore
