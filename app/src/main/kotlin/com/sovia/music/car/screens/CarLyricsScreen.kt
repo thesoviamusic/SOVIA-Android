@@ -18,8 +18,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.util.UnstableApi
 import com.sovia.music.R
-import com.mochyy.mochymusic.car.CarApp
-import com.mochyy.mochymusic.car.CarLyricLines
+import com.sovia.music.car.CarApp
+import com.sovia.music.car.CarLyricLines
 import com.sovia.music.constants.CarLyricsKey
 import com.mochyy.mochymusic.playback.MusicService
 import com.sovia.music.utils.dataStore

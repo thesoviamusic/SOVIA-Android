@@ -1,6 +1,6 @@
 // CarCatalog.kt
 
-package com.mochyy.mochymusic.car
+package com.sovia.music.car
 
 import android.content.Context
 import androidx.media3.common.MediaItem

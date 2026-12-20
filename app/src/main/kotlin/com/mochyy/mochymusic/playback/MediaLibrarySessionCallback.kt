@@ -35,7 +35,7 @@ import com.music.innertube.models.SongItem
 import com.music.innertube.models.filterExplicit
 import com.music.innertube.models.filterVideoSongs
 import com.sovia.music.R
-import com.mochyy.mochymusic.car.CarLyricsSource
+import com.sovia.music.car.CarLyricsSource
 import com.sovia.music.constants.HideExplicitKey
 import com.sovia.music.constants.HideVideoSongsKey
 import com.sovia.music.constants.MediaSessionConstants

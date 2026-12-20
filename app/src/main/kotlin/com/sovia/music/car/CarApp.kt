@@ -1,6 +1,6 @@
 // CarApp.kt
 
-package com.mochyy.mochymusic.car
+package com.sovia.music.car
 
 import androidx.car.app.CarContext
 import androidx.car.app.CarToast

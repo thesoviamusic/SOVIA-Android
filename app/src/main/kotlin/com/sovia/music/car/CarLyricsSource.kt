@@ -1,6 +1,6 @@
 // CarLyricsSource.kt
 
-package com.mochyy.mochymusic.car
+package com.sovia.music.car
 
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.db.entities.LyricsEntity

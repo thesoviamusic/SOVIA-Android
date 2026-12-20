@@ -8,9 +8,9 @@ import androidx.car.app.model.SectionedItemTemplate
 import androidx.car.app.model.Template
 import androidx.media3.common.util.UnstableApi
 import com.sovia.music.R
-import com.mochyy.mochymusic.car.CarApp
-import com.mochyy.mochymusic.car.CarShelf
-import com.mochyy.mochymusic.car.CarSong
+import com.sovia.music.car.CarApp
+import com.sovia.music.car.CarShelf
+import com.sovia.music.car.CarSong
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 

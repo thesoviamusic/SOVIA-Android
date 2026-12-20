@@ -6,7 +6,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.car.app.model.Template
 import androidx.media3.common.util.UnstableApi
-import com.mochyy.mochymusic.car.CarApp
+import com.sovia.music.car.CarApp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch

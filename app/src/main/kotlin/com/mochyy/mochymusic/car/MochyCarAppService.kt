@@ -11,6 +11,7 @@ import androidx.media3.common.util.UnstableApi
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.mochyy.mochymusic.link.phone.PhoneLinkHost
 import com.mochyy.mochymusic.link.phone.PhonePairing
+import com.sovia.music.car.CarSession
 import com.sovia.music.lyrics.LyricsHelper
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject

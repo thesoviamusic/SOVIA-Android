@@ -19,7 +19,7 @@ import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import com.sovia.music.MainActivity
 import com.sovia.music.R
-import com.mochyy.mochymusic.car.CarLyricsSource
+import com.sovia.music.car.CarLyricsSource
 import com.sovia.music.constants.FloatingLyricsKey
 import com.sovia.music.constants.FloatingLyricsXKey
 import com.sovia.music.constants.FloatingLyricsYKey

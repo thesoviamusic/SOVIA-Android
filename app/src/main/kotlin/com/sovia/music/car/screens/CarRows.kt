@@ -8,9 +8,9 @@ import androidx.car.app.model.GridItem
 import androidx.car.app.model.GridSection
 import androidx.car.app.model.Row
 import androidx.media3.common.util.UnstableApi
-import com.mochyy.mochymusic.car.CarApp
-import com.mochyy.mochymusic.car.CarCollection
-import com.mochyy.mochymusic.car.CarSong
+import com.sovia.music.car.CarApp
+import com.sovia.music.car.CarCollection
+import com.sovia.music.car.CarSong
 
 // the rows and tiles every car list is made of, so a song looks the same wherever it shows up
 

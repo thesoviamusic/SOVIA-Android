@@ -1,6 +1,6 @@
 // CarSession.kt
 
-package com.mochyy.mochymusic.car
+package com.sovia.music.car
 
 import android.content.Intent
 import androidx.car.app.Screen

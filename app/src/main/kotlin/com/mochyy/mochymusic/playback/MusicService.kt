@@ -88,9 +88,9 @@ import com.music.innertube.models.SongItem
 import com.music.innertube.models.WatchEndpoint
 import com.sovia.music.MainActivity
 import com.sovia.music.R
-import com.mochyy.mochymusic.car.CarLyrics
-import com.mochyy.mochymusic.car.CarLyricsPlayer
-import com.mochyy.mochymusic.car.CarLyricsSource
+import com.sovia.music.car.CarLyrics
+import com.sovia.music.car.CarLyricsPlayer
+import com.sovia.music.car.CarLyricsSource
 import com.mochyy.mochymusic.widget.WidgetLyricTracker
 import com.sovia.music.constants.AudioNormalizationKey
 import com.sovia.music.constants.AudioOffload

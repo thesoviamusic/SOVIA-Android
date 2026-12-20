@@ -12,8 +12,8 @@ import androidx.annotation.RequiresApi
 import androidx.media3.common.Player
 import com.sovia.music.MainActivity
 import com.sovia.music.R
-import com.mochyy.mochymusic.car.CarLyricLines
-import com.mochyy.mochymusic.car.CarLyricsSource
+import com.sovia.music.car.CarLyricLines
+import com.sovia.music.car.CarLyricsSource
 import com.sovia.music.constants.IslandLyricsKey
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.sovia.music.utils.dataStore

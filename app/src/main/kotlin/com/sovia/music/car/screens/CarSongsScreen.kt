@@ -12,8 +12,8 @@ import androidx.car.app.model.Template
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.util.UnstableApi
 import com.sovia.music.R
-import com.mochyy.mochymusic.car.CarApp
-import com.mochyy.mochymusic.car.CarSong
+import com.sovia.music.car.CarApp
+import com.sovia.music.car.CarSong
 import com.mochyy.mochymusic.playback.queues.ListQueue
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch

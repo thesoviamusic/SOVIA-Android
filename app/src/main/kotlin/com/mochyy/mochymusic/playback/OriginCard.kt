@@ -13,8 +13,8 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.offline.Download
 import androidx.media3.session.MediaLibraryService.MediaLibrarySession
 import androidx.media3.session.SessionCommand
-import com.mochyy.mochymusic.car.CarLyricLines
-import com.mochyy.mochymusic.car.CarLyricsSource
+import com.sovia.music.car.CarLyricLines
+import com.sovia.music.car.CarLyricsSource
 import com.sovia.music.constants.SongSortType
 import com.mochyy.mochymusic.db.MusicDatabase
 import kotlinx.coroutines.CancellationException

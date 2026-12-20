@@ -1,6 +1,6 @@
 // CarLyrics.kt
 
-package com.mochyy.mochymusic.car
+package com.sovia.music.car
 
 import android.content.Context
 import android.content.pm.PackageManager

@@ -9,7 +9,7 @@ import androidx.car.app.model.Header
 import androidx.car.app.model.Template
 import androidx.media3.common.util.UnstableApi
 import com.sovia.music.R
-import com.mochyy.mochymusic.car.CarApp
+import com.sovia.music.car.CarApp
 
 // android auto's own player, drawn by the car from our media session so it fits every screen, with a way into the lyrics
 @UnstableApi
