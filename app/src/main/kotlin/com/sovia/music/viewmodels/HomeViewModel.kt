@@ -47,7 +47,7 @@ import com.sovia.music.extensions.toEnum
 import com.sovia.music.models.ArtistGroup
 import com.sovia.music.models.SimilarRecommendation
 import com.mochyy.mochymusic.models.MediaMetadata
-import com.mochyy.mochymusic.playback.PlayerConnection
+import com.sovia.music.playback.PlayerConnection
 import com.sovia.music.utils.ArtistVideos
 import com.sovia.music.utils.FeedVideoKind
 import com.sovia.music.utils.HomeVideo

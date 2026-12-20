@@ -90,7 +90,7 @@ object AppModule {
     ): SimpleCache {
         val cacheSize = context.dataStore[MaxSongCacheSizeKey] ?: 1024
         return SimpleCache(
-            com.mochyy.mochymusic.playback.StoragePlaces.dir(context, com.mochyy.mochymusic.playback.StoredKind.SongCache),
+            com.sovia.music.playback.StoragePlaces.dir(context, com.sovia.music.playback.StoredKind.SongCache),
             when (cacheSize) {
                 -1 -> NoOpCacheEvictor()
                 else -> LeastRecentlyUsedCacheEvictor(cacheSize * 1024 * 1024L)
@@ -107,7 +107,7 @@ object AppModule {
         databaseProvider: DatabaseProvider,
     ): SimpleCache {
         return SimpleCache(
-            com.mochyy.mochymusic.playback.StoragePlaces.dir(context, com.mochyy.mochymusic.playback.StoredKind.Downloads),
+            com.sovia.music.playback.StoragePlaces.dir(context, com.sovia.music.playback.StoredKind.Downloads),
             NoOpCacheEvictor(),
             databaseProvider
         )

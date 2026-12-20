@@ -41,10 +41,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.sovia.music.R
-import com.mochyy.mochymusic.playback.ExportChoice
-import com.mochyy.mochymusic.playback.ExportLayout
-import com.mochyy.mochymusic.playback.ExportStep
-import com.mochyy.mochymusic.playback.StoragePlace
+import com.sovia.music.playback.ExportChoice
+import com.sovia.music.playback.ExportLayout
+import com.sovia.music.playback.ExportStep
+import com.sovia.music.playback.StoragePlace
 import com.sovia.music.ui.component.AppSwitch
 import com.sovia.music.ui.component.PopupSheetState
 import com.sovia.music.ui.component.RemoteFocus

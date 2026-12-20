@@ -45,7 +45,7 @@ import com.sovia.music.constants.ProxyPasswordKey
 import com.sovia.music.constants.ProxyUsernameKey
 import com.sovia.music.constants.TurnstileBypassTokenKey
 import com.sovia.music.constants.VisitorDataKey
-import com.mochyy.mochymusic.playback.StoredKind
+import com.sovia.music.playback.StoredKind
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File

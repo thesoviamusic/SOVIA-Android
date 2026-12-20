@@ -1,6 +1,6 @@
 // OriginCard.kt
 
-package com.mochyy.mochymusic.playback
+package com.sovia.music.playback
 
 import android.os.Bundle
 import androidx.media3.common.ForwardingPlayer

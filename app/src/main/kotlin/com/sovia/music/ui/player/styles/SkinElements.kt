@@ -64,7 +64,7 @@ import com.sovia.music.modules.skin.SkinBlock
 import com.sovia.music.modules.skin.SkinTarget
 import com.sovia.music.modules.skin.TimeKind
 import com.mochyy.mochymusic.playback.ExoDownloadService
-import com.mochyy.mochymusic.playback.PlayerConnection
+import com.sovia.music.playback.PlayerConnection
 import com.sovia.music.playback.queues.YouTubeQueue
 import com.sovia.music.ui.component.LocalMenuState
 import com.sovia.music.ui.player.menu.openModuleTarget
@@ -387,7 +387,7 @@ private fun runControl(
     kind: ButtonKind,
     connection: PlayerConnection?,
     database: MusicDatabase,
-    downloadUtil: com.mochyy.mochymusic.playback.DownloadUtil,
+    downloadUtil: com.sovia.music.playback.DownloadUtil,
     android: Context,
     scope: CoroutineScope,
     context: SkinContext,

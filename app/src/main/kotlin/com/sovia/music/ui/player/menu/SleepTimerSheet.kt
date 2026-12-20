@@ -59,7 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
-import com.mochyy.mochymusic.playback.SleepTimer
+import com.sovia.music.playback.SleepTimer
 import com.sovia.music.ui.component.AppSwitch
 import com.sovia.music.ui.component.RemoteFocus
 import com.sovia.music.ui.component.SheetIcon

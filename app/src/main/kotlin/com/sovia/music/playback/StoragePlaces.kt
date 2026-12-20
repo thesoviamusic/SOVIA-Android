@@ -1,6 +1,6 @@
 // StoragePlaces.kt
 
-package com.mochyy.mochymusic.playback
+package com.sovia.music.playback
 
 import android.app.Application
 import android.content.Context

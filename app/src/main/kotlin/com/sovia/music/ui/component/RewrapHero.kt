@@ -45,7 +45,7 @@ import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.sovia.music.LocalDatabase
 import com.sovia.music.R
-import com.mochyy.mochymusic.playback.PlayerConnection
+import com.sovia.music.playback.PlayerConnection
 import com.sovia.music.ui.player.flagship.downscaledLayer
 import com.sovia.music.ui.screens.recap.FluidLiquidBackdrop
 import com.sovia.music.ui.screens.recap.MonthlyFluidPalette

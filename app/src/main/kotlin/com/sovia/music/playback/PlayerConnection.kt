@@ -1,6 +1,6 @@
 // PlayerConnection.kt
 
-package com.mochyy.mochymusic.playback
+package com.sovia.music.playback
 
 import android.content.Context
 import com.sovia.music.ui.component.TopToaster

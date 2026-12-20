@@ -9,8 +9,8 @@ import android.os.Build
 import android.provider.MediaStore
 import com.mochyy.mochymusic.db.AllMigrations
 import com.mochyy.mochymusic.db.MusicDatabaseVersion
-import com.mochyy.mochymusic.playback.StoragePlaces
-import com.mochyy.mochymusic.playback.StoredKind
+import com.sovia.music.playback.StoragePlaces
+import com.sovia.music.playback.StoredKind
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex

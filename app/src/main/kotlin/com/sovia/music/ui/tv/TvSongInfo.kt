@@ -48,7 +48,7 @@ import com.sovia.music.LocalDatabase
 import com.sovia.music.R
 import com.sovia.music.lyrics.LyricsProviderRegistry
 import com.sovia.music.lyrics.LyricsUtils
-import com.mochyy.mochymusic.playback.PlayerConnection
+import com.sovia.music.playback.PlayerConnection
 import com.sovia.music.ui.player.info.AboutSource
 import com.sovia.music.ui.player.info.SongAbout
 import com.sovia.music.ui.player.info.SongAboutLoader

@@ -78,7 +78,7 @@ class App : Application(), SingletonImageLoader.Factory {
         com.sovia.music.utils.SecretVault.init(this)
         com.sovia.music.importer.transfer.TransferRestore.applyPending(this)
         // the folders a move to another drive left behind, cleared once nothing has them open
-        com.mochyy.mochymusic.playback.StoragePlaces.cleanUpLeftovers(this)
+        com.sovia.music.playback.StoragePlaces.cleanUpLeftovers(this)
         super.onCreate()
 
         AppLanguage.initialize(this)

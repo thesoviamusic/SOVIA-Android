@@ -51,8 +51,8 @@ import com.sovia.music.constants.AudioQuality
 import com.sovia.music.constants.AudioQualityKey
 import com.mochyy.mochymusic.module.StreamOption
 import com.sovia.music.modules.SourceModules
-import com.mochyy.mochymusic.playback.ProviderSwitch
-import com.mochyy.mochymusic.playback.ProviderSwitchState
+import com.sovia.music.playback.ProviderSwitch
+import com.sovia.music.playback.ProviderSwitchState
 import com.sovia.music.ui.player.menu.LocalMenuSheetClose
 import com.sovia.music.ui.player.menu.MenuRowSurface
 import com.sovia.music.ui.player.menu.MenuSheetSurface

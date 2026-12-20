@@ -166,7 +166,7 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.librarySearchResults
 internal fun openLibraryItem(
     item: YTItem,
     navController: NavController,
-    playerConnection: com.mochyy.mochymusic.playback.PlayerConnection?,
+    playerConnection: com.sovia.music.playback.PlayerConnection?,
     librarySongs: List<Song> = emptyList(),
 ) {
     when (item) {

@@ -7,7 +7,7 @@ import android.net.Uri
 import androidx.datastore.preferences.core.edit
 import com.sovia.music.importer.transfer.TransferRestore
 import com.mochyy.mochymusic.playback.MusicService
-import com.mochyy.mochymusic.playback.StoragePlaces
+import com.sovia.music.playback.StoragePlaces
 import com.sovia.music.utils.dataStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable

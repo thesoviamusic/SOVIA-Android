@@ -46,8 +46,8 @@ import com.sovia.music.constants.VideoQualityKey
 import com.sovia.music.constants.YouTubeCaptionTranslationKey
 import com.sovia.music.constants.YtVideoBackgroundLyricsSyncKey
 import com.sovia.music.floating.rememberFloatingLyricsSwitch
-import com.mochyy.mochymusic.playback.IslandLyricsSupported
-import com.mochyy.mochymusic.playback.rememberIslandLyricsSwitch
+import com.sovia.music.playback.IslandLyricsSupported
+import com.sovia.music.playback.rememberIslandLyricsSwitch
 import com.sovia.music.ui.component.LocalZoomOutOverlayState
 import com.sovia.music.ui.component.SettingsHighlight
 import com.sovia.music.ui.component.SettingsItem

@@ -587,7 +587,7 @@ class MixItEngineTest {
         assertEquals(-4f, rawT2Plan.inStartBeat, 0.01f)
 
         // Case 1: T1 is 2s (ends on Song 2 at 3:34 = 214_000ms) -> full 2s pre-roll fits inside [3:34, 3:36]!
-        val fitAfter2s = com.mochyy.mochymusic.playback.CrossmixDirector.fitCustomPreRoll(
+        val fitAfter2s = com.sovia.music.playback.CrossmixDirector.fitCustomPreRoll(
             plan = rawT2Plan,
             currentPositionMs = 210_000L, // Song 2 promoted at 3:30
             prevIncomingEndMs = (t1In + 2_000L).toDouble(),
@@ -597,7 +597,7 @@ class MixItEngineTest {
         assertEquals(t2In.toDouble(), fitAfter2s.inMediaAt(0f), 1.0)
 
         // Case 2: T1 is 3s (ends on Song 2 at 3:35 = 215_000ms) -> pre-roll shrinks to 2 beats (1s) so T1 isn't cut
-        val fitAfter3s = com.mochyy.mochymusic.playback.CrossmixDirector.fitCustomPreRoll(
+        val fitAfter3s = com.sovia.music.playback.CrossmixDirector.fitCustomPreRoll(
             plan = rawT2Plan,
             currentPositionMs = 210_000L,
             prevIncomingEndMs = (t1In + 3_000L).toDouble(),
@@ -608,7 +608,7 @@ class MixItEngineTest {
 
         // Case 3: T1 is 4s (3:32..3:36) or 8s (3:32..3:40, overlapping T2) -> pre-roll shrinks to 0 beats
         for (t1Dur in listOf(4_000L, 8_000L)) {
-            val fitTight = com.mochyy.mochymusic.playback.CrossmixDirector.fitCustomPreRoll(
+            val fitTight = com.sovia.music.playback.CrossmixDirector.fitCustomPreRoll(
                 plan = rawT2Plan,
                 currentPositionMs = 210_000L,
                 prevIncomingEndMs = (t1In + t1Dur).toDouble(),
@@ -619,7 +619,7 @@ class MixItEngineTest {
         }
 
         // Case 4: User seeks to 1s before outStartMs -> pre-roll shrinks instead of aborting
-        val fitAfterSeek = com.mochyy.mochymusic.playback.CrossmixDirector.fitCustomPreRoll(
+        val fitAfterSeek = com.sovia.music.playback.CrossmixDirector.fitCustomPreRoll(
             plan = rawT2Plan,
             currentPositionMs = t2Out - 1_000L,
             prevIncomingEndMs = null,
@@ -630,19 +630,19 @@ class MixItEngineTest {
         )
 
         // PlayAt compensates for residual beat-lock delay carried on outgoing from T1
-        val basePlayAt = com.mochyy.mochymusic.playback.CrossmixDirector.computePlayAtMs(fitAfter2s, 60.0, 70.0, 1f, 0.0)
-        val delayedPlayAt = com.mochyy.mochymusic.playback.CrossmixDirector.computePlayAtMs(fitAfter2s, 60.0, 70.0, 1f, 45.0)
+        val basePlayAt = com.sovia.music.playback.CrossmixDirector.computePlayAtMs(fitAfter2s, 60.0, 70.0, 1f, 0.0)
+        val delayedPlayAt = com.sovia.music.playback.CrossmixDirector.computePlayAtMs(fitAfter2s, 60.0, 70.0, 1f, 45.0)
         assertEquals(basePlayAt + 45.0, delayedPlayAt, 0.01)
 
         // Analysis budget reserves room for buffering on tight chained transitions
-        val tightBudget = com.mochyy.mochymusic.playback.CrossmixDirector.customAnalysisBudgetMs(
+        val tightBudget = com.sovia.music.playback.CrossmixDirector.customAnalysisBudgetMs(
             outStartMs = t2Out,
             currentPositionMs = 210_000L, // 6s away
             speed = 1f,
             testJump = false,
         )
         assertEquals(1_500L, tightBudget)
-        val longBudget = com.mochyy.mochymusic.playback.CrossmixDirector.customAnalysisBudgetMs(
+        val longBudget = com.sovia.music.playback.CrossmixDirector.customAnalysisBudgetMs(
             outStartMs = t1Out,
             currentPositionMs = 0L,
             speed = 1f,

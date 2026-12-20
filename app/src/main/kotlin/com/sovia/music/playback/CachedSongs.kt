@@ -3,7 +3,7 @@
 // What the Library's Cached tab lists: the songs the player kept whole in its cache while
 // streaming them, so they play again without a connection.
 
-package com.mochyy.mochymusic.playback
+package com.sovia.music.playback
 
 import androidx.media3.datasource.cache.ContentMetadata
 import androidx.media3.datasource.cache.SimpleCache

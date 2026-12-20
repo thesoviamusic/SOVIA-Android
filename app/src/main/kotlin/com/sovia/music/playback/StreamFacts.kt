@@ -1,6 +1,6 @@
 // StreamFacts.kt
 
-package com.mochyy.mochymusic.playback
+package com.sovia.music.playback
 
 import androidx.annotation.OptIn
 import androidx.media3.common.C

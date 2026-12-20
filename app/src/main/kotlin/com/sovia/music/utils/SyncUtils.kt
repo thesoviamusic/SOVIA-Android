@@ -1344,7 +1344,7 @@ class SyncUtils @Inject constructor(
                 val dates = existing[song.id]
                 if (dates != null && dates.any { !it.isBefore(bucket.from) && !it.isAfter(bucket.to) }) return@forEachIndexed
                 // a play mochy sent itself, maybe still going: mochy writes it down with the time really heard
-                val sentOn = com.mochyy.mochymusic.playback.YouTubePlayReporter.sentPlayAt(song.id)
+                val sentOn = com.sovia.music.playback.YouTubePlayReporter.sentPlayAt(song.id)
                     ?.let { java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault()).toLocalDate() }
                 if (sentOn != null && !sentOn.isBefore(bucket.from) && !sentOn.isAfter(bucket.to)) return@forEachIndexed
 

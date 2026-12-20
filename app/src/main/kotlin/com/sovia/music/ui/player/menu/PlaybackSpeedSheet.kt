@@ -45,7 +45,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.LocalContext
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
-import com.mochyy.mochymusic.playback.SongTuning
+import com.sovia.music.playback.SongTuning
 import com.sovia.music.ui.component.detail.PlaylistSelectTick
 import com.sovia.music.di.AudioLabEntryPoint
 import dagger.hilt.android.EntryPointAccessors

@@ -21,7 +21,7 @@ import com.sovia.music.extensions.filterExplicit
 import com.sovia.music.extensions.filterVideoSongs
 import com.sovia.music.extensions.toEnum
 import com.sovia.music.importer.ImportSource
-import com.mochyy.mochymusic.playback.CachedSongs
+import com.sovia.music.playback.CachedSongs
 import com.sovia.music.utils.SyncUtils
 import com.sovia.music.utils.dataStore
 import dagger.hilt.android.lifecycle.HiltViewModel

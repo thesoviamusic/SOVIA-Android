@@ -33,10 +33,10 @@ import com.sovia.music.link.tv.TvPairing
 import com.sovia.music.link.tv.TvPhoneSync
 import com.sovia.music.link.tv.TvProfile
 import com.sovia.music.link.tv.TvProfiles
-import com.mochyy.mochymusic.playback.DownloadUtil
+import com.sovia.music.playback.DownloadUtil
 import com.mochyy.mochymusic.playback.MusicService
 import com.mochyy.mochymusic.playback.MusicService.MusicBinder
-import com.mochyy.mochymusic.playback.PlayerConnection
+import com.sovia.music.playback.PlayerConnection
 import com.sovia.music.ui.launch.LaunchGate
 import com.sovia.music.ui.theme.MochyTheme
 import com.sovia.music.utils.SyncUtils

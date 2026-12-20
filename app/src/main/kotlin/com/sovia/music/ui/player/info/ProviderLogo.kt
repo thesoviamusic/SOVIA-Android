@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.sp
 import com.sovia.music.R
 import com.sovia.music.importer.account.AccountService
 import com.sovia.music.modules.SourceModules
-import com.mochyy.mochymusic.playback.PlayingFrom
+import com.sovia.music.playback.PlayingFrom
 import com.sovia.music.ui.screens.setup.onboarding.ProviderSquircle
 import com.sovia.music.ui.screens.setup.onboarding.SquircleShape
 

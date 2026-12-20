@@ -1,6 +1,6 @@
 // MixItPreviewController.kt
 
-package com.mochyy.mochymusic.playback
+package com.sovia.music.playback
 
 import androidx.compose.runtime.Immutable
 import androidx.media3.common.MediaItem

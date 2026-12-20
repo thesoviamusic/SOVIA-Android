@@ -5,7 +5,7 @@ package com.sovia.music.ui.player
 import android.view.animation.AnimationUtils
 import androidx.compose.runtime.Stable
 import androidx.media3.common.Player
-import com.mochyy.mochymusic.playback.PlayerConnection
+import com.sovia.music.playback.PlayerConnection
 import kotlin.math.abs
 import kotlin.math.exp
 

@@ -50,9 +50,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.sovia.music.R
-import com.mochyy.mochymusic.playback.MoveStep
-import com.mochyy.mochymusic.playback.StoragePlace
-import com.mochyy.mochymusic.playback.StoredKind
+import com.sovia.music.playback.MoveStep
+import com.sovia.music.playback.StoragePlace
+import com.sovia.music.playback.StoredKind
 import com.sovia.music.ui.component.PopupSheetState
 import com.sovia.music.ui.component.RemoteFocus
 import com.sovia.music.ui.component.SheetLabel

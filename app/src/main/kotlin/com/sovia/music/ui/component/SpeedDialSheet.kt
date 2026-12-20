@@ -52,7 +52,7 @@ import coil3.compose.AsyncImage
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
 import com.mochyy.mochymusic.models.toMediaMetadata
-import com.mochyy.mochymusic.playback.PlayerConnection
+import com.sovia.music.playback.PlayerConnection
 import com.sovia.music.playback.queues.YouTubeAlbumRadio
 import com.sovia.music.playback.queues.YouTubeQueue
 import com.music.innertube.models.AlbumItem

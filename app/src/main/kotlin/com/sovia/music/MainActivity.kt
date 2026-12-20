@@ -179,10 +179,10 @@ import com.mochyy.mochymusic.db.MusicDatabase
 import com.sovia.music.db.entities.SearchHistory
 import com.sovia.music.extensions.toEnum
 import com.mochyy.mochymusic.models.toMediaMetadata
-import com.mochyy.mochymusic.playback.DownloadUtil
+import com.sovia.music.playback.DownloadUtil
 import com.mochyy.mochymusic.playback.MusicService
 import com.mochyy.mochymusic.playback.MusicService.MusicBinder
-import com.mochyy.mochymusic.playback.PlayerConnection
+import com.sovia.music.playback.PlayerConnection
 import com.sovia.music.playback.queues.YouTubeQueue
 import com.sovia.music.ui.component.AppNavigationBar
 import com.sovia.music.ui.component.navigateToTab

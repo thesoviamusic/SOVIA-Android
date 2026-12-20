@@ -11,8 +11,8 @@ import com.sovia.music.MainActivity
 import com.mochyy.mochymusic.db.InternalDatabase
 import com.sovia.music.markOnboardedOnThisInstall
 import com.mochyy.mochymusic.playback.MusicService
-import com.mochyy.mochymusic.playback.StoragePlaces
-import com.mochyy.mochymusic.playback.StoredKind
+import com.sovia.music.playback.StoragePlaces
+import com.sovia.music.playback.StoredKind
 import com.sovia.music.utils.AppIcons
 import com.sovia.music.utils.dataStore
 import com.sovia.music.utils.isMainProcess

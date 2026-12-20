@@ -8,7 +8,7 @@ import androidx.compose.ui.res.stringResource
 import com.sovia.music.R
 import com.sovia.music.constants.LarpLevelKey
 import com.sovia.music.constants.LarpModeKey
-import com.mochyy.mochymusic.playback.StreamFacts
+import com.sovia.music.playback.StreamFacts
 import com.sovia.music.ui.player.info.StatCard
 import com.sovia.music.utils.rememberEnumPreference
 import com.sovia.music.utils.rememberPreference

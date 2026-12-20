@@ -23,7 +23,7 @@ import com.sovia.music.link.LinkPlayer
 import com.sovia.music.link.LinkRequest
 import com.sovia.music.link.LinkResponse
 import com.sovia.music.link.LinkWire
-import com.mochyy.mochymusic.playback.DownloadUtil
+import com.sovia.music.playback.DownloadUtil
 import com.sovia.music.utils.dataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope

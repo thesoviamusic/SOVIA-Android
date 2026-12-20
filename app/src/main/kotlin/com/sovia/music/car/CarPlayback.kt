@@ -12,7 +12,7 @@ import androidx.media3.common.util.UnstableApi
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.sovia.music.link.LinkPlayer
 import com.mochyy.mochymusic.playback.MusicService
-import com.mochyy.mochymusic.playback.PlayerConnection
+import com.sovia.music.playback.PlayerConnection
 import com.sovia.music.playback.queues.Queue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow

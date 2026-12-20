@@ -23,9 +23,9 @@ import com.sovia.music.db.entities.FormatEntity
 import com.sovia.music.modules.SourceModules
 import com.sovia.music.modules.skin.SkinAudioField
 import com.mochyy.mochymusic.playback.MusicService
-import com.mochyy.mochymusic.playback.PlayerConnection
-import com.mochyy.mochymusic.playback.StreamDetails
-import com.mochyy.mochymusic.playback.StreamFacts
+import com.sovia.music.playback.PlayerConnection
+import com.sovia.music.playback.StreamDetails
+import com.sovia.music.playback.StreamFacts
 import com.sovia.music.playback.audio.AudioOutputs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

@@ -1,7 +1,7 @@
 package com.sovia.music.ui.player
 
 import androidx.compose.runtime.Stable
-import com.mochyy.mochymusic.playback.PlayerConnection
+import com.sovia.music.playback.PlayerConnection
 import com.sovia.music.ui.player.models.QueueState
 import com.sovia.music.ui.player.models.TrackInfo
 import com.sovia.music.ui.player.models.TransportState

@@ -14,7 +14,7 @@ import com.mochyy.mochymusic.db.entities.EditedArtist
 import com.sovia.music.lyrics.LyricsHelper
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.models.toMediaMetadata
-import com.mochyy.mochymusic.playback.SongTuning
+import com.sovia.music.playback.SongTuning
 import com.sovia.music.songedit.CoverPick
 import com.sovia.music.songedit.PickedLyrics
 import com.sovia.music.songedit.SongEditDraft

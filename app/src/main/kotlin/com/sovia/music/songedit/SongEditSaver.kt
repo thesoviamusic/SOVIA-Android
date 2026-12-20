@@ -10,7 +10,7 @@ import com.mochyy.mochymusic.db.entities.EditedArtist
 import com.sovia.music.db.entities.LyricsEntity
 import com.sovia.music.db.entities.SongArtistMap
 import com.mochyy.mochymusic.db.entities.SongEdit
-import com.mochyy.mochymusic.playback.SongTuning
+import com.sovia.music.playback.SongTuning
 import com.sovia.music.viewmodels.LyricsMenuViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

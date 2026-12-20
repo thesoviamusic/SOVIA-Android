@@ -53,7 +53,7 @@ import coil3.compose.rememberAsyncImagePainter
 import com.sovia.music.R
 import com.sovia.music.extensions.togglePlayPause
 import com.sovia.music.extensions.toggleRepeatMode
-import com.mochyy.mochymusic.playback.PlayerConnection
+import com.sovia.music.playback.PlayerConnection
 
 // the mochy mark at the top left, as on every concept page
 @Composable

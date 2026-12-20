@@ -51,8 +51,8 @@ import com.sovia.music.constants.MusicHapticsEnabledKey
 import com.sovia.music.constants.SkipSilenceKey
 import com.sovia.music.constants.DefaultTransitionMode
 import com.mochyy.mochymusic.playback.MusicService
-import com.mochyy.mochymusic.playback.PlayingFrom
-import com.mochyy.mochymusic.playback.StreamDetails
+import com.sovia.music.playback.PlayingFrom
+import com.sovia.music.playback.StreamDetails
 import com.sovia.music.ui.player.menu.LocalMenuSheetStack
 import com.sovia.music.ui.player.menu.MenuSheetSurface
 import com.sovia.music.ui.player.menu.SongHeader

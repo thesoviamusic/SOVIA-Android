@@ -417,7 +417,7 @@ private fun openShelfResult(
     item: YTItem,
     shelf: ShelfTabData,
     navController: NavController,
-    playerConnection: com.mochyy.mochymusic.playback.PlayerConnection?,
+    playerConnection: com.sovia.music.playback.PlayerConnection?,
 ) {
     val index = if (item is SongItem) shelf.songs.indexOfFirst { it.id == item.id } else -1
     if (index < 0) {
@@ -431,7 +431,7 @@ private fun openShelfResult(
 private fun playShelf(
     shelf: ShelfTabData,
     startIndex: Int,
-    playerConnection: com.mochyy.mochymusic.playback.PlayerConnection?,
+    playerConnection: com.sovia.music.playback.PlayerConnection?,
 ) {
     playerConnection?.playQueue(
         ListQueue(

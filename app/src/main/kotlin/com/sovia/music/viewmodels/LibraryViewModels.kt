@@ -43,7 +43,7 @@ import com.sovia.music.extensions.filterExplicitAlbums
 import com.sovia.music.extensions.filterVideoSongs
 import com.sovia.music.extensions.filterYoutubeShorts
 import com.sovia.music.extensions.toEnum
-import com.mochyy.mochymusic.playback.DownloadUtil
+import com.sovia.music.playback.DownloadUtil
 import com.sovia.music.utils.ArtistImageResolver
 import com.sovia.music.utils.SyncUtils
 import com.sovia.music.utils.dataStore

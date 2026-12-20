@@ -113,7 +113,7 @@ import com.sovia.music.db.entities.LocalItem
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.sovia.music.models.SimilarRecommendation
 import com.mochyy.mochymusic.models.toMediaMetadata
-import com.mochyy.mochymusic.playback.PlayerConnection
+import com.sovia.music.playback.PlayerConnection
 import com.sovia.music.playback.queues.YouTubeQueue
 import com.sovia.music.ui.player.CanvasArtworkPlaybackCache
 import com.sovia.music.ui.player.CanvasArtworkPlayer

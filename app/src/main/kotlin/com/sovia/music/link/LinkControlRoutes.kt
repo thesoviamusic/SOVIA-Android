@@ -12,7 +12,7 @@ import com.sovia.music.constants.PlayerStyleKey
 import com.sovia.music.extensions.metadata
 import com.sovia.music.extensions.toMediaItem
 import com.sovia.music.extensions.togglePlayPause
-import com.mochyy.mochymusic.playback.PlayerConnection
+import com.sovia.music.playback.PlayerConnection
 import com.sovia.music.playback.queues.ListQueue
 import com.sovia.music.utils.dataStore
 import kotlinx.coroutines.flow.first

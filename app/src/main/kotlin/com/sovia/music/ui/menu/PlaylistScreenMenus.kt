@@ -41,7 +41,7 @@ import com.sovia.music.LocalDatabase
 import com.sovia.music.R
 import com.sovia.music.db.entities.Playlist
 import com.sovia.music.db.entities.PlaylistSong
-import com.mochyy.mochymusic.playback.AutoDownloads
+import com.sovia.music.playback.AutoDownloads
 import com.sovia.music.ui.component.AppSwitch
 import com.sovia.music.ui.component.Material3MenuGroup
 import com.sovia.music.ui.component.Material3MenuItemData

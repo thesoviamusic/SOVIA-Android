@@ -1,6 +1,6 @@
 // ProviderSwitch.kt
 
-package com.mochyy.mochymusic.playback
+package com.sovia.music.playback
 
 import com.mochyy.mochymusic.module.SourceStream
 import kotlinx.coroutines.CoroutineScope

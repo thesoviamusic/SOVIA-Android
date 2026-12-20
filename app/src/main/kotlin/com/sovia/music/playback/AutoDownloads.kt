@@ -1,6 +1,6 @@
 // AutoDownloads.kt
 
-package com.mochyy.mochymusic.playback
+package com.sovia.music.playback
 
 import android.content.Context
 import androidx.compose.runtime.Composable

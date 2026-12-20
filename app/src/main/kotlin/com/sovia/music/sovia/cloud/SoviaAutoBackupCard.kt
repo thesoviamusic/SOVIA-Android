@@ -22,7 +22,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.sovia.music.LocalDatabase
 import com.sovia.music.LocalPlayerConnection
 import com.mochyy.mochymusic.db.MusicDatabase
-import com.mochyy.mochymusic.playback.PlayerConnection
+import com.sovia.music.playback.PlayerConnection
 import com.sovia.music.extensions.toMediaItem
 import com.sovia.music.playback.queues.ListQueue
 import kotlinx.coroutines.*

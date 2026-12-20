@@ -197,7 +197,7 @@ private fun MixItEditorContent(
 
     // Keep previewState as State so 60 Hz playhead ticks never recompose the entire editor sheet.
     val previewState = (playerConnection?.mixItPreviewState
-        ?: remember { kotlinx.coroutines.flow.MutableStateFlow(com.mochyy.mochymusic.playback.MixItPreviewState()) })
+        ?: remember { kotlinx.coroutines.flow.MutableStateFlow(com.sovia.music.playback.MixItPreviewState()) })
         .collectAsState()
 
     // Stop live preview cleanly whenever the Transition Editor closes
@@ -763,7 +763,7 @@ private fun BpmOrLoadingChip(bpm: Float?, analyzing: Boolean) {
 
 @Composable
 private fun MixItPreviewPlayButton(
-    previewState: androidx.compose.runtime.State<com.mochyy.mochymusic.playback.MixItPreviewState>,
+    previewState: androidx.compose.runtime.State<com.sovia.music.playback.MixItPreviewState>,
     onClick: () -> Unit,
 ) {
     val isPlaying by remember(previewState) { androidx.compose.runtime.derivedStateOf { previewState.value.isPlaying } }
@@ -802,7 +802,7 @@ private fun MixItPreviewPlayButton(
 
 @Composable
 private fun MixItPreviewErrorBanner(
-    previewState: androidx.compose.runtime.State<com.mochyy.mochymusic.playback.MixItPreviewState>,
+    previewState: androidx.compose.runtime.State<com.sovia.music.playback.MixItPreviewState>,
 ) {
     val error by remember(previewState) { androidx.compose.runtime.derivedStateOf { previewState.value.error } }
     error?.let { err ->

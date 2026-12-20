@@ -1,7 +1,7 @@
 package com.sovia.music.di
 
 import com.sovia.music.eq.AudioLabStore
-import com.mochyy.mochymusic.playback.SongTuning
+import com.sovia.music.playback.SongTuning
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent

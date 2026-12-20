@@ -15,7 +15,7 @@ import com.sovia.music.importer.transfer.snapshotDatabase
 import com.sovia.music.link.LinkRequest
 import com.sovia.music.link.LinkResponse
 import com.sovia.music.link.LinkRows
-import com.mochyy.mochymusic.playback.DownloadUtil
+import com.sovia.music.playback.DownloadUtil
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File

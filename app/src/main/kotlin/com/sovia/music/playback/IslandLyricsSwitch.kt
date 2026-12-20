@@ -1,6 +1,6 @@
 // IslandLyricsSwitch.kt
 
-package com.mochyy.mochymusic.playback
+package com.sovia.music.playback
 
 import android.app.NotificationManager
 import android.content.Context

@@ -14,9 +14,9 @@ import androidx.media3.database.DatabaseProvider
 import com.sovia.music.BuildConfig
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.sovia.music.di.ApplicationScope
-import com.mochyy.mochymusic.playback.DownloadUtil
-import com.mochyy.mochymusic.playback.StoragePlaces
-import com.mochyy.mochymusic.playback.StoredKind
+import com.sovia.music.playback.DownloadUtil
+import com.sovia.music.playback.StoragePlaces
+import com.sovia.music.playback.StoredKind
 import com.sovia.music.utils.dataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope

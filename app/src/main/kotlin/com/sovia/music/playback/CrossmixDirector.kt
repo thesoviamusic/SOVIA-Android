@@ -1,4 +1,4 @@
-package com.mochyy.mochymusic.playback
+package com.sovia.music.playback
 
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem

@@ -27,7 +27,7 @@ import com.mochyy.mochymusic.db.MusicDatabase
 import com.sovia.music.lyrics.LyricsTranslationHelper
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.mochyy.mochymusic.playback.ExoDownloadService
-import com.mochyy.mochymusic.playback.PlayerConnection
+import com.sovia.music.playback.PlayerConnection
 import com.sovia.music.ui.menu.AddToPlaylistDialog
 import com.sovia.music.utils.rememberPreference
 import kotlinx.coroutines.flow.flowOf

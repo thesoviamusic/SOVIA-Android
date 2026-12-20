@@ -18,6 +18,7 @@ import androidx.media3.exoplayer.scheduler.Scheduler
 import com.sovia.music.R
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import com.sovia.music.playback.DownloadUtil
 
 @AndroidEntryPoint
 class ExoDownloadService : DownloadService(

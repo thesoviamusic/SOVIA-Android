@@ -19,7 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mochyy.mochymusic.playback.StreamFacts
+import com.sovia.music.playback.StreamFacts
 import com.sovia.music.ui.theme.InterFontFamily
 
 /**

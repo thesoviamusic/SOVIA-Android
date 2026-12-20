@@ -82,7 +82,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import com.sovia.music.extensions.togglePlayPause
 import com.sovia.music.extensions.toggleRepeatMode
-import com.mochyy.mochymusic.playback.PlayerConnection
+import com.sovia.music.playback.PlayerConnection
 import com.sovia.music.ui.component.BottomSheetState
 import com.sovia.music.ui.player.BottomSheetPlayer
 import com.sovia.music.ui.player.TvPlayerCommand

@@ -32,7 +32,7 @@ import androidx.media3.exoplayer.offline.Download
 import com.sovia.music.LocalDatabase
 import com.sovia.music.LocalDownloadUtil
 import com.sovia.music.R
-import com.mochyy.mochymusic.playback.StreamFacts
+import com.sovia.music.playback.StreamFacts
 import com.sovia.music.ui.player.StreamFormatBadge
 import kotlinx.coroutines.flow.map
 

@@ -1098,7 +1098,7 @@ fun LocalPlaylistScreen(
 }
 
 private fun queueMatchesPlaylistOrder(
-    playerConnection: com.mochyy.mochymusic.playback.PlayerConnection,
+    playerConnection: com.sovia.music.playback.PlayerConnection,
     songs: List<com.sovia.music.db.entities.PlaylistSong>,
 ): Boolean {
     val p = playerConnection.player

@@ -69,8 +69,8 @@ import com.mochyy.mochymusic.db.MusicDatabase
 import com.sovia.music.extensions.togglePlayPause
 import com.sovia.music.link.tv.TvControl
 import com.sovia.music.link.tv.TvProfile
-import com.mochyy.mochymusic.playback.DownloadUtil
-import com.mochyy.mochymusic.playback.PlayerConnection
+import com.sovia.music.playback.DownloadUtil
+import com.sovia.music.playback.PlayerConnection
 import com.sovia.music.ui.component.GlassState
 import com.sovia.music.ui.component.LocalBlurQuality
 import com.sovia.music.ui.component.LocalBottomSheetPageState

@@ -7,10 +7,10 @@ import androidx.annotation.StringRes
 import androidx.media3.common.C
 import com.sovia.music.R
 import com.sovia.music.db.entities.FormatEntity
-import com.mochyy.mochymusic.playback.PlayingFrom
-import com.mochyy.mochymusic.playback.StreamDetails
-import com.mochyy.mochymusic.playback.StreamFacts
-import com.mochyy.mochymusic.playback.StreamInspector
+import com.sovia.music.playback.PlayingFrom
+import com.sovia.music.playback.StreamDetails
+import com.sovia.music.playback.StreamFacts
+import com.sovia.music.playback.StreamInspector
 import com.sovia.music.playback.audio.AudioOutputs
 import com.sovia.music.playback.audio.SincResampler
 import java.util.Locale

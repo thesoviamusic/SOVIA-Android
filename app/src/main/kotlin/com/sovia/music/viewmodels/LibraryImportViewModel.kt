@@ -23,7 +23,7 @@ import com.sovia.music.importer.LocalSongRepair
 import androidx.media3.exoplayer.offline.DownloadService
 import com.sovia.music.models.TransferBatch
 import com.sovia.music.models.TransferState
-import com.mochyy.mochymusic.playback.DownloadUtil
+import com.sovia.music.playback.DownloadUtil
 import com.mochyy.mochymusic.playback.ExoDownloadService
 import com.sovia.music.ui.component.TopToaster
 import dagger.hilt.android.lifecycle.HiltViewModel

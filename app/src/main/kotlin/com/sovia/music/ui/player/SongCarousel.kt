@@ -42,7 +42,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
-import com.mochyy.mochymusic.playback.PlayerConnection
+import com.sovia.music.playback.PlayerConnection
 import com.sovia.music.ui.player.models.QueueItemData
 import com.sovia.music.ui.player.models.QueueState
 import com.sovia.music.ui.player.models.TrackInfo

@@ -30,7 +30,7 @@ import com.mochyy.mochymusic.db.MusicDatabase
 import com.sovia.music.di.AudioLabEntryPoint
 import com.sovia.music.eq.AudioLabStore
 import com.mochyy.mochymusic.models.MediaMetadata
-import com.mochyy.mochymusic.playback.SongTuning
+import com.sovia.music.playback.SongTuning
 import com.sovia.music.songedit.SongEditSaver
 import com.sovia.music.ui.component.LocalMenuState
 import com.sovia.music.ui.component.PopupSheetHandle

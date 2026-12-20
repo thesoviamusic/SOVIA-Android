@@ -1,6 +1,6 @@
 // DownloadUtil.kt
 
-package com.mochyy.mochymusic.playback
+package com.sovia.music.playback
 
 import coil3.SingletonImageLoader
 import coil3.request.CachePolicy
@@ -74,6 +74,7 @@ import java.time.LocalDateTime
 import java.util.concurrent.Executor
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.mochyy.mochymusic.playback.ExoDownloadService
 
 @Singleton
 class DownloadUtil

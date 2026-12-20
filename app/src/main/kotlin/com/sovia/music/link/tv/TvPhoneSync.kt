@@ -17,7 +17,7 @@ import com.sovia.music.link.LinkWire
 import com.sovia.music.link.PhoneFile
 import com.sovia.music.link.PhoneFiles
 import com.sovia.music.link.discoverPeers
-import com.mochyy.mochymusic.playback.DownloadUtil
+import com.sovia.music.playback.DownloadUtil
 import com.mochyy.mochymusic.playback.ExoDownloadService
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope

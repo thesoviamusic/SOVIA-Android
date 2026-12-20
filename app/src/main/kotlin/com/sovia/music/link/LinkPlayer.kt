@@ -2,7 +2,7 @@
 
 package com.sovia.music.link
 
-import com.mochyy.mochymusic.playback.PlayerConnection
+import com.sovia.music.playback.PlayerConnection
 
 // the open app's player, for a paired device that plays, skips or changes something here; null while no screen is up
 object LinkPlayer {
