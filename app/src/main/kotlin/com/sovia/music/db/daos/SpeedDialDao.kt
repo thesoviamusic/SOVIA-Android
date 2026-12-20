@@ -1,4 +1,4 @@
-package com.mochyy.mochymusic.db.daos
+package com.sovia.music.db.daos
 
 import androidx.room.Dao
 import androidx.room.Insert

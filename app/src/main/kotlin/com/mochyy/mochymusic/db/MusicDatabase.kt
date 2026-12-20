@@ -16,7 +16,8 @@ import androidx.room.migration.AutoMigrationSpec
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
-import com.mochyy.mochymusic.db.daos.SpeedDialDao
+import com.sovia.music.db.Converters
+import com.sovia.music.db.daos.SpeedDialDao
 import com.mochyy.mochymusic.db.entities.AlbumArtistMap
 import com.mochyy.mochymusic.db.entities.AlbumEntity
 import com.mochyy.mochymusic.db.entities.ArtistEntity
@@ -64,7 +65,7 @@ class MusicDatabase(
 
     /**
      * Pins [item], evicting the oldest pin first if that would push the count past
-     * [com.mochyy.mochymusic.db.daos.SpeedDialDao.Companion.MaxPinned].
+     * [com.sovia.music.db.daos.SpeedDialDao.Companion.MaxPinned].
      *
      * The one place pins are created. Every menu that offers "Pin to Speed dial" should call this
      * instead of `speedDialDao.insert` directly — the cap only holds if there's a single entry

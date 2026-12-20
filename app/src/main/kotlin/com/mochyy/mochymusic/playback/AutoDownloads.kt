@@ -8,7 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import com.sovia.music.constants.AutoDownloadPlaylistsKey
-import com.mochyy.mochymusic.db.Converters
+import com.sovia.music.db.Converters
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.sovia.music.utils.dataStore
 import com.sovia.music.utils.rememberPreference
