@@ -235,58 +235,21 @@ class CustomEqualizerAudioProcessor : AudioProcessor {
         private val coefficients: DoubleArray,
         private val gain: Double,
     ) {
-        private val state = DoubleArray(count * channels * 4)
+        private val cascade = PcmBiquadCascade(coefficients, channels, gain)
 
-        fun process(buffer: DoubleArray, frames: Int) {
-            for (k in 0 until count) {
-                val o = k * Biquad.Stride
-                val b0 = coefficients[o]
-                val b1 = coefficients[o + 1]
-                val b2 = coefficients[o + 2]
-                val a1 = coefficients[o + 3]
-                val a2 = coefficients[o + 4]
-                for (c in 0 until channels) {
-                    val s = (k * channels + c) * 4
-                    var x1 = state[s]
-                    var x2 = state[s + 1]
-                    var y1 = state[s + 2]
-                    var y2 = state[s + 3]
-                    var i = c
-                    for (f in 0 until frames) {
-                        val x = buffer[i]
-                        val y = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
-                        x2 = x1
-                        x1 = x
-                        y2 = y1
-                        y1 = y
-                        buffer[i] = y
-                        i += channels
-                    }
-                    state[s] = x1
-                    state[s + 1] = x2
-                    state[s + 2] = y1
-                    state[s + 3] = y2
-                }
-            }
-            if (gain != 1.0) {
-                for (i in 0 until frames * channels) buffer[i] *= gain
-            }
-        }
+        fun process(buffer: DoubleArray, frames: Int) = cascade.process(buffer, frames)
 
-        /** starts from the filters this replaces, band for band, so the sound carries on */
         fun adoptState(previous: FilterBank?) {
-            if (previous == null || previous.channels != channels) return
-            val shared = minOf(count, previous.count) * channels * 4
-            System.arraycopy(previous.state, 0, state, 0, shared)
+            previous?.let { cascade.adoptHistory(it.cascade) }
         }
 
-        fun reset() = state.fill(0.0)
+        fun reset() = cascade.reset()
 
         companion object {
             fun build(eq: ParametricEQ, sampleRate: Int, channels: Int): FilterBank? {
                 if (sampleRate <= 0 || channels <= 0) return null
                 val bands = eq.bands.filter { Biquad.isAudible(it) && it.frequency < sampleRate / 2.0 }
-                val gain = 10.0.pow(eq.preamp / 20.0)
+                val gain = 10.0.pow((eq.preamp.takeIf { it.isFinite() } ?: 0.0) / 20.0)
                 if (bands.isEmpty() && gain == 1.0) return null
                 val coefficients = DoubleArray(bands.size * Biquad.Stride)
                 bands.forEachIndexed { index, band ->

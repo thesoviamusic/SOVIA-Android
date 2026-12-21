@@ -14,7 +14,6 @@ import com.sovia.music.utils.dataStore
 import com.sovia.music.utils.rememberPreference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.json.JSONObject
 import java.time.LocalDateTime
 
 // playlists, and liked songs, whose new songs download by themselves; each keeps where it started counting, so the songs already there aren't fetched
@@ -23,7 +22,7 @@ object AutoDownloads {
     const val LikedId = "liked"
 
     // each switched-on list with its mark: the last entry's id for a playlist, the time liking started counting for liked songs
-    fun marks(prefs: Preferences): Map<String, Long> = parse(prefs[AutoDownloadPlaylistsKey])
+    fun marks(prefs: Preferences): Map<String, Long> = DownloadMarkCodec.decode(prefs[AutoDownloadPlaylistsKey])
 
     suspend fun setEnabled(context: Context, database: MusicDatabase, playlistId: String, enabled: Boolean) {
         val mark = if (!enabled) null else withContext(Dispatchers.IO) {
@@ -35,9 +34,9 @@ object AutoDownloads {
             }
         }
         context.dataStore.edit { prefs ->
-            val all = parse(prefs[AutoDownloadPlaylistsKey]).toMutableMap()
+            val all = DownloadMarkCodec.decode(prefs[AutoDownloadPlaylistsKey]).toMutableMap()
             if (mark == null) all.remove(playlistId) else all[playlistId] = mark
-            prefs[AutoDownloadPlaylistsKey] = JSONObject(all as Map<*, *>).toString()
+            prefs[AutoDownloadPlaylistsKey] = DownloadMarkCodec.encode(all)
         }
     }
 
@@ -45,12 +44,7 @@ object AutoDownloads {
     @Composable
     fun rememberEnabled(playlistId: String): Boolean {
         val (stored) = rememberPreference(AutoDownloadPlaylistsKey, defaultValue = "")
-        return remember(stored, playlistId) { playlistId in parse(stored) }
+        return remember(stored, playlistId) { playlistId in DownloadMarkCodec.decode(stored) }
     }
 
-    private fun parse(stored: String?): Map<String, Long> {
-        if (stored.isNullOrBlank()) return emptyMap()
-        val json = runCatching { JSONObject(stored) }.getOrNull() ?: return emptyMap()
-        return json.keys().asSequence().associateWith { json.optLong(it) }
-    }
 }

@@ -4,6 +4,9 @@ package com.sovia.music.playback
 
 import com.mochyy.mochymusic.module.SourceStream
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -64,38 +67,65 @@ class ProviderSwitch(private val scope: () -> CoroutineScope, private val host: 
     val state: StateFlow<ProviderSwitchState> = _state.asStateFlow()
 
     private var job: Job? = null
+    private var serial = 0L
+    private var heldMediaId: String? = null
+    private var resumeAfterHold = false
 
     fun force(providerId: String) {
         val mediaId = host.currentMediaId() ?: return
+        val ticket = ++serial
         job?.cancel()
         job = scope().launch {
-            val wasPlaying = host.holdPlayback()
-            _state.value = ProviderSwitchState.Working(providerId, 1, MaxTries)
-            val route = withTimeoutOrNull(DeadlineMs) {
-                var found: ForcedRoute? = null
-                for (attempt in 1..MaxTries) {
-                    _state.value = ProviderSwitchState.Working(providerId, attempt, MaxTries)
-                    found = runCatching { host.resolve(providerId, mediaId) }
-                        .onFailure { Timber.tag(Tag).w(it, "$providerId try $attempt failed for $mediaId") }
-                        .getOrNull()
-                    if (found != null) break
-                    // a little longer between each try, so a server that's waking up gets the chance
-                    delay((attempt * 400L).coerceAtMost(3_000L))
+            try {
+                if (heldMediaId != mediaId) {
+                    heldMediaId = mediaId
+                    resumeAfterHold = host.holdPlayback()
                 }
-                found
+                val shouldResume = resumeAfterHold
+                val route = withTimeoutOrNull(DeadlineMs) {
+                    var resolved: ForcedRoute? = null
+                    for (attempt in 1..MaxTries) {
+                        currentCoroutineContext().ensureActive()
+                        if (ticket != serial || host.currentMediaId() != mediaId) break
+                        _state.value = ProviderSwitchState.Working(providerId, attempt, MaxTries)
+                        resolved = try { host.resolve(providerId, mediaId) }
+                        catch (cancel: CancellationException) { throw cancel }
+                        catch (error: Exception) {
+                            Timber.tag(Tag).w(error, "Provider resolution failed")
+                            null
+                        }
+                        if (resolved != null) break
+                        if (attempt < MaxTries) delay((attempt * 400L).coerceAtMost(3000L))
+                    }
+                    resolved
+                }
+                currentCoroutineContext().ensureActive()
+                if (ticket != serial) return@launch
+                if (host.currentMediaId() != mediaId) {
+                    _state.value = ProviderSwitchState.Idle
+                } else if (route == null) {
+                    _state.value = ProviderSwitchState.Failed(providerId)
+                    if (shouldResume) host.resumePlayback()
+                } else {
+                    host.switchTo(mediaId, route, shouldResume)
+                    _state.value = ProviderSwitchState.Done(providerId)
+                }
+            } catch (cancel: CancellationException) {
+                throw cancel
+            } catch (error: Exception) {
+                if (ticket == serial) {
+                    _state.value = ProviderSwitchState.Failed(providerId)
+                    if (host.currentMediaId() == mediaId && resumeAfterHold) {
+                        runCatching { host.resumePlayback() }
+                    }
+                }
+                Timber.tag(Tag).w(error, "Provider switch failed")
+            } finally {
+                if (ticket == serial) {
+                    heldMediaId = null
+                    resumeAfterHold = false
+                }
             }
-            // the song changed under the switch: nothing to move any more
-            if (host.currentMediaId() != mediaId) {
-                _state.value = ProviderSwitchState.Idle
-                return@launch
-            }
-            if (route == null) {
-                _state.value = ProviderSwitchState.Failed(providerId)
-                if (wasPlaying) host.resumePlayback()
-                return@launch
-            }
-            host.switchTo(mediaId, route, wasPlaying)
-            _state.value = ProviderSwitchState.Done(providerId)
         }
     }
 
