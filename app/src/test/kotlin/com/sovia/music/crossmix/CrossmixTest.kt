@@ -435,7 +435,7 @@ class CrossmixTest {
             assertTrue("${plan.style.label} is a flavour style", plan.style.use != StyleUse.Flavour)
             if (!plan.style.entersAtEnd) {
                 val seconds = plan.lengthBeats * plan.outBeatMs / 1_000.0
-                assertTrue("${plan.style.label} blends for $seconds s", seconds <= if (plan.beatMatched) 16.0 else 8.5)
+                assertTrue("${plan.style.label} blends for $seconds s (locked=${plan.beatMatched}, outBpm=${out.bpm}, inBpm=${inc.bpm}, beats=${plan.lengthBeats}, outBeatMs=${plan.outBeatMs})", seconds <= if (plan.beatMatched) 16.0 else 8.5)
             }
         }
     }

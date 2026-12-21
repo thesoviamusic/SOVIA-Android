@@ -54,30 +54,10 @@ internal object CrossmixBars {
             fit[i * 4 + 3] = -backbeat
         }
 
-        val score = FloatArray(4) { fit[it] }
-        val next = FloatArray(4)
-        val back = IntArray(n * 4)
-        for (i in 1 until n) {
-            // a beat the tracker skipped still moves the count on by the beats its gap spans
-            val step = ((beatFrames[i] - beatFrames[i - 1]) / period).roundToInt().coerceAtLeast(1)
-            var leader = 0
-            for (k in 1 until 4) if (score[k] > score[leader]) leader = k
-            val jump = score[leader] - JumpCost
-            for (k in 0 until 4) {
-                val from = Math.floorMod(k - step, 4)
-                val kept = score[from] >= jump
-                next[k] = (if (kept) score[from] else jump) + fit[i * 4 + k]
-                back[i * 4 + k] = if (kept) from else leader
-            }
-            next.copyInto(score)
+        val steps = IntArray(n) { i ->
+            if (i == 0) 1 else ((beatFrames[i] - beatFrames[i - 1]) / period).roundToInt().coerceAtLeast(1)
         }
-        val position = IntArray(n)
-        var state = (0 until 4).maxBy { score[it] }
-        for (i in n - 1 downTo 0) {
-            position[i] = state
-            if (i > 0) state = back[i * 4 + state]
-        }
-        return position
+        return BarPhaseSolver.solve(fit, steps, JumpCost)
     }
 
     /** how far the chords move at each beat, the two beats before against the two after; a song's usual move is 1 and a steady drone stays near 0 */
