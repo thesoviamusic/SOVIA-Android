@@ -1,0 +1,5 @@
+# R27 — Lyrics and video timing map
+
+Stage 6 partial: replaced the piecewise song-to-video clock mapping implementation. Ordered timing points and run boundaries now use binary search; point data is sorted and snapshotted, caller mutation no longer affects the mapping, empty mappings are identity, and extreme offsets saturate instead of overflowing. For ordinary ordered inputs the existing 250 ms significance threshold, 450 ms drift join threshold, 1/4 gap slope limit, 30 s extrapolation reach and nearest-segment edit behavior are retained. Malformed or empty inputs have explicit handling.
+
+Four regression tests cover drift, cuts, interpolation, mutation and numeric bounds. These tests have been added, not run locally; Android CI and device-level lyric/video timing parity are pending. The caption aligner, audio matcher, lyric parsers, providers and most other inherited code remain. No UI layout, database migration, package ID, account, signature, OTA or licence changes. This is a bounded refactor/reimplementation, not a complete copyright clearance.
