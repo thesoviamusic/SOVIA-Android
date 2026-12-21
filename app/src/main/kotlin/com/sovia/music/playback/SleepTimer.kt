@@ -1,7 +1,6 @@
-// SleepTimer.kt
-
 package com.sovia.music.playback
 
+import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -17,7 +16,11 @@ class SleepTimer(
     private val scope: CoroutineScope,
     var player: Player,
 ) : Player.Listener {
-    private var sleepTimerJob: Job? = null
+    private var task: Job? = null
+    private var generation = 0L
+    private var deadline: SleepDeadline? = null
+
+    // Wall-clock projection retained for existing callers; expiry uses elapsedRealtime.
     var triggerTime by mutableLongStateOf(-1L)
         private set
     var totalDurationMillis by mutableLongStateOf(0L)
@@ -29,128 +32,109 @@ class SleepTimer(
     var pauseWhenSongEnd by mutableStateOf(false)
         private set
 
-    // a paused timer still counts as set, so the menu row and the cancel button keep showing it
-    val isActive: Boolean
-        get() = triggerTime != -1L || isPaused || pauseWhenSongEnd
+    val isActive: Boolean get() = isRunning || isPaused || pauseWhenSongEnd
+    val isRunning: Boolean get() = triggerTime != -1L && !isPaused
 
-    val isRunning: Boolean
-        get() = triggerTime != -1L && !isPaused
+    internal fun remainingNow(): Long = if (isPaused) remainingMillisWhenPaused
+        else deadline?.remaining(SystemClock.elapsedRealtime()) ?: 0L
 
     fun start(minute: Int) {
         if (minute == -1) {
-            cancelJob()
+            clear()
             pauseWhenSongEnd = true
-            triggerTime = -1L
-            isPaused = false
-            totalDurationMillis = 0L
-            remainingMillisWhenPaused = 0L
-        } else {
-            startSeconds(minute * 60L)
-        }
+        } else startSeconds(minute * 60L)
     }
 
     fun startSeconds(seconds: Long) {
-        cancelJob()
-        if (seconds <= 0L) {
-            clear()
-            return
-        }
-        pauseWhenSongEnd = false
-        isPaused = false
-        val millis = seconds * 1000L
-        totalDurationMillis = millis
-        triggerTime = System.currentTimeMillis() + millis
-        scheduleJob(millis)
+        clear()
+        val duration = sleepMillis(seconds)
+        if (duration <= 0L) return
+        totalDurationMillis = duration
+        arm(duration)
     }
 
     fun pause() {
-        if (triggerTime > 0L && !isPaused) {
-            val left = (triggerTime - System.currentTimeMillis()).coerceAtLeast(0L)
-            cancelJob()
-            remainingMillisWhenPaused = left
-            isPaused = true
-            triggerTime = -1L
+        if (!isRunning) return
+        val remaining = remainingNow()
+        if (remaining == 0L) {
+            finish()
+            return
         }
+        disarm()
+        remainingMillisWhenPaused = remaining
+        isPaused = true
     }
 
     fun resume() {
-        if (isPaused && remainingMillisWhenPaused > 0L) {
-            isPaused = false
-            val millis = remainingMillisWhenPaused
-            triggerTime = System.currentTimeMillis() + millis
-            scheduleJob(millis)
-        }
+        if (!isPaused) return
+        val remaining = remainingMillisWhenPaused
+        if (remaining <= 0L) { clear(); return }
+        arm(remaining)
     }
 
-    // the -1 / +1 min buttons; going below zero ends the timer right away, like it ran out
     fun adjust(deltaSeconds: Long) {
-        val deltaMillis = deltaSeconds * 1000L
-        if (isPaused) {
-            val newRemaining = (remainingMillisWhenPaused + deltaMillis).coerceAtLeast(0L)
-            remainingMillisWhenPaused = newRemaining
-            totalDurationMillis = maxOf(totalDurationMillis, newRemaining)
-            if (newRemaining == 0L) {
-                clear()
-            }
-        } else if (triggerTime > 0L) {
-            val left = (triggerTime - System.currentTimeMillis()) + deltaMillis
-            if (left <= 0L) {
-                clear()
-                player.pause()
-            } else {
-                cancelJob()
-                totalDurationMillis = maxOf(totalDurationMillis, left)
-                triggerTime = System.currentTimeMillis() + left
-                scheduleJob(left)
-            }
+        if (!isRunning && !isPaused) return
+        val remaining = adjustedSleepMillis(remainingNow(), deltaSeconds)
+        if (remaining == 0L) {
+            if (isPaused) clear() else finish()
+            return
         }
+        totalDurationMillis = maxOf(totalDurationMillis, remaining)
+        if (isPaused) remainingMillisWhenPaused = remaining
+        else arm(remaining)
     }
 
     fun clear() {
-        cancelJob()
-        pauseWhenSongEnd = false
-        isPaused = false
-        triggerTime = -1L
+        disarm()
         totalDurationMillis = 0L
         remainingMillisWhenPaused = 0L
+        isPaused = false
+        pauseWhenSongEnd = false
     }
 
-    private fun scheduleJob(millis: Long) {
-        sleepTimerJob = scope.launch {
-            delay(millis)
-            player.pause()
-            clear()
+    private fun arm(duration: Long) {
+        disarm()
+        isPaused = false
+        remainingMillisWhenPaused = 0L
+        val target = SleepDeadline(SystemClock.elapsedRealtime(), duration)
+        deadline = target
+        triggerTime = System.currentTimeMillis() + duration
+        val token = generation
+        task = scope.launch {
+            while (generation == token) {
+                val left = target.remaining(SystemClock.elapsedRealtime())
+                if (left <= 0L) {
+                    task = null
+                    finish()
+                    return@launch
+                }
+                delay(minOf(left, 1000L))
+            }
         }
     }
 
-    private fun cancelJob() {
-        sleepTimerJob?.cancel()
-        sleepTimerJob = null
+    private fun disarm() {
+        generation++
+        task?.cancel()
+        task = null
+        deadline = null
+        triggerTime = -1L
+    }
+
+    private fun finish() {
+        clear()
+        player.pause()
     }
 
     fun notifySongTransition() {
-        if (pauseWhenSongEnd) {
-            pauseWhenSongEnd = false
-            player.pause()
-        }
+        if (pauseWhenSongEnd) finish()
     }
 
-    override fun onMediaItemTransition(
-        mediaItem: MediaItem?,
-        reason: Int,
-    ) {
-        if (pauseWhenSongEnd) {
-            pauseWhenSongEnd = false
-            player.pause()
-        }
+    override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+        notifySongTransition()
     }
 
-    override fun onPlaybackStateChanged(
-        @Player.State playbackState: Int,
-    ) {
-        if (playbackState == Player.STATE_ENDED && pauseWhenSongEnd) {
-            pauseWhenSongEnd = false
-            player.pause()
-        }
+    override fun onPlaybackStateChanged(@Player.State playbackState: Int) {
+        if (playbackState == Player.STATE_ENDED) notifySongTransition()
     }
 }

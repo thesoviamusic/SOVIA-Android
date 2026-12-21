@@ -162,10 +162,10 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
 private fun CountdownCard(sleepTimer: SleepTimer, idleMillis: Long) {
     val isRunning = sleepTimer.isRunning
     val isPaused = sleepTimer.isPaused
-    val now by rememberSecondTick(if (isRunning) sleepTimer.triggerTime else null)
+    val runningRemaining by rememberSecondTick(sleepTimer)
 
     val remainingMillis = when {
-        isRunning -> (sleepTimer.triggerTime - now).coerceAtLeast(0L)
+        isRunning -> runningRemaining
         isPaused -> sleepTimer.remainingMillisWhenPaused
         else -> idleMillis
     }
@@ -226,19 +226,19 @@ private fun CountdownCard(sleepTimer: SleepTimer, idleMillis: Long) {
 
 // wakes right as the next whole second ticks over, so the clock never skips or repeats a digit
 @Composable
-private fun rememberSecondTick(triggerTime: Long?): State<Long> {
-    val now = remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(triggerTime) {
-        if (triggerTime == null) return@LaunchedEffect
+private fun rememberSecondTick(timer: SleepTimer): State<Long> {
+    val trigger = timer.triggerTime
+    val remaining = remember(timer, trigger) { mutableLongStateOf(timer.remainingNow()) }
+    LaunchedEffect(timer, trigger) {
+        if (trigger == -1L) return@LaunchedEffect
         while (true) {
-            val time = System.currentTimeMillis()
-            now.longValue = time
-            val left = triggerTime - time
+            val left = timer.remainingNow()
+            remaining.longValue = left
             if (left <= 0L) break
             delay(left % 1000L + 1L)
         }
     }
-    return now
+    return remaining
 }
 
 @Composable
