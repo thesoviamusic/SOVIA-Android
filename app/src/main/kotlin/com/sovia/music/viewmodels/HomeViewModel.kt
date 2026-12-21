@@ -517,13 +517,7 @@ class HomeViewModel @Inject constructor(
         val albums = database.recentlyPlayedAlbums(limit = 6).first()
         val playlists = database.recentlyPlayedPlaylists(limit = 6).first()
 
-        val merged = mutableListOf<LocalItem>()
-        val maxLen = maxOf(songs.size, albums.size, playlists.size)
-        for (i in 0 until maxLen) {
-            songs.getOrNull(i)?.let { merged.add(it) }
-            albums.getOrNull(i)?.let { merged.add(it) }
-            playlists.getOrNull(i)?.let { merged.add(it) }
-        }
+        val merged = BrowseCollections.interleave<LocalItem>(listOf(songs, albums, playlists)).toMutableList()
 
         val lastPlayedLikedSongs = context.dataStore.get(LastPlayedLikedSongsTimeKey, 0L)
         if (System.currentTimeMillis() - lastPlayedLikedSongs < 86400000L * 7) {

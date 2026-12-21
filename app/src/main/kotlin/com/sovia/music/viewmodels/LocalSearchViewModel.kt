@@ -43,7 +43,7 @@ constructor(
             filter,
             context.dataStore.data.map { it[HideVideoSongsKey] ?: false }.distinctUntilChanged()
         ) { query, filter, hideVideoSongs ->
-            Triple(query, filter, hideVideoSongs)
+            Triple(query.trim(), filter, hideVideoSongs)
         }.flatMapLatest { (query, filter, hideVideoSongs) ->
             if (query.isEmpty()) {
                 flowOf(LocalSearchResult("", filter, emptyMap()))

@@ -787,14 +787,7 @@ object LyricsUtils {
         lines: List<LyricsEntry>,
         position: Long,
     ): Int {
-        if (lines.isEmpty()) return -1
-        if (position >= lyricsEndMs(lines)) return lines.size
-        for (index in lines.indices) {
-            if (lines[index].time >= position + LineLeadInMs) {
-                return index - 1
-            }
-        }
-        return lines.lastIndex
+        return LyricsTimeline.activeIndex(lines.size, position, lyricsEndMs(lines), LineLeadInMs) { lines[it].time }
     }
 
     /**

@@ -42,7 +42,7 @@ data class LyricsEntry(
      */
     val syllables: List<WordTimestamp>? = null,
 ) : Comparable<LyricsEntry> {
-    override fun compareTo(other: LyricsEntry): Int = (time - other.time).toInt()
+    override fun compareTo(other: LyricsEntry): Int = time.compareTo(other.time)
 
     companion object {
         val HEAD_LYRICS_ENTRY = LyricsEntry(0L, "")

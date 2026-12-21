@@ -148,22 +148,23 @@ data class ShelfAlbum(
     val songs: List<Song>,
 )
 
-private fun groupShelfAlbums(songs: List<Song>): List<ShelfAlbum> =
-    songs
-        .groupBy { song ->
-            song.album?.id
-                ?: song.song.albumId
-                ?: song.song.albumName?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }?.let { "tag:$it" }
-        }
-        .mapNotNull { (key, group) ->
-            if (key == null) return@mapNotNull null
-            val first = group.first()
-            ShelfAlbum(
-                key = key,
-                albumId = first.album?.id ?: first.song.albumId,
-                title = first.album?.title ?: first.song.albumName?.trim() ?: return@mapNotNull null,
-                artists = group.flatMap { it.artists }.map { it.name }.distinct().joinToString().ifBlank { null },
-                thumbnailUrl = first.album?.thumbnailUrl ?: group.firstNotNullOfOrNull { it.song.thumbnailUrl },
-                songs = group,
-            )
-        }
+private fun groupShelfAlbums(songs: List<Song>): List<ShelfAlbum> {
+    val groups = linkedMapOf<String, MutableList<Song>>()
+    for (song in songs) {
+        val key = song.album?.id ?: song.song.albumId ?: song.song.albumName
+            ?.trim()?.takeIf { it.isNotEmpty() }
+            ?.lowercase(java.util.Locale.ROOT)?.let { "tag:$it" }
+            ?: continue
+        groups.getOrPut(key) { ArrayList() }.add(song)
+    }
+    return groups.mapNotNull { (key, group) ->
+        val first = group.first()
+        val title = first.album?.title ?: first.song.albumName?.trim() ?: return@mapNotNull null
+        val artists = linkedSetOf<String>()
+        group.forEach { song -> song.artists.forEach { artists.add(it.name) } }
+        ShelfAlbum(key, first.album?.id ?: first.song.albumId, title,
+            artists.joinToString().ifBlank { null },
+            first.album?.thumbnailUrl ?: group.firstNotNullOfOrNull { it.song.thumbnailUrl },
+            group.toList())
+    }
+}

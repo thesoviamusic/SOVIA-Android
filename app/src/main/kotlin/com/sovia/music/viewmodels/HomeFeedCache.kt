@@ -36,10 +36,11 @@ class HomeFeedCache(context: Context) {
     fun saveCategories(value: List<HomeCategory>) = save(KEY_CATEGORIES, value)
 
     private inline fun <reified T> load(key: String): T? {
-        val raw = prefs.getString(key, null) ?: return null
         return try {
+            val raw = prefs.getString(key, null) ?: return null
             json.decodeFromString<T>(raw)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
+            prefs.edit { remove(key) }
             null
         }
     }

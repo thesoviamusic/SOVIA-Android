@@ -108,26 +108,10 @@ internal suspend fun rewarpExtras(plays: RecapPlays, topArtists: List<RecapArtis
 
     // each month's favourite, then the longest stretch one artist kept it (the later one on a tie)
     val leaders = Array(12) { m -> monthMs[m].maxByOrNull { it.value }?.takeIf { it.value >= StreakMonthMinMs }?.key }
-    var bestKey: String? = null
-    var bestStart = 0
-    var bestLength = 0
-    var m = 0
-    while (m < 12) {
-        val key = leaders[m]
-        if (key == null) {
-            m++
-            continue
-        }
-        var end = m
-        while (end + 1 < 12 && leaders[end + 1] == key) end++
-        val length = end - m + 1
-        if (length >= 2 && length >= bestLength) {
-            bestKey = key
-            bestStart = m
-            bestLength = length
-        }
-        m = end + 1
-    }
+    val run = ReplayAggregation.longestRun(leaders.toList())
+    val bestKey = run?.key
+    val bestStart = run?.start ?: 0
+    val bestLength = run?.length ?: 0
     val streak = bestKey?.let { key ->
         val (name, thumb) = artistNames[key] ?: (key to null)
         val merged = topArtists.firstOrNull { it.name.trim().lowercase() == key }

@@ -101,8 +101,9 @@ class HomeRecommender(
         val songs = HashMap<String, Song>()
         events.forEach { event ->
             val ageDays = ChronoUnit.MINUTES.between(event.event.timestamp, now) / 1440.0
-            if (ageDays > 90) return@forEach
-            scores.merge(event.song.id, exp(-ageDays / 14.0), Double::plus)
+            val weight = RecommendationRanking.recencyWeight(ageDays)
+            if (weight <= 0.0) return@forEach
+            scores.merge(event.song.id, weight, Double::plus)
             songs[event.song.id] = event.song
         }
         // a like says more than a play; the newest likes count
@@ -313,16 +314,11 @@ class HomeRecommender(
                     song.artists.none { it.name.lowercase() in profile.avoidArtists }
             }
             .distinctBy { it.id }
-        val (heard, unheard) = usable.partition { it.id in profile.heard }
-        val familiar = (limit / 4).coerceAtLeast(1)
-        val chosen = unheard.take(limit * 2).shuffled().take(limit - minOf(familiar, heard.size)) +
-            heard.shuffled().take(familiar)
-        val perArtistCount = HashMap<String, Int>()
-        return chosen.shuffled().filter { song ->
-            val artist = song.artists.firstOrNull()?.name?.lowercase() ?: return@filter true
-            val count = perArtistCount.merge(artist, 1, Int::plus) ?: 1
-            count <= perArtist
-        }
+        return RecommendationRanking.diverseSelection(
+            items = usable, limit = limit, perArtist = perArtist,
+            familiar = { it.id in profile.heard },
+            artist = { it.artists.firstOrNull()?.name },
+        )
     }
 
     companion object {
@@ -349,8 +345,11 @@ class HomeRecommender(
             }
             val seen = HashSet<String>()
             return ordered.mapNotNull { category ->
-                val items = category.items.filter { seen.add(it.id) }
-                if (items.size >= 4) category.copy(items = items) else null
+                val items = category.items.distinctBy { it.id }.filter { it.id !in seen }
+                if (items.size < 4) null else {
+                    seen.addAll(items.map { it.id })
+                    category.copy(items = items)
+                }
             }
         }
 
@@ -369,11 +368,7 @@ class HomeRecommender(
          * doesn't grow every row from the same few songs (Efraimidis-Spirakis weighted sampling)
          */
         private fun <T> weightedSample(candidates: List<Pair<T, Double>>, count: Int): List<T> =
-            candidates
-                .map { (item, weight) -> item to ln(Random.nextDouble(1e-9, 1.0)) / weight.coerceAtLeast(1e-6) }
-                .sortedByDescending { it.second }
-                .take(count)
-                .map { it.first }
+            RecommendationRanking.sample(candidates, count)
     }
 }
 

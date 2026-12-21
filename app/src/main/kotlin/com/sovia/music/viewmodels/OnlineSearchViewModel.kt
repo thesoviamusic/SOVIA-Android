@@ -92,26 +92,28 @@ constructor(
     private fun SearchSummaryPage.withoutRepeats() =
         copy(summaries = summaries.map { section -> section.copy(items = section.items.distinctBy { it.id }) })
 
+    private val loadingPages = HashSet<String>()
+
     fun loadMore() {
         val filter = filter.value?.value
         viewModelScope.launch {
-            if (filter == null) return@launch
-            val viewState = viewStateMap[filter] ?: return@launch
-            val continuation = viewState.continuation
-            if (continuation != null) {
-                val searchResult =
-                    YouTube.searchContinuation(continuation).getOrNull() ?: return@launch
+            if (filter == null || !loadingPages.add(filter)) return@launch
+            try {
+                val page = viewStateMap[filter] ?: return@launch
+                val token = page.continuation ?: return@launch
+                val result = YouTube.searchContinuation(token).getOrNull() ?: return@launch
+                if (viewStateMap[filter]?.continuation != token) return@launch
                 val hideExplicit = context.dataStore.get(HideExplicitKey, false)
                 val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
                 val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, true)
-                val newItems = searchResult.items
-                    .filterExplicit(hideExplicit)
-                    .filterVideoSongs(hideVideoSongs)
-                    .filterYoutubeShorts(hideYoutubeShorts)
+                val visible = result.items.filterExplicit(hideExplicit)
+                    .filterVideoSongs(hideVideoSongs).filterYoutubeShorts(hideYoutubeShorts)
                 viewStateMap[filter] = ItemsPage(
-                    (viewState.items + newItems).distinctBy { it.id },
-                    searchResult.continuation
+                    BrowseCollections.mergeUnique(page.items, visible) { it.id },
+                    result.continuation?.takeUnless { it == token },
                 )
+            } finally {
+                loadingPages.remove(filter)
             }
         }
     }

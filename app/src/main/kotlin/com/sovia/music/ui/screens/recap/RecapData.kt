@@ -233,28 +233,14 @@ internal object RecapRepository {
         previousIsPartial: Boolean,
         today: LocalDate,
     ): ListeningStats {
-        class Acc(var ms: Long = 0L, var plays: Int = 0)
+        val totals = ReplayAggregation.aggregate(range, events)
+        val perSong = totals.songs
+        val weekday = totals.weekday
+        val hour = totals.hour
+        val buckets = totals.buckets
+        val total = totals.totalMs
 
-        val perSong = HashMap<String, Acc>()
-        val weekday = LongArray(7)
-        val hour = LongArray(24)
-        val buckets = LongArray(range.bucketCount)
-        var total = 0L
-        for (e in events) {
-            val ms = e.playTime.coerceAtLeast(0L)
-            total += ms
-            perSong.getOrPut(e.songId) { Acc() }.apply {
-                this.ms += ms
-                plays++
-            }
-            val at = storedMillisToDateTime(e.timestamp)
-            weekday[at.dayOfWeek.value - 1] += ms
-            hour[at.hour] += ms
-            val bucket = if (range.kind == StatsRange.Kind.Month) at.dayOfMonth - 1 else at.monthValue - 1
-            if (bucket in buckets.indices) buckets[bucket] += ms
-        }
-
-        fun recapSong(id: String, acc: Acc): RecapSong? {
+        fun recapSong(id: String, acc: ReplayAggregation.SongTotal): RecapSong? {
             val song = songs[id] ?: return null
             return RecapSong(
                 id = id,
@@ -387,35 +373,10 @@ private fun ListeningStats.habitsOf(sorted: List<RecapEventRow>, dayMs: Map<Loca
     val lastDay = minOf(range.endExclusive.minusDays(1), maxOf(today, range.start))
     val elapsed = (lastDay.toEpochDay() - range.start.toEpochDay() + 1).toInt().coerceAtLeast(1)
 
-    var streak = 0
-    var best = 0
-    var previous: LocalDate? = null
-    for (day in dayMs.keys.sorted()) {
-        streak = if (previous != null && day == previous.plusDays(1)) streak + 1 else 1
-        best = maxOf(best, streak)
-        previous = day
-    }
-
-    // the stored time may be the start or the end of a play, so the gap allows for the longer of the two songs
-    var sessionMs = 0L
-    var sessionStart = sorted.first().timestamp
-    var longestMs = 0L
-    var longestStart = sessionStart
-    for ((i, e) in sorted.withIndex()) {
-        if (i > 0) {
-            val prev = sorted[i - 1]
-            val gap = e.timestamp - prev.timestamp
-            if (gap > maxOf(prev.playTime, e.playTime) + SessionGapMs) {
-                sessionMs = 0L
-                sessionStart = e.timestamp
-            }
-        }
-        sessionMs += e.playTime.coerceAtLeast(0L)
-        if (sessionMs > longestMs) {
-            longestMs = sessionMs
-            longestStart = sessionStart
-        }
-    }
+    val best = ReplayAggregation.longestDailyStreak(dayMs.filterValues { it > 0L }.keys)
+    val session = ReplayAggregation.longestSession(sorted, SessionGapMs)
+    val longestMs = session.first
+    val longestStart = session.second ?: sorted.first().timestamp
 
     val biggest = dayMs.maxByOrNull { it.value }
     return ListeningHabits(

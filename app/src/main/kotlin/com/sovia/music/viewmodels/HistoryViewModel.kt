@@ -48,14 +48,11 @@ constructor(
                 database
                     .events()
                     .map { events ->
-                        events
-                            .filter { !hideVideoSongs || !it.song.song.isVideo }
-                            // one group per day, newest first, each headed by its own date
-                            .groupBy { it.event.timestamp.toLocalDate() }
-                            .toSortedMap(compareByDescending { it })
-                            .mapValues { entry ->
-                                entry.value.distinctBy { it.song.id }
-                            }
+                        BrowseCollections.historyByDay(events,
+                            day = { it.event.timestamp.toLocalDate() },
+                            id = { it.song.id },
+                            visible = { !hideVideoSongs || !it.song.song.isVideo },
+                        )
                     }
             // null until the first read, so a page can tell loading from never played
             }.flowOn(Dispatchers.Default).stateIn<Map<LocalDate, List<com.sovia.music.db.entities.EventWithSong>>?>(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
