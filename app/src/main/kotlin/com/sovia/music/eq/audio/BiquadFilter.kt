@@ -2,150 +2,97 @@ package com.sovia.music.eq.audio
 
 import com.sovia.music.eq.data.FilterType
 import com.sovia.music.eq.data.ParametricEQBand
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.log10
-import kotlin.math.max
-import kotlin.math.pow
-import kotlin.math.sin
+import kotlin.math.*
 
-/** rbj cookbook biquads shared by the audio thread and the graphs, so the curve shows exactly what the processor plays; coefficients are normalised (a0 = 1), packed b0, b1, b2, a1, a2 */
+/** Bilinear-transform second-order filters. Packed coefficients use a0 = 1. */
 object Biquad {
-
     const val Stride = 5
-
-    /** the gain a band can be dragged to, either way */
     const val MaxGainDb = 12.0
 
     fun coefficients(band: ParametricEQBand, sampleRate: Int, out: DoubleArray, offset: Int = 0) =
         coefficients(band.filterType, band.frequency, band.gain, band.q, sampleRate, out, offset)
 
-    fun coefficients(
-        type: FilterType,
-        frequency: Double,
-        gainDb: Double,
-        quality: Double,
-        sampleRate: Int,
-        out: DoubleArray,
-        offset: Int = 0,
-    ) {
-        val nyquistSafe = frequency.coerceIn(10.0, sampleRate * 0.49)
-        val omega = 2.0 * PI * nyquistSafe / sampleRate
-        val sinW = sin(omega)
-        val cosW = cos(omega)
-        val q = quality.coerceIn(0.05, 30.0)
-        val alpha = sinW / (2.0 * q)
-        val a = 10.0.pow(gainDb / 40.0)
-
-        val b0: Double
-        val b1: Double
-        val b2: Double
-        val a0: Double
-        val a1: Double
-        val a2: Double
-        when (type) {
-            FilterType.PK -> {
-                b0 = 1.0 + alpha * a
-                b1 = -2.0 * cosW
-                b2 = 1.0 - alpha * a
-                a0 = 1.0 + alpha / a
-                a1 = -2.0 * cosW
-                a2 = 1.0 - alpha / a
-            }
-            FilterType.LSC -> {
-                val twoSqrtAAlpha = 2.0 * kotlin.math.sqrt(a) * alpha
-                b0 = a * ((a + 1) - (a - 1) * cosW + twoSqrtAAlpha)
-                b1 = 2.0 * a * ((a - 1) - (a + 1) * cosW)
-                b2 = a * ((a + 1) - (a - 1) * cosW - twoSqrtAAlpha)
-                a0 = (a + 1) + (a - 1) * cosW + twoSqrtAAlpha
-                a1 = -2.0 * ((a - 1) + (a + 1) * cosW)
-                a2 = (a + 1) + (a - 1) * cosW - twoSqrtAAlpha
-            }
-            FilterType.HSC -> {
-                val twoSqrtAAlpha = 2.0 * kotlin.math.sqrt(a) * alpha
-                b0 = a * ((a + 1) + (a - 1) * cosW + twoSqrtAAlpha)
-                b1 = -2.0 * a * ((a - 1) + (a + 1) * cosW)
-                b2 = a * ((a + 1) + (a - 1) * cosW - twoSqrtAAlpha)
-                a0 = (a + 1) - (a - 1) * cosW + twoSqrtAAlpha
-                a1 = 2.0 * ((a - 1) - (a + 1) * cosW)
-                a2 = (a + 1) - (a - 1) * cosW - twoSqrtAAlpha
-            }
-            FilterType.LPQ -> {
-                b0 = (1.0 - cosW) / 2.0
-                b1 = 1.0 - cosW
-                b2 = (1.0 - cosW) / 2.0
-                a0 = 1.0 + alpha
-                a1 = -2.0 * cosW
-                a2 = 1.0 - alpha
-            }
-            FilterType.HPQ -> {
-                b0 = (1.0 + cosW) / 2.0
-                b1 = -(1.0 + cosW)
-                b2 = (1.0 + cosW) / 2.0
-                a0 = 1.0 + alpha
-                a1 = -2.0 * cosW
-                a2 = 1.0 - alpha
-            }
+    fun coefficients(type: FilterType, frequency: Double, gainDb: Double, quality: Double,
+        sampleRate: Int, out: DoubleArray, offset: Int = 0) {
+        require(offset >= 0 && offset <= out.size - Stride)
+        if (sampleRate <= 0 || !frequency.isFinite() || !gainDb.isFinite() || !quality.isFinite()) {
+            out[offset] = 1.0
+            out.fill(0.0, offset + 1, offset + Stride)
+            return
         }
-        out[offset] = b0 / a0
-        out[offset + 1] = b1 / a0
-        out[offset + 2] = b2 / a0
-        out[offset + 3] = a1 / a0
-        out[offset + 4] = a2 / a0
+        val high = sampleRate * 0.49
+        val f = frequency.coerceIn(minOf(10.0, high), high)
+        val k = tan(PI * f / sampleRate)
+        val k2 = k * k
+        val damp = k / quality.coerceIn(0.05, 30.0)
+        val a = 10.0.pow(gainDb.coerceIn(-120.0, 120.0) / 40.0)
+        val base = 1.0 + k2
+        val mid = 2.0 * (k2 - 1.0)
+        val rootDamp = sqrt(a) * damp
+        val v = when (type) {
+            FilterType.PK -> doubleArrayOf(base + a*damp, mid, base - a*damp,
+                base + damp/a, mid, base - damp/a)
+            FilterType.LPQ -> doubleArrayOf(k2, 2*k2, k2, base+damp, mid, base-damp)
+            FilterType.HPQ -> doubleArrayOf(1.0, -2.0, 1.0, base+damp, mid, base-damp)
+            FilterType.LSC -> doubleArrayOf(a*(1+a*k2+rootDamp), 2*a*(a*k2-1), a*(1+a*k2-rootDamp),
+                a+k2+rootDamp, 2*(k2-a), a+k2-rootDamp)
+            FilterType.HSC -> doubleArrayOf(a*(a+k2+rootDamp), 2*a*(k2-a), a*(a+k2-rootDamp),
+                1+a*k2+rootDamp, 2*(a*k2-1), 1+a*k2-rootDamp)
+        }
+        val inv = 1.0 / v[3]
+        for (i in 0..2) out[offset+i] = v[i]*inv
+        out[offset+3] = v[4]*inv
+        out[offset+4] = v[5]*inv
     }
 
-    /** magnitude in db at frequency for the packed coefficients at offset */
     fun magnitudeDb(c: DoubleArray, offset: Int, frequency: Double, sampleRate: Int): Double {
-        val w = 2.0 * PI * frequency / sampleRate
-        val cos1 = cos(w)
-        val cos2 = cos(2.0 * w)
-        return magnitudeDb(c, offset, cos1, cos2)
+        val angle = 2.0 * PI * frequency / sampleRate
+        return magnitudeDb(c, offset, cos(angle), cos(2*angle))
     }
 
-    /** the same with cos(w) and cos(2w) already worked out, for curves drawn over many bands */
     fun magnitudeDb(c: DoubleArray, offset: Int, cos1: Double, cos2: Double): Double {
-        val b0 = c[offset]
-        val b1 = c[offset + 1]
-        val b2 = c[offset + 2]
-        val a1 = c[offset + 3]
-        val a2 = c[offset + 4]
-        val num = b0 * b0 + b1 * b1 + b2 * b2 + 2.0 * (b0 * b1 + b1 * b2) * cos1 + 2.0 * b0 * b2 * cos2
-        val den = 1.0 + a1 * a1 + a2 * a2 + 2.0 * (a1 + a1 * a2) * cos1 + 2.0 * a2 * cos2
-        return 10.0 * log10(max(num, 1e-20) / max(den, 1e-20))
+        val s2 = ((1.0-cos2)*0.5).coerceIn(0.0, 1.0)
+        val b0 = c[offset]; val b1 = c[offset+1]; val b2 = c[offset+2]
+        val a1 = c[offset+3]; val a2 = c[offset+4]
+        val nr = b1 + (b0+b2)*cos1
+        val ni = b0-b2
+        val dr = a1 + (1.0+a2)*cos1
+        val di = 1.0-a2
+        val numerator = (nr*nr+ni*ni*s2).coerceAtLeast(1e-20)
+        val denominator = (dr*dr+di*di*s2).coerceAtLeast(1e-20)
+        return 10.0*log10(numerator/denominator)
     }
 
-    /** whether a band changes the sound at all: a 0 db peak or shelf is a straight line */
-    fun isAudible(band: ParametricEQBand): Boolean = band.enabled && when (band.filterType) {
-        FilterType.LPQ, FilterType.HPQ -> true
-        else -> kotlin.math.abs(band.gain) >= 0.05
-    }
+    fun isAudible(band: ParametricEQBand): Boolean = band.enabled &&
+        (band.filterType == FilterType.LPQ || band.filterType == FilterType.HPQ || abs(band.gain) >= 0.05)
 }
 
-/** sums the response of a set of bands at many frequencies cheaply: cosines once per frequency, coefficients once per band */
 class ResponseCurve(val frequencies: DoubleArray, private val sampleRate: Int = 48_000) {
-    private val cos1 = DoubleArray(frequencies.size) { cos(2.0 * PI * frequencies[it] / sampleRate) }
-    private val cos2 = DoubleArray(frequencies.size) { cos(4.0 * PI * frequencies[it] / sampleRate) }
-    private val scratch = DoubleArray(Biquad.Stride)
+    private val cosine = DoubleArray(frequencies.size) { cos(2*PI*frequencies[it]/sampleRate) }
+    private val doubleCosine = DoubleArray(frequencies.size) { cos(4*PI*frequencies[it]/sampleRate) }
+    private val filter = DoubleArray(Biquad.Stride)
 
-    /** adds the response of band into into (db) */
     fun accumulate(band: ParametricEQBand, into: DoubleArray) {
+        require(into.size >= frequencies.size)
         if (!Biquad.isAudible(band)) return
-        Biquad.coefficients(band, sampleRate, scratch)
-        for (i in frequencies.indices) into[i] += Biquad.magnitudeDb(scratch, 0, cos1[i], cos2[i])
+        Biquad.coefficients(band, sampleRate, filter)
+        for (i in frequencies.indices) into[i] += Biquad.magnitudeDb(filter, 0, cosine[i], doubleCosine[i])
     }
 
     fun response(bands: List<ParametricEQBand>, into: DoubleArray = DoubleArray(frequencies.size)): DoubleArray {
+        require(into.size >= frequencies.size)
         into.fill(0.0)
-        bands.forEach { accumulate(it, into) }
+        for (band in bands) accumulate(band, into)
         return into
     }
 
     companion object {
-        /** count frequencies spread evenly on a log scale between from and to hz */
         fun logSpaced(count: Int, from: Double = 20.0, to: Double = 20_000.0): DoubleArray {
-            val lo = log10(from)
-            val hi = log10(to)
-            return DoubleArray(count) { 10.0.pow(lo + (hi - lo) * it / (count - 1)) }
+            require(count >= 0 && from.isFinite() && to.isFinite() && from > 0 && to > 0)
+            if (count == 1) return doubleArrayOf(from)
+            val start = ln(from)
+            val span = ln(to) - start
+            return DoubleArray(count) { exp(start + span*it/(count-1)) }
         }
     }
 }
