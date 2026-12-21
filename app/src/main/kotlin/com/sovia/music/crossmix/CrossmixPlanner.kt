@@ -120,7 +120,7 @@ object CrossmixPlanner {
         val windowStart = (outgoing.durationMs - MaxLeadMs).coerceAtLeast(0L)
 
         // nothing to plan around: a plain fade, or with always mix on, a real blend counted in seconds
-        fun noPlan() = if (settings.alwaysMix) forcedBlend(outgoing, incoming, naturalEnd, out) else smoothFade(outgoing, incoming, naturalEnd)
+        fun noPlan() = if (settings.alwaysMix) forcedBlend(outgoing, incoming, naturalEnd, out, settings) else smoothFade(outgoing, incoming, naturalEnd, settings)
         if (out == null || !out.isBeatReliable) return noPlan()
         val outGrid = out.localGrid((naturalEnd - 12_000L).coerceAtLeast(0L)) ?: return noPlan()
 
@@ -557,11 +557,15 @@ object CrossmixPlanner {
         outgoing: CrossmixTrackInput,
         incoming: CrossmixTrackInput,
         naturalEnd: Long,
+        settings: CrossmixSettings,
     ): CrossmixPlan {
         val lines = parseLines(outgoing.lyrics)
-        val fadeMs = 9_000L
+        val fadeMs = FallbackBlendWindow.durationMs(
+            desiredMs = 9_000.0, scale = settings.length.scale.toDouble(),
+            alwaysMix = false, availableMs = naturalEnd,
+        )
         val latestStart = (naturalEnd - fadeMs).coerceAtLeast(0L)
-        val earliestStart = (outgoing.durationMs - MaxLeadMs).coerceAtLeast(0L)
+        val earliestStart = (outgoing.durationMs - MaxLeadMs).coerceIn(0L, latestStart)
         val afterLyrics = lines.lastOrNull { it.end in earliestStart..latestStart }?.end
         val start = (afterLyrics ?: latestStart).coerceIn(earliestStart, latestStart.coerceAtLeast(earliestStart))
         val beatMs = fadeMs / 16.0
@@ -591,15 +595,19 @@ object CrossmixPlanner {
         incoming: CrossmixTrackInput,
         naturalEnd: Long,
         out: TrackAnalysis?,
+        settings: CrossmixSettings,
     ): CrossmixPlan {
         val style = CrossmixStyle.FilterSweep
         val beats = 16
-        // the song's own count when it has one, even a shaky one, so the sweep moves with it; else 10 s over the 16
-        val beatMs = out?.bpm?.takeIf { it in 70f..180f }?.let { 60_000.0 / it } ?: (ForcedBlendMs / beats)
-        val lengthMs = (beatMs * beats).toLong()
+        val desiredMs = out?.bpm?.takeIf { it in 70f..180f }?.let { 60_000.0 * beats / it } ?: ForcedBlendMs
+        val lengthMs = FallbackBlendWindow.durationMs(
+            desiredMs = desiredMs, scale = settings.length.scale.toDouble(),
+            alwaysMix = true, availableMs = naturalEnd,
+        )
+        val beatMs = lengthMs.toDouble() / beats
         val lines = parseLines(outgoing.lyrics)
         val latestStart = (naturalEnd - lengthMs).coerceAtLeast(0L)
-        val earliestStart = (outgoing.durationMs - MaxLeadMs).coerceAtLeast(0L)
+        val earliestStart = (outgoing.durationMs - MaxLeadMs).coerceIn(0L, latestStart)
         val afterLyrics = lines.lastOrNull { it.end in earliestStart..latestStart }?.end
         val start = (afterLyrics ?: latestStart).coerceIn(earliestStart, latestStart.coerceAtLeast(earliestStart))
         val swap = style.swapAt(beats)

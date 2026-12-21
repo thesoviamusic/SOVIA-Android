@@ -1,0 +1,5 @@
+# R25 — Crossmix fallback validation
+
+R24 CI run 50803633605 compiled and ran 408 tests, 407 passed, one failed. Security, OTA and blur tests are now passing. APK packaging was skipped. The remaining failure is the existing Crossmix short-blend test. The log does not expose the actual selected plan, so the exact cause is not established.
+
+A concrete inconsistency was found: fallback paths could exceed the normal unmatched blend duration cap and ignored length settings. Both paths now use an explicit shared duration policy, respecting the existing always-mix minimum and available known media duration. The default unmatched fallback is capped at 8.5 s, and known short tracks cannot run beyond their end. This intentionally changes fallback timing, not the UI, styles, custom Mix It plans, or other data. Existing tests remain intact; three additional tests cover the policy and planner integration. CI and device-level transition parity remain pending. No change to licensing, signing, OTA or release distribution.
