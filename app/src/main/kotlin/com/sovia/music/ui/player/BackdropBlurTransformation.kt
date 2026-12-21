@@ -36,80 +36,51 @@ class BackdropBlurTransformation(private val radiusPx: Int) : Transformation() {
     }
 }
 
-// three sliding-window box passes give a gaussian blur in o(w*h) regardless of radius, reusing one line buffer
+/**
+ * Three separable box passes approximate a Gaussian. Keep intermediate values at
+ * full precision so dim details are not erased by six successive integer divisions.
+ */
 internal fun boxBlurPixels(pixels: IntArray, width: Int, height: Int, radius: Int) {
-    if (radius <= 0 || width <= 1 || height <= 1) return
-    val r = radius.coerceAtMost(max(width, height) - 1)
-    val scratch = IntArray(max(width, height))
-    repeat(3) {
-        if (width > 1) boxBlurHorizontal(pixels, width, height, r.coerceAtMost(width - 1), scratch)
-        if (height > 1) boxBlurVertical(pixels, width, height, r.coerceAtMost(height - 1), scratch)
-    }
-}
+    if (radius <= 0 || width <= 0 || height <= 0 || (width == 1 && height == 1)) return
+    require(width.toLong() * height == pixels.size.toLong())
+    val plane = DoubleArray(pixels.size)
+    val prefix = DoubleArray(maxOf(width, height) + 1)
+    val result = IntArray(pixels.size)
 
-private fun boxBlurHorizontal(pixels: IntArray, width: Int, height: Int, radius: Int, row: IntArray) {
-    if (radius <= 0) return
-    val win = radius * 2 + 1
-    val last = width - 1
-    for (y in 0 until height) {
-        val rowStart = y * width
-        System.arraycopy(pixels, rowStart, row, 0, width)
-        val first = row[0]
-        var a = ((first ushr 24) and 0xFF) * (radius + 1)
-        var r = ((first ushr 16) and 0xFF) * (radius + 1)
-        var g = ((first ushr 8) and 0xFF) * (radius + 1)
-        var b = (first and 0xFF) * (radius + 1)
-        for (i in 1..radius) {
-            val p = row[if (i <= last) i else last]
-            a += (p ushr 24) and 0xFF
-            r += (p ushr 16) and 0xFF
-            g += (p ushr 8) and 0xFF
-            b += p and 0xFF
-        }
-        for (x in 0 until width) {
-            pixels[rowStart + x] = ((a / win) shl 24) or ((r / win) shl 16) or ((g / win) shl 8) or (b / win)
-            val addIdx = x + radius + 1
-            val subIdx = x - radius
-            val add = row[if (addIdx <= last) addIdx else last]
-            val sub = row[if (subIdx >= 0) subIdx else 0]
-            a += ((add ushr 24) and 0xFF) - ((sub ushr 24) and 0xFF)
-            r += ((add ushr 16) and 0xFF) - ((sub ushr 16) and 0xFF)
-            g += ((add ushr 8) and 0xFF) - ((sub ushr 8) and 0xFF)
-            b += (add and 0xFF) - (sub and 0xFF)
+    fun sweep(lines: Int, length: Int, lineStep: Int, pixelStep: Int) {
+        val r = minOf(radius, length - 1)
+        if (r == 0) return
+        val divisor = 2.0 * r + 1
+        repeat(lines) { line ->
+            val start = line * lineStep
+            prefix[0] = 0.0
+            for (i in 0 until length) prefix[i + 1] = prefix[i] + plane[start + i * pixelStep]
+            val first = plane[start]
+            val last = plane[start + (length - 1) * pixelStep]
+            for (i in 0 until length) {
+                val lo = i - r
+                val hi = i.toLong() + r
+                val begin = maxOf(0, lo)
+                val end = minOf(length.toLong() - 1, hi).toInt()
+                val sum = prefix[end + 1] - prefix[begin] +
+                    maxOf(0, -lo) * first + maxOf(0L, hi - length + 1) * last
+                plane[start + i * pixelStep] = sum / divisor
+            }
         }
     }
-}
 
-private fun boxBlurVertical(pixels: IntArray, width: Int, height: Int, radius: Int, col: IntArray) {
-    if (radius <= 0) return
-    val win = radius * 2 + 1
-    val last = height - 1
-    for (x in 0 until width) {
-        for (y in 0 until height) col[y] = pixels[y * width + x]
-        val first = col[0]
-        var a = ((first ushr 24) and 0xFF) * (radius + 1)
-        var r = ((first ushr 16) and 0xFF) * (radius + 1)
-        var g = ((first ushr 8) and 0xFF) * (radius + 1)
-        var b = (first and 0xFF) * (radius + 1)
-        for (i in 1..radius) {
-            val p = col[if (i <= last) i else last]
-            a += (p ushr 24) and 0xFF
-            r += (p ushr 16) and 0xFF
-            g += (p ushr 8) and 0xFF
-            b += p and 0xFF
+    for (shift in intArrayOf(0, 8, 16, 24)) {
+        for (i in pixels.indices) plane[i] = ((pixels[i] ushr shift) and 255).toDouble()
+        repeat(3) {
+            sweep(height, width, width, 1)
+            sweep(width, height, 1, width)
         }
-        for (y in 0 until height) {
-            pixels[y * width + x] = ((a / win) shl 24) or ((r / win) shl 16) or ((g / win) shl 8) or (b / win)
-            val addIdx = y + radius + 1
-            val subIdx = y - radius
-            val add = col[if (addIdx <= last) addIdx else last]
-            val sub = col[if (subIdx >= 0) subIdx else 0]
-            a += ((add ushr 24) and 0xFF) - ((sub ushr 24) and 0xFF)
-            r += ((add ushr 16) and 0xFF) - ((sub ushr 16) and 0xFF)
-            g += ((add ushr 8) and 0xFF) - ((sub ushr 8) and 0xFF)
-            b += (add and 0xFF) - (sub and 0xFF)
+        for (i in result.indices) {
+            val value = Math.round(plane[i]).coerceIn(0L, 255L).toInt()
+            result[i] = result[i] or (value shl shift)
         }
     }
+    result.copyInto(pixels)
 }
 
 // builds a small coil-cached blurred image request for api < 31 so static module backgrounds blur once off the main thread

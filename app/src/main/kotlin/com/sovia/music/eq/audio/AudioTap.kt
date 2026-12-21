@@ -1,10 +1,10 @@
 package com.sovia.music.eq.audio
 
+import com.sovia.music.lyrics.Fft
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.log10
 import kotlin.math.max
-import kotlin.math.sin
 import kotlin.math.sqrt
 
 /** what the audio lab pictures listen to: the equalizer output folded to mono into a ring, only filled while a page is looking so playback pays nothing otherwise */
@@ -85,8 +85,9 @@ object AudioTap {
 class SpectrumAnalyzer(private val bands: DoubleArray) {
     private val size = 2048
     private val samples = FloatArray(size)
-    private val re = DoubleArray(size)
-    private val im = DoubleArray(size)
+    private val re = FloatArray(size)
+    private val im = FloatArray(size)
+    private val transform = Fft(size)
     private val window = DoubleArray(size) { 0.5 - 0.5 * cos(2.0 * PI * it / (size - 1)) }
     val levels = FloatArray(bands.size) { -90f }
 
@@ -98,10 +99,10 @@ class SpectrumAnalyzer(private val bands: DoubleArray) {
             return false
         }
         for (i in 0 until size) {
-            re[i] = samples[i] * window[i]
-            im[i] = 0.0
+            re[i] = (samples[i] * window[i]).toFloat()
+            im[i] = 0f
         }
-        fft(re, im)
+        transform.transform(re, im)
         val rate = AudioTap.sampleRate.toDouble()
         val binHz = rate / size
         val norm = 2.0 / (size * 0.5)
@@ -113,7 +114,7 @@ class SpectrumAnalyzer(private val bands: DoubleArray) {
             val to = (hi / binHz).toInt().coerceIn(from, size / 2 - 1)
             var peak = 0.0
             while (from <= to) {
-                val m = sqrt(re[from] * re[from] + im[from] * im[from]) * norm
+                val m = kotlin.math.hypot(re[from].toDouble(), im[from].toDouble()) * norm
                 if (m > peak) peak = m
                 from++
             }
@@ -124,47 +125,4 @@ class SpectrumAnalyzer(private val bands: DoubleArray) {
         return true
     }
 
-    private fun fft(re: DoubleArray, im: DoubleArray) {
-        val n = re.size
-        var j = 0
-        for (i in 1 until n) {
-            var bit = n shr 1
-            while (j and bit != 0) {
-                j = j xor bit
-                bit = bit shr 1
-            }
-            j = j xor bit
-            if (i < j) {
-                val tr = re[i]; re[i] = re[j]; re[j] = tr
-                val ti = im[i]; im[i] = im[j]; im[j] = ti
-            }
-        }
-        var len = 2
-        while (len <= n) {
-            val ang = -2.0 * PI / len
-            val wr = cos(ang)
-            val wi = sin(ang)
-            var i = 0
-            while (i < n) {
-                var cr = 1.0
-                var ci = 0.0
-                val half = len / 2
-                for (k in 0 until half) {
-                    val ur = re[i + k]
-                    val ui = im[i + k]
-                    val vr = re[i + k + half] * cr - im[i + k + half] * ci
-                    val vi = re[i + k + half] * ci + im[i + k + half] * cr
-                    re[i + k] = ur + vr
-                    im[i + k] = ui + vi
-                    re[i + k + half] = ur - vr
-                    im[i + k + half] = ui - vi
-                    val nr = cr * wr - ci * wi
-                    ci = cr * wi + ci * wr
-                    cr = nr
-                }
-                i += len
-            }
-            len = len shl 1
-        }
-    }
 }
