@@ -294,6 +294,8 @@ import javax.inject.Inject
 import kotlin.coroutines.coroutineContext
 import kotlin.time.Duration.Companion.seconds
 import com.sovia.music.playback.CallWatcher
+import com.sovia.music.playback.PlaybackQueuePlanner
+import com.sovia.music.playback.PlaybackQueueKind
 import com.sovia.music.playback.CrossmixDirector
 import com.sovia.music.playback.ForcedRoute
 import com.sovia.music.playback.IslandLyrics
@@ -2493,37 +2495,24 @@ class MusicService :
         }
         if (initialStatus.items.isEmpty()) return
 
-        originalQueueSize = initialStatus.items.size + manual.size
         if (preloadId != null) {
-            val items = initialStatus.items
-            val preloadIndex = items.indexOfFirst { it.mediaId == preloadId }
-            if (preloadIndex >= 0) {
-                player.addMediaItems(0, items.subList(0, preloadIndex))
-                player.addMediaItems(items.subList(preloadIndex + 1, items.size))
-            } else {
-                // The result doesn't contain the playing song (e.g. it fell back to a radio mix), so
-                // queue all of it after the current song instead of dropping a track.
-                player.addMediaItems(items)
-            }
+            val plan = PlaybackQueuePlanner.completePreload(initialStatus.items, preloadId) { it.mediaId }
+            originalQueueSize = initialStatus.items.size + manual.size + if (plan.matched) 0 else 1
+            if (plan.before.isNotEmpty()) player.addMediaItems(0, plan.before)
+            if (plan.after.isNotEmpty()) player.addMediaItems(plan.after)
         } else {
-            val startIndex = initialStatus.mediaItemIndex.coerceAtLeast(0)
-            // the songs the user queued play right after the one the queue starts on, ahead of the rest of it
-            val items = if (manual.isEmpty()) {
-                initialStatus.items
-            } else {
-                initialStatus.items.toMutableList().apply {
-                    addAll((startIndex + 1).coerceAtMost(size), manual)
-                }
-            }
-            // the old song played on while the queue was read; if nothing has stopped it since, the two cross over now
+            val plan = PlaybackQueuePlanner.start(
+                initialStatus.items, initialStatus.mediaItemIndex, initialStatus.position, manual,
+            ) ?: return
+            originalQueueSize = plan.items.size
             if (blend && canBlendSkip()) {
                 val shuffle = player.shuffleModeEnabled
                 crossfadeInto(blendLengthMs(), skipCurve = true) { next ->
-                    next.setMediaItems(items, startIndex, initialStatus.position)
+                    next.setMediaItems(plan.items, plan.index, plan.positionMs)
                 }
                 player.shuffleModeEnabled = shuffle
             } else {
-                player.setMediaItems(items, startIndex, initialStatus.position)
+                player.setMediaItems(plan.items, plan.index, plan.positionMs)
                 player.prepare()
                 player.playWhenReady = playWhenReady
             }
@@ -3643,84 +3632,21 @@ class MusicService :
         currentIndex: Int,
         totalCount: Int,
         shufflePlaylistFirst: Boolean,
-        /**
-         * Songs before the current one already played: keep them, in order, as history rather than
-         * shuffling them back in. True when shuffle is switched on mid-queue; false when a queue
-         * starts shuffled partway in, where those songs haven't played yet.
-         */
         keepHistory: Boolean = false,
     ) {
-        if (totalCount == 0) return
-
-        if (shufflePlaylistFirst && originalQueueSize > 0 && originalQueueSize < totalCount) {
-
-            val originalIndices = (0 until originalQueueSize).filter { it != currentIndex }.toMutableList()
-            val addedIndices = (originalQueueSize until totalCount).filter { it != currentIndex }.toMutableList()
-
-            originalIndices.shuffle()
-            addedIndices.shuffle()
-
-            val shuffledIndices = IntArray(totalCount)
-            var pos = 0
-            shuffledIndices[pos++] = currentIndex
-
-            if (currentIndex < originalQueueSize) {
-                originalIndices.forEach { shuffledIndices[pos++] = it }
-                addedIndices.forEach { shuffledIndices[pos++] = it }
-            } else {
-                (0 until originalQueueSize).shuffled().forEach { shuffledIndices[pos++] = it }
-                addedIndices.forEach { shuffledIndices[pos++] = it }
+        if (totalCount <= 0 || totalCount != player.mediaItemCount) return
+        val categories = List(totalCount) { index ->
+            val item = player.getMediaItemAt(index)
+            when {
+                item.isAutoplay -> PlaybackQueueKind.AUTOPLAY
+                item.isManualQueued -> PlaybackQueueKind.MANUAL
+                else -> PlaybackQueueKind.NORMAL
             }
-            player.setShuffleOrder(DefaultShuffleOrder(shapeShuffleOrder(shuffledIndices, currentIndex, keepHistory), System.currentTimeMillis()))
-        } else {
-            val shuffledIndices = IntArray(totalCount) { it }
-            shuffledIndices.shuffle()
-
-            val currentItemIndexInShuffled = shuffledIndices.indexOf(currentIndex)
-            if (currentItemIndexInShuffled != -1) {
-                val temp = shuffledIndices[0]
-                shuffledIndices[0] = shuffledIndices[currentItemIndexInShuffled]
-                shuffledIndices[currentItemIndexInShuffled] = temp
-            }
-            player.setShuffleOrder(DefaultShuffleOrder(shapeShuffleOrder(shuffledIndices, currentIndex, keepHistory), System.currentTimeMillis()))
         }
-    }
-
-    /** Autoplay to the back; with [keepHistory], the songs before [currentIndex] to the front, in order. */
-    private fun shapeShuffleOrder(order: IntArray, currentIndex: Int, keepHistory: Boolean): IntArray {
-        val shaped = pinQueuedSongs(order, currentIndex)
-        if (!keepHistory || currentIndex <= 0) return shaped
-        val result = IntArray(shaped.size)
-        var pos = 0
-        for (i in 0 until currentIndex) result[pos++] = i
-        for (i in shaped) if (i >= currentIndex) result[pos++] = i
-        return result
-    }
-
-    /**
-     * Shuffle mixes what came with the queue, not what the user lined up by hand and not Autoplay:
-     * the songs queued by hand come first, in the order they were queued, and Autoplay stays after
-     * everything else, in the order the radio gave them. The song playing keeps its place at the front.
-     */
-    private fun pinQueuedSongs(order: IntArray, currentIndex: Int): IntArray {
-        if (order.isEmpty()) return order
-        val first = order[0]
-        val manual = ArrayList<Int>()
-        val autoplay = ArrayList<Int>()
-        for (i in 0 until player.mediaItemCount) {
-            if (i == first) continue
-            val item = player.getMediaItemAt(i)
-            if (item.isAutoplay) autoplay += i else if (i > currentIndex && item.isManualQueued) manual += i
-        }
-        if (manual.isEmpty() && autoplay.isEmpty()) return order
-        val pinned = HashSet<Int>(manual.size + autoplay.size).apply { addAll(manual); addAll(autoplay) }
-        val result = IntArray(order.size)
-        var pos = 0
-        result[pos++] = first
-        for (index in manual) result[pos++] = index
-        for (index in order) if (index != first && index !in pinned) result[pos++] = index
-        for (index in autoplay) result[pos++] = index
-        return result
+        val order = PlaybackQueuePlanner.shuffle(
+            categories, currentIndex, originalQueueSize, shufflePlaylistFirst, keepHistory,
+        )
+        player.setShuffleOrder(DefaultShuffleOrder(order, System.currentTimeMillis()))
     }
 
     override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
