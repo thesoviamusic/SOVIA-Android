@@ -295,6 +295,8 @@ import kotlin.coroutines.coroutineContext
 import kotlin.time.Duration.Companion.seconds
 import com.sovia.music.playback.CallWatcher
 import com.sovia.music.playback.PlaybackQueuePlanner
+import com.sovia.music.playback.PlayerResourceLifecycle
+import com.sovia.music.playback.PlaybackBufferProfile
 import com.sovia.music.playback.PlaybackQueueKind
 import com.sovia.music.playback.CrossmixDirector
 import com.sovia.music.playback.ForcedRoute
@@ -419,19 +421,12 @@ class MusicService :
     private val secondaryPlayerListener = object : Player.Listener {
         override fun onPlayerError(error: PlaybackException) {
             Timber.tag(TAG).e(error, "Secondary player error")
-            secondaryPlayer?.stop()
-            secondaryPlayer?.clearMediaItems()
-            // dropped without this, its decoders and audio track stayed alive with nothing to free them
-            secondaryPlayer?.let { failed ->
-                failed.removeListener(this)
-                playerCrossmixProcessors.remove(failed)
-                playerSilenceProcessors.remove(failed)
-                playerReplayGain.remove(failed)
-                playerTrackLevels.remove(failed)
-                unregisterEqualizer(failed)
-                failed.release()
-            }
+            val failed = secondaryPlayer
             secondaryPlayer = null
+            failed?.let {
+                runCatching { it.removeListener(this) }
+                releasePlaybackResources(it)
+            }
         }
     }
 
@@ -1732,10 +1727,11 @@ class MusicService :
         silenceProcessor.instantModeEnabled = skipSilence && instantSkip
 
         // 15-25 s instead of media3's 50 s, and time wins over the 6 mb cap so a 24/192 dac stream still keeps its full 15 s instead of stopping at ~8
+        val buffer = PlaybackBufferProfile.Music
         val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
-            .setBufferDurationsMs(15_000, 25_000, 1_500, 3_000)
-            .setTargetBufferBytes(6 * 1024 * 1024)
-            .setPrioritizeTimeOverSizeThresholds(true)
+            .setBufferDurationsMs(buffer.minimumMs, buffer.maximumMs, buffer.startMs, buffer.rebufferMs)
+            .setTargetBufferBytes(buffer.targetBytes)
+            .setPrioritizeTimeOverSizeThresholds(buffer.prioritizeTime)
             .build()
 
         val chainProcessor = com.sovia.music.playback.audio.AudioFxChainProcessor(
@@ -5006,17 +5002,17 @@ class MusicService :
         activeCardPlayer = null
         mediaSession.release()
         mediaLibrarySessionCallback.release()
-        secondaryPlayer?.let { sec ->
-            sec.removeListener(secondaryPlayerListener)
-            unregisterEqualizer(sec)
-            runCatching { sec.release() }
-        }
+        val secondary = secondaryPlayer
+        val fading = fadingPlayer
         secondaryPlayer = null
-        fadingPlayer?.let { fading ->
-            unregisterEqualizer(fading)
-            runCatching { fading.release() }
-        }
         fadingPlayer = null
+        if (secondary != null && secondary !== player) {
+            runCatching { secondary.removeListener(secondaryPlayerListener) }
+            releasePlaybackResources(secondary)
+        }
+        if (fading != null && fading !== player && fading !== secondary) {
+            releasePlaybackResources(fading)
+        }
         player.removeListener(this)
         player.removeListener(sleepTimer)
         unregisterEqualizer(player)
@@ -5027,12 +5023,13 @@ class MusicService :
         playerCrossmixProcessors.clear()
         playerEqProcessors.clear()
         playerSpectra.clear()
+        playerInspectors.clear()
         if (crossmixAnalysisInit) crossmixAnalysisRepository.release()
         if (videoAudioSyncInit) videoAudioSync.release()
         if (lyricsAutoSyncInit) lyricsAutoSync.release()
         scope.cancel()
 
-        player.release()
+        releasePlaybackResources(player, clearQueue = false, stopFirst = false)
         super.onDestroy()
     }
 
@@ -5650,24 +5647,39 @@ class MusicService :
     private fun cleanupCrossfade() {
         crossfadePairListener?.let { (p, l) -> runCatching { p.removeListener(l) } }
         crossfadePairListener = null
-        fadingPlayer?.let { runCatching { announceEffectSession(it.audioSessionId, open = false) } }
-        fadingPlayer?.stop()
-        fadingPlayer?.clearMediaItems()
-        fadingPlayer?.release()
-        fadingPlayer?.let(playerCrossmixProcessors::remove)
-        fadingPlayer?.let(playerSilenceProcessors::remove)
-        fadingPlayer?.let(playerReplayGain::remove)
-        fadingPlayer?.let(playerTrackLevels::remove)
-        fadingPlayer?.let(playerSpectra::remove)
-        fadingPlayer?.let(playerInspectors::remove)
-        fadingPlayer?.let(::unregisterEqualizer)
+        val outgoing = fadingPlayer
         fadingPlayer = null
+        outgoing?.let {
+            runCatching { announceEffectSession(it.audioSessionId, open = false) }
+            if (it !== player) releasePlaybackResources(it)
+        }
         fadingLoudnessEnhancer?.runCatching { release() }
         fadingLoudnessEnhancer = null
         isCrossfading = false
         updateFinePositionWake()
         sleepTimer.notifySongTransition()
         prefetchNeighbours()
+    }
+
+    private fun releasePlaybackResources(target: ExoPlayer, clearQueue: Boolean = true, stopFirst: Boolean = true) {
+        val inspector = playerInspectors.remove(target)
+        PlayerResourceLifecycle.dispose(
+            detach = {
+                if (inspector != null) target.removeAnalyticsListener(inspector)
+            },
+            stop = { if (stopFirst) target.stop() },
+            clear = { if (clearQueue) target.clearMediaItems() },
+            release = { target.release() },
+            forget = {
+                playerCrossmixProcessors.remove(target)
+                playerSilenceProcessors.remove(target)
+                playerReplayGain.remove(target)
+                playerTrackLevels.remove(target)
+                playerSpectra.remove(target)
+                unregisterEqualizer(target)
+            },
+            onFailure = { stage, error -> Timber.tag(TAG).w(error, "Player cleanup failed at " + stage) },
+        )
     }
 
     private fun unregisterEqualizer(player: Player) {
@@ -6071,19 +6083,8 @@ class MusicService :
             crossmixPairListener?.let { (p, l) -> runCatching { p.removeListener(l) } }
             crossmixPairListener = null
             runCatching { announceEffectSession(outgoing.audioSessionId, open = false) }
-            runCatching {
-                outgoing.stop()
-                outgoing.clearMediaItems()
-                outgoing.release()
-            }
-            playerCrossmixProcessors.remove(outgoing)
-            playerSilenceProcessors.remove(outgoing)
-            playerReplayGain.remove(outgoing)
-            playerTrackLevels.remove(outgoing)
-            playerSpectra.remove(outgoing)
-            playerInspectors.remove(outgoing)
-            unregisterEqualizer(outgoing)
             if (fadingPlayer === outgoing) fadingPlayer = null
+            if (outgoing !== player) releasePlaybackResources(outgoing)
             fadingLoudnessEnhancer?.runCatching { release() }
             fadingLoudnessEnhancer = null
             updateFinePositionWake()
@@ -6091,17 +6092,7 @@ class MusicService :
         }
 
         override fun discard(incoming: ExoPlayer) {
-            runCatching {
-                incoming.stop()
-                incoming.release()
-            }
-            playerCrossmixProcessors.remove(incoming)
-            playerSilenceProcessors.remove(incoming)
-            playerReplayGain.remove(incoming)
-            playerTrackLevels.remove(incoming)
-            playerSpectra.remove(incoming)
-            playerInspectors.remove(incoming)
-            unregisterEqualizer(incoming)
+            if (incoming !== player) releasePlaybackResources(incoming, clearQueue = false)
             updateFinePositionWake()
         }
 
@@ -6196,18 +6187,7 @@ class MusicService :
         override fun processorFor(player: Player): CrossmixTransitionAudioProcessor? = playerCrossmixProcessors[player]
 
         override fun releasePreviewPlayer(player: ExoPlayer) {
-            runCatching {
-                player.stop()
-                player.clearMediaItems()
-                player.release()
-            }
-            playerCrossmixProcessors.remove(player)
-            playerSilenceProcessors.remove(player)
-            playerReplayGain.remove(player)
-            playerTrackLevels.remove(player)
-            playerSpectra.remove(player)
-            playerInspectors.remove(player)
-            unregisterEqualizer(player)
+            if (player !== this@MusicService.player) releasePlaybackResources(player)
         }
 
         override fun pauseMainPlayback() {
