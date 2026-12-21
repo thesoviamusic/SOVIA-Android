@@ -30,23 +30,20 @@ interface Queue {
         val mediaItemIndex: Int,
         val position: Long = 0L,
     ) {
-        fun filterExplicit(enabled: Boolean = true) =
-            if (enabled) {
-                copy(
-                    items = items.filterExplicit(),
-                )
-            } else {
-                this
-            }
+        fun filterExplicit(enabled: Boolean = true): Status =
+            if (enabled) retainSelection { it.metadata?.explicit != true } else this
 
-        fun filterVideoSongs(disableVideos: Boolean = false) =
-            if (disableVideos) {
-                copy(
-                    items = items.filterVideoSongs(true),
-                )
-            } else {
-                this
-            }
+        fun filterVideoSongs(disableVideos: Boolean = false): Status =
+            if (disableVideos) retainSelection { it.metadata?.isVideoSong != true } else this
+
+        private fun retainSelection(keep: (MediaItem) -> Boolean): Status {
+            val selection = selectQueueItems(items, mediaItemIndex, position, keep)
+            return if (!selection.changed) this else copy(
+                items = selection.items,
+                mediaItemIndex = selection.selectedIndex,
+                position = selection.positionMs,
+            )
+        }
     }
 }
 
