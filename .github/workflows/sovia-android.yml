@@ -3,7 +3,7 @@ name: SOVIA Android playback test
 
 on:
   push:
-    branches: [main]
+    branches: [main, sovia-refactor]
   workflow_dispatch:
     inputs:
       ad_qa:
@@ -102,6 +102,32 @@ jobs:
           assert any(o.get('client_type') == 3 and o.get('client_id') for o in clients[0].get('oauth_client', [])), 'Google web OAuth client missing'
           print('SOVIA Firebase client configuration verified.')
           PYCONFIG
+
+      - name: Resolve refactor dependency inventory
+        if: github.ref_name == 'sovia-refactor'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p validation
+          bash ./gradlew :app:dependencies --configuration universalGmsFastRuntimeClasspath --max-workers=2 --console=plain > validation/runtime-dependencies.txt
+
+      - name: Run refactor unit tests
+        if: github.ref_name == 'sovia-refactor'
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash ./gradlew :app:testUniversalGmsFastUnitTest --max-workers=2 --console=plain 2>&1 | tee validation/unit-test-log.txt
+
+      - name: Upload refactor validation reports
+        if: always() && github.ref_name == 'sovia-refactor'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SOVIA-refactor-validation
+          path: |
+            validation/
+            app/build/test-results/testUniversalGmsFastUnitTest/
+            app/build/reports/tests/testUniversalGmsFastUnitTest/
+          if-no-files-found: ignore
 
       - name: Build Universal APK
         shell: bash
