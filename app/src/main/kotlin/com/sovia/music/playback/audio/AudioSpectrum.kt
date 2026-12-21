@@ -4,14 +4,13 @@ import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
+import com.sovia.music.lyrics.Fft
 import java.nio.ByteBuffer
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.ln
 import kotlin.math.log10
-import kotlin.math.log2
 import kotlin.math.pow
-import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
@@ -45,12 +44,7 @@ class AudioSpectrum {
     private val re = FloatArray(FftSize)
     private val im = FloatArray(FftSize)
     private val hann = FloatArray(FftSize) { i -> (0.5 - 0.5 * cos(2.0 * PI * i / (FftSize - 1))).toFloat() }
-    private val cosTable = FloatArray(FftSize / 2) { i -> cos(2.0 * PI * i / FftSize).toFloat() }
-    private val sinTable = FloatArray(FftSize / 2) { i -> sin(2.0 * PI * i / FftSize).toFloat() }
-    private val reversed = IntArray(FftSize).also { table ->
-        val bits = log2(FftSize.toDouble()).toInt()
-        for (i in table.indices) table[i] = Integer.reverse(i) ushr (32 - bits)
-    }
+    private val transform = Fft(FftSize)
 
     // each band's centre and edges in bins, for the sample rate in use
     private var bandsFor = 0
@@ -199,11 +193,10 @@ class AudioSpectrum {
 
     private fun analyse(centreUs: Long) {
         for (i in 0 until FftSize) {
-            val j = reversed[i]
-            re[j] = pending[i] * hann[i]
-            im[j] = 0f
+            re[i] = pending[i] * hann[i]
+            im[i] = 0f
         }
-        fft()
+        transform.transform(re, im)
         // the oldest frame, out of the reader's sight while it's written over
         val frame: FloatArray
         synchronized(lock) {
@@ -236,33 +229,6 @@ class AudioSpectrum {
     }
 
     private fun magnitude(i: Int): Float = sqrt(re[i] * re[i] + im[i] * im[i])
-
-    /** in place, on re/im already in bit-reversed order */
-    private fun fft() {
-        var size = 2
-        while (size <= FftSize) {
-            val half = size / 2
-            val step = FftSize / size
-            var start = 0
-            while (start < FftSize) {
-                var k = 0
-                for (j in start until start + half) {
-                    val c = cosTable[k]
-                    val s = -sinTable[k]
-                    val l = j + half
-                    val tr = re[l] * c - im[l] * s
-                    val ti = re[l] * s + im[l] * c
-                    re[l] = re[j] - tr
-                    im[l] = im[j] - ti
-                    re[j] += tr
-                    im[j] += ti
-                    k += step
-                }
-                start += size
-            }
-            size *= 2
-        }
-    }
 
     companion object {
         const val Bands = 40
