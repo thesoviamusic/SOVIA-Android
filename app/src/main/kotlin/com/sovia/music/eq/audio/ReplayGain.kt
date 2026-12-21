@@ -5,83 +5,79 @@ import androidx.media3.common.C
 import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.extractor.metadata.vorbis.VorbisComment
-import kotlin.math.min
 import kotlin.math.pow
 
 enum class ReplayGainMode { Track, Album }
 
-/** how replaygain is applied: which of the file's two gains, and a preamp on top */
 data class ReplayGainParams(
     val mode: ReplayGainMode = ReplayGainMode.Track,
-    /** monochrome's default: replaygain's 89 db reference sits a little quiet for phones */
     val preampDb: Float = 3f,
 )
 
-/** one player's song replaygain from its file (monochrome flacs, many local files), read from vorbis comments on track change; it can only bring a song down and never takes a peak past full scale */
 class ReplayGainTags {
-    @Volatile var trackGain: Float? = null
-        private set
-    @Volatile var trackPeak: Float? = null
-        private set
-    @Volatile var albumGain: Float? = null
-        private set
-    @Volatile var albumPeak: Float? = null
-        private set
+    private data class Snapshot(
+        val trackGain: Float? = null,
+        val trackPeak: Float? = null,
+        val albumGain: Float? = null,
+        val albumPeak: Float? = null,
+    )
 
-    val present: Boolean get() = trackGain != null || albumGain != null
+    @Volatile private var state = Snapshot()
+    val trackGain get() = state.trackGain
+    val trackPeak get() = state.trackPeak
+    val albumGain get() = state.albumGain
+    val albumPeak get() = state.albumPeak
+    val present: Boolean get() = state.let { it.trackGain != null || it.albumGain != null }
 
     @OptIn(UnstableApi::class)
     fun update(tracks: Tracks) {
-        val comments = ArrayList<Pair<String, String>>()
-        for (group in tracks.groups) {
-            if (group.type != C.TRACK_TYPE_AUDIO) continue
-            for (i in 0 until group.length) {
-                if (!group.isTrackSelected(i)) continue
-                val metadata = group.getTrackFormat(i).metadata ?: continue
-                for (e in 0 until metadata.length()) {
-                    val entry = metadata.get(e) as? VorbisComment ?: continue
-                    comments += entry.key to entry.value
+        val tags = buildList<Pair<String, String>> {
+            tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }.forEach { group ->
+                repeat(group.length) { index ->
+                    if (group.isTrackSelected(index)) {
+                        group.getTrackFormat(index).metadata?.let { metadata ->
+                            repeat(metadata.length()) { e ->
+                                (metadata.get(e) as? VorbisComment)?.let { add(it.key to it.value) }
+                            }
+                        }
+                    }
                 }
             }
         }
-        update(comments)
+        update(tags)
     }
 
-    /** from the song's vorbis comments (key, value); a song without any clears the last one's */
     fun update(comments: List<Pair<String, String>>) {
-        var tg: Float? = null
-        var tp: Float? = null
-        var ag: Float? = null
-        var ap: Float? = null
+        val values = HashMap<String, Float>()
         for ((key, text) in comments) {
             val value = number(text) ?: continue
-            when (key.uppercase()) {
-                "REPLAYGAIN_TRACK_GAIN" -> tg = value
-                "REPLAYGAIN_TRACK_PEAK" -> tp = value
-                "REPLAYGAIN_ALBUM_GAIN" -> ag = value
-                "REPLAYGAIN_ALBUM_PEAK" -> ap = value
-            }
+            values[key.trim().uppercase(java.util.Locale.ROOT)] = value
         }
-        trackGain = tg
-        trackPeak = tp
-        albumGain = ag
-        albumPeak = ap
+        state = Snapshot(
+            values["REPLAYGAIN_TRACK_GAIN"],
+            values["REPLAYGAIN_TRACK_PEAK"]?.takeIf { it > 0f },
+            values["REPLAYGAIN_ALBUM_GAIN"],
+            values["REPLAYGAIN_ALBUM_PEAK"]?.takeIf { it > 0f },
+        )
     }
 
-    /** the volume factor for params; 1 when there's nothing to apply */
     fun linear(params: ReplayGainParams, normalize: Boolean): Float {
         if (!normalize) return 1f
+        val snapshot = state
         val album = params.mode == ReplayGainMode.Album
-        val gain = (if (album) albumGain ?: trackGain else trackGain ?: albumGain) ?: return 1f
-        val peak = if (album) albumPeak ?: trackPeak else trackPeak ?: albumPeak
-        var factor = 10f.pow((gain + params.preampDb) / 20f)
-        if (peak != null && peak > 0f) factor = min(factor, 1f / peak)
-        return factor.coerceIn(0.03f, 1f)
+        val db = if (album) snapshot.albumGain ?: snapshot.trackGain else snapshot.trackGain ?: snapshot.albumGain
+        val gain = db ?: return 1f
+        val peak = if (album) snapshot.albumPeak ?: snapshot.trackPeak else snapshot.trackPeak ?: snapshot.albumPeak
+        val preamp = params.preampDb.takeIf { it.isFinite() } ?: 0f
+        val calculated = 10.0.pow((gain.toDouble() + preamp) / 20.0)
+        val ceiling = if (peak != null) minOf(1.0, 1.0 / peak) else 1.0
+        // Never defeat the peak ceiling, including for outlying metadata.
+        return minOf(calculated.coerceIn(0.03, 1.0), ceiling).toFloat()
     }
 
     companion object {
-        /** "-8.89 db", "1.000000", "+2.1 db" */
+        private val numeric = Regex("""[-+]?\d+(?:\.\d+)?""")
         internal fun number(text: String): Float? =
-            Regex("""[-+]?\d+(?:\.\d+)?""").find(text)?.value?.toFloatOrNull()
+            numeric.find(text)?.value?.toFloatOrNull()?.takeIf { it.isFinite() }
     }
 }

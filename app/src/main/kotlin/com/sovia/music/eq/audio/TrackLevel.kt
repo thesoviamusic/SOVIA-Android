@@ -1,27 +1,19 @@
 package com.sovia.music.eq.audio
 
 import kotlin.math.abs
+import kotlin.math.pow
 
-/** one player's "even out songs" level for its own song, so a mix's two songs never share one */
 class TrackLevel {
-    /** how far the sink turns a loud song down (1 or less) */
-    @Volatile var linear: Float = 1f
-        private set
-
-    /** how much LoudnessAudioProcessor lifts a quiet song (0 to 3 db) */
-    @Volatile var boostDb: Float = 0f
-        private set
+    private data class Gain(val attenuation: Float = 1f, val boost: Float = 0f)
+    @Volatile private var current = Gain()
+    val linear: Float get() = current.attenuation
+    val boostDb: Float get() = current.boost
 
     fun set(gainDb: Float) {
-        if (!gainDb.isFinite() || abs(gainDb) < 0.05f) {
-            linear = 1f
-            boostDb = 0f
-        } else if (gainDb < 0f) {
-            linear = Math.pow(10.0, gainDb.coerceAtLeast(-15f) / 20.0).toFloat().coerceIn(0.03f, 1f)
-            boostDb = 0f
-        } else {
-            linear = 1f
-            boostDb = gainDb.coerceIn(0f, 3f)
+        current = when {
+            !gainDb.isFinite() || abs(gainDb) < 0.05f -> Gain()
+            gainDb < 0f -> Gain(10.0.pow(gainDb.coerceAtLeast(-15f) / 20.0).toFloat())
+            else -> Gain(boost = gainDb.coerceAtMost(3f))
         }
     }
 }
