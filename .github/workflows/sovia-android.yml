@@ -116,7 +116,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          bash ./gradlew :app:testUniversalGmsFastUnitTest --max-workers=2 --console=plain 2>&1 | tee validation/unit-test-log.txt
+          bash ./gradlew :app:testUniversalGmsFastUnitTest -Pandroid.onlyEnableUnitTestForTheTestedBuildType=false --max-workers=2 --console=plain 2>&1 | tee validation/unit-test-log.txt
 
       - name: Upload refactor validation reports
         if: always() && github.ref_name == 'sovia-refactor'
