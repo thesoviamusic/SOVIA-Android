@@ -237,6 +237,12 @@ interface DatabaseDao {
     @Query("SELECT * FROM playlist_song_map WHERE playlistId = :playlistId ORDER BY position")
     fun playlistSongs(playlistId: String): Flow<List<PlaylistSong>>
 
+    @Query("SELECT * FROM playlist_song_map WHERE playlistId = :playlistId ORDER BY position, id")
+    fun playlistPositionRows(playlistId: String): List<PlaylistSongMap>
+
+    @Query("UPDATE playlist_song_map SET position = :position WHERE playlistId = :playlistId AND id = :id")
+    fun updatePlaylistPosition(playlistId: String, id: Int, position: Int)
+
     @Query("SELECT DISTINCT playlistId FROM playlist_song_map WHERE songId IN (:songIds)")
     suspend fun playlistIdsContainingSongs(songIds: List<String>): List<String>
 
@@ -1318,6 +1324,9 @@ interface DatabaseDao {
 
     @Query("UPDATE song SET isDownloaded = :downloaded, dateDownload = :date WHERE id = :songId")
     fun updateDownloadedInfo(songId: String, downloaded: Boolean, date: LocalDateTime?)
+
+    @Query("UPDATE song SET dateDownload = :date WHERE id = :songId AND dateDownload IS NULL")
+    fun markCacheDateIfMissing(songId: String, date: LocalDateTime)
 
     @Transaction
     @Query("SELECT * FROM song WHERE isUploaded = 1 ORDER BY dateDownload")

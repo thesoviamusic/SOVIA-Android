@@ -158,20 +158,10 @@ constructor(
      * keeps the date it was liked on the service, so that's the service's own order.
      */
     private fun bySource(songs: List<Song>, imported: List<ImportedSong>): AutoPlaylistSongs {
-        // a song that came from two services goes with the one it came from first
-        val sourceOf = imported
-            .groupBy { it.songId }
-            .mapValues { (_, rows) ->
-                val first = rows.minWith(compareBy<ImportedSong>({ it.importedAt }, { ImportSource.fromKey(it.source)?.ordinal ?: Int.MAX_VALUE }))
-                ImportSource.fromKey(first.source) ?: ImportSource.OTHER
-            }
-        val bySource = songs.groupBy { sourceOf[it.id] }
-        // nothing imported: one plain list, no headings
-        if (bySource.keys.all { it == null }) return AutoPlaylistSongs(songs)
-        val sections = (listOf<ImportSource?>(null) + ImportSource.entries).mapNotNull { source ->
-            bySource[source]?.let { LikedSourceSection(source, it) }
-        }
-        return AutoPlaylistSongs(songs = sections.flatMap { it.songs }, sections = sections)
+        val grouped = ImportSourceGrouping.sections(songs, imported) { it.id }
+        if (grouped.isEmpty()) return AutoPlaylistSongs(songs)
+        val sections = grouped.map { (source, rows) -> LikedSourceSection(source, rows) }
+        return AutoPlaylistSongs(sections.flatMap { it.songs }, sections)
     }
 
     private companion object {
@@ -190,12 +180,15 @@ constructor(
 
     fun refresh() {
         viewModelScope.launch(Dispatchers.IO) {
-            _isRefreshing.value = true
-            when (playlist) {
-                "liked" -> syncUtils.syncLikedSongsSuspend()
-                "uploaded" -> syncUtils.syncUploadedSongsSuspend()
+            if (!_isRefreshing.compareAndSet(expect = false, update = true)) return@launch
+            try {
+                when (playlist) {
+                    "liked" -> syncUtils.syncLikedSongsSuspend()
+                    "uploaded" -> syncUtils.syncUploadedSongsSuspend()
+                }
+            } finally {
+                _isRefreshing.value = false
             }
-            _isRefreshing.value = false
         }
     }
 }

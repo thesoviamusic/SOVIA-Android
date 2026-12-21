@@ -13,7 +13,6 @@ import com.sovia.music.constants.PlaylistSongSortTypeKey
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.sovia.music.db.entities.PlaylistSong
 import com.sovia.music.db.entities.PlaylistTransition
-import com.sovia.music.extensions.reversed
 import com.sovia.music.extensions.toEnum
 import com.sovia.music.mixit.MixItFallbackMode
 import com.sovia.music.playlistcover.PlaylistCovers
@@ -32,8 +31,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.text.Collator
-import java.util.Locale
 import javax.inject.Inject
 
 @HiltViewModel
@@ -89,36 +86,14 @@ constructor(
                     )
                 }.distinctUntilChanged(),
         ) { songs, (sortType, sortDescending, hideVideoSongs) ->
-            val filteredSongs = if (hideVideoSongs) {
-                songs.filter { !it.song.song.isVideo }
-            } else {
-                songs
-            }
-            when (sortType) {
-                PlaylistSongSortType.CUSTOM -> filteredSongs
-                PlaylistSongSortType.CREATE_DATE -> filteredSongs.sortedBy { it.map.id }
-                PlaylistSongSortType.NAME -> {
-                    val collator = Collator.getInstance(Locale.getDefault())
-                    collator.strength = Collator.PRIMARY
-                    filteredSongs.sortedWith(compareBy(collator) { it.song.song.title })
-                }
-                PlaylistSongSortType.ARTIST -> {
-                    val collator = Collator.getInstance(Locale.getDefault())
-                    collator.strength = Collator.PRIMARY
-                    filteredSongs
-                        .sortedWith(compareBy(collator) { song -> song.song.artists.joinToString("") { it.name } })
-                        .groupBy { it.song.album?.title }
-                        .flatMap { (_, songsByAlbum) ->
-                            songsByAlbum.sortedBy {
-                                it.song.artists.joinToString(
-                                    ""
-                                ) { it.name }
-                            }
-                        }
-                }
-
-                PlaylistSongSortType.PLAY_TIME -> filteredSongs.sortedBy { it.song.song.totalPlayTime }
-            }.reversed(sortDescending && sortType != PlaylistSongSortType.CUSTOM)
+            PlaylistOrdering.sort(
+                items = songs, mode = sortType, descending = sortDescending,
+                hideVideos = hideVideoSongs,
+                id = { it.map.id }, title = { it.song.song.title },
+                artist = { row -> row.song.artists.joinToString("") { it.name } },
+                album = { it.song.album?.title }, playTime = { it.song.song.totalPlayTime },
+                isVideo = { it.song.song.isVideo },
+            )
         }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     init {
@@ -143,17 +118,12 @@ constructor(
                 }
         }
 
-        viewModelScope.launch(Dispatchers.IO) {
-            val sortedSongs =
-                database.playlistSongs(playlistId).first().sortedWith(compareBy({ it.map.position }, { it.map.id }))
-            if (sortedSongs.indices.any { sortedSongs[it].map.position != it }) {
-                database.transaction {
-                    sortedSongs.forEachIndexed { index, playlistSong ->
-                        if (playlistSong.map.position != index) {
-                            update(playlistSong.map.copy(position = index))
-                        }
-                    }
-                }
+        database.transaction {
+            // Read and repair in the same transaction. Never overwrite a stale full row.
+            val rows = playlistPositionRows(playlistId)
+            val positions = rows.map { PlaylistOrdering.Position(it.id, it.position) }
+            for (change in PlaylistOrdering.positionCorrections(positions)) {
+                updatePlaylistPosition(playlistId, change.id, change.position)
             }
         }
     }
