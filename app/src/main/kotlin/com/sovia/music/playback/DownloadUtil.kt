@@ -91,13 +91,13 @@ constructor(
     private val downloadQuality by enumPreference(context, DownloadQualityKey, DownloadQuality.HIGH)
     private val ipVersion by enumPreference(context, IpVersionKey, IpVersion.AUTO)
     /** Each song's stream url and when it stops working (ms since 1970); read on the download threads. */
-    private val songUrlCache = java.util.concurrent.ConcurrentHashMap<String, Pair<String, Long>>()
+    private val streamSessions = DownloadStreamSessions()
 
     // the providers each song's download already failed from, so its next try goes further down the download order
     private val failedProviders = java.util.concurrent.ConcurrentHashMap<String, Set<String>>()
 
     /** Per-track stream request headers, so a cached url is replayed with its client's Origin. */
-    private val songStreamHeaders = java.util.concurrent.ConcurrentHashMap<String, Map<String, String>>()
+
 
     /** a module's file for each song being downloaded from one, looked up once since the download opens it more than once */
     private class ModuleDownload(val providerId: String, val url: String, val headers: Map<String, String>)
@@ -105,7 +105,7 @@ constructor(
     private val moduleDownloads = java.util.concurrent.ConcurrentHashMap<String, ModuleDownload>()
 
     /** The YouTube format each download started in, so a resumed one can't carry on in another. */
-    private val downloadItags = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -160,10 +160,10 @@ constructor(
 
             // only while it still works. This used to keep the url's lifetime instead of when it ends,
             // and compare the wrong way round, so a dead url was reused for every retry of a download
-            songUrlCache[mediaId]?.takeIf { it.second > System.currentTimeMillis() }?.let {
+            streamSessions.current(mediaId, System.currentTimeMillis())?.let { entry ->
                 return@Factory dataSpec
-                    .withUri(it.first.toUri())
-                    .withRequestHeaders(dataSpec.httpRequestHeaders + songStreamHeaders[mediaId].orEmpty())
+                    .withUri(entry.url.toUri())
+                    .withRequestHeaders(dataSpec.httpRequestHeaders + entry.headers)
             }
 
             val playbackData = runBlocking(Dispatchers.IO) {
@@ -178,10 +178,7 @@ constructor(
             // Picking up part way with a fresh url that gives another format would glue two files
             // together. Fail instead: the failed download is wiped (see forgetStream), so trying
             // again starts the whole song over in one format.
-            val startedItag = downloadItags.put(mediaId, format.itag)
-            if (dataSpec.position > 0 && startedItag != null && startedItag != format.itag) {
-                throw java.io.IOException("Stream format changed part way through the download of $mediaId")
-            }
+            streamSessions.pinFormat(mediaId, format.itag, dataSpec.position)
 
             database.query {
                 upsert(
@@ -237,8 +234,7 @@ constructor(
                 "${it}&range=0-${format.contentLength ?: 10000000}"
             }
 
-            songUrlCache[mediaId] = streamUrl to System.currentTimeMillis() + playbackData.streamExpiresInSeconds * 1000L
-            songStreamHeaders[mediaId] = playbackData.streamHeaders
+            streamSessions.store(mediaId, streamUrl, playbackData.streamHeaders, System.currentTimeMillis(), playbackData.streamExpiresInSeconds.toLong())
             dataSpec
                 .withUri(streamUrl.toUri())
                 .withRequestHeaders(dataSpec.httpRequestHeaders + playbackData.streamHeaders)
@@ -277,7 +273,7 @@ constructor(
                                     recordDownloadedLength(download)
                                     moduleDownloads.remove(download.request.id)
                                     failedProviders.remove(download.request.id)
-                                    downloadItags.remove(download.request.id)
+                                    streamSessions.remove(download.request.id)
                                     saveLyrics(download.request.id)
                                 }
                                 Download.STATE_FAILED -> {
@@ -313,11 +309,10 @@ constructor(
         com.sovia.music.utils.AppMemory.register { level ->
             if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN && downloads.value.values.none { it.isUnderWay }) {
                 val now = System.currentTimeMillis()
-                songUrlCache.entries.removeIf { it.value.second <= now }
-                songStreamHeaders.keys.retainAll(songUrlCache.keys)
+                streamSessions.pruneExpired(now)
                 failedProviders.clear()
                 moduleDownloads.clear()
-                downloadItags.clear()
+
             }
         }
 
@@ -347,9 +342,7 @@ constructor(
 
     // a failed download retries with a fresh stream from the next provider down, and drops its bytes so two formats never get glued together
     private fun forgetStream(mediaId: String) {
-        songUrlCache.remove(mediaId)
-        songStreamHeaders.remove(mediaId)
-        downloadItags.remove(mediaId)
+        streamSessions.remove(mediaId)
         moduleDownloads.remove(mediaId)?.let { failed -> failedProviders.merge(mediaId, setOf(failed.providerId)) { a, b -> a + b } }
         runCatching { downloadCache.removeResource(mediaId) }
     }

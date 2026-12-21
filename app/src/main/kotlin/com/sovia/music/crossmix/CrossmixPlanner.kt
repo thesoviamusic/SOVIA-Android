@@ -311,28 +311,17 @@ object CrossmixPlanner {
 
     /** whether the tempos can be laid on each other: the same, or close enough that speeding the slower one up by maxSpeedUp or less meets them, allowing half and double time */
     private fun tempoFactor(out: TrackAnalysis, inc: TrackAnalysis?, maxSpeedUp: Float): Tempo? {
-        if (inc == null || !inc.isBeatReliable) return null
-        val outBpm = out.bpm ?: return null
-        val inBpm = inc.bpm ?: return null
-        for (factor in floatArrayOf(1f, 2f, 0.5f)) {
-            val ratio = outBpm / (inBpm * factor)
-            if (ratio in 1f / (1f + maxSpeedUp)..(1f + maxSpeedUp)) return Tempo(factor, 60_000.0 / (inBpm * factor))
-        }
-        return null
+        if (inc?.isBeatReliable != true) return null
+        val outgoing = out.bpm ?: return null
+        val incoming = inc.bpm ?: return null
+        val result = BeatAlignment.choose(outgoing.toDouble(), incoming.toDouble(), maxSpeedUp.toDouble()) ?: return null
+        return Tempo(result.factor.toFloat(), result.incomingPeriodMs)
     }
 
-    /** beat length at the landing from the locally fitted beats (the song-wide tempo drifts a long blend), and the speeds that lay it on the outgoing beat: the slower song is sped up, nothing is slowed */
     private fun beatMatch(inc: TrackAnalysis, landingMs: Long, tempo: Tempo, outBeatMs: Double, maxSpeedUp: Float): Match? {
         val local = inc.localGrid(landingMs)?.periodMs ?: return null
-        // the grid counts the song's own beats; half or double time counts them in pairs or halves
-        val inBeat = local / tempo.factor
-        // incoming media per outgoing media: above 1 the next song is the slower one
-        val ratio = (inBeat / outBeatMs).toFloat()
-        // within 0.3% nothing is stretched, the delay line keeps the two locked and that sounds cleaner than a time-stretch
-        if (abs(ratio - 1f) < 0.003f) return Match(inBeat, 1f, 1f)
-        if (ratio > 1f) return if (ratio - 1f > maxSpeedUp) null else Match(inBeat, ratio, 1f)
-        val outUp = 1f / ratio
-        return if (outUp - 1f > maxSpeedUp) null else Match(inBeat, 1f, outUp)
+        val fit = BeatAlignment.align(outBeatMs, local / tempo.factor, maxSpeedUp.toDouble()) ?: return null
+        return Match(fit.incomingPeriodMs, fit.incomingSpeed.toFloat(), fit.outgoingSpeed.toFloat())
     }
 
     /** the unmatched move this pair leans to, the same every time the two meet: picked from their tempos and keys, never their ids */
