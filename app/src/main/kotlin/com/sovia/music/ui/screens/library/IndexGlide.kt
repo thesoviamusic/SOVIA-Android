@@ -1,5 +1,3 @@
-// IndexGlide.kt
-
 package com.sovia.music.ui.screens.library
 
 import androidx.compose.animation.core.Spring
@@ -22,73 +20,59 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sqrt
 
-// how far short of a far letter the list lands before gliding the rest of the way in
-private val GlideLead = 220.dp
-
-// no bounce: a list that swings past the letter and back reads as a mistake
-private const val GlideStiffness = Spring.StiffnessMediumLow
-private val GlideSpring = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = GlideStiffness)
-
-// the spring's own pace: carrying in more speed than this times the distance left would swing it past the letter
-private val GlideRate = sqrt(GlideStiffness)
-
-// where a picked letter rests on the playlist-style pages: just under the collapsed back pill
 @Composable
-fun indexLandingUnderBar(): Dp = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp
+fun indexLandingUnderBar(): Dp=WindowInsets.statusBars.asPaddingValues().calculateTopPadding()+64.dp
 
-// slides a list to the row a rail letter starts at instead of jumping there
 class IndexGlide internal constructor(
     private val listState: LazyListState,
     private val scope: CoroutineScope,
     private val landingPx: Float,
     private val leadPx: Float,
 ) {
-    private var job: Job? = null
-    private var speed = 0f
+    private val motion=spring<Float>(dampingRatio=Spring.DampingRatioNoBouncy,stiffness=Spring.StiffnessMediumLow)
+    private var task: Job?=null
+    private var velocity=0f
+    private var generation=0L
 
-    // a letter on screen glides straight to its spot; a far one is jumped to just short of it, so the list never crawls through thousands of rows
     fun glideTo(index: Int) {
-        // a scrub hands each new letter the speed of the last glide, so the list keeps flowing instead of stopping at every letter
-        val carried = if (job?.isActive == true) speed else 0f
-        job?.cancel()
-        job = scope.launch { glide(index, carried) }
-    }
-
-    private suspend fun glide(index: Int, carried: Float) {
-        // never above where the list's own padding starts, or the letter would hide under the page's title
-        val landing = (landingPx + listState.layoutInfo.viewportStartOffset).coerceAtLeast(0f)
-        val visible = offsetOf(index)
-        if (visible == null) {
-            val goingDown = index > listState.firstVisibleItemIndex
-            listState.scrollToItem(index)
-            val start = landing + if (goingDown) leadPx else -leadPx
-            listState.scrollBy((offsetOf(index) ?: return) - start)
-        }
-        val distance = (offsetOf(index) ?: return) - landing
-        if (abs(distance) < 1f) return
-        val limit = abs(distance) * GlideRate
-        val initial = if (carried * distance > 0f) carried.coerceIn(-limit, limit) else 0f
-        listState.scroll {
-            var moved = 0f
-            animate(0f, distance, initial, GlideSpring) { value, velocity ->
-                scrollBy(value - moved)
-                moved = value
-                speed = velocity
+        if(index<0||index>=listState.layoutInfo.totalItemsCount) return
+        val carried=if(task?.isActive==true) velocity else 0f
+        val ticket=++generation
+        task?.cancel()
+        task=scope.launch {
+            try {
+                val landing=(landingPx+listState.layoutInfo.viewportStartOffset).coerceAtLeast(0f)
+                if(offset(index)==null) {
+                    val direction=if(index>listState.firstVisibleItemIndex) 1f else -1f
+                    listState.scrollToItem(index)
+                    val current=offset(index) ?: return@launch
+                    listState.scrollBy(current-landing-direction*leadPx)
+                }
+                val distance=(offset(index) ?: return@launch)-landing
+                if(abs(distance)<1f) return@launch
+                val speedLimit=abs(distance)*sqrt(Spring.StiffnessMediumLow)
+                val initial=if(carried*distance>0f) carried.coerceIn(-speedLimit,speedLimit) else 0f
+                listState.scroll {
+                    var previous=0f
+                    animate(0f,distance,initial,motion) { value,speed ->
+                        scrollBy(value-previous)
+                        previous=value
+                        velocity=speed
+                    }
+                }
+            } finally {
+                if(ticket==generation) velocity=0f
             }
         }
-        speed = 0f
     }
-
-    private fun offsetOf(index: Int): Float? =
-        listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }?.offset?.toFloat()
+    private fun offset(index: Int)=listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index==index }?.offset?.toFloat()
 }
 
-// [landing] is how far below the top of the list's box a picked letter comes to rest
 @Composable
-fun rememberIndexGlide(listState: LazyListState, landing: Dp = 0.dp): IndexGlide {
-    val scope = rememberCoroutineScope()
-    val density = LocalDensity.current
-    val landingPx = with(density) { landing.toPx() }
-    val leadPx = with(density) { GlideLead.toPx() }
-    return remember(listState, scope, landingPx, leadPx) { IndexGlide(listState, scope, landingPx, leadPx) }
+fun rememberIndexGlide(listState: LazyListState,landing: Dp=0.dp): IndexGlide {
+    val scope=rememberCoroutineScope()
+    val density=LocalDensity.current
+    val target=with(density){landing.toPx()}
+    val lead=with(density){220.dp.toPx()}
+    return remember(listState,scope,target,lead){IndexGlide(listState,scope,target,lead)}
 }

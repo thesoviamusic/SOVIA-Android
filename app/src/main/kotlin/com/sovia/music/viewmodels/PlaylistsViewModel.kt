@@ -1,7 +1,3 @@
-// PlaylistsViewModel.kt
-
-@file:OptIn(ExperimentalCoroutinesApi::class)
-
 package com.sovia.music.viewmodels
 
 import android.content.Context
@@ -17,32 +13,25 @@ import com.sovia.music.utils.dataStore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class PlaylistsViewModel
-@Inject
-constructor(
-    @ApplicationContext context: Context,
-    database: MusicDatabase,
+class PlaylistsViewModel @Inject constructor(
+    @ApplicationContext context: Context,database: MusicDatabase,
     private val syncUtils: SyncUtils,
-) : ViewModel() {
-    val allPlaylists =
-        context.dataStore.data
-            .map {
-                it[AddToPlaylistSortTypeKey].toEnum(PlaylistSortType.CREATE_DATE) to (it[AddToPlaylistSortDescendingKey]
-                    ?: true)
-            }.distinctUntilChanged()
-            .flatMapLatest { (sortType, descending) ->
-                database.playlists(sortType, descending)
-            }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+): ViewModel() {
+    private data class Ordering(val type: PlaylistSortType,val descending: Boolean)
+    private val syncGate=Mutex()
+    private val order=context.dataStore.data.map {
+        Ordering(it[AddToPlaylistSortTypeKey].toEnum(PlaylistSortType.CREATE_DATE),
+            it[AddToPlaylistSortDescendingKey] ?: true)
+    }.distinctUntilChanged()
+    val allPlaylists=order.flatMapLatest { database.playlists(it.type,it.descending) }
+        .stateIn(viewModelScope,SharingStarted.Lazily,emptyList())
 
-    suspend fun sync() {
-        syncUtils.syncSavedPlaylists()
-    }
+    suspend fun sync() { syncGate.withLock { syncUtils.syncSavedPlaylists() } }
 }

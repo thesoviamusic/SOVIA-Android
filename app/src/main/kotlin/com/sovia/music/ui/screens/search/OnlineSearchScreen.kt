@@ -111,23 +111,13 @@ fun OnlineSearchScreen(
 
     val lazyListState = rememberLazyListState()
 
-    LaunchedEffect(Unit) {
-        snapshotFlow { lazyListState.firstVisibleItemScrollOffset }
-            .drop(1)
-            .collect {
-                keyboardController?.hide()
-            }
+    LaunchedEffect(lazyListState) {
+        snapshotFlow { lazyListState.firstVisibleItemIndex to lazyListState.firstVisibleItemScrollOffset }
+            .drop(1).collect { keyboardController?.hide() }
     }
-
     LaunchedEffect(query) {
-        snapshotFlow { query }.collectLatest {
-            if (YouTubeUrlParser.isYouTubeUrl(it)) {
-                viewModel.query.value = it
-            } else {
-                kotlinx.coroutines.delay(300L)
-                viewModel.query.value = it
-            }
-        }
+        if (query.isNotEmpty() && !YouTubeUrlParser.isYouTubeUrl(query)) kotlinx.coroutines.delay(300L)
+        viewModel.query.value = query
     }
 
     LazyColumn(
@@ -394,57 +384,25 @@ fun SuggestionItem(
     onClick: () -> Unit,
     onDelete: () -> Unit = {},
     onFillTextField: () -> Unit,
-    pureBlack: Boolean
+    pureBlack: Boolean,
 ) {
     Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .padding(horizontal = 16.dp, vertical = 1.dp)
-            .fillMaxWidth()
-            .height(SuggestionItemHeight)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .clickable(onClick = onClick)
-            .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)),
+        modifier.padding(horizontal=16.dp,vertical=1.dp).fillMaxWidth().height(SuggestionItemHeight)
+            .clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .clickable(onClick=onClick).windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)),
+        verticalAlignment=Alignment.CenterVertically,
     ) {
-        // Past searches keep their clock so they read apart from suggestions, which start flush.
-        if (online) {
-            Spacer(Modifier.width(16.dp))
-        } else {
-            Icon(
-                painterResource(R.drawable.history),
-                contentDescription = null,
-                modifier = Modifier.padding(horizontal = 16.dp).alpha(0.5f)
-            )
-        }
+        if(online) Spacer(Modifier.width(16.dp))
+        else Icon(painterResource(R.drawable.history),null,Modifier.padding(horizontal=16.dp).alpha(0.5f))
+        Text(query,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.weight(1f))
+        if(!online) SuggestionAction(R.drawable.close,onDelete)
+        SuggestionAction(R.drawable.arrow_top_left,onFillTextField)
+    }
+}
 
-        Text(
-            text = query,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-
-        if (!online) {
-            IconButton(
-                onClick = onDelete,
-                modifier = Modifier.alpha(0.5f),
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.close),
-                    contentDescription = null,
-                )
-            }
-        }
-
-        IconButton(
-            onClick = onFillTextField,
-            modifier = Modifier.alpha(0.5f),
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.arrow_top_left),
-                contentDescription = null,
-            )
-        }
+@Composable
+private fun SuggestionAction(icon: Int,action: ()->Unit) {
+    IconButton(onClick=action,modifier=Modifier.alpha(0.5f)) {
+        Icon(painterResource(icon),contentDescription=null)
     }
 }

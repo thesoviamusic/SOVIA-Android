@@ -97,31 +97,9 @@ fun GenreScreen(
     val bottomInset = LocalPlayerAwareWindowInsets.current.asPaddingValues().calculateBottomPadding()
 
     val enterPx = with(density) { (HeaderHeight - statusBar - 96.dp).toPx().coerceAtLeast(1f) }
-    val latch = remember(listState) { booleanArrayOf(false) }
-    val collapsed by remember(listState, enterPx) {
-        derivedStateOf {
-            val offset = listState.firstVisibleItemScrollOffset.toFloat()
-            val next =
-                when {
-                    listState.firstVisibleItemIndex > 0 -> true
-                    offset > enterPx -> true
-                    offset < enterPx * 0.55f -> false
-                    else -> latch[0]
-                }
-            latch[0] = next
-            next
-        }
-    }
-    val collapse =
-        animateFloatAsState(
-            targetValue = if (collapsed) 1f else 0f,
-            animationSpec =
-                tween(
-                    durationMillis = SearchCollapseDurationMs,
-                    easing = SearchCollapseEasing,
-                ),
-            label = "genreCollapse",
-        )
+    val collapse = animateSearchCollapse(listState,enterPx,enterPx*0.55f,"genreCollapse",
+        offset={listState.firstVisibleItemScrollOffset.toFloat()},
+        passedFirst={listState.firstVisibleItemIndex>0})
     val progressProvider = remember(collapse) { { collapse.value } }
 
     val title = browseResult?.title.orEmpty()

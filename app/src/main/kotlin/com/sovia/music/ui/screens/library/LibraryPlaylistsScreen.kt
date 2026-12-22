@@ -1,9 +1,6 @@
-// LibraryPlaylistsScreen.kt
-
 package com.sovia.music.ui.screens.library
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -20,60 +17,37 @@ import com.sovia.music.ui.menu.PlaylistMenu
 import com.sovia.music.viewmodels.LibraryHomeViewModel
 import com.sovia.music.viewmodels.LibraryShelfKind
 
-/**
- * The library's playlists, or with a [shelf] the Local or Cached tab's: only the playlists that
- * have one of that tab's songs in them. With [source], only the playlists imported from that service.
- */
 @Composable
 fun LibraryPlaylistsScreen(
-    navController: NavController,
-    modifier: Modifier = Modifier,
-    pureBlack: Boolean = false,
-    shelf: LibraryShelfKind? = null,
-    source: ImportSource? = null,
+    navController: NavController,modifier: Modifier=Modifier,pureBlack: Boolean=false,
+    shelf: LibraryShelfKind?=null,source: ImportSource?=null,
 ) {
-    if (shelf == null && source == null) {
+    if(shelf==null&&source==null) {
         LibraryPlaylistsPage(navController)
         return
     }
-    val viewModel: LibraryHomeViewModel = hiltViewModel()
-    val all by (shelf?.let(viewModel::shelf)?.playlists ?: viewModel.playlists).collectAsStateWithLifecycle()
-    val playlistSources by viewModel.playlistSources.collectAsState()
-    val playlists = remember(all, playlistSources, source) {
-        if (source == null) all else all.filter { playlistSources[it.id] == source }
-    }
-    val menuState = LocalMenuState.current
-    val coroutineScope = rememberCoroutineScope()
-    val resources = LocalContext.current.resources
-
+    val model: LibraryHomeViewModel=hiltViewModel()
+    val rows by (if(shelf==null)model.playlists else model.shelf(shelf).playlists).collectAsStateWithLifecycle()
+    val origins by model.playlistSources.collectAsStateWithLifecycle()
+    val displayed=remember(rows,origins,source){rows.filter{source==null||origins[it.id]==source}}
+    val menu=LocalMenuState.current
+    val scope=rememberCoroutineScope()
+    val resources=LocalContext.current.resources
+    val description=if(source!=null) stringResource(R.string.lib_playlists_imported_subtitle,source.label)
+        else stringResource(when(shelf){
+            LibraryShelfKind.Local->R.string.lib_playlists_local_subtitle
+            LibraryShelfKind.Cached->R.string.lib_playlists_cached_subtitle
+            null->R.string.lib_playlists_all_subtitle
+        })
     LibraryEntityListScreen(
-        title = stringResource(R.string.lib_playlist),
-        subtitle = when {
-            source != null -> stringResource(R.string.lib_playlists_imported_subtitle, source.label)
-            shelf == LibraryShelfKind.Local -> stringResource(R.string.lib_playlists_local_subtitle)
-            shelf == LibraryShelfKind.Cached -> stringResource(R.string.lib_playlists_cached_subtitle)
-            else -> stringResource(R.string.lib_playlists_all_subtitle)
-        },
-        searchPlaceholder = stringResource(R.string.lib_playlists_search),
-        items = playlists,
-        idOf = { it.id },
-        nameOf = { it.playlist.name },
-        subtitleOf = { resources.getQuantityString(R.plurals.lib_song_count, it.songCount, it.songCount) },
-        thumbnailOf = { it.thumbnails.firstOrNull() },
-        // the same key Home's cards use, so the playlist opens growing out of its cover
-        sharedElementKeyOf = { "playlist-${it.id}" },
-        onClick = { playlist -> navController.navigate("local_playlist/${playlist.id}") },
-        onLongClick = { playlist ->
-            menuState.show {
-                PlaylistMenu(
-                    playlist = playlist,
-                    coroutineScope = coroutineScope,
-                    onDismiss = menuState::dismiss,
-                    navController = navController,
-                )
-            }
-        },
-        modifier = modifier,
-        pureBlack = pureBlack,
+        title=stringResource(R.string.lib_playlist),subtitle=description,
+        searchPlaceholder=stringResource(R.string.lib_playlists_search),items=displayed,
+        idOf={it.id},nameOf={it.playlist.name},
+        subtitleOf={resources.getQuantityString(R.plurals.lib_song_count,it.songCount,it.songCount)},
+        thumbnailOf={it.thumbnails.firstOrNull()},sharedElementKeyOf={"playlist-"+it.id},
+        onClick={navController.navigate("local_playlist/"+it.id)},
+        onLongClick={playlist->menu.show{PlaylistMenu(playlist=playlist,coroutineScope=scope,
+            onDismiss=menu::dismiss,navController=navController)}},
+        modifier=modifier,pureBlack=pureBlack,
     )
 }

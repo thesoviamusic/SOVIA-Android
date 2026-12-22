@@ -123,7 +123,7 @@ const val SearchCollapseDurationMs = 900
  * after the user's finger lifts and scrolling stops, instead of being pinned 1:1 to scroll offset.
  */
 @Composable
-private fun animateSearchCollapse(
+internal fun animateSearchCollapse(
     owner: Any,
     enter: Float,
     exit: Float,

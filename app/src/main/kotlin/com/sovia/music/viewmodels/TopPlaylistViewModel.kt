@@ -1,5 +1,3 @@
-// TopPlaylistViewModel.kt
-
 package com.sovia.music.viewmodels
 
 import android.content.Context
@@ -13,36 +11,22 @@ import com.sovia.music.utils.dataStore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.*
 import javax.inject.Inject
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class TopPlaylistViewModel
-@Inject
-constructor(
+class TopPlaylistViewModel @Inject constructor(
     @ApplicationContext context: Context,
-    database: MusicDatabase,
-    savedStateHandle: SavedStateHandle,
-) : ViewModel() {
-    val top = savedStateHandle.get<String>("top")!!
-
-    val topPeriod = MutableStateFlow(MyTopFilter.ALL_TIME)
-
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val topSongs =
-        combine(
-            topPeriod,
-            context.dataStore.data.map { it[HideVideoSongsKey] ?: false }.distinctUntilChanged()
-        ) { period, hideVideoSongs -> period to hideVideoSongs }
-            .flatMapLatest { (period, hideVideoSongs) ->
-                database.mostPlayedSongs(period.toTimeMillis(), top.toInt()).map { songs ->
-                    if (hideVideoSongs) songs.filter { !it.song.isVideo } else songs
-                }
-            }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    database: MusicDatabase,savedStateHandle: SavedStateHandle,
+): ViewModel() {
+    val top=savedStateHandle.get<String>("top")?.toIntOrNull()?.takeIf { it>0 }?.toString() ?: "50"
+    private val count=top.toInt()
+    val topPeriod=MutableStateFlow(MyTopFilter.ALL_TIME)
+    val topSongs=topPeriod.flatMapLatest { period ->
+        combine(database.mostPlayedSongs(period.toTimeMillis(),count),
+            context.dataStore.data.map { it[HideVideoSongsKey] ?: false }.distinctUntilChanged()) { songs,hide ->
+            if(hide) songs.filterNot { it.song.isVideo } else songs
+        }
+    }.stateIn(viewModelScope,SharingStarted.Lazily,emptyList())
 }
