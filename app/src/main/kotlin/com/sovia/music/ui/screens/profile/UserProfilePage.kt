@@ -35,7 +35,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -278,7 +278,7 @@ private fun EditProfilePill(onClick: () -> Unit, modifier: Modifier = Modifier) 
 
 @Composable
 private fun ListensRow(state: ProfileMorphState, viewModel: UserProfileViewModel, onOpenStats: () -> Unit) {
-    val totals by viewModel.listens.collectAsState()
+    val totals by viewModel.listens.collectAsStateWithLifecycle()
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         // the next card peeks in from the right, so it's clear the row scrolls
         val cardWidth = (maxWidth - HomeContentInset - 66.dp).coerceIn(240.dp, 380.dp)
@@ -403,12 +403,12 @@ private fun <T> ProfileSection(
 
 @Composable
 private fun RecentSection(state: ProfileMorphState, viewModel: UserProfileViewModel, navController: NavController) {
-    val songs by viewModel.recentSongs.collectAsState()
+    val songs by viewModel.recentSongs.collectAsStateWithLifecycle()
     val playerConnection = LocalPlayerConnection.current ?: return
     val menuState = LocalMenuState.current
     val haptic = LocalHapticFeedback.current
-    val playing by playerConnection.mediaMetadata.collectAsState()
-    val isPlaying by playerConnection.isPlaying.collectAsState()
+    val playing by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+    val isPlaying by playerConnection.isPlaying.collectAsStateWithLifecycle()
 
     ProfileSection(
         title = stringResource(R.string.profile_listening_to),
@@ -450,8 +450,8 @@ private fun RecentSection(state: ProfileMorphState, viewModel: UserProfileViewMo
 
 @Composable
 private fun PlaylistsSection(state: ProfileMorphState, viewModel: UserProfileViewModel, navController: NavController) {
-    val playlists by viewModel.playlists.collectAsState()
-    val likedCount by viewModel.likedCount.collectAsState()
+    val playlists by viewModel.playlists.collectAsStateWithLifecycle()
+    val likedCount by viewModel.likedCount.collectAsStateWithLifecycle()
     // Liked always comes first, with its own cover; null stands for it in the row
     val entries = remember(playlists) { playlists?.let { listOf<Playlist?>(null) + it } }
     val shape = RoundedCornerShape(HomeCardCornerRadius)
@@ -504,7 +504,7 @@ private fun PlaylistsSection(state: ProfileMorphState, viewModel: UserProfileVie
 
 @Composable
 private fun ArtistsSection(state: ProfileMorphState, viewModel: UserProfileViewModel, navController: NavController) {
-    val artists by viewModel.topArtists.collectAsState()
+    val artists by viewModel.topArtists.collectAsStateWithLifecycle()
     val menuState = LocalMenuState.current
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()

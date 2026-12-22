@@ -24,7 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -72,12 +72,12 @@ import androidx.compose.foundation.layout.padding
 fun StreamInfoSheet(onDismiss: () -> Unit) {
     val playerConnection = LocalPlayerConnection.current ?: return
     val service = playerConnection.service
-    val metadata by playerConnection.mediaMetadata.collectAsState()
+    val metadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
     val song = metadata ?: return
     var showForce by remember { mutableStateOf(false) }
     val stack = LocalMenuSheetStack.current ?: rememberMenuSheetStack()
 
-    val from by remember(song.id) { service.playingFrom.map { it[song.id] }.distinctUntilChanged() }.collectAsState(initial = null)
+    val from by remember(song.id) { service.playingFrom.map { it[song.id] }.distinctUntilChanged() }.collectAsStateWithLifecycle(initialValue = null)
     val cards = rememberStatCards(service, song.id, song.duration * 1000L)
 
     CompositionLocalProvider(LocalMenuSheetStack provides stack) {
@@ -187,24 +187,24 @@ private fun StatCardView(card: StatCard) {
 private fun rememberStatCards(service: MusicService, mediaId: String, durationMs: Long): List<StatCard> {
     val playerConnection = LocalPlayerConnection.current ?: return emptyList()
     val context = LocalContext.current
-    val player by service.playerFlow.collectAsState()
+    val player by service.playerFlow.collectAsStateWithLifecycle()
     val details by remember(player) {
         player?.let(service::inspectorOf)?.details ?: MutableStateFlow(StreamDetails())
-    }.collectAsState()
-    val facts by remember(mediaId) { playerConnection.streamFacts(mediaId) }.collectAsState(initial = null)
-    val format by playerConnection.currentFormat.collectAsState(initial = null)
-    val from by remember(mediaId) { service.playingFrom.map { it[mediaId] } }.collectAsState(initial = null)
-    val devices by service.audioOutputs.devices.collectAsState()
-    val mixer by service.audioOutputs.mixer.collectAsState()
-    val volume by service.playerVolume.collectAsState()
-    val castName by remember { service.castConnectionHandler?.castDeviceName ?: MutableStateFlow(null) }.collectAsState()
-    val casting by remember { service.castConnectionHandler?.isCasting ?: MutableStateFlow(false) }.collectAsState()
-    val eq by service.audioLab.eq.collectAsState()
-    val reverb by service.audioLab.reverb.collectAsState()
-    val loudness by service.audioLab.loudness.collectAsState()
-    val spatial by service.audioLab.spatial.collectAsState()
-    val curve by service.audioLab.volume.collectAsState()
-    val playback by service.audioLab.playback.collectAsState()
+    }.collectAsStateWithLifecycle()
+    val facts by remember(mediaId) { playerConnection.streamFacts(mediaId) }.collectAsStateWithLifecycle(initialValue = null)
+    val format by playerConnection.currentFormat.collectAsStateWithLifecycle(initialValue = null)
+    val from by remember(mediaId) { service.playingFrom.map { it[mediaId] } }.collectAsStateWithLifecycle(initialValue = null)
+    val devices by service.audioOutputs.devices.collectAsStateWithLifecycle()
+    val mixer by service.audioOutputs.mixer.collectAsStateWithLifecycle()
+    val volume by service.playerVolume.collectAsStateWithLifecycle()
+    val castName by remember { service.castConnectionHandler?.castDeviceName ?: MutableStateFlow(null) }.collectAsStateWithLifecycle()
+    val casting by remember { service.castConnectionHandler?.isCasting ?: MutableStateFlow(false) }.collectAsStateWithLifecycle()
+    val eq by service.audioLab.eq.collectAsStateWithLifecycle()
+    val reverb by service.audioLab.reverb.collectAsStateWithLifecycle()
+    val loudness by service.audioLab.loudness.collectAsStateWithLifecycle()
+    val spatial by service.audioLab.spatial.collectAsStateWithLifecycle()
+    val curve by service.audioLab.volume.collectAsStateWithLifecycle()
+    val playback by service.audioLab.playback.collectAsStateWithLifecycle()
     val (normalize) = rememberPreference(AudioNormalizationKey, true)
     val (skipSilence) = rememberPreference(SkipSilenceKey, false)
     val (haptics) = rememberPreference(MusicHapticsEnabledKey, false)

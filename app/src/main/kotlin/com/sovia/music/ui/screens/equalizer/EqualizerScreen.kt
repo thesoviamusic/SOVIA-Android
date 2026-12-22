@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -56,8 +56,8 @@ fun EqualizerScreen(
     viewModel: AudioLabViewModel = hiltViewModel(),
 ) {
     val tabs = listOf(stringResource(R.string.eqx_tab_graph), stringResource(R.string.eqx_tab_bands), stringResource(R.string.eqx_tab_autoeq))
-    val eq by viewModel.eq.collectAsState()
-    val presets by viewModel.presets.collectAsState()
+    val eq by viewModel.eq.collectAsStateWithLifecycle()
+    val presets by viewModel.presets.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var selectedNode by rememberSaveable { mutableIntStateOf(0) }
     val sheets = LocalZoomOutOverlayState.current

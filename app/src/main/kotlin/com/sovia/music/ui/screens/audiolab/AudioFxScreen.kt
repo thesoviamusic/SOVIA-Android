@@ -25,7 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,13 +64,13 @@ fun AudioFxScreen(
     viewModel: AudioLabViewModel = hiltViewModel(),
 ) {
     ListenToAudio()
-    val reverb by viewModel.reverb.collectAsState()
-    val loudness by viewModel.loudness.collectAsState()
-    val spatial by viewModel.spatial.collectAsState()
-    val eightD by viewModel.eightD.collectAsState()
-    val playback by viewModel.playback.collectAsState()
-    val volume by viewModel.volume.collectAsState()
-    val stage by viewModel.stage.collectAsState()
+    val reverb by viewModel.reverb.collectAsStateWithLifecycle()
+    val loudness by viewModel.loudness.collectAsStateWithLifecycle()
+    val spatial by viewModel.spatial.collectAsStateWithLifecycle()
+    val eightD by viewModel.eightD.collectAsStateWithLifecycle()
+    val playback by viewModel.playback.collectAsStateWithLifecycle()
+    val volume by viewModel.volume.collectAsStateWithLifecycle()
+    val stage by viewModel.stage.collectAsStateWithLifecycle()
     val effects = activeEffects(reverb, loudness, spatial, eightD, playback, volume, stage)
 
     AudioLabPage(
@@ -129,7 +129,7 @@ internal fun pct(v: Float) = "${(v * 100).roundToInt()}%"
 
 @Composable
 private fun LoudnessCard(viewModel: AudioLabViewModel) {
-    val loudness by viewModel.loudness.collectAsState()
+    val loudness by viewModel.loudness.collectAsStateWithLifecycle()
     val (normalize, onNormalize) = rememberPreference(AudioNormalizationKey, defaultValue = true)
     EffectCard(
         picture = { LoudnessPicture(loudness, viewModel.fx) },
@@ -185,7 +185,7 @@ private fun LoudnessCard(viewModel: AudioLabViewModel) {
                 onCheckedChange = onNormalize,
                 highlightKey = "Audio Normalization",
             )
-            val rg by viewModel.normalize.collectAsState()
+            val rg by viewModel.normalize.collectAsStateWithLifecycle()
             LabCollapsible(normalize) {
                 Spacer(Modifier.height(4.dp))
                 LabPanel {
@@ -228,8 +228,8 @@ private val CrossfeedLevels = listOf(
 
 @Composable
 private fun SpatialCard(viewModel: AudioLabViewModel) {
-    val spatial by viewModel.spatial.collectAsState()
-    val stage by viewModel.stage.collectAsState()
+    val spatial by viewModel.spatial.collectAsStateWithLifecycle()
+    val stage by viewModel.stage.collectAsStateWithLifecycle()
     EffectCard(
         picture = { SpatialPicture(spatial) },
         header = {
@@ -294,7 +294,7 @@ private fun SpatialCard(viewModel: AudioLabViewModel) {
 
 @Composable
 private fun MonoCard(viewModel: AudioLabViewModel) {
-    val spatial by viewModel.spatial.collectAsState()
+    val spatial by viewModel.spatial.collectAsStateWithLifecycle()
     LabCard(padding = 10.dp) {
         LabToggleRow(
             title = stringResource(R.string.fx_mono_title),
@@ -310,7 +310,7 @@ private fun MonoCard(viewModel: AudioLabViewModel) {
 
 @Composable
 private fun AtmosCard(viewModel: AudioLabViewModel) {
-    val spatial by viewModel.spatial.collectAsState()
+    val spatial by viewModel.spatial.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var device by remember { mutableStateOf<AtmosSupport?>(null) }
     LaunchedEffect(Unit) { device = withContext(Dispatchers.Default) { atmosSupport(context) } }
@@ -392,8 +392,8 @@ private val SpeedPresets = listOf(
 
 @Composable
 private fun SpeedCard(viewModel: AudioLabViewModel) {
-    val playback by viewModel.playback.collectAsState()
-    val reverb by viewModel.reverb.collectAsState()
+    val playback by viewModel.playback.collectAsStateWithLifecycle()
+    val reverb by viewModel.reverb.collectAsStateWithLifecycle()
     EffectCard(
         picture = { SpeedPicture(playback) },
         header = {
@@ -490,8 +490,8 @@ private val CurveShapes = listOf(
 
 @Composable
 private fun VolumeCard(viewModel: AudioLabViewModel) {
-    val volume by viewModel.volume.collectAsState()
-    val playerVolume = LocalPlayerConnection.current?.service?.playerVolume?.collectAsState()
+    val volume by viewModel.volume.collectAsStateWithLifecycle()
+    val playerVolume = LocalPlayerConnection.current?.service?.playerVolume?.collectAsStateWithLifecycle()
     EffectCard(
         picture = { VolumeCurvePicture(volume, playerVolume?.value ?: 0.6f) },
         header = {

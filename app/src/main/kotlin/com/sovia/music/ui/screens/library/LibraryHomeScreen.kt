@@ -22,7 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -77,18 +77,18 @@ fun LibraryHomeScreen(
     val playerConnection = LocalPlayerConnection.current
     val menuState = LocalMenuState.current
 
-    val pinnedItems by viewModel.pinnedItems.collectAsState()
-    val songs by viewModel.songs.collectAsState()
-    val artists by viewModel.artists.collectAsState()
-    val albums by viewModel.albums.collectAsState()
-    val playlists by viewModel.playlists.collectAsState()
-    val likedSongs by viewModel.likedSongs.collectAsState()
-    val importedSources by viewModel.importedSources.collectAsState()
-    val playlistSources by viewModel.playlistSources.collectAsState()
-    val importedAlbums by viewModel.importedAlbums.collectAsState()
-    val importProgress by viewModel.importProgress.collectAsState()
-    val downloads by importViewModel.downloads.collectAsState()
-    val localImports by importViewModel.localImports.collectAsState()
+    val pinnedItems by viewModel.pinnedItems.collectAsStateWithLifecycle()
+    val songs by viewModel.songs.collectAsStateWithLifecycle()
+    val artists by viewModel.artists.collectAsStateWithLifecycle()
+    val albums by viewModel.albums.collectAsStateWithLifecycle()
+    val playlists by viewModel.playlists.collectAsStateWithLifecycle()
+    val likedSongs by viewModel.likedSongs.collectAsStateWithLifecycle()
+    val importedSources by viewModel.importedSources.collectAsStateWithLifecycle()
+    val playlistSources by viewModel.playlistSources.collectAsStateWithLifecycle()
+    val importedAlbums by viewModel.importedAlbums.collectAsStateWithLifecycle()
+    val importProgress by viewModel.importProgress.collectAsStateWithLifecycle()
+    val downloads by importViewModel.downloads.collectAsStateWithLifecycle()
+    val localImports by importViewModel.localImports.collectAsStateWithLifecycle()
 
     var tab by rememberSaveable { mutableStateOf(LibraryTab.All) }
     // only the open tab's shelf is collected; null while it is first read
@@ -96,17 +96,17 @@ fun LibraryHomeScreen(
     val localActions = rememberLocalImportActions(importViewModel)
 
     // read inside the Cached and History tabs' rows only, so playback changes don't recompose this screen
-    val nowPlaying = playerConnection?.mediaMetadata?.collectAsState()
-    val isPlaying = playerConnection?.isEffectivelyPlaying?.collectAsState()
+    val nowPlaying = playerConnection?.mediaMetadata?.collectAsStateWithLifecycle()
+    val isPlaying = playerConnection?.isEffectivelyPlaying?.collectAsStateWithLifecycle()
 
     // the History and Genres tabs only load once they're opened: one reads every play, the other every local song's genre
     val historyEvents = if (tab == LibraryTab.History) {
-        hiltViewModel<HistoryViewModel>().events.collectAsState().value
+        hiltViewModel<HistoryViewModel>().events.collectAsStateWithLifecycle().value
     } else {
         null
     }
     val genres = if (tab == LibraryTab.Genres) {
-        hiltViewModel<LocalGenresViewModel>().genres.collectAsState().value
+        hiltViewModel<LocalGenresViewModel>().genres.collectAsStateWithLifecycle().value
     } else {
         null
     }

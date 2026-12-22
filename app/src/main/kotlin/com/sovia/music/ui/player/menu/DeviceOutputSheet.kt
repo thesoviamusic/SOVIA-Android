@@ -37,7 +37,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -88,15 +88,15 @@ fun DeviceOutputSheet(onDismiss: () -> Unit) {
             )
         }
     // the service's saved volume, not the player's: every song change set the player back to it
-    val musicVolume by remember(service) { service?.playerVolume ?: MutableStateFlow(1f) }.collectAsState()
+    val musicVolume by remember(service) { service?.playerVolume ?: MutableStateFlow(1f) }.collectAsStateWithLifecycle()
 
-    val devices by remember { service?.audioOutputs?.devices ?: MutableStateFlow(emptyList()) }.collectAsState()
+    val devices by remember { service?.audioOutputs?.devices ?: MutableStateFlow(emptyList()) }.collectAsStateWithLifecycle()
     val cast = service?.castConnectionHandler
-    val castTargets by remember { cast?.targets ?: MutableStateFlow(emptyList()) }.collectAsState()
-    val castingTo by remember { cast?.castDeviceName ?: MutableStateFlow(null) }.collectAsState()
-    val isCasting by remember { cast?.isCasting ?: MutableStateFlow(false) }.collectAsState()
-    val isConnecting by remember { cast?.isConnecting ?: MutableStateFlow(false) }.collectAsState()
-    val castVolume by remember { cast?.castVolume ?: MutableStateFlow(1f) }.collectAsState()
+    val castTargets by remember { cast?.targets ?: MutableStateFlow(emptyList()) }.collectAsStateWithLifecycle()
+    val castingTo by remember { cast?.castDeviceName ?: MutableStateFlow(null) }.collectAsStateWithLifecycle()
+    val isCasting by remember { cast?.isCasting ?: MutableStateFlow(false) }.collectAsStateWithLifecycle()
+    val isConnecting by remember { cast?.isConnecting ?: MutableStateFlow(false) }.collectAsStateWithLifecycle()
+    val castVolume by remember { cast?.castVolume ?: MutableStateFlow(1f) }.collectAsStateWithLifecycle()
     // the receiver tapped last, so its row can say it's connecting (a tv launching its player takes a few seconds)
     var tappedTarget by remember { mutableStateOf<String?>(null) }
     val (passthrough) = rememberPreference(UsbPassthroughKey, false)

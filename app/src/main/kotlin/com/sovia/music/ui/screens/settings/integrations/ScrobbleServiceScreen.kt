@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -46,8 +47,8 @@ fun ScrobbleServiceScreen(
 ) {
     val context = LocalContext.current
     val overlay = LocalZoomOutOverlayState.current
-    val accounts by viewModel.accounts.collectAsState()
-    val pending by viewModel.pending.collectAsState()
+    val accounts by viewModel.accounts.collectAsStateWithLifecycle()
+    val pending by viewModel.pending.collectAsStateWithLifecycle()
     val sendResult by viewModel.sendResult.collectAsState()
     val (nowPlaying, onNowPlayingChange) = rememberPreference(LastFMUseNowPlaying, defaultValue = true)
     val (sendLikes, onSendLikesChange) = rememberPreference(LastFMUseSendLikes, defaultValue = false)

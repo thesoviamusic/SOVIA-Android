@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -162,7 +162,7 @@ private fun SongLine(text: String, scale: IpodScale) {
 @Composable
 private fun rememberTrack(): TrackInfo {
     val connection = LocalPlayerConnection.current ?: return TrackInfo()
-    val track by connection.uiState.trackInfo.collectAsState()
+    val track by connection.uiState.trackInfo.collectAsStateWithLifecycle()
     return track
 }
 

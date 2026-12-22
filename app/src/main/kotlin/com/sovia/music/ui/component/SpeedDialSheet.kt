@@ -27,7 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -97,14 +97,14 @@ fun SpeedDialSheet(
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
 
-    val tiles by items.collectAsState()
-    val pinned by pinnedItems.collectAsState()
+    val tiles by items.collectAsStateWithLifecycle()
+    val pinned by pinnedItems.collectAsStateWithLifecycle()
     val pinnedIds = remember(pinned) { pinned.mapTo(HashSet()) { it.id } }
     val pages = remember(tiles) { tiles.chunked(TilesPerPage) }
     val pagerState = rememberPagerState { pages.size }
 
-    val nowPlaying by playerConnection.mediaMetadata.collectAsState()
-    val isPlaying = playerConnection.isEffectivelyPlaying.collectAsState()
+    val nowPlaying by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+    val isPlaying = playerConnection.isEffectivelyPlaying.collectAsStateWithLifecycle()
 
     // the random pick, read only in the tiles' layers so the hops don't recompose the grid
     val playable = remember(tiles) { tiles.filter { it.canPlayRightAway() } }

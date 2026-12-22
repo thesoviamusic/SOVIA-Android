@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -73,12 +74,12 @@ fun DiscordScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val settings by viewModel.settings.collectAsState()
-    val profile by viewModel.profile.collectAsState()
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val profile by viewModel.profile.collectAsStateWithLifecycle()
     val signedIn by viewModel.signedIn.collectAsState()
     val login by viewModel.login.collectAsState()
-    val connection by viewModel.connection.collectAsState()
-    val playing by viewModel.nowPlaying.collectAsState()
+    val connection by viewModel.connection.collectAsStateWithLifecycle()
+    val playing by viewModel.nowPlaying.collectAsStateWithLifecycle()
     // nothing playing: show a made-up song so the preview still means something
     val sample = remember { NowPlaying.sample(System.currentTimeMillis()) }
     val track = playing ?: sample

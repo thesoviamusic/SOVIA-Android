@@ -24,7 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,8 +63,8 @@ private const val PickerOpenMs = 2600L
 
 @Composable
 fun DeveloperSpaceScreen(navController: NavController, initialPage: Int = 0) {
-    val stats by DevSpaceRepository.current.collectAsState()
-    val loading by DevSpaceRepository.loading.collectAsState()
+    val stats by DevSpaceRepository.current.collectAsStateWithLifecycle()
+    val loading by DevSpaceRepository.loading.collectAsStateWithLifecycle()
 
     // every open asks GitHub again; the playground page reuses what this fetched
     LaunchedEffect(Unit) { DevSpaceRepository.refresh(BuildConfig.BUILD_TIME_MILLIS, force = true) }

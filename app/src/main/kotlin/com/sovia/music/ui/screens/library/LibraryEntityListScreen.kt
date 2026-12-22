@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,8 +67,8 @@ fun <T> LibraryEntityListScreen(
     val playerConnection = LocalPlayerConnection.current
     val idle = remember { MutableStateFlow<com.mochyy.mochymusic.models.MediaMetadata?>(null) }
     val metadataFlow = if (playingIdOf != null) playerConnection?.mediaMetadata ?: idle else idle
-    val nowPlaying by metadataFlow.collectAsState()
-    val isPlaying by (playerConnection?.isEffectivelyPlaying ?: remember { MutableStateFlow(false) }).collectAsState()
+    val nowPlaying by metadataFlow.collectAsStateWithLifecycle()
+    val isPlaying by (playerConnection?.isEffectivelyPlaying ?: remember { MutableStateFlow(false) }).collectAsStateWithLifecycle()
 
     // Sectioned here rather than trusting the caller: an index rail against an unsorted list is
     // meaningless, and every caller wants it in index order anyway.

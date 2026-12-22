@@ -25,7 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -80,7 +80,7 @@ fun BusScreen(
     viewModel: MixerViewModel = hiltViewModel(),
 ) {
     val store = viewModel.store
-    val state = viewModel.state.collectAsState()
+    val state = viewModel.state.collectAsStateWithLifecycle()
     val bus by remember(busId) { derivedStateOf { state.value.bus(busId) } }
     val current = bus ?: return
     val label = busLabel(current)

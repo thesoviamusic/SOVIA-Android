@@ -22,7 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -151,9 +151,9 @@ private fun AddMusicContent(playlistId: String, startInLibrary: Boolean, picks: 
 
     // null until Room answers, so an empty set really means an empty playlist.
     val inPlaylist by remember(playlistId) { database.playlistSongIds(playlistId).map { it.toHashSet() } }
-        .collectAsState(initial = null)
+        .collectAsStateWithLifecycle(initialValue = null)
     val library by remember { database.songs(SongSortType.CREATE_DATE, descending = true) }
-        .collectAsState(initial = null)
+        .collectAsStateWithLifecycle(initialValue = null)
     val suggestions by produceState<List<SongItem>?>(initialValue = null, playlistId) {
         value = withContext(Dispatchers.IO) {
             loadPlaylistSuggestions(

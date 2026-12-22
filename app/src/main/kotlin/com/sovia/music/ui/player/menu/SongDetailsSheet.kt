@@ -26,7 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -73,17 +73,17 @@ fun SongDetailsSheet(
     onOpenAlbum: (String) -> Unit,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
-    val metadata by playerConnection.mediaMetadata.collectAsState()
+    val metadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
     val song = metadata ?: return
     // stream info is about the song really playing: until a stream is found for it there's nothing to show
     val streaming by remember(song.id) {
         playerConnection.service.playingFrom.map { it.containsKey(song.id) }.distinctUntilChanged()
-    }.collectAsState(initial = false)
+    }.collectAsStateWithLifecycle(initialValue = false)
     val database = LocalDatabase.current
     val context = LocalContext.current
     // loaded here, so the card under the song and the about sheet share one lookup and the sheet opens already filled
     val about by remember(song.id) { SongAboutLoader.load(song, database, context.applicationContext) }
-        .collectAsState(initial = SongAbout(artist = song.artists.joinToString(", ") { it.name }))
+        .collectAsStateWithLifecycle(initialValue = SongAbout(artist = song.artists.joinToString(", ") { it.name }))
 
     var showAbout by remember { mutableStateOf(false) }
     var showStream by remember { mutableStateOf(false) }

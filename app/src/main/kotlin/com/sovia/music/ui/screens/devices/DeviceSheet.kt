@@ -21,7 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,9 +62,9 @@ fun PopupSheetState.showDeviceSheet(link: DevicesLink, deviceId: String) {
 
 @Composable
 private fun ColumnScope.DeviceSheetContent(link: DevicesLink, deviceId: String, onClose: () -> Unit) {
-    val devices by link.host.devices.collectAsState()
-    val live by link.host.live.collectAsState()
-    val target by link.remote.target.collectAsState()
+    val devices by link.host.devices.collectAsStateWithLifecycle()
+    val live by link.host.live.collectAsStateWithLifecycle()
+    val target by link.remote.target.collectAsStateWithLifecycle()
     val device = devices.firstOrNull { it.id == deviceId }
     if (device == null) {
         // unlinked, here or from the other side: nothing left to show

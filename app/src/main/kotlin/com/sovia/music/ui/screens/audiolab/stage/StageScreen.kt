@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,8 +53,8 @@ fun StageScreen(
     navController: NavController,
     viewModel: AudioLabViewModel = hiltViewModel(),
 ) {
-    val stage = viewModel.stage.collectAsState()
-    val playing = LocalPlayerConnection.current?.isPlaying?.collectAsState()
+    val stage = viewModel.stage.collectAsStateWithLifecycle()
+    val playing = LocalPlayerConnection.current?.isPlaying?.collectAsStateWithLifecycle()
     val sheets = LocalZoomOutOverlayState.current
     var selected by rememberSaveable { mutableStateOf<Int?>(stage.value.objects.firstOrNull()?.id) }
     // a removed sub can't stay picked; derived, so dragging a dot doesn't recompose the whole page
@@ -150,7 +150,7 @@ private data class RoomLook(val size: Float, val width: Float, val depth: Float,
 
 @Composable
 private fun OutputCard(viewModel: AudioLabViewModel, stage: State<StageSettings>) {
-    val output by viewModel.stageOutput.collectAsState()
+    val output by viewModel.stageOutput.collectAsStateWithLifecycle()
     val kinds by remember { derivedStateOf { stage.value.outputKinds } }
     val onSpeakers by remember { derivedStateOf { stage.value.onSpeakers } }
     val chosen = kinds[output.key]

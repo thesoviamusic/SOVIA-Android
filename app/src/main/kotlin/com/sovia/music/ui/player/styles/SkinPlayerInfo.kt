@@ -4,7 +4,7 @@ package com.sovia.music.ui.player.styles
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -105,7 +105,7 @@ private fun fillLyrics(text: String, context: SkinContext): String {
     val wantsWord = text.contains("{word}", ignoreCase = true)
     val word by remember(clock, wantsWord) { derivedStateOf { if (wantsWord) clock.word() else -1 } }
     val entry = lines.getOrNull(line)
-    val translation = remember(entry) { entry?.translatedTextFlow ?: NoTranslation }.collectAsState().value
+    val translation = remember(entry) { entry?.translatedTextFlow ?: NoTranslation }.collectAsStateWithLifecycle().value
     return text
         .replace("{line}", entry?.text.orEmpty(), ignoreCase = true)
         .replace("{nextLine}", lines.getOrNull(line + 1)?.text.orEmpty(), ignoreCase = true)

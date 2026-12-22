@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -139,9 +138,9 @@ fun LibraryRecentlyAddedScreen(
     val resources = LocalContext.current.resources
     val title = stringResource(R.string.library_recently_added)
     val queueTitle = shelf?.label ?: title
-    val nowPlaying = playerConnection.mediaMetadata.collectAsState()
-    val isPlaying = playerConnection.isEffectivelyPlaying.collectAsState()
-    val currentQueue by playerConnection.queueTitle.collectAsState()
+    val nowPlaying = playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+    val isPlaying = playerConnection.isEffectivelyPlaying.collectAsStateWithLifecycle()
+    val currentQueue by playerConnection.queueTitle.collectAsStateWithLifecycle()
 
     var query by remember { mutableStateOf(TextFieldValue()) }
     val listState = rememberLazyListState()

@@ -3,7 +3,6 @@
 package com.sovia.music.ui.screens.library
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -54,7 +53,7 @@ private fun ImportedAlbumsScreen(
     pureBlack: Boolean,
 ) {
     val viewModel: LibraryImportedViewModel = hiltViewModel()
-    val albums by viewModel.albums.collectAsState()
+    val albums by viewModel.albums.collectAsStateWithLifecycle()
     val entries = remember(albums) { albums.toGridEntries() }
 
     LibraryGridScreen(

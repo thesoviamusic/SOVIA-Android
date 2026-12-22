@@ -29,6 +29,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -86,9 +87,9 @@ fun DeviceIntegrationOpener(requests: Int) {
 @Composable
 private fun ColumnScope.DeviceIntegrationContent(link: DevicesLink) {
     val sheets = LocalZoomOutOverlayState.current
-    val devices by link.host.devices.collectAsState()
-    val live by link.host.live.collectAsState()
-    val target by link.remote.target.collectAsState()
+    val devices by link.host.devices.collectAsStateWithLifecycle()
+    val live by link.host.live.collectAsStateWithLifecycle()
+    val target by link.remote.target.collectAsStateWithLifecycle()
     val notify by link.host.notifyShown.collectAsState()
     val menuShown by link.host.menuShown.collectAsState()
     var stays by remember { mutableStateOf(link.host.staysReachable) }

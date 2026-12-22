@@ -6,7 +6,7 @@
 package com.sovia.music.ui.screens.library
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
@@ -47,8 +47,8 @@ private fun CoroutineScope.playGathered(player: PlayerConnection?, title: String
 @Composable
 internal fun LibraryAlbumsPage(navController: NavController) {
     val viewModel: LibraryHomeViewModel = hiltViewModel()
-    val albums by viewModel.albums.collectAsState()
-    val songs by viewModel.songs.collectAsState()
+    val albums by viewModel.albums.collectAsStateWithLifecycle()
+    val songs by viewModel.songs.collectAsStateWithLifecycle()
     val database = LocalDatabase.current
     val player = LocalPlayerConnection.current
     val menuState = LocalMenuState.current
@@ -89,8 +89,8 @@ internal fun LibraryAlbumsPage(navController: NavController) {
 @Composable
 internal fun LibraryArtistsPage(navController: NavController) {
     val viewModel: LibraryHomeViewModel = hiltViewModel()
-    val artists by viewModel.artists.collectAsState()
-    val songs by viewModel.songs.collectAsState()
+    val artists by viewModel.artists.collectAsStateWithLifecycle()
+    val songs by viewModel.songs.collectAsStateWithLifecycle()
     val resources = LocalContext.current.resources
     val player = LocalPlayerConnection.current
     val menuState = LocalMenuState.current
@@ -131,7 +131,7 @@ internal fun LibraryArtistsPage(navController: NavController) {
 @Composable
 internal fun LibraryPlaylistsPage(navController: NavController) {
     val viewModel: LibraryHomeViewModel = hiltViewModel()
-    val playlists by viewModel.playlists.collectAsState()
+    val playlists by viewModel.playlists.collectAsStateWithLifecycle()
     val resources = LocalContext.current.resources
     val database = LocalDatabase.current
     val player = LocalPlayerConnection.current

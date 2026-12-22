@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -59,9 +59,9 @@ fun MixerScreen(
 ) {
     val store = viewModel.store
     androidx.compose.runtime.LaunchedEffect(store) { store.ensureLoaded() }
-    val stateHolder = viewModel.state.collectAsState()
+    val stateHolder = viewModel.state.collectAsStateWithLifecycle()
     val state = stateHolder.value
-    val presets by viewModel.presets.collectAsState()
+    val presets by viewModel.presets.collectAsStateWithLifecycle()
     val meters = rememberMixerMeters(active = state.enabled)
     var saving by rememberSaveable { mutableStateOf(false) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }

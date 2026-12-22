@@ -32,7 +32,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -84,18 +84,18 @@ fun AudioLabScreen(
     navController: NavController,
     viewModel: AudioLabViewModel = hiltViewModel(),
 ) {
-    val eq by viewModel.eq.collectAsState()
-    val presets by viewModel.presets.collectAsState()
-    val reverb by viewModel.reverb.collectAsState()
-    val loudness by viewModel.loudness.collectAsState()
-    val spatial by viewModel.spatial.collectAsState()
-    val eightD by viewModel.eightD.collectAsState()
-    val playback by viewModel.playback.collectAsState()
-    val volume by viewModel.volume.collectAsState()
+    val eq by viewModel.eq.collectAsStateWithLifecycle()
+    val presets by viewModel.presets.collectAsStateWithLifecycle()
+    val reverb by viewModel.reverb.collectAsStateWithLifecycle()
+    val loudness by viewModel.loudness.collectAsStateWithLifecycle()
+    val spatial by viewModel.spatial.collectAsStateWithLifecycle()
+    val eightD by viewModel.eightD.collectAsStateWithLifecycle()
+    val playback by viewModel.playback.collectAsStateWithLifecycle()
+    val volume by viewModel.volume.collectAsStateWithLifecycle()
     val (quality) = rememberEnumPreference(AudioQualityKey, defaultValue = AudioQuality.AUTO)
-    val order by viewModel.sources.order.collectAsState()
-    val modules by viewModel.sources.entries.collectAsState()
-    val youTubeOn by viewModel.sources.youTubeEnabled.collectAsState()
+    val order by viewModel.sources.order.collectAsStateWithLifecycle()
+    val modules by viewModel.sources.entries.collectAsStateWithLifecycle()
+    val youTubeOn by viewModel.sources.youTubeEnabled.collectAsStateWithLifecycle()
     androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.sources.refresh() }
     // whichever provider plays first sets what "quality" means
     val firstProvider = order.firstOrNull { id ->
@@ -104,7 +104,7 @@ fun AudioLabScreen(
     }
     val (mode) = rememberEnumPreference(CrossmixModeKey, defaultValue = DefaultTransitionMode)
 
-    val stage by viewModel.stage.collectAsState()
+    val stage by viewModel.stage.collectAsStateWithLifecycle()
     val effects = activeEffects(reverb, loudness, spatial, eightD, playback, volume, stage)
 
     AudioLabPage(
@@ -152,7 +152,7 @@ fun AudioLabScreen(
         }
 
         val outputs = LocalPlayerConnection.current?.service?.audioOutputs
-        val devices by remember(outputs) { outputs?.devices ?: kotlinx.coroutines.flow.MutableStateFlow(emptyList()) }.collectAsState()
+        val devices by remember(outputs) { outputs?.devices ?: kotlinx.coroutines.flow.MutableStateFlow(emptyList()) }.collectAsStateWithLifecycle()
         val usbDac = devices.firstOrNull { it.kind == AudioOutputs.Kind.USB }
         val pass: @Composable (Modifier) -> Unit = { modifier ->
             SmallHubCard(

@@ -24,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -58,8 +59,8 @@ private val CacheLimitSteps = listOf(0, 256, 512, 1024, 2048, 4096, 8192, -1)
 
 @Composable
 fun StorageScreen(navController: NavController, viewModel: StorageViewModel = hiltViewModel()) {
-    val usage by viewModel.usage.collectAsState()
-    val downloads by viewModel.downloads.collectAsState()
+    val usage by viewModel.usage.collectAsStateWithLifecycle()
+    val downloads by viewModel.downloads.collectAsStateWithLifecycle()
     val (cacheLimit, setCacheLimit) = rememberPreference(MaxSongCacheSizeKey, 1024)
     // the player picked its limit when the app started; a new one only applies from the next start
     val startingLimit = remember { cacheLimit }
@@ -251,7 +252,7 @@ private fun cacheLimitLabel(megabytes: Int): String = when {
 
 @Composable
 private fun ClearButtons(viewModel: StorageViewModel, downloadCount: Int, usage: StorageUsage?) {
-    val busy by viewModel.busy.collectAsState()
+    val busy by viewModel.busy.collectAsStateWithLifecycle()
     val menuState = LocalMenuState.current
     val removeTitle = stringResource(R.string.storage_remove_downloads_title)
     val removeMessage = stringResource(R.string.storage_remove_downloads_message)

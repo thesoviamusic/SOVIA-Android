@@ -24,7 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -85,7 +85,7 @@ fun PopupSheetState.showTransferSheet(kind: TransferKind, viewModel: LibraryImpo
         // a finished import has been seen through; the next one starts with a clean sheet
         onClosed = { if (kind == TransferKind.LocalImport) viewModel.clearLocalImport() },
     ) {
-        val batch by viewModel.batchOf(kind).collectAsState()
+        val batch by viewModel.batchOf(kind).collectAsStateWithLifecycle()
         TransferSheetContent(kind, batch)
     }
 }
@@ -172,7 +172,7 @@ private fun TransferRow(item: TransferItem) {
 /** Stops the downloads still going. Greyed out once nothing is left to stop. */
 @Composable
 private fun CancelDownloadsButton(batchFlow: StateFlow<TransferBatch>, onCancel: () -> Unit) {
-    val batch by batchFlow.collectAsState()
+    val batch by batchFlow.collectAsStateWithLifecycle()
     SheetPillButton(
         text = stringResource(R.string.lib_transfer_cancel_all),
         enabled = batch.isRunning,
@@ -189,7 +189,7 @@ private fun CreatePlaylistButton(
     batchFlow: StateFlow<TransferBatch>,
     onCreated: (playlistId: String, songIds: List<String>) -> Unit,
 ) {
-    val batch by batchFlow.collectAsState()
+    val batch by batchFlow.collectAsStateWithLifecycle()
     var creating by remember { mutableStateOf(false) }
     val songIds = batch.finishedSongIds
 

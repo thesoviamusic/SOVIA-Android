@@ -14,7 +14,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -74,25 +74,25 @@ fun SectionDetailScreen(
     sectionId: String,
     homeViewModel: HomeViewModel
 ) {
-    val speedDialItems by homeViewModel.speedDialItems.collectAsState()
-    val quickPicks by homeViewModel.quickPicks.collectAsState()
-    val forgottenFavorites by homeViewModel.forgottenFavorites.collectAsState()
-    val keepListening by homeViewModel.keepListening.collectAsState()
-    val accountName by homeViewModel.accountName.collectAsState()
-    val recentlyPlayed by homeViewModel.recentlyPlayed.collectAsState()
-    val mostPlayedSongsForHome by homeViewModel.mostPlayedSongsForHome.collectAsState()
-    val communityPlaylists by homeViewModel.communityPlaylists.collectAsState()
-    val allTimeHits by homeViewModel.allTimeHits.collectAsState()
-    val liveShows by homeViewModel.liveRow.collectAsState()
-    val musicVideos by homeViewModel.musicVideoRow.collectAsState()
+    val speedDialItems by homeViewModel.speedDialItems.collectAsStateWithLifecycle()
+    val quickPicks by homeViewModel.quickPicks.collectAsStateWithLifecycle()
+    val forgottenFavorites by homeViewModel.forgottenFavorites.collectAsStateWithLifecycle()
+    val keepListening by homeViewModel.keepListening.collectAsStateWithLifecycle()
+    val accountName by homeViewModel.accountName.collectAsStateWithLifecycle()
+    val recentlyPlayed by homeViewModel.recentlyPlayed.collectAsStateWithLifecycle()
+    val mostPlayedSongsForHome by homeViewModel.mostPlayedSongsForHome.collectAsStateWithLifecycle()
+    val communityPlaylists by homeViewModel.communityPlaylists.collectAsStateWithLifecycle()
+    val allTimeHits by homeViewModel.allTimeHits.collectAsStateWithLifecycle()
+    val liveShows by homeViewModel.liveRow.collectAsStateWithLifecycle()
+    val musicVideos by homeViewModel.musicVideoRow.collectAsStateWithLifecycle()
 
     val playerConnection = LocalPlayerConnection.current ?: return
     val menuState = LocalMenuState.current
     val haptic = LocalHapticFeedback.current
     val coroutineScope = rememberCoroutineScope()
-    val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
-    val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
-    val queueTitle by playerConnection.queueTitle.collectAsState()
+    val isPlaying by playerConnection.isEffectivelyPlaying.collectAsStateWithLifecycle()
+    val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+    val queueTitle by playerConnection.queueTitle.collectAsStateWithLifecycle()
 
     val title = when (sectionId) {
         "speed_dial" -> stringResource(R.string.speed_dial)

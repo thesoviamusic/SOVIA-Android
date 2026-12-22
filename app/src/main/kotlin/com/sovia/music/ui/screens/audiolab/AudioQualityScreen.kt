@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mochyy.mochymusic.module.AccountState
 import com.mochyy.mochymusic.module.ModuleFeature
 import com.sovia.music.module.jiosaavn.JioSaavnModule
@@ -89,10 +89,10 @@ fun AudioQualityScreen(navController: NavController, modules: ModulesViewModel =
     )
     // the tiers Monochrome used to serve from here belong to its module now
     val quality = if (stored.usesMonochrome) AudioQuality.HIGH else stored
-    val entries by modules.entries.collectAsState()
-    val order by modules.order.collectAsState()
-    val downloadOrder by modules.downloadOrder.collectAsState()
-    val youTubeOn by modules.youTubeEnabled.collectAsState()
+    val entries by modules.entries.collectAsStateWithLifecycle()
+    val order by modules.order.collectAsStateWithLifecycle()
+    val downloadOrder by modules.downloadOrder.collectAsStateWithLifecycle()
+    val youTubeOn by modules.youTubeEnabled.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val statusSignIn = stringResource(R.string.aq_status_sign_in)
     val statusSignInAgain = stringResource(R.string.aq_status_sign_in_again)

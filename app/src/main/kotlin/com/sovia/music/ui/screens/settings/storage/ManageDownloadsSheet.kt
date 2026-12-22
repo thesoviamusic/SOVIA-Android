@@ -35,7 +35,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -133,7 +133,7 @@ fun PopupSheetState.showManageDownloadsSheet(viewModel: StorageViewModel) {
         showWithHandle(
             buttonBar = {
                 val context = LocalContext.current
-                val downloads by viewModel.downloads.collectAsState()
+                val downloads by viewModel.downloads.collectAsStateWithLifecycle()
                 val chosen = downloads.orEmpty().filter { it.song.id in picks.ids }
                 AnimatedContent(
                     targetState = chosen.isEmpty(),
@@ -186,7 +186,7 @@ private fun ManageDownloadsContent(
     viewModel: StorageViewModel,
     picks: DownloadPicks,
 ) {
-    val downloads by viewModel.downloads.collectAsState()
+    val downloads by viewModel.downloads.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
     var sort by rememberSaveable { mutableStateOf(DownloadSort.Size) }
     val needle = query.trim()

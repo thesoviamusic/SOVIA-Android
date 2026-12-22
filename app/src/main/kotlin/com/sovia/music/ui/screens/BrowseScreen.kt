@@ -14,7 +14,7 @@ package com.sovia.music.ui.screens
  import androidx.compose.material3.TopAppBar
  import androidx.compose.material3.TopAppBarScrollBehavior
  import androidx.compose.runtime.Composable
- import androidx.compose.runtime.collectAsState
+ import androidx.lifecycle.compose.collectAsStateWithLifecycle
  import androidx.compose.runtime.getValue
  import androidx.compose.runtime.remember
  import androidx.compose.runtime.rememberCoroutineScope
@@ -54,10 +54,10 @@ package com.sovia.music.ui.screens
 ) {
      val menuState = LocalMenuState.current
      val playerConnection = LocalPlayerConnection.current ?: return
-     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+     val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
 
-     val title by viewModel.title.collectAsState()
-     val items by viewModel.items.collectAsState()
+     val title by viewModel.title.collectAsStateWithLifecycle()
+     val items by viewModel.items.collectAsStateWithLifecycle()
 
      val coroutineScope = rememberCoroutineScope()
      val gridItemSize by rememberEnumPreference(GridItemsSizeKey, GridItemSize.BIG)

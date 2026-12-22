@@ -14,6 +14,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -60,7 +61,7 @@ fun BackupScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val overlay = LocalZoomOutOverlayState.current
-    val account by viewModel.account.collectAsState()
+    val account by viewModel.account.collectAsStateWithLifecycle()
     val login by viewModel.login.collectAsState()
     val step by viewModel.step.collectAsState()
 

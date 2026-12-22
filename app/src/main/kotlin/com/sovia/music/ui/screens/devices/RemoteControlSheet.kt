@@ -29,7 +29,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableFloatState
 import androidx.compose.runtime.State
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -96,15 +96,15 @@ fun PopupSheetState.showRemoteControl(link: DevicesLink) {
 
 @Composable
 private fun ColumnScope.RemoteControlContent(link: DevicesLink, onClose: () -> Unit) {
-    val target by link.remote.target.collectAsState()
+    val target by link.remote.target.collectAsStateWithLifecycle()
     val steered = target
     if (steered == null) {
         // stopped from somewhere else, or the device was unlinked
         LaunchedEffect(Unit) { onClose() }
         return
     }
-    val now by link.remote.now.collectAsState()
-    val reachable by link.remote.reachable.collectAsState()
+    val now by link.remote.now.collectAsStateWithLifecycle()
+    val reachable by link.remote.reachable.collectAsStateWithLifecycle()
     var saving by remember { mutableStateOf<MediaMetadata?>(null) }
     DisposableEffect(Unit) {
         link.remote.watch(true)
@@ -392,7 +392,7 @@ private fun VolumeBar(now: RemoteNow?, enabled: Boolean, onVolume: (Float) -> Un
 @Composable
 private fun HandOverRow(target: RemoteTarget, onHandOver: () -> Unit) {
     val player = LocalPlayerConnection.current ?: return
-    val local by player.mediaMetadata.collectAsState()
+    val local by player.mediaMetadata.collectAsStateWithLifecycle()
     val song = local ?: return
     Spacer(Modifier.height(14.dp))
     Row(

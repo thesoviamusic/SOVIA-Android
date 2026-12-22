@@ -30,7 +30,7 @@ import androidx.compose.foundation.layout.width
         import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -118,7 +118,7 @@ fun PlayerTransportRow(
     flagshipGlyph: Boolean = false,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
-    val transportState by playerConnection.uiState.transportState.collectAsState()
+    val transportState by playerConnection.uiState.transportState.collectAsStateWithLifecycle()
 
     val holdSpeed = remember(playerConnection) { HoldSpeed(playerConnection.player) }
     // A hold that outlives the row (the player closed under the finger) still lets go.
