@@ -214,7 +214,7 @@ internal fun BarEditor(
                                 }
                             }
                             1 -> {
-                                val flick = (-tracker.calculateVelocity().x / stride).coerceIn(-3f, 3f)
+                                val flick = ((-tracker.calculateVelocity().x / stride).takeIf { it.isFinite() } ?: 0f).coerceIn(-3f, 3f)
                                 settle((studio.barPage.value + flick * 0.3f).roundToInt().coerceIn(0, last), flick)
                             }
                         }

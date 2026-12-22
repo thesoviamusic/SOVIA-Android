@@ -217,9 +217,11 @@ internal class MusicVolume(private val audio: AudioManager) {
     }
 
     fun drag(fraction: Float) {
-        dragging = fraction
+        if (!fraction.isFinite()) return
+        val bounded = fraction.coerceIn(0f, 1f)
+        dragging = bounded
         // the call is slow on some phones, and made on every move of the finger it made the drag lag
-        val step = (fraction * steps).roundToInt()
+        val step = (bounded * steps).roundToInt()
         if (step == sentStep) return
         sentStep = step
         // some phones refuse volume changes in Do Not Disturb; the line just stays where it is

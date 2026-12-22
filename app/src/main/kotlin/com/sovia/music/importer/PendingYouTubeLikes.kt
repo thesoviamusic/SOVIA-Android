@@ -58,15 +58,15 @@ object PendingYouTubeLikes {
 
     fun clear(context: Context) {
         synchronized(lock) {
-            runCatching { file(context).delete() }
+            runCatching { deleteImportState(file(context)) }
         }
     }
 
     private fun readStatesLocked(context: Context): Map<String, Boolean> = runCatching {
         val target = file(context)
-        if (!target.exists()) return@runCatching emptyMap()
+        val text = readImportState(target) ?: return@runCatching emptyMap()
         val out = LinkedHashMap<String, Boolean>()
-        target.readLines().forEach { raw ->
+        text.lineSequence().forEach { raw ->
             val line = raw.trim()
             if (line.isEmpty()) return@forEach
             when {
@@ -88,19 +88,13 @@ object PendingYouTubeLikes {
         runCatching {
             val target = file(context)
             if (states.isEmpty()) {
-                target.delete()
+                deleteImportState(target)
                 return
             }
             val encoded = states.entries.joinToString("\n") { (id, liked) ->
                 if (liked) "+$id" else "-$id"
             }
-            // write-then-rename so a crash mid-write never leaves half a list
-            val temp = File(context.filesDir, "$FILE_NAME.tmp")
-            temp.writeText(encoded)
-            if (!temp.renameTo(target)) {
-                target.writeText(encoded)
-                temp.delete()
-            }
+            writeImportState(target, encoded)
         }
     }
 }

@@ -141,6 +141,7 @@ object ArtistImageResolver {
     private suspend fun fetchYouTubeThumbnail(artist: ArtistEntity): String? {
         val directThumbnail = if (artist.isYouTubeArtist && !artist.isPrivatelyOwnedArtist) {
             YouTube.artist(artist.id)
+                .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
                 .getOrNull()
                 ?.artist
                 ?.thumbnail
@@ -152,6 +153,7 @@ object ArtistImageResolver {
         if (!directThumbnail.isNullOrBlank()) return directThumbnail
 
         return YouTube.search(artist.name, YouTube.SearchFilter.FILTER_ARTIST)
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
             .getOrNull()
             ?.items
             ?.filterIsInstance<ArtistItem>()

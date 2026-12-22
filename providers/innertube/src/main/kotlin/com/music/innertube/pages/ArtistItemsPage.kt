@@ -49,10 +49,10 @@ data class ArtistItemsPage(
             val libraryTokens = PageHelper.extractLibraryTokensFromMenuItems(renderer.menu?.menuRenderer?.items)
 
             return SongItem(
-                id = renderer.playlistItemData?.videoId ?: return null,
+                id = renderer.playlistItemData?.videoId?.takeIf { it.isNotBlank() } ?: return null,
                 title = renderer.flexColumns.firstOrNull()
                     ?.musicResponsiveListItemFlexColumnRenderer?.text
-                    ?.runs?.firstOrNull()?.text ?: return null,
+                    ?.runs?.firstOrNull()?.text?.takeIf { it.isNotBlank() } ?: return null,
                 artists = artists ?: return null,
                 album = album,
                 duration = renderer.fixedColumns?.firstOrNull()
@@ -73,11 +73,11 @@ data class ArtistItemsPage(
         fun fromMusicTwoRowItemRenderer(renderer: MusicTwoRowItemRenderer): YTItem? {
             return when {
                 renderer.isAlbum -> AlbumItem(
-                    browseId = renderer.navigationEndpoint.browseEndpoint?.browseId ?: return null,
+                    browseId = renderer.navigationEndpoint.browseEndpoint?.browseId?.takeIf { it.isNotBlank() } ?: return null,
                     playlistId = renderer.thumbnailOverlay?.musicItemThumbnailOverlayRenderer
                         ?.content?.musicPlayButtonRenderer?.playNavigationEndpoint
-                        ?.anyWatchEndpoint?.playlistId ?: return null,
-                    title = renderer.title.runs?.firstOrNull()?.text ?: return null,
+                        ?.anyWatchEndpoint?.playlistId?.takeIf { it.isNotBlank() } ?: return null,
+                    title = renderer.title.runs?.firstOrNull()?.text?.takeIf { it.isNotBlank() } ?: return null,
                     artists = null,
                     year = renderer.subtitle?.runs?.lastOrNull()?.text?.toIntOrNull(),
                     thumbnail = renderer.thumbnailRenderer.musicThumbnailRenderer?.getThumbnailUrl() ?: return null,
@@ -87,8 +87,8 @@ data class ArtistItemsPage(
                 )
 
                 renderer.isSong -> SongItem(
-                    id = renderer.navigationEndpoint.watchEndpoint?.videoId ?: return null,
-                    title = renderer.title.runs?.firstOrNull()?.text ?: return null,
+                    id = renderer.navigationEndpoint.watchEndpoint?.videoId?.takeIf { it.isNotBlank() } ?: return null,
+                    title = renderer.title.runs?.firstOrNull()?.text?.takeIf { it.isNotBlank() } ?: return null,
                     artists = renderer.subtitle?.runs?.splitBySeparator()?.firstOrNull()?.oddElements()?.map {
                         Artist(
                             name = it.text,
@@ -103,7 +103,7 @@ data class ArtistItemsPage(
                 )
                 renderer.isPlaylist -> PlaylistItem(
                     id = renderer.navigationEndpoint.browseEndpoint?.browseId?.removePrefix("VL") ?: return null,
-                    title = renderer.title.runs?.firstOrNull()?.text ?: return null,
+                    title = renderer.title.runs?.firstOrNull()?.text?.takeIf { it.isNotBlank() } ?: return null,
                     author = renderer.subtitle?.runs?.firstOrNull()?.let {
                         Artist(
                             name = it.text,

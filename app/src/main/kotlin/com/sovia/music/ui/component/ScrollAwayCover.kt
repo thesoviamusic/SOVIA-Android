@@ -35,6 +35,8 @@ private const val CoverSoftRadius = 30f
 
 /** 0 up to [from], 1 from [to] on, an s-curve in between */
 internal fun smoothstep(from: Float, to: Float, x: Float): Float {
+    if (!x.isFinite() || !from.isFinite() || !to.isFinite()) return 0f
+    if (from == to) return if (x >= to) 1f else 0f
     val t = ((x - from) / (to - from)).coerceIn(0f, 1f)
     return t * t * (3f - 2f * t)
 }

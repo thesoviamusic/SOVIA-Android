@@ -139,13 +139,13 @@ internal fun BoxScope.SkinBubbleMenu(
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .drawBehind { drawRect(Color.Black.copy(alpha = (style.dim * 0.55f) * reveal.value.coerceIn(0f, 1f))) },
+                        .drawBehind { drawRect(Color.Black.copy(alpha = ((style.dim.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f) * 0.55f) * reveal.value.coerceIn(0f, 1f))) },
                 )
             } else {
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .drawBehind { drawRect(Color.Black.copy(alpha = style.dim * reveal.value.coerceIn(0f, 1f))) },
+                        .drawBehind { drawRect(Color.Black.copy(alpha = (style.dim.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f) * reveal.value.coerceIn(0f, 1f))) },
                 )
             }
         }

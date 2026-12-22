@@ -129,8 +129,8 @@ private fun Modifier.navPillGesture(pill: NavPillState, tabCount: Int, selectedI
         coroutineScope {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                val slot = size.width.toFloat() / tabCount
-                fun tabAt(x: Float) = (x / slot - 0.5f).coerceIn(0f, tabCount - 1f)
+                val slot = size.width.coerceAtLeast(1).toFloat() / tabCount.coerceAtLeast(1)
+                fun tabAt(x: Float) = ((x.takeIf { it.isFinite() } ?: 0f) / slot - 0.5f).coerceIn(0f, (tabCount - 1f).coerceAtLeast(0f))
                 launch { smoothFrames { pill.lift.animateTo(1f, PillRise) } }
                 launch { pill.moveTo(tabAt(down.position.x)) }
                 var dragging = false

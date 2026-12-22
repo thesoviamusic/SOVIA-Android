@@ -21,11 +21,11 @@ data class LibraryPage(
         fun fromMusicTwoRowItemRenderer(renderer: MusicTwoRowItemRenderer): YTItem? {
             return when {
                 renderer.isAlbum -> AlbumItem(
-                    browseId = renderer.navigationEndpoint.browseEndpoint?.browseId ?: return null,
+                    browseId = renderer.navigationEndpoint.browseEndpoint?.browseId?.takeIf { it.isNotBlank() } ?: return null,
                     playlistId = renderer.thumbnailOverlay?.musicItemThumbnailOverlayRenderer?.content
                         ?.musicPlayButtonRenderer?.playNavigationEndpoint
-                        ?.watchPlaylistEndpoint?.playlistId ?: return null,
-                    title = renderer.title.runs?.firstOrNull()?.text ?: return null,
+                        ?.watchPlaylistEndpoint?.playlistId?.takeIf { it.isNotBlank() } ?: return null,
+                    title = renderer.title.runs?.firstOrNull()?.text?.takeIf { it.isNotBlank() } ?: return null,
                     artists = parseArtists(renderer.subtitle?.runs),
                     year = renderer.subtitle?.runs?.lastOrNull()?.text?.toIntOrNull(),
                     thumbnail = renderer.thumbnailRenderer.musicThumbnailRenderer?.getThumbnailUrl()
@@ -37,7 +37,7 @@ data class LibraryPage(
 
                 renderer.isPlaylist -> PlaylistItem(
                     id = renderer.navigationEndpoint.browseEndpoint?.browseId?.removePrefix("VL") ?: return null,
-                    title = renderer.title.runs?.firstOrNull()?.text ?: return null,
+                    title = renderer.title.runs?.firstOrNull()?.text?.takeIf { it.isNotBlank() } ?: return null,
                     author = renderer.subtitle?.runs?.firstOrNull()?.let {
                         Artist(
                             name = it.text,
@@ -62,8 +62,8 @@ data class LibraryPage(
                 )
 
                 renderer.isArtist -> ArtistItem(
-                    id = renderer.navigationEndpoint.browseEndpoint?.browseId ?: return null,
-                    title = renderer.title.runs?.lastOrNull()?.text ?: return null,
+                    id = renderer.navigationEndpoint.browseEndpoint?.browseId?.takeIf { it.isNotBlank() } ?: return null,
+                    title = renderer.title.runs?.lastOrNull()?.text?.takeIf { it.isNotBlank() } ?: return null,
                     thumbnail = renderer.thumbnailRenderer.musicThumbnailRenderer?.getThumbnailUrl() ?: return null,
                     shuffleEndpoint = renderer.menu?.menuRenderer?.items?.find {
                         it.menuNavigationItemRenderer?.icon?.iconType == "MUSIC_SHUFFLE"
@@ -83,11 +83,11 @@ data class LibraryPage(
 
             return when {
                 renderer.isSong -> {
-                    val videoId = renderer.playlistItemData?.videoId ?: return null
+                    val videoId = renderer.playlistItemData?.videoId?.takeIf { it.isNotBlank() } ?: return null
 
                     val title = renderer.flexColumns.firstOrNull()
                         ?.musicResponsiveListItemFlexColumnRenderer?.text
-                        ?.runs?.firstOrNull()?.text ?: return null
+                        ?.runs?.firstOrNull()?.text?.takeIf { it.isNotBlank() } ?: return null
 
                     val artistRuns = renderer.flexColumns.getOrNull(1)?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.oddElements()
 
@@ -123,8 +123,8 @@ data class LibraryPage(
                 }
 
                 renderer.isArtist -> ArtistItem(
-                    id = renderer.navigationEndpoint?.browseEndpoint?.browseId ?: return null,
-                    title = renderer.flexColumns.firstOrNull()?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.firstOrNull()?.text
+                    id = renderer.navigationEndpoint?.browseEndpoint?.browseId?.takeIf { it.isNotBlank() } ?: return null,
+                    title = renderer.flexColumns.firstOrNull()?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.firstOrNull()?.text?.takeIf { it.isNotBlank() }
                         ?: return null,
                     thumbnail = renderer.thumbnail?.musicThumbnailRenderer?.getThumbnailUrl()
                         ?: return null,
@@ -148,7 +148,7 @@ data class LibraryPage(
                     if (run.navigationEndpoint != null) {
                         artists.add(
                             Artist(
-                                id = run.navigationEndpoint.browseEndpoint?.browseId!!,
+                                id = run.navigationEndpoint.browseEndpoint?.browseId,
                                 name = run.text
                             )
                         )

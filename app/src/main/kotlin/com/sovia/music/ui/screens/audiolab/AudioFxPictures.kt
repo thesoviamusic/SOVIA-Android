@@ -138,7 +138,7 @@ fun LoudnessPicture(settings: LoudnessSettings, fx: AudioFxService) {
         drawLine(Color.White.copy(alpha = 0.3f * on + 0.08f), Offset(10.dp.toPx(), mid + half), Offset(w - 10.dp.toPx(), mid + half),
             1.dp.toPx(), pathEffect = dash)
         // how hard it's working right now
-        val reduction = (-fx.loudnessReductionDb).coerceIn(0f, 12f) / 12f * on
+        val reduction = ((-fx.loudnessReductionDb).takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 12f) / 12f * on
         if (reduction > 0.01f) {
             val meterH = (bottom - top) * reduction
             drawRoundRect(Color.White.copy(alpha = 0.85f), Offset(w - 7.dp.toPx(), top), Size(3.dp.toPx(), meterH), CornerRadius(2.dp.toPx()))

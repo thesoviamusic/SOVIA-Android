@@ -137,6 +137,7 @@ internal fun lerpF(a: Float, b: Float, t: Float): Float = a + (b - a) * t
 
 /** Item [index] of [count]'s share of a staggered 0..1 [progress]; each item runs for [length] of it. */
 internal fun stagger(progress: Float, index: Int, count: Int, length: Float = 0.55f): Float {
+    if (!progress.isFinite() || !length.isFinite() || length <= 0f) return 0f
     if (count <= 1) return progress.coerceIn(0f, 1f)
     val start = index * (1f - length) / (count - 1)
     return ((progress - start) / length).coerceIn(0f, 1f)
@@ -533,7 +534,7 @@ internal fun OdometerText(
                 val canBlur = Build.VERSION.SDK_INT >= 31
                 val layers = if (canBlur) Array(text.length) { obtainGraphicsLayer() } else null
                 onDrawBehind {
-                    val p = progress().coerceIn(0f, 1f)
+                    val p = (progress().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                     val c = color()
                     for (i in text.indices) {
                         val ch = text[i]

@@ -860,10 +860,10 @@ internal fun turnFit(w: Float, h: Float, restAngle: Float, angle: Float): Float 
     return minOf(screenW / extentW, screenH / extentH, 1f)
 }
 
-internal fun sin01(t: Float): Float = kotlin.math.sin(Math.PI.toFloat() * t.coerceIn(0f, 1f))
+internal fun sin01(t: Float): Float = kotlin.math.sin(Math.PI.toFloat() * (t.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f))
 
 internal fun smooth(t: Float): Float {
-    val x = t.coerceIn(0f, 1f)
+    val x = (t.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
     return x * x * (3f - 2f * x)
 }
 
@@ -901,4 +901,4 @@ fun rememberResponsive(): Responsive {
 }
 
 /** a colour between two tones, for the bits that cross the playhead */
-fun toneBetween(a: Color, b: Color, t: Float): Color = lerp(a, b, t.coerceIn(0f, 1f))
+fun toneBetween(a: Color, b: Color, t: Float): Color = lerp(a, b, (t.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f))

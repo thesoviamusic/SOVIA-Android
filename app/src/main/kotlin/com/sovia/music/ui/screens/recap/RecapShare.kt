@@ -288,7 +288,7 @@ private fun ExportStatus(state: RecapExportState) {
                     .drawBehind {
                         val r = CornerRadius(size.height / 2f)
                         drawRoundRect(Color.White.copy(alpha = 0.14f), cornerRadius = r)
-                        val frac = if (mode != RecapExportMode.Video) 0.65f else state.progress.coerceIn(0.03f, 1f)
+                        val frac = if (mode != RecapExportMode.Video) 0.65f else (state.progress.takeIf { it.isFinite() } ?: 0f).coerceIn(0.03f, 1f)
                         drawRoundRect(Color.White, size = Size(size.width * frac, size.height), cornerRadius = r)
                     },
             )
@@ -486,7 +486,7 @@ internal suspend fun exportRecapVideo(context: Context, host: ViewGroup, request
     val fps = if (fullHd && ShareEncoders.canEncode(ShareQuality.FullHd, 60)) 60 else 30
     val chapter = request.chapter
     // long chapters play a little quicker so the clip stays story length
-    val clipMs = (chapter.durationSec.coerceIn(5f, 10f) * 1000f).toLong()
+    val clipMs = ((chapter.durationSec.takeIf { it.isFinite() } ?: 5f).coerceIn(5f, 10f) * 1000f).toLong()
     val totalFrames = (clipMs * fps / 1000L).coerceAtLeast(1L)
     val work = ShareExportJob().also { state.work = it }
 
@@ -551,7 +551,7 @@ internal suspend fun exportRewarpVideo(
     val height = width * 16 / 9
     val fps = if (fullHd && ShareEncoders.canEncode(ShareQuality.FullHd, 60)) 60 else 30
     val chapter = request.chapter
-    val clipMs = (chapter.durationSec.coerceIn(5f, 10f) * 1000f).toLong()
+    val clipMs = ((chapter.durationSec.takeIf { it.isFinite() } ?: 5f).coerceIn(5f, 10f) * 1000f).toLong()
     val totalFrames = (clipMs * fps / 1000L).coerceAtLeast(1L)
     val work = ShareExportJob().also { state.work = it }
 

@@ -245,7 +245,7 @@ internal fun SkinVolume(block: SkinBlock.Volume, context: SkinContext, modifier:
                         .pointerInput(volume) {
                             whileStyleInteractive(interactive) {
                                 detectTapGestures { offset ->
-                                    volume.drag((offset.x / size.width).coerceIn(0f, 1f))
+                                    volume.drag((offset.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f))
                                     volume.release()
                                 }
                             }
@@ -253,18 +253,18 @@ internal fun SkinVolume(block: SkinBlock.Volume, context: SkinContext, modifier:
                         .pointerInput(volume) {
                             whileStyleInteractive(interactive) {
                                 detectHorizontalDragGestures(
-                                    onDragStart = { volume.drag((it.x / size.width).coerceIn(0f, 1f)) },
+                                    onDragStart = { volume.drag((it.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)) },
                                     onDragEnd = { volume.release() },
                                     onDragCancel = { volume.release() },
                                 ) { change, _ ->
                                     change.consume()
-                                    volume.drag((change.position.x / size.width).coerceIn(0f, 1f))
+                                    volume.drag((change.position.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f))
                                 }
                             }
                         },
                 )
                 .drawBehind {
-                    val fraction = (if (context.preview) 0.6f else volume.shown).coerceIn(0f, 1f)
+                    val fraction = ((if (context.preview) 0.6f else volume.shown).takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                     val stroke = thickness.toPx()
                     val y = size.height / 2f
                     val start = stroke / 2f

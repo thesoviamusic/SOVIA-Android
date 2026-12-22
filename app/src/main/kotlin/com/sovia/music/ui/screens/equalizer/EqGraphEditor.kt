@@ -95,9 +95,9 @@ private val GridLabels = listOf("20", "50", "100", "200", "500", "1k", "2k", "5k
 /** where things sit inside the plot */
 internal class Plot(val left: Float, val top: Float, val right: Float, val bottom: Float, val rangeDb: Double = GraphRangeDb) {
     fun x(f: Double): Float = left + ((log10(f) - MinLog) / (MaxLog - MinLog)).toFloat() * (right - left)
-    fun frequencyAt(x: Float): Double = 10.0.pow(MinLog + ((x - left) / (right - left)).coerceIn(0f, 1f) * (MaxLog - MinLog))
+    fun frequencyAt(x: Float): Double = 10.0.pow(MinLog + (((x - left) / (right - left).coerceAtLeast(1f)).takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f) * (MaxLog - MinLog))
     fun y(db: Double): Float = top + ((rangeDb - db) / (2 * rangeDb)).toFloat() * (bottom - top)
-    fun gainAt(y: Float): Double = rangeDb - ((y - top) / (bottom - top)).coerceIn(0f, 1f) * 2 * rangeDb
+    fun gainAt(y: Float): Double = rangeDb - (((y - top) / (bottom - top).coerceAtLeast(1f)).takeIf { it.isFinite() } ?: 0.5f).coerceIn(0f, 1f) * 2 * rangeDb
 }
 
 private fun filterTypeRes(type: FilterType): Int = when (type) {
@@ -392,7 +392,7 @@ internal fun DrawScope.drawGrid(
         val x = plot.x(f)
         drawLine(line, Offset(x, plot.top), Offset(x, plot.bottom), 1.dp.toPx())
         val layout = measurer.measure(GridLabels[i], style)
-        val lx = (x - layout.size.width / 2f).coerceIn(plot.left - 4.dp.toPx(), plot.right - layout.size.width.toFloat())
+        val lx = (x - layout.size.width / 2f).coerceIn(plot.left - 4.dp.toPx(), (plot.right - layout.size.width.toFloat()).coerceAtLeast(plot.left - 4.dp.toPx()))
         drawText(layout, topLeft = Offset(lx, plot.bottom + 6.dp.toPx()))
     }
 }

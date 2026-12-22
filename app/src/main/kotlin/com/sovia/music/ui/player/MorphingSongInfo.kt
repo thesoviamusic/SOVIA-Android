@@ -104,7 +104,7 @@ fun MorphingSongInfo(
         modifier = modifier
             .width(layoutWidth)
             .graphicsLayer {
-                val progress = lyricsProgressProvider()
+                val progress = (lyricsProgressProvider().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                 val source = sourceRectProvider()?.takeIf { it.width > 1f && it.height > 1f }
                 // flies from the player's title; with no usable rect for it, it fades in in place
                 alpha = if (handOff && source != null) 1f else (progress / 0.35f).coerceIn(0f, 1f)
@@ -120,9 +120,9 @@ fun MorphingSongInfo(
                 .drawWithContent {
                     // what shows of the lines: as wide as the player's title at the start, the
                     // header's width at the end, fading out over its last few dp
-                    val progress = lyricsProgressProvider().coerceIn(0f, 1f)
+                    val progress = (lyricsProgressProvider().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                     val sourceWidth = sourceRectProvider()?.width?.takeIf { it > 1f } ?: headerWidthPx
-                    val chip = endRoom().coerceIn(0f, 1f)
+                    val chip = (endRoom().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                     val headerEnd = headerWidthPx - ChipRoom.toPx() * chip
                     val shownWidth = androidx.compose.ui.util.lerp(sourceWidth, headerEnd, progress)
                     clipRect(right = shownWidth) { this@drawWithContent.drawContent() }
@@ -146,7 +146,7 @@ fun MorphingSongInfo(
                 modifier = Modifier
                     .width(headerWidth / titleEndScale)
                     .graphicsLayer {
-                        val scale = androidx.compose.ui.util.lerp(1f, titleEndScale, lyricsProgressProvider().coerceIn(0f, 1f))
+                        val scale = androidx.compose.ui.util.lerp(1f, titleEndScale, (lyricsProgressProvider().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f))
                         scaleX = scale
                         scaleY = scale
                         transformOrigin = TransformOrigin(0f, 0f)
@@ -168,7 +168,7 @@ fun MorphingSongInfo(
                     modifier = Modifier
                         .width(headerWidth / artistEndScale)
                         .graphicsLayer {
-                            val progress = lyricsProgressProvider().coerceIn(0f, 1f)
+                            val progress = (lyricsProgressProvider().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                             val scale = androidx.compose.ui.util.lerp(1f, artistEndScale, progress)
                             scaleX = scale
                             scaleY = scale

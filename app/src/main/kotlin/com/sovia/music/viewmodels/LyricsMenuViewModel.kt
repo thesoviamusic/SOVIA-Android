@@ -52,6 +52,8 @@ constructor(
 
         _isNetworkAvailable.value = try {
             networkConnectivity.isCurrentlyConnected()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             true
         }

@@ -255,7 +255,7 @@ internal fun buildShareTimedRanges(
     val words = WordRun.findAll(text).map { it.range }.toList()
     if (words.isEmpty()) return emptyList()
     val startSec = entry.time / 1000.0
-    val rawEndSec = pieces.lastOrNull()?.endTime?.takeIf { it > startSec }
+    val rawEndSec = pieces.lastOrNull()?.endTime?.takeIf { it.isFinite() && it > startSec }
         ?: nextLineMs?.let { it / 1000.0 }?.takeIf { it > startSec }
         ?: (startSec + 3.0)
     // Cap untimed lines so a short line before a long instrumental break doesn't crawl for 15 seconds
@@ -308,7 +308,7 @@ internal fun ShareKaraokeText(
         with(density) { (baseTextSizeSp.sp.toPx() / 96f).coerceIn(0.45f, 2.5f) }
     }
     val motionScale = remember(baseTextSizeSp) {
-        (baseTextSizeSp / 32f).coerceIn(0.65f, 1.15f)
+        ((baseTextSizeSp.takeIf { it.isFinite() } ?: 32f) / 32f).coerceIn(0.65f, 1.15f)
     }
 
     // Only mount the lit copy + offscreen layer once the sweep has reached this line

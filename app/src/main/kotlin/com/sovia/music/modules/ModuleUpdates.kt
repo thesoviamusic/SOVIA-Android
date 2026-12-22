@@ -75,13 +75,15 @@ internal class ModuleUpdates(private val prefs: SharedPreferences, private val c
     fun check(id: String, installedVersion: String, force: Boolean, preferDebug: Boolean) {
         val source = source(id) ?: return
         val now = System.currentTimeMillis()
-        if (!force && now - (checkedAt(id) ?: 0L) < CheckEveryMs) return
+        val last = checkedAt(id) ?: 0L
+        if (!force && last <= now && now - last < CheckEveryMs) return
         // written first, so a source that's down or a rate limit isn't asked again on every visit
         prefs.edit { putLong(CheckedKey + id, now) }
         val found = when (source) {
             is ModuleSource.GitHub -> newerRelease(source, preferDebug) ?: return
             is ModuleSource.Link -> newerManifest(source, installedVersion) ?: return
         }
+        if (found.isFailure || this.source(id) != source) return
         prefs.edit {
             val update = found.getOrNull()
             if (update == null) remove(UpdateKey + id) else putString(UpdateKey + id, JSONObject().put("version", update.version.orEmpty()).toString())

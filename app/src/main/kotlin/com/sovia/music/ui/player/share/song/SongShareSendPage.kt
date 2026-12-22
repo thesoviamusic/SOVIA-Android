@@ -377,7 +377,7 @@ private fun ExportProgress(progress: Float, video: Boolean) {
                 .drawBehind {
                     val radius = CornerRadius(size.height / 2f)
                     drawRoundRect(MenuRowSurface, cornerRadius = radius)
-                    drawRoundRect(Color.White, size = Size(size.width * progress.coerceIn(0.02f, 1f), size.height), cornerRadius = radius)
+                    drawRoundRect(Color.White, size = Size(size.width * (progress.takeIf { it.isFinite() } ?: 0f).coerceIn(0.02f, 1f), size.height), cornerRadius = radius)
                 },
         )
     }

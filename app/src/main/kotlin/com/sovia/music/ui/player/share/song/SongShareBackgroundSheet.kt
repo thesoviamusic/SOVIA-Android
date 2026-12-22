@@ -363,7 +363,7 @@ private fun DimCard(dim: Float, onDim: (Float) -> Unit, extra: @Composable () ->
     LabCard(padding = 10.dp) {
         LabSlider(
             label = stringResource(R.string.song_share_bg_brightness),
-            valueText = "${(dim * 100).roundToInt()}%",
+            valueText = "${((dim.takeIf { it.isFinite() } ?: 1f).coerceIn(0f, 1f) * 100).roundToInt()}%",
             value = dim,
             onValueChange = onDim,
             valueRange = 0.2f..1f,

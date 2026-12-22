@@ -318,4 +318,4 @@ internal fun Bar(width: Dp, height: Dp, color: Color = Ink) {
 }
 
 // the real cover rounding shrunk to the preview's size, so the slider above shows up here too
-private fun scaledRadius(coverRadius: Dp, scale: Float): Dp = (coverRadius * scale).coerceIn(0.dp, 14.dp)
+private fun scaledRadius(coverRadius: Dp, scale: Float): Dp = (coverRadius * (scale.takeIf { it.isFinite() } ?: 1f)).coerceIn(0.dp, 14.dp)

@@ -338,7 +338,8 @@ private class RingGeometry(val circle: RingCircle, val size: Size, density: Floa
     /** how far along the bar [p] is, 0 at its start */
     fun fractionAt(p: Offset): Float {
         val (start, end) = barEnds(1f)
-        return ((angleOf(p) - start) / (end - start)).coerceIn(0f, 1f)
+        if (!p.x.isFinite() || !p.y.isFinite() || start == end) return 0f
+        return (((angleOf(p) - start) / (end - start)).takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
     }
 }
 

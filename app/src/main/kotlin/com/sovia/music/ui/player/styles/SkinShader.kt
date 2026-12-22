@@ -84,7 +84,7 @@ private fun FallbackShaderFill(
             sig = sig * 31L + out.time.toRawBits()
         }
         if ("progress" in declared) {
-            out.progress = (context.position.positionMs().toFloat() / context.duration.coerceAtLeast(1L)).coerceIn(0f, 1f)
+            out.progress = (if (context.duration > 0L) (context.position.positionMs().toFloat() / context.duration).coerceIn(0f, 1f) else 0f)
             sig = sig * 31L + out.progress.toRawBits()
         }
         if ("level" in declared) {
@@ -201,7 +201,7 @@ private fun DrawScope.setUniforms(
     if (needsClock) pulse.frame
     if ("size" in declared) shader.setAgslUniform("size", size.width, size.height)
     if ("time" in declared) shader.setAgslUniform("time", pulse.time)
-    if ("progress" in declared) shader.setAgslUniform("progress", (context.position.positionMs().toFloat() / context.duration.coerceAtLeast(1L)).coerceIn(0f, 1f))
+    if ("progress" in declared) shader.setAgslUniform("progress", (if (context.duration > 0L) (context.position.positionMs().toFloat() / context.duration).coerceIn(0f, 1f) else 0f))
     if ("level" in declared) shader.setAgslUniform("level", pulse.level)
     if ("bass" in declared) shader.setAgslUniform("bass", pulse.bass)
     if ("mid" in declared) shader.setAgslUniform("mid", pulse.mid)

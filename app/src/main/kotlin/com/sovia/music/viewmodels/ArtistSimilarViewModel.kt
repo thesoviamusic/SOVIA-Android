@@ -68,7 +68,7 @@ class ArtistSimilarViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             val page = _page.value ?: YouTube.artist(artistId)
-                .onFailure(::reportException)
+                .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it else reportException(it) }
                 .getOrNull()
                 ?.also {
                     ArtistPageCache.putPage(artistId, it)
@@ -96,7 +96,7 @@ class ArtistSimilarViewModel @Inject constructor(
                 artists.take(5).map { artist ->
                     async {
                         ArtistPageCache.page(artist.id)
-                            ?: withTimeoutOrNull(8_000) { YouTube.artist(artist.id).getOrNull() }
+                            ?: withTimeoutOrNull(8_000) { YouTube.artist(artist.id).onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull() }
                                 ?.also { ArtistPageCache.putPage(artist.id, it) }
                     }
                 }.awaitAll()

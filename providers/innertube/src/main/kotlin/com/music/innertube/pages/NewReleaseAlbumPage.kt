@@ -9,7 +9,7 @@ import com.music.innertube.models.splitBySeparator
 object NewReleaseAlbumPage {
     fun fromMusicTwoRowItemRenderer(renderer: MusicTwoRowItemRenderer): AlbumItem? {
         return AlbumItem(
-            browseId = renderer.navigationEndpoint.browseEndpoint?.browseId ?: return null,
+            browseId = renderer.navigationEndpoint.browseEndpoint?.browseId?.takeIf { it.isNotBlank() } ?: return null,
             playlistId =
                 renderer.thumbnailOverlay
                     ?.musicItemThumbnailOverlayRenderer
@@ -17,11 +17,11 @@ object NewReleaseAlbumPage {
                     ?.musicPlayButtonRenderer
                     ?.playNavigationEndpoint
                     ?.watchPlaylistEndpoint
-                    ?.playlistId ?: return null,
+                    ?.playlistId?.takeIf { it.isNotBlank() } ?: return null,
             title =
                 renderer.title.runs
                     ?.firstOrNull()
-                    ?.text ?: return null,
+                    ?.text?.takeIf { it.isNotBlank() } ?: return null,
             artists =
                 renderer.subtitle?.runs?.splitBySeparator()?.getOrNull(1)?.oddElements()?.map {
                     Artist(

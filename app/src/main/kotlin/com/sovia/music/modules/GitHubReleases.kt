@@ -118,6 +118,7 @@ internal object GitHubReleases {
             while (true) {
                 val read = input.read(buffer)
                 if (read < 0) break
+                if (read == 0) throw IOException("No progress reading module archive")
                 written += read
                 if (written > MaxZipBytes) throw IOException("too big")
                 out.write(buffer, 0, read)

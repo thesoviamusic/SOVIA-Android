@@ -161,7 +161,7 @@ private class PageWipeEdge {
         // both pages of the pair agree on where the edge is: progress 0 -> 1 as the right-hand
         // page takes over, whichever way the swipe runs
         val progress = if (d > 0f) 1f - d else -d
-        val off = w * PageWipeCurveReach / curve.coerceIn(PageWipeFlat, 1f)
+        val off = w * PageWipeCurveReach / (curve.takeIf { it.isFinite() } ?: PageWipeFlat).coerceIn(PageWipeFlat, 1f)
         centerX = w + off
         centerY = size.height / 2f
         // from the incoming page's feather just touching the right edge, to it being opaque over
@@ -256,7 +256,7 @@ private fun PageWipeCopy(
 // smoothstep across the feather instead of a straight ramp: a linear one has a visible crease
 // where it meets the flat part on either end
 private fun featherStops(start: Float, inside: Color, outside: Color): Array<Pair<Float, Color>> {
-    val s = start.coerceIn(0f, 0.999f)
+    val s = (start.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 0.999f)
     return Array(FeatherEase.size) { i ->
         val t = i / (FeatherEase.size - 1f)
         (s + (1f - s) * t) to lerp(inside, outside, FeatherEase[i])
@@ -268,7 +268,7 @@ private val FeatherEase = floatArrayOf(0f, 0.104f, 0.352f, 0.648f, 0.896f, 1f)
 // the slide itself, inside a pinned page: the media drifts the way it used to, zoomed by just
 // enough to keep its edges off screen, so it settles from a slight push-in
 internal fun Modifier.pageMediaDrift(pageOffset: () -> Float, peek: Boolean = false): Modifier = if (peek) peekMediaDrift(pageOffset) else graphicsLayer {
-    val d = pageOffset().coerceIn(-1f, 1f)
+    val d = (pageOffset().takeIf { it.isFinite() } ?: 0f).coerceIn(-1f, 1f)
     val scale = 1f + 2f * PageMediaTravel * abs(d)
     scaleX = scale
     scaleY = scale
@@ -278,7 +278,7 @@ internal fun Modifier.pageMediaDrift(pageOffset: () -> Float, peek: Boolean = fa
 // text drifts further than the cover and is gone by half way, so the outgoing and incoming
 // titles never sit on top of each other
 internal fun Modifier.pageTextDrift(pageOffset: () -> Float, peek: Boolean = false): Modifier = graphicsLayer {
-    val d = pageOffset()
+    val d = (pageOffset().takeIf { it.isFinite() } ?: 0f).coerceIn(-1f, 1f)
     if (peek) {
         // the peeking card keeps a faint hint of its title, the way the concept shows it
         alpha = (1f - abs(d) * 0.75f).coerceIn(0f, 1f)
@@ -290,7 +290,7 @@ internal fun Modifier.pageTextDrift(pageOffset: () -> Float, peek: Boolean = fal
 
 // the wide hero's media lags a little behind its card as it slides, zoomed just enough to keep its edges inside the card
 private fun Modifier.peekMediaDrift(pageOffset: () -> Float): Modifier = graphicsLayer {
-    val d = pageOffset().coerceIn(-1f, 1f)
+    val d = (pageOffset().takeIf { it.isFinite() } ?: 0f).coerceIn(-1f, 1f)
     val scale = 1f + 2f * PeekMediaTravel * abs(d)
     scaleX = scale
     scaleY = scale

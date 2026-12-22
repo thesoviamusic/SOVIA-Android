@@ -166,8 +166,9 @@ constructor(
         moreByArtistFor = artistId
         viewModelScope.launch(Dispatchers.IO) {
             val page = ArtistPageCache.page(artistId)
-                ?: YouTube.artist(artistId).getOrNull()?.also { ArtistPageCache.putPage(artistId, it) }
+                ?: YouTube.artist(artistId).onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.also { ArtistPageCache.putPage(artistId, it) }
                 ?: return@launch
+            if (moreByArtistFor != artistId) return@launch
             moreByArtist.value = page.sections
                 .filter { it.items.firstOrNull() is AlbumItem }
                 .flatMap { section -> section.items.filterIsInstance<AlbumItem>() }

@@ -118,8 +118,9 @@ private fun DrawScope.drawRing(levels: FloatArray, color: Color, fill: Float) {
     val inner = outer * 0.62f
     val reach = outer - inner
     val center = Offset(size.width / 2f, size.height / 2f)
+    if (levels.isEmpty()) return
     val gap = (2 * PI * inner / levels.size).toFloat()
-    val stroke = (gap * fill).coerceIn(1.dp.toPx(), 12.dp.toPx())
+    val stroke = ((gap * fill).takeIf { it.isFinite() } ?: 1.dp.toPx()).coerceIn(1.dp.toPx(), 12.dp.toPx())
     for (i in levels.indices) {
         val angle = (i.toFloat() / levels.size * 2 * PI - PI / 2).toFloat()
         val direction = Offset(cos(angle), sin(angle))

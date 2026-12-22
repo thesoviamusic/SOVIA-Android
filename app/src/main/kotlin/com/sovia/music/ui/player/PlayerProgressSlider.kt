@@ -392,7 +392,7 @@ private fun Modifier.seekStretch(
     }
     .graphicsLayer {
         val s = stretch.floatValue
-        if (s == 0f || size.width <= 0f) return@graphicsLayer
+        if (!s.isFinite() || s == 0f || size.width <= 0f) return@graphicsLayer
         val pull = (abs(s) / SeekStretchMax.toPx()).coerceIn(0f, 1f)
         scaleX = (size.width + abs(s)) / size.width
         scaleY = 1f - 0.18f * pull

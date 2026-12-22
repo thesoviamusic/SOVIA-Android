@@ -99,10 +99,10 @@ private fun BandSliders(nodes: List<ParametricEQBand>, onGain: (Int, Double) -> 
                     val bottom = size.height - 30.dp.toPx()
                     val cols = currentColumns
                     if (cols.isEmpty()) return@awaitEachGesture
-                    val colWidth = size.width / cols.size
+                    val colWidth = (size.width.toFloat() / cols.size).coerceAtLeast(1f)
                     fun columnAt(x: Float) = (x / colWidth).toInt().coerceIn(0, cols.size - 1)
                     fun gainAt(y: Float): Double {
-                        val g = GraphRangeDb - ((y - top) / (bottom - top)).coerceIn(0f, 1f) * 2 * GraphRangeDb
+                        val g = GraphRangeDb - (((y - top) / (bottom - top).coerceAtLeast(1f)).takeIf { it.isFinite() } ?: 0.5f).coerceIn(0f, 1f) * 2 * GraphRangeDb
                         val r = (g * 2).roundToInt() / 2.0
                         return if (abs(r) < 0.5) 0.0 else r
                     }

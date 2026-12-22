@@ -88,7 +88,7 @@ data class SearchSummaryPage(
                         title =
                             renderer.title.runs
                                 ?.firstOrNull()
-                                ?.text ?: return null,
+                                ?.text?.takeIf { it.isNotBlank() } ?: return null,
                         artists =
                             subtitle?.getOrNull(1)?.oddElements()?.map {
                                 Artist(
@@ -100,7 +100,7 @@ data class SearchSummaryPage(
                             subtitle.getOrNull(2)?.firstOrNull()?.takeIf { it.navigationEndpoint?.browseEndpoint != null }?.let {
                                 Album(
                                     name = it.text,
-                                    id = it.navigationEndpoint?.browseEndpoint?.browseId!!,
+                                    id = it.navigationEndpoint?.browseEndpoint?.browseId?.takeIf { id -> id.isNotBlank() } ?: return@let null,
                                 )
                             },
                         duration =
@@ -124,7 +124,7 @@ data class SearchSummaryPage(
                         title =
                             renderer.title.runs
                                 ?.firstOrNull()
-                                ?.text ?: return null,
+                                ?.text?.takeIf { it.isNotBlank() } ?: return null,
                         thumbnail = renderer.thumbnail.musicThumbnailRenderer?.getThumbnailUrl() ?: return null,
                         shuffleEndpoint =
                             renderer.buttons
@@ -150,11 +150,11 @@ data class SearchSummaryPage(
                                 ?.buttonRenderer
                                 ?.command
                                 ?.anyWatchEndpoint
-                                ?.playlistId ?: return null,
+                                ?.playlistId?.takeIf { it.isNotBlank() } ?: return null,
                         title =
                             renderer.title.runs
                                 ?.firstOrNull()
-                                ?.text ?: return null,
+                                ?.text?.takeIf { it.isNotBlank() } ?: return null,
                         artists =
                             subtitle?.getOrNull(1)?.oddElements()?.map {
                                 Artist(
@@ -253,7 +253,7 @@ data class SearchSummaryPage(
                     val libraryTokens = PageHelper.extractLibraryTokensFromMenuItems(renderer.menu?.menuRenderer?.items)
 
                     SongItem(
-                        id = renderer.playlistItemData?.videoId ?: return null,
+                        id = renderer.playlistItemData?.videoId?.takeIf { it.isNotBlank() } ?: return null,
                         title =
                             renderer.flexColumns
                                 .firstOrNull()
@@ -261,12 +261,12 @@ data class SearchSummaryPage(
                                 ?.text
                                 ?.runs
                                 ?.firstOrNull()
-                                ?.text ?: return null,
+                                ?.text?.takeIf { it.isNotBlank() } ?: return null,
                         artists = songArtists(listRun, fallbackArtist),
                         album = listRun.getOrNull(1)?.firstOrNull()?.takeIf { it.navigationEndpoint?.browseEndpoint != null }?.let {
                             Album(
                                 name = it.text,
-                                id = it.navigationEndpoint?.browseEndpoint?.browseId!!
+                                id = it.navigationEndpoint?.browseEndpoint?.browseId?.takeIf { id -> id.isNotBlank() } ?: return@let null
                             )
                         },
                         duration =
@@ -288,7 +288,7 @@ data class SearchSummaryPage(
 
                 renderer.isArtist -> {
                     ArtistItem(
-                        id = renderer.navigationEndpoint?.browseEndpoint?.browseId ?: return null,
+                        id = renderer.navigationEndpoint?.browseEndpoint?.browseId?.takeIf { it.isNotBlank() } ?: return null,
                         title =
                             renderer.flexColumns
                                 .firstOrNull()
@@ -296,7 +296,7 @@ data class SearchSummaryPage(
                                 ?.text
                                 ?.runs
                                 ?.firstOrNull()
-                                ?.text
+                                ?.text?.takeIf { it.isNotBlank() }
                                 ?: return null,
                         thumbnail = renderer.thumbnail?.musicThumbnailRenderer?.getThumbnailUrl() ?: return null,
                         shuffleEndpoint =
@@ -318,7 +318,7 @@ data class SearchSummaryPage(
 
                 renderer.isAlbum -> {
                     AlbumItem(
-                        browseId = renderer.navigationEndpoint?.browseEndpoint?.browseId ?: return null,
+                        browseId = renderer.navigationEndpoint?.browseEndpoint?.browseId?.takeIf { it.isNotBlank() } ?: return null,
                         playlistId =
                             renderer.overlay
                                 ?.musicItemThumbnailOverlayRenderer
@@ -326,7 +326,7 @@ data class SearchSummaryPage(
                                 ?.musicPlayButtonRenderer
                                 ?.playNavigationEndpoint
                                 ?.watchPlaylistEndpoint
-                                ?.playlistId
+                                ?.playlistId?.takeIf { it.isNotBlank() }
                                 ?: return null,
                         title =
                             renderer.flexColumns
@@ -335,7 +335,7 @@ data class SearchSummaryPage(
                                 ?.text
                                 ?.runs
                                 ?.firstOrNull()
-                                ?.text ?: return null,
+                                ?.text?.takeIf { it.isNotBlank() } ?: return null,
                         artists =
                             secondaryLine.getOrNull(1)?.oddElements()?.map {
                                 Artist(
@@ -371,7 +371,7 @@ data class SearchSummaryPage(
                                 ?.text
                                 ?.runs
                                 ?.firstOrNull()
-                                ?.text ?: return null,
+                                ?.text?.takeIf { it.isNotBlank() } ?: return null,
                         author =
                             secondaryLine.getOrNull(1)?.firstOrNull()?.let {
                                 Artist(
@@ -386,7 +386,7 @@ data class SearchSummaryPage(
                                 ?.text
                                 ?.runs
                                 ?.lastOrNull()
-                                ?.text ?: return null,
+                                ?.text?.takeIf { it.isNotBlank() } ?: return null,
                         thumbnail = renderer.thumbnail?.musicThumbnailRenderer?.getThumbnailUrl() ?: return null,
                         playEndpoint =
                             renderer.overlay

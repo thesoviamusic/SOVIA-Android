@@ -33,7 +33,7 @@ data class HistoryPage(
             // a video in the history can carry its id only on its play button
             val videoId = renderer.playlistItemData?.videoId
                 ?: renderer.overlay?.musicItemThumbnailOverlayRenderer?.content?.musicPlayButtonRenderer?.playNavigationEndpoint?.watchEndpoint?.videoId
-                ?: renderer.navigationEndpoint?.watchEndpoint?.videoId
+                ?: renderer.navigationEndpoint?.watchEndpoint?.videoId?.takeIf { it.isNotBlank() }
                 ?: return null
 
             val libraryTokens = PageHelper.extractLibraryTokensFromMenuItems(renderer.menu?.menuRenderer?.items)
@@ -49,7 +49,7 @@ data class HistoryPage(
                 id = videoId,
                 title = renderer.flexColumns.firstOrNull()
                     ?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.firstOrNull()
-                    ?.text ?: return null,
+                    ?.text?.takeIf { it.isNotBlank() } ?: return null,
                 artists = secondaryLineRuns?.firstOrNull()?.oddElements()?.map {
                     Artist(
                         name = it.text,

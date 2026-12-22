@@ -166,7 +166,7 @@ class PlayerStudioState internal constructor(
 
     // the style index of the card at that column and row
     fun styleAt(column: Int, row: Int): Int =
-        columns.getOrNull(column)?.let { it.getOrNull(row.coerceIn(0, it.lastIndex)) } ?: column
+        columns.getOrNull(column)?.takeIf { it.isNotEmpty() }?.let { it[row.coerceIn(0, it.lastIndex)] } ?: column
 
     private val rowMotions = HashMap<Int, Motion>()
 

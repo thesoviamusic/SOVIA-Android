@@ -428,7 +428,7 @@ private fun SurfaceViewport(crisp: Boolean, fit: SurfaceFit, onTapScreen: () -> 
                             val dx = change.position.x - lastX
                             lastX = change.position.x
                             totalMoved += abs(dx)
-                            if (abs(dx) > 0.5f) {
+                            if (dx.isFinite() && abs(dx) > 0.5f) {
                                 SurfaceSession.addTurn((dx * TouchLookGain).roundToInt())
                             }
                             change.consume()

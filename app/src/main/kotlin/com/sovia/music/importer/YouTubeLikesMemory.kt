@@ -65,7 +65,7 @@ object YouTubeLikesMemory {
 
     /** Clears all remembered state (called on sign-out so a new account starts clean). */
     fun clear(context: Context) = synchronized(fileLock) {
-        runCatching { file(context).delete() }
+        runCatching { deleteImportState(file(context)) }
     }
 
     // with the like date each song had, so bringing it back puts it where it was
@@ -95,18 +95,12 @@ object YouTubeLikesMemory {
     private fun file(context: Context) = File(context.filesDir, FILE_NAME)
 
     private fun read(context: Context): Memory = runCatching {
-        file(context).takeIf { it.exists() }?.readText()?.let { json.decodeFromString<Memory>(it) }
+        readImportState(file(context))?.let { json.decodeFromString<Memory>(it) }
     }.getOrNull() ?: Memory()
 
     private fun write(context: Context, memory: Memory) {
         runCatching {
-            // write-then-rename so a crash mid-write never leaves half a list
-            val temp = File(context.filesDir, "$FILE_NAME.tmp")
-            temp.writeText(json.encodeToString(memory))
-            if (!temp.renameTo(file(context))) {
-                file(context).writeText(json.encodeToString(memory))
-                temp.delete()
-            }
+            writeImportState(file(context), json.encodeToString(memory))
         }
     }
 }

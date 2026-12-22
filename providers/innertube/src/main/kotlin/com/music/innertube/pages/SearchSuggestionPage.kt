@@ -24,7 +24,7 @@ object SearchSuggestionPage {
                         ?.splitBySeparator()
                         ?.clean()
                 SongItem(
-                    id = renderer.playlistItemData?.videoId ?: return null,
+                    id = renderer.playlistItemData?.videoId?.takeIf { it.isNotBlank() } ?: return null,
                     title =
                         renderer.flexColumns
                             .firstOrNull()
@@ -32,7 +32,7 @@ object SearchSuggestionPage {
                             ?.text
                             ?.runs
                             ?.firstOrNull()
-                            ?.text ?: return null,
+                            ?.text?.takeIf { it.isNotBlank() } ?: return null,
                     artists =
                         secondaryLine
                             ?.firstOrNull()
@@ -54,7 +54,7 @@ object SearchSuggestionPage {
                             ?.let {
                                 Album(
                                     name = it.text,
-                                    id = it.navigationEndpoint?.browseEndpoint?.browseId ?: return null,
+                                    id = it.navigationEndpoint?.browseEndpoint?.browseId?.takeIf { it.isNotBlank() } ?: return null,
                                 )
                             },
                     duration = null,
@@ -68,7 +68,7 @@ object SearchSuggestionPage {
             }
             renderer.isArtist -> {
                 ArtistItem(
-                    id = renderer.navigationEndpoint?.browseEndpoint?.browseId ?: return null,
+                    id = renderer.navigationEndpoint?.browseEndpoint?.browseId?.takeIf { it.isNotBlank() } ?: return null,
                     title =
                         renderer.flexColumns
                             .firstOrNull()
@@ -76,7 +76,7 @@ object SearchSuggestionPage {
                             ?.text
                             ?.runs
                             ?.firstOrNull()
-                            ?.text
+                            ?.text?.takeIf { it.isNotBlank() }
                             ?: return null,
                     thumbnail = renderer.thumbnail?.musicThumbnailRenderer?.getThumbnailUrl() ?: return null,
                     shuffleEndpoint =
@@ -106,7 +106,7 @@ object SearchSuggestionPage {
                         ?.runs
                         ?.splitBySeparator() ?: return null
                 AlbumItem(
-                    browseId = renderer.navigationEndpoint?.browseEndpoint?.browseId ?: return null,
+                    browseId = renderer.navigationEndpoint?.browseEndpoint?.browseId?.takeIf { it.isNotBlank() } ?: return null,
                     playlistId =
                         renderer.menu
                             ?.menuRenderer
@@ -116,7 +116,7 @@ object SearchSuggestionPage {
                             }?.menuNavigationItemRenderer
                             ?.navigationEndpoint
                             ?.watchPlaylistEndpoint
-                            ?.playlistId ?: return null,
+                            ?.playlistId?.takeIf { it.isNotBlank() } ?: return null,
                     title =
                         renderer.flexColumns
                             .firstOrNull()
@@ -124,7 +124,7 @@ object SearchSuggestionPage {
                             ?.text
                             ?.runs
                             ?.firstOrNull()
-                            ?.text ?: return null,
+                            ?.text?.takeIf { it.isNotBlank() } ?: return null,
                     artists =
                         secondaryLine.getOrNull(1)?.oddElements()?.map {
                             Artist(

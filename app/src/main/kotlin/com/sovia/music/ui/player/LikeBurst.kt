@@ -477,7 +477,7 @@ fun LikedLabel(
             translationX = x
             // Sits just above the title, dropping in a few dp as it appears.
             translationY = top - size.height - 2.dp.toPx() - (1f - shown) * 4.dp.toPx()
-            alpha = ((sheetProgressProvider() - 0.9f) / 0.1f).coerceIn(0f, 1f)
+            alpha = (((sheetProgressProvider().takeIf { it.isFinite() } ?: 0f) - 0.9f) / 0.1f).coerceIn(0f, 1f)
         },
     ) {
         if (likeShown > 0.001f) NoteText(stringResource(R.string.pc_like_added), likeShown)

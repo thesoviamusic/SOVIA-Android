@@ -33,7 +33,7 @@ object SearchPage {
                 val libraryTokens = PageHelper.extractLibraryTokensFromMenuItems(renderer.menu?.menuRenderer?.items)
 
                 SongItem(
-                    id = renderer.playlistItemData?.videoId ?: return null,
+                    id = renderer.playlistItemData?.videoId?.takeIf { it.isNotBlank() } ?: return null,
                     title =
                         renderer.flexColumns
                             .firstOrNull()
@@ -41,7 +41,7 @@ object SearchPage {
                             ?.text
                             ?.runs
                             ?.firstOrNull()
-                            ?.text ?: return null,
+                            ?.text?.takeIf { it.isNotBlank() } ?: return null,
                     artists =
                         secondaryLine.firstOrNull()?.oddElements()?.map {
                             Artist(
@@ -53,7 +53,7 @@ object SearchPage {
                         secondaryLine.getOrNull(1)?.firstOrNull()?.takeIf { it.navigationEndpoint?.browseEndpoint != null }?.let {
                             Album(
                                 name = it.text,
-                                id = it.navigationEndpoint?.browseEndpoint?.browseId!!,
+                                id = it.navigationEndpoint?.browseEndpoint?.browseId?.takeIf { id -> id.isNotBlank() } ?: return@let null,
                             )
                         },
                     duration =
@@ -74,7 +74,7 @@ object SearchPage {
             }
             renderer.isArtist -> {
                 ArtistItem(
-                    id = renderer.navigationEndpoint?.browseEndpoint?.browseId ?: return null,
+                    id = renderer.navigationEndpoint?.browseEndpoint?.browseId?.takeIf { it.isNotBlank() } ?: return null,
                     title =
                         renderer.flexColumns
                             .firstOrNull()
@@ -82,7 +82,7 @@ object SearchPage {
                             ?.text
                             ?.runs
                             ?.firstOrNull()
-                            ?.text
+                            ?.text?.takeIf { it.isNotBlank() }
                             ?: return null,
                     thumbnail = renderer.thumbnail?.musicThumbnailRenderer?.getThumbnailUrl() ?: return null,
                     shuffleEndpoint =
@@ -103,7 +103,7 @@ object SearchPage {
             }
             renderer.isAlbum -> {
                 AlbumItem(
-                    browseId = renderer.navigationEndpoint?.browseEndpoint?.browseId ?: return null,
+                    browseId = renderer.navigationEndpoint?.browseEndpoint?.browseId?.takeIf { it.isNotBlank() } ?: return null,
                     playlistId =
                         renderer.overlay
                             ?.musicItemThumbnailOverlayRenderer
@@ -111,7 +111,7 @@ object SearchPage {
                             ?.musicPlayButtonRenderer
                             ?.playNavigationEndpoint
                             ?.anyWatchEndpoint
-                            ?.playlistId
+                            ?.playlistId?.takeIf { it.isNotBlank() }
                             ?: return null,
                     title =
                         renderer.flexColumns
@@ -120,7 +120,7 @@ object SearchPage {
                             ?.text
                             ?.runs
                             ?.firstOrNull()
-                            ?.text ?: return null,
+                            ?.text?.takeIf { it.isNotBlank() } ?: return null,
                     artists =
                         secondaryLine.getOrNull(1)?.oddElements()?.map {
                             Artist(
@@ -155,7 +155,7 @@ object SearchPage {
                             ?.text
                             ?.runs
                             ?.firstOrNull()
-                            ?.text ?: return null,
+                            ?.text?.takeIf { it.isNotBlank() } ?: return null,
                     author =
                         secondaryLine.firstOrNull()?.firstOrNull()?.let {
                             Artist(
@@ -170,7 +170,7 @@ object SearchPage {
                             ?.text
                             ?.runs
                             ?.lastOrNull()
-                            ?.text ?: return null,
+                            ?.text?.takeIf { it.isNotBlank() } ?: return null,
                     thumbnail = renderer.thumbnail?.musicThumbnailRenderer?.getThumbnailUrl() ?: return null,
                     playEndpoint =
                         renderer.overlay

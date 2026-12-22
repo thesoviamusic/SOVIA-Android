@@ -93,6 +93,8 @@ fun PhotoCropperContainer(
 
                     androidBitmap = finalBmp
                     bitmap = finalBmp.asImageBitmap()
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
@@ -195,7 +197,7 @@ fun PhotoCropperContainer(
                                     containerSize.width / 2f - insetPx,
                                     containerSize.height / 2f - insetPx
                                 ).coerceAtLeast(minRadius)
-                                val newRadius = (cropRadius * zoom).coerceIn(minRadius, maxRadius)
+                                val newRadius = (cropRadius * (zoom.takeIf { it.isFinite() && it > 0f } ?: 1f)).coerceIn(minRadius, maxRadius)
 
                                 val newCenter = cropCenter + pan
 

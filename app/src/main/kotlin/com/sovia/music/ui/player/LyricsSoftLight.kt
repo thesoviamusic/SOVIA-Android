@@ -175,6 +175,7 @@ private val BoostFilters = arrayOfNulls<ColorFilter>(64)
 
 // the white filter for one boost, or null for none
 private fun boostFilterFor(boost: Float): ColorFilter? {
+    if (!boost.isFinite() || boost <= 1f) return null
     val step = ((boost - 1f) * BoostStepsPerUnit).roundToInt().coerceAtMost(BoostFilters.lastIndex)
     if (step <= 0) return null
     BoostFilters[step]?.let { return it }

@@ -375,14 +375,14 @@ private fun CoverEditor(
                                 }
                                 2 -> {
                                     change.consume()
-                                    studio.backdrop.value = (startBackdrop - dy / (h * 0.55f)).coerceIn(0f, 1f)
+                                    studio.backdrop.value = ((startBackdrop - dy / (h * 0.55f)).takeIf { it.isFinite() } ?: startBackdrop).coerceIn(0f, 1f)
                                 }
                             }
                         }
                         val velocity = tracker.calculateVelocity()
                         when (mode) {
                             1 -> {
-                                val flick = (-velocity.x / stride).coerceIn(-3f, 3f)
+                                val flick = ((-velocity.x / stride).takeIf { it.isFinite() } ?: 0f).coerceIn(-3f, 3f)
                                 val target = (page.value + flick * 0.3f).roundToInt().coerceIn(0, last)
                                 // the style under it applies once it comes to rest; a swipe before
                                 // then just carries on from wherever it is

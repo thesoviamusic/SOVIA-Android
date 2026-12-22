@@ -372,7 +372,7 @@ class SongCarousel internal constructor(private val scope: CoroutineScope) {
      * Past the queue's ends the row only gives a little.
      */
     fun dragTo(travelledPx: Float, spacingPx: Float, hasPrevious: Boolean, hasNext: Boolean) {
-        if (!dragging || spacingPx <= 0f) return
+        if (!dragging || !travelledPx.isFinite() || !spacingPx.isFinite() || spacingPx <= 0f) return
         val base = restingStep()
         val raw = dragFrom - travelledPx / spacingPx
         val low = minOf(base - (if (hasPrevious) 1f else 0f), dragFrom)

@@ -93,7 +93,7 @@ internal fun ShareCardOnlyFit(
         mutableFloatStateOf(if (session.kind == SongShareKind.MusicOnly) 1.55f else 0.9f)
     }
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-        val k = min(maxWidth / cardWidth, maxHeight / (cardWidth * aspect)).coerceIn(0.35f, maxScale)
+        val k = min(maxWidth / cardWidth, maxHeight / (cardWidth * aspect)).coerceIn(0.35f, maxScale.coerceAtLeast(0.35f))
         val density = LocalDensity.current
         Box(Modifier.damageBoundary()) {
             CompositionLocalProvider(LocalDensity provides Density(density.density * k, fontScale = 1f)) {
@@ -153,7 +153,7 @@ internal fun SongSharePreview(
                 modifier = if (movable) {
                     Modifier.pointerInput(session) {
                         detectTransformGestures { _, pan, zoom, _ ->
-                            session.moveBackground(zoom, pan.x / size.width, pan.y / size.height)
+                            if (size.width > 0 && size.height > 0) session.moveBackground(zoom, pan.x / size.width, pan.y / size.height)
                         }
                     }
                 } else {

@@ -220,7 +220,7 @@ private fun Fader(db: Float, accent: Color, description: String, onChange: (Floa
                 detectVerticalDragGestures(onDragStart = { grab.floatValue = faderPosition(current) }) { change, dy ->
                     change.consume()
                     val before = faderPosition(current)
-                    grab.floatValue = (grab.floatValue - dy / size.height).coerceIn(0f, 1f)
+                    grab.floatValue = (grab.floatValue - (dy.takeIf { it.isFinite() } ?: 0f) / size.height.coerceAtLeast(1)).coerceIn(0f, 1f)
                     var next = faderDb(grab.floatValue)
                     // unity is sticky, so it's easy to land on exactly 0 db
                     if (abs(next) < 0.6f) next = 0f
@@ -272,7 +272,7 @@ fun StereoMeter(meters: MixerMeterState, index: Int, modifier: Modifier = Modifi
             var top = size.height - segment
             val litFrom = y(level)
             while (top > 0f) {
-                val db = MixerMeterState.Floor + (1f - top / size.height) * (MeterTopDb - MixerMeterState.Floor)
+                val db = MixerMeterState.Floor + (1f - top / size.height.coerceAtLeast(1f)) * (MeterTopDb - MixerMeterState.Floor)
                 val color = when {
                     db > 0f -> MeterRed
                     db > -6f -> MeterYellow

@@ -103,7 +103,7 @@ private fun streamWords(facts: StreamFacts?, details: StreamDetails, youtube: Fo
     val size = details.fileSizeBytes ?: youtube?.contentLength?.takeIf { it > 0 }
     // a flac file says nothing of its bitrate, so its size over its length stands in
     val bitrate = details.bitrate ?: youtube?.bitrate?.takeIf { it > 0 }
-        ?: if (size != null && durationMs > 0) (size * 8_000 / durationMs).toInt() else null
+        ?: if (size != null && size > 0 && durationMs > 0) (size.toDouble() * 8_000.0 / durationMs).coerceIn(0.0, Int.MAX_VALUE.toDouble()).toInt() else null
     val bits = details.sourceBitDepth ?: pcmBits(details.decodedEncoding)
     return buildMap {
         codec?.let { put("codec", it) }

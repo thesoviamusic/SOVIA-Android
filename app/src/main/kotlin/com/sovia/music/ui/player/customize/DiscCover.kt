@@ -476,7 +476,7 @@ fun DiscTonearm(
     modifier: Modifier = Modifier,
 ) {
     Canvas(modifier = modifier) {
-        val lift = liftProvider().coerceIn(0f, 1f)
+        val lift = (liftProvider().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
 
         val pivot = Offset(size.width * 1.02f, size.height * 0.22f)
         val armLength = size.width * 0.62f

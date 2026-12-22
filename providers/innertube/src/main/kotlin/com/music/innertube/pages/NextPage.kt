@@ -33,7 +33,7 @@ object NextPage {
                 renderer.title
                     ?.runs
                     ?.firstOrNull()
-                    ?.text ?: return null,
+                    ?.text?.takeIf { it.isNotBlank() } ?: return null,
             artists =
                 longByLineRuns.firstOrNull()?.oddElements()?.map {
                     Artist(
@@ -50,7 +50,7 @@ object NextPage {
                     }?.let {
                         Album(
                             name = it.text,
-                            id = it.navigationEndpoint?.browseEndpoint?.browseId!!,
+                            id = it.navigationEndpoint?.browseEndpoint?.browseId?.takeIf { id -> id.isNotBlank() } ?: return@let null,
                         )
                     },
             duration =
@@ -63,7 +63,7 @@ object NextPage {
             thumbnail =
                 renderer.thumbnail.thumbnails
                     .lastOrNull()
-                    ?.url ?: return null,
+                    ?.url?.takeIf { it.isNotBlank() } ?: return null,
             explicit =
                 renderer.badges?.find {
                     it.musicInlineBadgeRenderer?.icon?.iconType == "MUSIC_EXPLICIT_BADGE"

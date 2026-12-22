@@ -28,7 +28,7 @@ data class MoodAndGenres(
                         ?.title
                         ?.runs
                         ?.firstOrNull()
-                        ?.text ?: return null,
+                        ?.text?.takeIf { it.isNotBlank() } ?: return null,
                 items =
                     content.gridRenderer.items
                         .mapNotNull(GridRenderer.Item::musicNavigationButtonRenderer)
@@ -41,7 +41,7 @@ data class MoodAndGenres(
                 title =
                     renderer.buttonText.runs
                         ?.firstOrNull()
-                        ?.text ?: return null,
+                        ?.text?.takeIf { it.isNotBlank() } ?: return null,
                 stripeColor = renderer.solid?.leftStripeColor ?: return null,
                 endpoint = renderer.clickCommand.browseEndpoint ?: return null,
             )

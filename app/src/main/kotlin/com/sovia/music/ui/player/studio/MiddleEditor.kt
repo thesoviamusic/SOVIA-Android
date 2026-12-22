@@ -325,7 +325,7 @@ private fun MenuItemButton(icon: Int, active: Boolean, badge: Boolean, center: (
             val p = measurable.measure(Constraints.fixed(basePx.roundToInt(), basePx.roundToInt()))
             layout(constraints.maxWidth, constraints.maxHeight) {
                 p.placeWithLayer(0, 0) {
-                    val a = alpha().coerceIn(0f, 1f)
+                    val a = (alpha().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                     this.alpha = a
                     val s = scale()
                     scaleX = s
@@ -365,7 +365,7 @@ private fun MenuItemLabel(text: String, rightX: () -> Float, centerY: () -> Floa
             val p = measurable.measure(Constraints())
             layout(constraints.maxWidth, constraints.maxHeight) {
                 p.placeWithLayer(0, 0) {
-                    val a = alpha().coerceIn(0f, 1f)
+                    val a = (alpha().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                     this.alpha = a
                     transformOrigin = TransformOrigin(1f, 0.5f)
                     scaleX = scale
@@ -392,7 +392,7 @@ private fun MiddleLabel(text: String, style: TextStyle, x: Float, centerY: Float
             val p = measurable.measure(Constraints(maxWidth = maxWidth.coerceAtLeast(1)))
             layout(constraints.maxWidth, constraints.maxHeight) {
                 p.placeWithLayer(x.roundToInt(), (centerY - p.height / 2f).roundToInt()) {
-                    val t = progress().coerceIn(0f, 1f)
+                    val t = (progress().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                     alpha = t
                     translationX = (1f - t) * 40.dp.toPx()
                 }

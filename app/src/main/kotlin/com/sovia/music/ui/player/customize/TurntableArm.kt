@@ -318,6 +318,7 @@ private fun angleFor(position: Long, duration: Long): Float {
 }
 
 private fun msFor(degrees: Float, duration: Long): Long {
+    if (!degrees.isFinite() || duration <= 0L) return 0L
     val f = ((degrees - StartDegrees) / (EndDegrees - StartDegrees)).coerceIn(0f, 1f)
     return (duration * f).toLong()
 }

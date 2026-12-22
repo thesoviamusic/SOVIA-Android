@@ -31,7 +31,7 @@ data class RelatedPage(
                 ?.splitBySeparator()
 
             return SongItem(
-                id = renderer.playlistItemData?.videoId ?: return null,
+                id = renderer.playlistItemData?.videoId?.takeIf { it.isNotBlank() } ?: return null,
                 title =
                     renderer.flexColumns
                         .firstOrNull()
@@ -39,7 +39,7 @@ data class RelatedPage(
                         ?.text
                         ?.runs
                         ?.firstOrNull()
-                        ?.text ?: return null,
+                        ?.text?.takeIf { it.isNotBlank() } ?: return null,
                 artists =
                     secondaryLineRuns?.firstOrNull()?.oddElements()?.map {
                         Artist(
@@ -51,7 +51,7 @@ data class RelatedPage(
                     renderer.flexColumns.getOrNull(2)?.musicResponsiveListItemFlexColumnRenderer?.text?.runs?.firstOrNull()?.let {
                         Album(
                             name = it.text,
-                            id = it.navigationEndpoint?.browseEndpoint?.browseId ?: return null,
+                            id = it.navigationEndpoint?.browseEndpoint?.browseId?.takeIf { it.isNotBlank() } ?: return null,
                         )
                     },
                 duration = null,
@@ -70,7 +70,7 @@ data class RelatedPage(
             return when {
                 renderer.isAlbum ->
                     AlbumItem(
-                        browseId = renderer.navigationEndpoint.browseEndpoint?.browseId ?: return null,
+                        browseId = renderer.navigationEndpoint.browseEndpoint?.browseId?.takeIf { it.isNotBlank() } ?: return null,
                         playlistId =
                             renderer.thumbnailOverlay
                                 ?.musicItemThumbnailOverlayRenderer
@@ -78,11 +78,11 @@ data class RelatedPage(
                                 ?.musicPlayButtonRenderer
                                 ?.playNavigationEndpoint
                                 ?.watchPlaylistEndpoint
-                                ?.playlistId ?: return null,
+                                ?.playlistId?.takeIf { it.isNotBlank() } ?: return null,
                         title =
                             renderer.title.runs
                                 ?.firstOrNull()
-                                ?.text ?: return null,
+                                ?.text?.takeIf { it.isNotBlank() } ?: return null,
                         artists = renderer.subtitle?.runs?.splitBySeparator()?.getOrNull(1)?.oddElements()?.map {
                             Artist(
                                 name = it.text,
@@ -110,9 +110,9 @@ data class RelatedPage(
                         title =
                             renderer.title.runs
                                 ?.firstOrNull()
-                                ?.text ?: return null,
+                                ?.text?.takeIf { it.isNotBlank() } ?: return null,
                         author = Artist(
-                            name = renderer.subtitle?.runs?.lastOrNull()?.text ?: return null,
+                            name = renderer.subtitle?.runs?.lastOrNull()?.text?.takeIf { it.isNotBlank() } ?: return null,
                             id = null
                         ),
                         songCountText = renderer.subtitle?.runs?.findLast {
@@ -145,11 +145,11 @@ data class RelatedPage(
                     )
                 renderer.isArtist -> {
                     ArtistItem(
-                        id = renderer.navigationEndpoint.browseEndpoint?.browseId ?: return null,
+                        id = renderer.navigationEndpoint.browseEndpoint?.browseId?.takeIf { it.isNotBlank() } ?: return null,
                         title =
                             renderer.title.runs
                                 ?.firstOrNull()
-                                ?.text ?: return null,
+                                ?.text?.takeIf { it.isNotBlank() } ?: return null,
                         thumbnail = renderer.thumbnailRenderer.musicThumbnailRenderer?.getThumbnailUrl() ?: return null,
                         shuffleEndpoint =
                             renderer.menu

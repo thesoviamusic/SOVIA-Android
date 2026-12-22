@@ -276,7 +276,7 @@ internal class SongShareSession(val song: MediaMetadata) {
     fun setWindow(startMs: Long, lengthMs: Long) {
         val longest = if (durationMs > 0L) minOf(LongestWindowMs, durationMs) else LongestWindowMs
         val length = lengthMs.coerceIn(minOf(ShortestWindowMs, longest), longest)
-        val lastStart = if (durationMs > 0L) (durationMs - length).coerceAtLeast(0L) else Long.MAX_VALUE
+        val lastStart = if (durationMs > 0L) (durationMs - length).coerceAtLeast(0L) else Long.MAX_VALUE - length
         windowLengthMs = length
         windowStartMs = startMs.coerceIn(0L, lastStart)
         if (playhead.longValue !in windowStartMs..windowEndMs) playhead.longValue = windowStartMs
@@ -307,6 +307,7 @@ internal class SongShareSession(val song: MediaMetadata) {
 
     // pan and zoom kept so the background always covers the whole picture
     fun moveBackground(zoomBy: Float, dx: Float, dy: Float) {
+        if (!zoomBy.isFinite() || zoomBy <= 0f || !dx.isFinite() || !dy.isFinite()) return
         val zoom = (bgZoom * zoomBy).coerceIn(1f, ShareMaxZoom)
         val reach = (zoom - 1f) / 2f
         bgZoom = zoom

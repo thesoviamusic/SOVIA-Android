@@ -85,7 +85,18 @@ class ImportSyncViewModel @Inject constructor(
                 if (size != null && size > MAX_CSV_BYTES) {
                     PendingImport.Failed("That file is too big to be a playlist export.")
                 } else {
-                    val text = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                    val text = context.contentResolver.openInputStream(uri)?.use { input ->
+                        val out = java.io.ByteArrayOutputStream()
+                        val buffer = ByteArray(8192)
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            if (count == 0) throw java.io.IOException("No progress reading CSV")
+                            if (out.size().toLong() + count > MAX_CSV_BYTES) throw java.io.IOException("Playlist export exceeds size limit")
+                            out.write(buffer, 0, count)
+                        }
+                        out.toString(Charsets.UTF_8.name())
+                    }
                         ?: throw IllegalStateException("Couldn't open that file")
                     val fileName = queryColumn(uri, OpenableColumns.DISPLAY_NAME)
                         ?.substringBeforeLast('.')?.takeIf { it.isNotBlank() } ?: "Imported playlist"

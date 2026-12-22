@@ -260,7 +260,7 @@ internal fun PopupSheetState.showCardStyle(session: SongShareSession) {
                         LabCard(padding = 10.dp) {
                             LabSlider(
                                 label = stringResource(R.string.song_share_bg_brightness),
-                                valueText = "${(session.cardOnlyDim * 100).roundToInt()}%",
+                                valueText = "${((session.cardOnlyDim.takeIf { it.isFinite() } ?: 1f).coerceIn(0f, 1f) * 100).roundToInt()}%",
                                 value = session.cardOnlyDim,
                                 onValueChange = { session.cardOnlyDim = it },
                                 valueRange = 0.25f..1f,
@@ -287,7 +287,7 @@ internal fun PopupSheetState.showCardStyle(session: SongShareSession) {
                 LabCard(padding = 10.dp) {
                     LabSlider(
                         label = stringResource(R.string.song_share_card_opacity),
-                        valueText = "${(session.cardOpacity * 100).roundToInt()}%",
+                        valueText = "${((session.cardOpacity.takeIf { it.isFinite() } ?: 1f).coerceIn(0f, 1f) * 100).roundToInt()}%",
                         value = session.cardOpacity,
                         onValueChange = { session.cardOpacity = it },
                         valueRange = 0.2f..1f,
@@ -295,7 +295,7 @@ internal fun PopupSheetState.showCardStyle(session: SongShareSession) {
                     )
                     LabSlider(
                         label = stringResource(R.string.song_share_card_blur),
-                        valueText = "${(session.cardBlur * 100).roundToInt()}%",
+                        valueText = "${((session.cardBlur.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f) * 100).roundToInt()}%",
                         value = session.cardBlur,
                         onValueChange = { session.cardBlur = it },
                         valueRange = 0f..1f,

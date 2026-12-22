@@ -20,7 +20,7 @@ internal object ModuleSanitizer {
             .replace(Regex("\\.{2,}"), "-")
             .trimStart('.')
             .trimEnd('.')
-        return cleaned.take(80).ifBlank { "module" }
+        return cleaned.take(80).trimEnd('.').ifBlank { "module" }
     }
 
     // builds a path under [root] and refuses anything that climbs out
@@ -47,7 +47,7 @@ internal object ModuleSanitizer {
     // blocks ../ and ?query tricks when a module page navigates to an album/artist/playlist
     fun safeNavArg(raw: String?): String? {
         val trimmed = raw?.trim() ?: return null
-        if (trimmed.isEmpty() || ".." in trimmed) return null
+        if (trimmed.isEmpty() || ".." in trimmed || hasControlChars(trimmed)) return null
         return trimmed.takeIf { ValidNavArg.matches(it) }
     }
 

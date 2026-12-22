@@ -127,7 +127,7 @@ internal fun PagesPill(
         if (pages == null) return 1f
         val progress = pages.headerProgress
         if (pages.isCardMorph(page) && progress > 0.0005f && progress < 0.9995f) return 0f
-        return 1f - pages.progressOf(page).coerceIn(0f, 1f)
+        return 1f - (pages.progressOf(page).takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
     }
     // with the queue open, lyrics is the one left and slides over into the queue's place at the bar's edge
     fun lyricsSlide(): Float = split() * (1f - shown(PlayerPage.QUEUE))

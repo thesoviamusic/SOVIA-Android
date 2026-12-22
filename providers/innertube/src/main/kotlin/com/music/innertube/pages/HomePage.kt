@@ -31,7 +31,7 @@ data class HomePage(
         companion object {
             fun fromChipCloudChipRenderer(renderer: SectionListRenderer.Header.ChipCloudRenderer.Chip): Chip? {
                 return Chip(
-                    title = renderer.chipCloudChipRenderer.text?.runs?.firstOrNull()?.text ?: return null,
+                    title = renderer.chipCloudChipRenderer.text?.runs?.firstOrNull()?.text?.takeIf { it.isNotBlank() } ?: return null,
                     endpoint = renderer.chipCloudChipRenderer.navigationEndpoint.browseEndpoint,
                     deselectEndPoint = renderer.chipCloudChipRenderer.onDeselectedCommand?.browseEndpoint,
                 )
@@ -51,7 +51,7 @@ data class HomePage(
         companion object {
             fun fromMusicCarouselShelfRenderer(renderer: MusicCarouselShelfRenderer): Section? {
                 val header = renderer.header?.musicCarouselShelfBasicHeaderRenderer ?: return null
-                val title = header.title.runs?.firstOrNull()?.text ?: return null
+                val title = header.title.runs?.firstOrNull()?.text?.takeIf { it.isNotBlank() } ?: return null
                 return Section(
                     title = title,
                     label = header.strapline?.runs?.firstOrNull()?.text,
@@ -85,8 +85,8 @@ data class HomePage(
                     renderer.isSong -> {
                         val subtitleRuns = renderer.subtitle?.runs?.oddElements() ?: return null
                         SongItem(
-                            id = renderer.navigationEndpoint.watchEndpoint?.videoId ?: return null,
-                            title = renderer.title.runs?.firstOrNull()?.text ?: return null,
+                            id = renderer.navigationEndpoint.watchEndpoint?.videoId?.takeIf { it.isNotBlank() } ?: return null,
+                            title = renderer.title.runs?.firstOrNull()?.text?.takeIf { it.isNotBlank() } ?: return null,
                             artists = subtitleRuns.filter { run ->
                                 run.navigationEndpoint?.browseEndpoint?.browseId?.startsWith("UC") == true ||
                                 (run.navigationEndpoint?.browseEndpoint != null &&
@@ -119,11 +119,11 @@ data class HomePage(
                     }
                     renderer.isAlbum -> {
                         AlbumItem(
-                            browseId = renderer.navigationEndpoint.browseEndpoint?.browseId ?: return null,
+                            browseId = renderer.navigationEndpoint.browseEndpoint?.browseId?.takeIf { it.isNotBlank() } ?: return null,
                             playlistId = renderer.thumbnailOverlay?.musicItemThumbnailOverlayRenderer?.content
                                 ?.musicPlayButtonRenderer?.playNavigationEndpoint
-                                ?.watchPlaylistEndpoint?.playlistId ?: return null,
-                            title = renderer.title.runs?.firstOrNull()?.text ?: return null,
+                                ?.watchPlaylistEndpoint?.playlistId?.takeIf { it.isNotBlank() } ?: return null,
+                            title = renderer.title.runs?.firstOrNull()?.text?.takeIf { it.isNotBlank() } ?: return null,
                             artists = renderer.subtitle?.runs?.oddElements()?.drop(1)?.map {
                                 Artist(
                                     name = it.text,
@@ -141,9 +141,9 @@ data class HomePage(
                     renderer.isPlaylist -> {
                         PlaylistItem(
                             id = renderer.navigationEndpoint.browseEndpoint?.browseId?.removePrefix("VL") ?: return null,
-                            title = renderer.title.runs?.firstOrNull()?.text ?: return null,
+                            title = renderer.title.runs?.firstOrNull()?.text?.takeIf { it.isNotBlank() } ?: return null,
                             author = Artist(
-                                name = renderer.subtitle?.runs?.firstOrNull()?.text ?: return null,
+                                name = renderer.subtitle?.runs?.firstOrNull()?.text?.takeIf { it.isNotBlank() } ?: return null,
                                 id = null
                             ),
                             songCountText = null,
@@ -163,8 +163,8 @@ data class HomePage(
 
                     renderer.isArtist -> {
                         ArtistItem(
-                            id = renderer.navigationEndpoint.browseEndpoint?.browseId ?: return null,
-                            title = renderer.title.runs?.lastOrNull()?.text ?: return null,
+                            id = renderer.navigationEndpoint.browseEndpoint?.browseId?.takeIf { it.isNotBlank() } ?: return null,
+                            title = renderer.title.runs?.lastOrNull()?.text?.takeIf { it.isNotBlank() } ?: return null,
                             thumbnail = renderer.thumbnailRenderer.musicThumbnailRenderer?.getThumbnailUrl() ?: return null,
                             shuffleEndpoint = renderer.menu?.menuRenderer?.items?.find {
                                 it.menuNavigationItemRenderer?.icon?.iconType == "MUSIC_SHUFFLE"

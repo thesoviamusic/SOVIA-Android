@@ -326,7 +326,7 @@ internal fun Modifier.skinStyled(block: SkinBlock.Styled, context: SkinContext, 
     rotationY = pose.rotateY
     // a tilt seen from further away, so a turned card doesn't stretch toward the camera
     if (pose.rotateX != 0f || pose.rotateY != 0f) cameraDistance = 14f * density
-    alpha = pose.alpha.coerceIn(0f, 1f)
+    alpha = (pose.alpha.takeIf { it.isFinite() } ?: 1f).coerceIn(0f, 1f)
     transformOrigin = TransformOrigin(block.originX, block.originY)
     block.motions.forEach { applyMotion(it, context.pulse) }
     if (enter != null && enter.kind != EnterKind.Keyframes) applyEnter(enter.kind, motion.enter())

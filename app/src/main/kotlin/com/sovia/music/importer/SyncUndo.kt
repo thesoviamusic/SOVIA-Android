@@ -36,7 +36,7 @@ object SyncUndo {
     @Serializable
     private data class Entry(val songId: String, val setVideoId: String? = null)
 
-    fun canUndo(context: Context): Boolean = synchronized(lock) { file(context).exists() }
+    fun canUndo(context: Context): Boolean = synchronized(lock) { file(context).let { it.exists() || File(it.path + ".bak").exists() } }
 
     /** replaces the saved state with what the phone holds right now, before a sync touches it */
     suspend fun begin(context: Context, database: MusicDatabase) {
@@ -79,7 +79,7 @@ object SyncUndo {
                 delay(LIKE_DELAY_MS)
             }
         }
-        synchronized(lock) { file(context).delete() }
+        synchronized(lock) { deleteImportState(file(context)) }
         context.dataStore.edit { it[YtSyncHoldKey] = true }
         return failed
     }
@@ -129,10 +129,10 @@ object SyncUndo {
     private fun file(context: Context) = File(context.filesDir, FILE_NAME)
 
     private fun read(context: Context): Journal? = runCatching {
-        file(context).takeIf { it.exists() }?.readText()?.let { json.decodeFromString<Journal>(it) }
+        readImportState(file(context))?.let { json.decodeFromString<Journal>(it) }
     }.getOrNull()
 
     private fun write(context: Context, journal: Journal) {
-        runCatching { file(context).writeText(json.encodeToString(journal)) }
+        runCatching { writeImportState(file(context), json.encodeToString(journal)) }
     }
 }

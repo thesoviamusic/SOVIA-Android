@@ -54,7 +54,10 @@ object ListeningGenres {
             }
         }.getOrNull()
 
-        artistGenres[key] = genre.orEmpty()
+        if (!genre.isNullOrBlank()) {
+            if (artistGenres.size >= 1024) artistGenres.clear()
+            artistGenres[key] = genre
+        }
         return genre
     }
 

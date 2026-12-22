@@ -254,7 +254,7 @@ fun WideBarExtras(
                 .width(bar.extrasWidth)
                 .height(bar.height)
                 .padding(end = NavRowPadding)
-                .graphicsLayer { alpha = ((withPlayer() - 0.4f) / 0.6f).coerceIn(0f, 1f) },
+                .graphicsLayer { alpha = (((withPlayer().takeIf { it.isFinite() } ?: 0f) - 0.4f) / 0.6f).coerceIn(0f, 1f) },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             WideBarToggle(

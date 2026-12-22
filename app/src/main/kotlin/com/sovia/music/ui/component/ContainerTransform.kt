@@ -130,7 +130,7 @@ private class MorphingCornerClip(
     ): Path {
         val from = ContainerTransformRegistry.sourceWidths[key]
         val to = ContainerTransformRegistry.targetWidth
-        val t = if (from != null && to > from + 1f) {
+        val t = if (from != null && from.isFinite() && to.isFinite() && bounds.width.isFinite() && to > from + 1f) {
             ((bounds.width - from) / (to - from)).coerceIn(0f, 1f)
         } else {
             1f

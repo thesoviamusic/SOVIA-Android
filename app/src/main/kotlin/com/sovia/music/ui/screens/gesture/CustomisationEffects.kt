@@ -214,7 +214,7 @@ internal fun AnimationSection(modifier: Modifier = Modifier) {
             endLabel = stringResource(R.string.customise_faster),
             fraction = index / stops.lastIndex.toFloat(),
             onFractionChange = { f ->
-                val next = stops[(f * stops.lastIndex).roundToInt()]
+                val next = stops[((f.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f) * stops.lastIndex).roundToInt()]
                 if (next != speed) {
                     haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
                     onSpeed(next)

@@ -214,7 +214,7 @@ internal fun LiquidCoverBackdrop(
                 }
                 onDrawBehind {
                     val t = timeSec()
-                    val clampedDim = dim.coerceIn(0.15f, 1f)
+                    val clampedDim = (dim.takeIf { it.isFinite() } ?: 1f).coerceIn(0.15f, 1f)
                     if (shader != null && agslBrush != null && inputShader != null &&
                         Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                         drawContext.canvas.nativeCanvas.isHardwareAccelerated

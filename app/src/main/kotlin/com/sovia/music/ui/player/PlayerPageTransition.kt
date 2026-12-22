@@ -300,7 +300,7 @@ internal class PlayerPageTransition(private val scope: CoroutineScope) {
 
     /** Follows the finger. [delta] is in progress units: + opens. */
     fun dragBy(delta: Float) {
-        if (!dragging) return
+        if (!dragging || !delta.isFinite()) return
         dragValue = (dragValue + delta).coerceIn(0f, 1f)
         val value = dragValue
         // A snap still queued when the finger lifts would cancel the release spring and leave the
@@ -328,7 +328,7 @@ internal class PlayerPageTransition(private val scope: CoroutineScope) {
             header.animateTo(
                 targetValue = if (open) 1f else 0f,
                 animationSpec = if (open) OpenSpring else CloseSpring,
-                initialVelocity = velocity.coerceIn(-MaxCarriedVelocity, MaxCarriedVelocity),
+                initialVelocity = (velocity.takeIf { it.isFinite() } ?: 0f).coerceIn(-MaxCarriedVelocity, MaxCarriedVelocity),
             )
         }
     }

@@ -150,8 +150,8 @@ internal class OffscreenFrames(
                 View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(maxHeight, View.MeasureSpec.AT_MOST),
             )
-            val measured = view.measuredHeight.coerceIn(64, maxHeight)
-            val aligned = if (roundHeightTo > 1) {
+            val measured = view.measuredHeight.coerceIn(minOf(64, maxHeight), maxHeight)
+            val aligned = if (roundHeightTo > 1 && maxHeight >= roundHeightTo) {
                 val maxAligned = (maxHeight / roundHeightTo) * roundHeightTo
                 (((measured + roundHeightTo / 2) / roundHeightTo) * roundHeightTo).coerceIn(roundHeightTo, maxAligned)
             } else {

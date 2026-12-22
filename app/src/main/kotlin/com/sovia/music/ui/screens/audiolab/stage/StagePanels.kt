@@ -179,7 +179,7 @@ private fun depthText(z: Float, box: StageBox): String {
 
 @Composable
 private fun facingText(yaw: Float): String {
-    val degrees = yaw.roundToInt()
+    val degrees = (yaw.takeIf { it.isFinite() } ?: 0f).coerceIn(-180f, 180f).roundToInt()
     return when {
         degrees == 0 -> stringResource(R.string.stage_facing_ahead)
         degrees < 0 -> stringResource(R.string.stage_facing_left, -degrees)

@@ -90,9 +90,11 @@ private fun VideoPartContent(session: SongShareSession) {
             lengthMs = own.lengthMs,
             longestMs = OwnVideoLongestMs,
             onSettled = { start, length ->
+                val maximum = minOf(OwnVideoLongestMs, own.durationMs).coerceAtLeast(1L)
+                val safeLength = length.coerceIn(1L, maximum)
                 val moved = own.copy(
-                    startMs = start.coerceIn(0L, (own.durationMs - length).coerceAtLeast(0L)),
-                    lengthMs = length.coerceIn(1L, minOf(OwnVideoLongestMs, own.durationMs)),
+                    startMs = start.coerceIn(0L, (own.durationMs.coerceAtLeast(0L) - safeLength).coerceAtLeast(0L)),
+                    lengthMs = safeLength,
                 )
                 session.lastOwnVideo = moved
                 if (session.isCardOnly) {
