@@ -58,7 +58,7 @@ private class HighRateVoter(root: ViewGroup) {
     // a view only votes when it's drawn again, so it's dirtied on every frame while someone wants it
     private val tick = object : Runnable {
         override fun run() {
-            if (requests == 0) {
+            if (requests == 0 || !pixel.isAttachedToWindow) {
                 ticking = false
                 return
             }
@@ -81,6 +81,10 @@ private class HighRateVoter(root: ViewGroup) {
 
     fun release() {
         requests = (requests - 1).coerceAtLeast(0)
+        if (requests == 0) {
+            pixel.removeCallbacks(tick)
+            ticking = false
+        }
     }
 
     companion object {

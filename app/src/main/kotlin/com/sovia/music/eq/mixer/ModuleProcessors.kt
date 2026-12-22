@@ -29,7 +29,9 @@ class ModuleProcessors @Inject constructor() {
 
     /** replaces everything [moduleId] offers, an empty list takes them all away */
     fun publish(moduleId: String, kinds: List<FxKind>) {
-        byModule.update { if (kinds.isEmpty()) it - moduleId else it + (moduleId to kinds) }
+        if (moduleId.isBlank()) return
+        val snapshot = kinds.distinctBy { it.key }.toList()
+        byModule.update { if (snapshot.isEmpty()) it - moduleId else it + (moduleId to snapshot) }
     }
 
     companion object {

@@ -25,43 +25,25 @@ import com.sovia.music.ui.player.ReflectionBlurPx
 import com.sovia.music.ui.player.ReflectionPx
 import com.sovia.music.ui.utils.resize
 
-// about as soft as the still picture's blurred copy once it's stretched over the cover
-private val LiveBlur = 28.dp
-
-// the picture the sharp cover fades into: the same picture read small and blurred once, the very bitmap its mirror below uses, cropped like the cover
 @Composable
-fun BlurredCoverPicture(url: String?, modifier: Modifier = Modifier) {
-    if (url == null) return
-    val context = LocalContext.current
-    val request = remember(context, url) {
-        ImageRequest.Builder(context)
-            .data(url.resize(ReflectionPx, ReflectionPx))
-            .allowHardware(false)
-            .transformations(BackdropBlurTransformation(radiusPx = ReflectionBlurPx))
-            .crossfade(false)
-            .size(CoilSize(ReflectionPx, ReflectionPx))
-            .build()
+fun BlurredCoverPicture(url:String?,modifier:Modifier=Modifier) {
+    val source=url?.takeUnless{it.isBlank()} ?: return
+    val context=LocalContext.current
+    val image=remember(context,source) {
+        ImageRequest.Builder(context).data(source.resize(ReflectionPx,ReflectionPx))
+            .size(CoilSize(ReflectionPx,ReflectionPx)).allowHardware(false)
+            .transformations(BackdropBlurTransformation(radiusPx=ReflectionBlurPx))
+            .crossfade(false).build()
     }
-    AsyncImage(
-        model = request,
-        contentDescription = null,
-        contentScale = ContentScale.Crop,
-        modifier = modifier,
-    )
+    AsyncImage(model=image,contentDescription=null,contentScale=ContentScale.Crop,modifier=modifier)
 }
-
-// a playing video or animated cover, blurred live at a quarter of the size, for the sharp one to fade into
 @Composable
-fun BlurredLiveCover(glass: GlassState, modifier: Modifier = Modifier) {
-    val radiusPx = with(LocalDensity.current) { LiveBlur.toPx() }
-    DownscaledBlur(
-        radius = { radiusPx },
-        tileMode = android.graphics.Shader.TileMode.CLAMP,
-        mask = null,
-        modifier = modifier,
-    ) { _ ->
-        val node = glass.renderNode ?: return@DownscaledBlur
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !glassNodeHasContent(node)) return@DownscaledBlur
-        drawIntoCanvas { it.nativeCanvas.drawGlassNode(node) }
+fun BlurredLiveCover(glass:GlassState,modifier:Modifier=Modifier) {
+    if(Build.VERSION.SDK_INT<Build.VERSION_CODES.S) return
+    val px=with(LocalDensity.current){28.dp.toPx()}
+    if(!px.isFinite()||px<=0f) return
+    DownscaledBlur(radius={px},tileMode=android.graphics.Shader.TileMode.CLAMP,mask=null,modifier=modifier){_->
+        val node=glass.renderNode ?: return@DownscaledBlur
+        if(glassNodeHasContent(node)) drawIntoCanvas{it.nativeCanvas.drawGlassNode(node)}
     }
 }

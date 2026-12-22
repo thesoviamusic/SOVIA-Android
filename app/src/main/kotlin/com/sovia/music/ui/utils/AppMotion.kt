@@ -35,13 +35,20 @@ object AppMotion {
     /** handed to the window's recomposer, so every animation in the app reads it each frame */
     val durationScale: MotionDurationScale = object : MotionDurationScale {
         override val scaleFactor: Float
-            get() = if (!enabled) 0f else systemScale / speed.coerceAtLeast(0.1f)
+            get() {
+                if (!enabled) return 0f
+                val rate = speed.takeIf { it.isFinite() && it > 0f } ?: 1f
+                return systemScale / rate.coerceAtLeast(0.1f)
+            }
     }
 
     // keeps android's animator duration scale in step, the way compose's own scale did before we replaced it
     fun followSystemScale(context: Context): ContentObserver {
         val resolver = context.contentResolver
-        fun read() = Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+        fun read(): Float = runCatching {
+            Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+                .takeIf { it.isFinite() && it >= 0f } ?: 1f
+        }.getOrDefault(1f)
         systemScale = read()
         val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean) {
@@ -55,7 +62,8 @@ object AppMotion {
 
 /** how a speed reads on screen: 1x, 1.25x, 0.5x */
 fun animationSpeedLabel(speed: Float): String {
-    val text = if (speed % 1f == 0f) speed.toInt().toString() else speed.toString().trimEnd('0')
+    val safe = speed.takeIf { it.isFinite() && it > 0f } ?: 1f
+    val text = if (safe % 1f == 0f) safe.toInt().toString() else safe.toString()
     return "${text}x"
 }
 

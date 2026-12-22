@@ -1,55 +1,45 @@
-// CarShelfScreen.kt
-
 package com.sovia.music.car.screens
 
 import androidx.car.app.Screen
-import androidx.car.app.model.Action
-import androidx.car.app.model.CarIcon
-import androidx.car.app.model.Header
-import androidx.car.app.model.RowSection
-import androidx.car.app.model.SectionedItemTemplate
-import androidx.car.app.model.Template
+import androidx.car.app.model.*
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.util.UnstableApi
+import com.sovia.music.R
 import com.sovia.music.car.CarApp
 import com.sovia.music.car.CarShelf
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 
-// one home category opened up: its albums and playlists as tiles, its songs as rows that start that song's radio
 @UnstableApi
-class CarShelfScreen(
-    private val app: CarApp,
-    private val shelf: CarShelf,
-) : Screen(app.carContext) {
-    private val songs = shelf.songs.take(app.listLimit)
-    private val lists = shelf.collections.take(app.gridLimit)
-    private var songCovers: List<CarIcon>? = null
-    private var listCovers: List<CarIcon>? = null
-
+class CarShelfScreen(private val app:CarApp,private val shelf:CarShelf):Screen(app.carContext) {
+    private val songs=shelf.songs.take(app.listLimit.coerceAtLeast(0))
+    private val lists=shelf.collections.take(app.gridLimit.coerceAtLeast(0))
+    private data class Covers(val songs:List<CarIcon>,val lists:List<CarIcon>)
+    private var covers:Covers?=null
     init {
         lifecycleScope.launch {
-            listCovers = app.images.covers(lists.map { it.thumbnail })
-            songCovers = app.images.covers(songs.map { it.thumbnail })
+            covers=try {
+                coroutineScope {
+                    val a=async{app.images.covers(songs.map{it.thumbnail})}
+                    val b=async{app.images.covers(lists.map{it.thumbnail})}
+                    Covers(a.await(),b.await())
+                }
+            } catch(e:CancellationException){throw e}
+            catch(_:Exception){Covers(List(songs.size){app.images.placeholder},List(lists.size){app.images.placeholder})}
             invalidate()
         }
     }
-
-    override fun onGetTemplate(): Template {
-        val header = Header.Builder().setStartHeaderAction(Action.BACK).setTitle(shelf.title).build()
-        val songIcons = songCovers
-        val listIcons = listCovers
-        if (songIcons == null || listIcons == null) return SectionedItemTemplate.Builder().setHeader(header).setLoading(true).build()
-        val template = SectionedItemTemplate.Builder().setHeader(header)
-        if (lists.isNotEmpty()) {
-            val tiles = lists.mapIndexed { index, list ->
-                collectionTile(list.title, list.subtitle, listIcons[index]) { app.push(CarSongsScreen(app, list.title, list.songs)) }
-            }
-            template.addSection(coverGrid().setItems(tiles).build())
-        }
-        if (songs.isNotEmpty()) {
-            val rows = songs.mapIndexed { index, song -> songRow(song, songIcons[index]) { app.play(app.catalog.radio(song)) } }
-            template.addSection(RowSection.Builder().setItems(rows).build())
-        }
+    override fun onGetTemplate():Template {
+        val header=Header.Builder().setStartHeaderAction(Action.BACK).setTitle(shelf.title.ifBlank{"–"}).build()
+        val template=SectionedItemTemplate.Builder().setHeader(header)
+        val images=covers ?: return template.setLoading(true).build()
+        if(lists.isNotEmpty()) template.addSection(coverGrid().setItems(lists.mapIndexed{index,item->
+            collectionTile(item.title,item.subtitle,images.lists[index]){app.push(CarSongsScreen(app,item.title,item.songs))}
+        }).build())
+        if(songs.isNotEmpty()) template.addSection(RowSection.Builder().setItems(songs.mapIndexed{index,song->
+            songRow(song,images.songs[index]){app.play(app.catalog.radio(song))}
+        }).build())
+        if(songs.isEmpty()&&lists.isEmpty())
+            template.addSection(RowSection.Builder().setNoItemsMessage(app.string(R.string.car_list_empty)).build())
         return template.addAction(app.playerButton()).build()
     }
 }

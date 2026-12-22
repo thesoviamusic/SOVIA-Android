@@ -4,41 +4,31 @@ import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import com.sovia.music.eq.audio.CustomEqualizerAudioProcessor
 import com.sovia.music.eq.data.ParametricEQ
-import java.util.concurrent.CopyOnWriteArrayList
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** hands the current equalizer design to every player's processor (a crossmix runs two at once), one added later picks up the current design */
 @Singleton
 @OptIn(UnstableApi::class)
 class EqualizerService @Inject constructor() {
+    private val processors=LinkedHashSet<CustomEqualizerAudioProcessor>()
+    @Volatile private var current:ParametricEQ?=null
 
-    private val audioProcessors = CopyOnWriteArrayList<CustomEqualizerAudioProcessor>()
-
-    @Volatile private var current: ParametricEQ? = null
-
-    fun addAudioProcessor(processor: CustomEqualizerAudioProcessor) {
-        audioProcessors.add(processor)
-        current?.let(processor::applyProfile) ?: processor.disable()
+    @Synchronized
+    fun addAudioProcessor(processor:CustomEqualizerAudioProcessor) {
+        if(!processors.add(processor)) return
+        try {update(processor,current)} catch(e:Exception){processors.remove(processor);throw e}
     }
-
-    fun removeAudioProcessor(processor: CustomEqualizerAudioProcessor) {
-        audioProcessors.remove(processor)
+    @Synchronized
+    fun removeAudioProcessor(processor:CustomEqualizerAudioProcessor) {processors.remove(processor)}
+    @Synchronized
+    fun apply(eq:ParametricEQ?) {
+        current=eq
+        for(processor in processors) update(processor,eq)
     }
-
-    /** null switches the equalizer off; either way the change is live and click-free */
-    fun apply(eq: ParametricEQ?) {
-        current = eq
-        audioProcessors.forEach { processor ->
-            if (eq != null) processor.applyProfile(eq) else processor.disable()
-        }
+    private fun update(processor:CustomEqualizerAudioProcessor,eq:ParametricEQ?) {
+        if(eq==null) processor.disable() else processor.applyProfile(eq)
     }
-
-    fun disable() = apply(null)
-
-    fun isEnabled(): Boolean = current != null
-
-    fun release() {
-        audioProcessors.clear()
-    }
+    fun disable()=apply(null)
+    fun isEnabled()=current!=null
+    @Synchronized fun release(){processors.clear()}
 }

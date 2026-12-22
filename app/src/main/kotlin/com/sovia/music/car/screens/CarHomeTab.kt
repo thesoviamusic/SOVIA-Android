@@ -11,6 +11,7 @@ import com.sovia.music.R
 import com.sovia.music.car.CarApp
 import com.sovia.music.car.CarShelf
 import com.sovia.music.car.CarSong
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
@@ -27,10 +28,16 @@ internal class CarHomeTab(app: CarApp) : CarDataTab<CarHomeTab.Data>(app, "home"
     override suspend fun fetch(): Data = coroutineScope {
         val picks = async { app.catalog.quickPicks().take(app.gridLimit) }
         // youtube may be out of reach in a tunnel, the quick picks still come from the phone itself
-        val shelves = async { runCatching { app.catalog.shelves() }.getOrDefault(emptyList()).take(app.gridLimit) }
+        val shelves = async {
+            try { app.catalog.shelves().take(app.gridLimit.coerceAtLeast(0)) }
+            catch (e: CancellationException) { throw e }
+            catch (_: Exception) { emptyList() }
+        }
         val songs = picks.await()
         val rows = shelves.await()
-        Data(songs, app.images.covers(songs.map { it.thumbnail }), rows, app.images.covers(rows.map { it.thumbnail }))
+        val songCovers = async { app.images.covers(songs.map { it.thumbnail }) }
+        val shelfCovers = async { app.images.covers(rows.map { it.thumbnail }) }
+        Data(songs, songCovers.await(), rows, shelfCovers.await())
     }
 
     override fun empty() = Data(emptyList(), emptyList(), emptyList(), emptyList())

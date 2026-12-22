@@ -1,5 +1,3 @@
-// CarImages.kt
-
 package com.sovia.music.car
 
 import android.content.Context
@@ -17,54 +15,44 @@ import coil3.toBitmap
 import coil3.transform.RoundedCornersTransformation
 import com.sovia.music.R
 import com.sovia.music.ui.utils.resize
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import kotlinx.coroutines.withContext
 
-// covers for the car screen; the car can't fetch our links itself, so each one goes over as a small rounded bitmap, kept for the session so a list comes back instantly
-class CarImages(private val context: Context) {
-    private val covers = LruCache<String, CarIcon>(CachedCovers)
-    private val loads = Semaphore(ParallelLoads)
+class CarImages(context: Context) {
+    private val context=context.applicationContext
+    private val cache=LruCache<String,CarIcon>(80)
+    private val gate=Semaphore(6)
+    val placeholder:CarIcon by lazy { icon(R.drawable.music_note) }
 
-    // a cover, or the plain note when there's none or it won't load
-    suspend fun cover(url: String?): CarIcon {
-        if (url.isNullOrBlank()) return placeholder
-        covers.get(url)?.let { return it }
-        val icon = loads.withPermit { withContext(Dispatchers.IO) { load(url) } } ?: return placeholder
-        covers.put(url, icon)
-        return icon
+    suspend fun cover(url:String?):CarIcon {
+        val key=url?.takeUnless{it.isBlank()} ?: return placeholder
+        cache.get(key)?.let{return it}
+        return gate.withPermit {
+            cache.get(key)?.let{return@withPermit it}
+            val loaded=withContext(Dispatchers.IO){load(key)}
+            if(loaded!=null) cache.put(key,loaded)
+            loaded ?: placeholder
+        }
     }
 
-    // every cover of a list at once, a few at a time, in the list's order
-    suspend fun covers(urls: List<String?>): List<CarIcon> = coroutineScope {
-        urls.map { async { cover(it) } }.awaitAll()
+    suspend fun covers(urls:List<String?>):List<CarIcon> = coroutineScope {
+        val results=urls.distinct().associateWith{url->async{cover(url)}}
+        urls.map{results.getValue(it).await()}
     }
 
-    fun icon(@DrawableRes res: Int): CarIcon = CarIcon.Builder(IconCompat.createWithResource(context, res)).build()
+    fun icon(@DrawableRes res:Int):CarIcon=
+        CarIcon.Builder(IconCompat.createWithResource(context,res)).build()
 
-    val placeholder: CarIcon by lazy { icon(R.drawable.music_note) }
-
-    private suspend fun load(url: String): CarIcon? = runCatching {
-        val request = ImageRequest.Builder(context)
-            .data(url.resize(CoverPx, CoverPx))
-            .size(Size(CoverPx, CoverPx))
-            // the car draws a tile's picture exactly as sent, so the corners are rounded here; a wide video thumbnail is cut square like the rest
-            .transformations(RoundedCornersTransformation(CornerPx))
-            .allowHardware(false)
-            .build()
-        val bitmap = (context.imageLoader.execute(request) as? SuccessResult)?.image?.toBitmap() ?: return null
-        CarIcon.Builder(IconCompat.createWithBitmap(bitmap)).build()
-    }.getOrNull()
-
-    private companion object {
-        // sharp on the car's large tiles; fewer are kept than before so the bigger covers take no more memory
-        const val CoverPx = 320
-        const val CornerPx = 36f
-        const val CachedCovers = 80
-        const val ParallelLoads = 6
+    private suspend fun load(url:String):CarIcon? {
+        return try {
+            val request=ImageRequest.Builder(context).data(url.resize(320,320))
+                .size(Size(320,320)).transformations(RoundedCornersTransformation(36f))
+                .allowHardware(false).build()
+            val bitmap=(context.imageLoader.execute(request) as? SuccessResult)?.image?.toBitmap()
+                ?: return null
+            CarIcon.Builder(IconCompat.createWithBitmap(bitmap)).build()
+        } catch(e:CancellationException){throw e}
+        catch(_:Exception){null}
     }
 }

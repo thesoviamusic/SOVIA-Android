@@ -32,7 +32,7 @@ class CarSongsScreen(
     init {
         lifecycleScope.launch {
             loaded = try {
-                val songs = load().take(app.listLimit)
+                val songs = load().take(app.listLimit.coerceAtLeast(0))
                 Loaded(songs, app.images.covers(songs.map { it.thumbnail }), failed = false)
             } catch (e: CancellationException) {
                 throw e
@@ -44,11 +44,11 @@ class CarSongsScreen(
     }
 
     override fun onGetTemplate(): Template {
-        val header = Header.Builder().setStartHeaderAction(Action.BACK).setTitle(title)
+        val header = Header.Builder().setStartHeaderAction(Action.BACK).setTitle(title.ifBlank { "–" })
         val data = loaded ?: return SectionedItemTemplate.Builder().setHeader(header.build()).setLoading(true).build()
         if (data.songs.isNotEmpty()) header.addEndHeaderAction(shuffle(data.songs))
         val rows = data.songs.mapIndexed { index, song ->
-            songRow(song, data.covers[index]) { app.play(app.catalog.listFrom(title, data.songs, index)) }
+            songRow(song, data.covers.getOrElse(index) { app.images.placeholder }) { app.play(app.catalog.listFrom(title, data.songs, index)) }
         }
         val empty = app.string(if (data.failed) R.string.car_couldnt_load else R.string.car_list_empty)
         return SectionedItemTemplate.Builder()

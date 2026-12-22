@@ -24,11 +24,12 @@ fun TextPlaceholder(
     height: Dp = 16.dp,
     shape: CornerBasedShape = RoundedCornerShape(0.dp)
 ) {
+    val fraction = remember { Random.nextInt(25, 76) / 100f }
     Box(
         modifier = modifier
             .padding(vertical = 4.dp)
-            .height(height)
-            .fillMaxWidth(remember { 0.25f + Random.nextFloat() * 0.5f })
+            .height(if (height.value.isFinite()) height.coerceAtLeast(0.dp) else 16.dp)
+            .fillMaxWidth(fraction)
             .clip(shape)
             .background(MaterialTheme.colorScheme.onSurface)
     )

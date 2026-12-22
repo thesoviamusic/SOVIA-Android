@@ -17,6 +17,7 @@ import com.sovia.music.importer.transfer.TransferManifest
 import com.sovia.music.importer.transfer.TransferRestore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -73,7 +74,7 @@ class TransferViewModel @Inject constructor(
 
     /** checks a picked zip before anything is unpacked, the failure message is ready to show */
     suspend fun check(source: Uri): Result<TransferManifest> =
-        importer.peek(source).onSuccess { _manifest.value = it }
+        importer.peek(source).also { _manifest.value = it.getOrNull() }
 
     /** true when the zip has local songs and mochy can't see the phone's music yet, so it's worth asking first */
     fun wantsAudioPermission(manifest: TransferManifest): Boolean =
@@ -81,8 +82,9 @@ class TransferViewModel @Inject constructor(
 
     /** unpacks the zip, then restarts the app so the next start swaps it in */
     fun importFrom(source: Uri) {
-        if (_import.value is TransferStep.Working) return
-        _import.value = TransferStep.Working(0f)
+        val previous = _import.value
+        if (previous is TransferStep.Working || previous is TransferStep.Done) return
+        if (!_import.compareAndSet(previous, TransferStep.Working(0f))) return
         viewModelScope.launch {
             importer.stage(source) { _import.value = TransferStep.Working(it) }
                 .onSuccess {
@@ -92,6 +94,7 @@ class TransferViewModel @Inject constructor(
                     TransferRestore.restartToFinish(context)
                 }
                 .onFailure {
+                    if (it is CancellationException) throw it
                     Timber.e(it, "Import failed")
                     _import.value = TransferStep.Failed(it.message ?: "Couldn't import that file. Try again.")
                 }

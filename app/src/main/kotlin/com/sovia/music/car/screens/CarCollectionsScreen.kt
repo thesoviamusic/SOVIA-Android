@@ -33,7 +33,7 @@ class CarCollectionsScreen(
     init {
         lifecycleScope.launch {
             loaded = try {
-                val lists = load().take(if (grid) app.gridLimit.coerceAtLeast(app.listLimit) else app.listLimit)
+                val lists = load().take((if (grid) app.gridLimit else app.listLimit).coerceAtLeast(0))
                 Loaded(lists, app.images.covers(lists.map { it.thumbnail }), failed = false)
             } catch (e: CancellationException) {
                 throw e
@@ -45,19 +45,19 @@ class CarCollectionsScreen(
     }
 
     override fun onGetTemplate(): Template {
-        val header = Header.Builder().setStartHeaderAction(Action.BACK).setTitle(title).build()
+        val header = Header.Builder().setStartHeaderAction(Action.BACK).setTitle(title.ifBlank { "–" }).build()
         val data = loaded ?: return SectionedItemTemplate.Builder().setHeader(header).setLoading(true).build()
         val empty = app.string(if (data.failed) R.string.car_couldnt_load else R.string.car_list_empty)
         val open = { list: CarCollection -> app.push(CarSongsScreen(app, list.title, list.songs)) }
         val section = if (grid && data.lists.isNotEmpty()) {
             coverGrid()
-                .setItems(data.lists.mapIndexed { index, list -> collectionTile(list.title, list.subtitle, data.covers[index]) { open(list) } })
+                .setItems(data.lists.mapIndexed { index, list -> collectionTile(list.title, list.subtitle, data.covers.getOrElse(index) { app.images.placeholder }) { open(list) } })
                 .apply { if (data.lists.all { it.round }) setItemImageShape(GridSection.ITEM_IMAGE_SHAPE_CIRCLE) }
                 .setNoItemsMessage(empty)
                 .build()
         } else {
             RowSection.Builder()
-                .setItems(data.lists.mapIndexed { index, list -> collectionRow(list, data.covers[index]) { open(list) } })
+                .setItems(data.lists.mapIndexed { index, list -> collectionRow(list, data.covers.getOrElse(index) { app.images.placeholder }) { open(list) } })
                 .setNoItemsMessage(empty)
                 .build()
         }

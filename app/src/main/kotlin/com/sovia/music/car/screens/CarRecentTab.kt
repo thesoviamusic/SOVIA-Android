@@ -29,7 +29,9 @@ internal class CarRecentTab(app: CarApp) : CarDataTab<CarRecentTab.Data>(app, "r
         val lists = async { app.catalog.recentCollections().take(app.gridLimit) }
         val recentSongs = songs.await()
         val recentLists = lists.await()
-        Data(recentSongs, app.images.covers(recentSongs.map { it.thumbnail }), recentLists, app.images.covers(recentLists.map { it.thumbnail }))
+        val songImages = async { app.images.covers(recentSongs.map { it.thumbnail }) }
+        val listImages = async { app.images.covers(recentLists.map { it.thumbnail }) }
+        Data(recentSongs, songImages.await(), recentLists, listImages.await())
     }
 
     override fun empty() = Data(emptyList(), emptyList(), emptyList(), emptyList())

@@ -1,0 +1,3 @@
+# R41A
+
+22 previously untouched source paths changed. Focus: Android Auto image requests, binding ownership, lyric metadata and browsing; equalizer service registration; local file pairing and CSV export; motion/refresh lifecycle, TV command buffering, transfer status and UI helpers. R40 successful CI is the baseline. The updated car playback holds only the latest pending request and expires it after 15 seconds. Link opening rejects local and executable URI schemes. Existing DB keys, package identity, signed OTA, provider configuration and third-party notices retained. Some files are targeted behavior changes, not complete rewrites. Android compilation and physical-device behavior are unverified. No independent-origin or license clearance claim. No publication.

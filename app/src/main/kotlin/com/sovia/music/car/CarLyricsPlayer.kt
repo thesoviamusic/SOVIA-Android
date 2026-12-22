@@ -1,61 +1,42 @@
-// CarLyricsPlayer.kt
-
 package com.sovia.music.car
 
 import androidx.media3.common.ForwardingPlayer
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CopyOnWriteArraySet
 
-// what the media session hands the car: the real player, except that while car lyrics are on the line being sung sits where the artist was
 @UnstableApi
-class CarLyricsPlayer(player: Player) : ForwardingPlayer(player) {
-    // a lyric is tied to its song, so a skip never shows the old song's line over the new one; the notification wants the line as the title instead
-    class Overlay(val mediaId: String, val title: String, val line: String, val lineAsTitle: Boolean = false)
+class CarLyricsPlayer(player:Player):ForwardingPlayer(player) {
+    class Overlay(val mediaId:String,val title:String,val line:String,val lineAsTitle:Boolean=false)
+    private val listeners=CopyOnWriteArraySet<Player.Listener>()
+    @Volatile private var overlay:Overlay?=null
 
-    // the session's own listeners, told straight away when the line changes since the player underneath never changes its metadata for it
-    private val listeners = CopyOnWriteArrayList<Player.Listener>()
-
-    @Volatile private var overlay: Overlay? = null
-
-    // call on the main thread, the session checks it reads the player there
-    fun show(next: Overlay?) {
-        if (next == null && overlay == null) return
-        overlay = next
-        val metadata = mediaMetadata
-        listeners.forEach { it.onMediaMetadataChanged(metadata) }
+    fun show(next:Overlay?) {
+        val old=overlay
+        if(old==null&&next==null) return
+        if(old!=null&&next!=null&&old.mediaId==next.mediaId&&old.title==next.title&&
+            old.line==next.line&&old.lineAsTitle==next.lineAsTitle) return
+        overlay=next
+        val updated=mediaMetadata
+        for(listener in listeners) listener.onMediaMetadataChanged(updated)
     }
-
-    override fun addListener(listener: Player.Listener) {
-        super.addListener(listener)
-        listeners += listener
-    }
-
-    override fun removeListener(listener: Player.Listener) {
-        super.removeListener(listener)
-        listeners -= listener
-    }
-
-    // the cover is left alone, so the car keeps the song's own picture and never reloads it for a new line
-    override fun getMediaMetadata(): MediaMetadata {
-        val real = super.getMediaMetadata()
-        val shown = overlay ?: return real
-        if (currentMediaItem?.mediaId != shown.mediaId) return real
-        if (shown.lineAsTitle) {
-            return real.buildUpon()
-                .setTitle(shown.line)
-                .setDisplayTitle(shown.line)
-                .setArtist(shown.title)
-                .setSubtitle(shown.title)
-                .build()
+    override fun addListener(listener:Player.Listener) {
+        if(listeners.add(listener)) {
+            try {super.addListener(listener)} catch(e:Exception){listeners.remove(listener);throw e}
         }
-        // the car reads the subtitle when there is one and the artist otherwise, so the line goes in both
-        return real.buildUpon()
-            .setTitle(shown.title)
-            .setDisplayTitle(shown.title)
-            .setArtist(shown.line)
-            .setSubtitle(shown.line)
-            .build()
+    }
+    override fun removeListener(listener:Player.Listener) {
+        super.removeListener(listener)
+        listeners.remove(listener)
+    }
+    override fun getMediaMetadata():MediaMetadata {
+        val original=super.getMediaMetadata()
+        val current=overlay ?: return original
+        if(currentMediaItem?.mediaId!=current.mediaId) return original
+        val title=if(current.lineAsTitle) current.line else current.title
+        val subtitle=if(current.lineAsTitle) current.title else current.line
+        return original.buildUpon().setTitle(title).setDisplayTitle(title)
+            .setArtist(subtitle).setSubtitle(subtitle).build()
     }
 }
