@@ -237,39 +237,30 @@ internal fun videoCropTransform(
     // at most this share of the picture is cut away to fill the view; past it the picture shrinks and leaves room round it
     maxLoss: Float = 1f,
 ): VideoTransform {
-    if (viewWidth <= 0f || viewHeight <= 0f) return VideoTransform.Identity
-    val viewAspect = viewWidth / viewHeight
-    val aspect = if (videoAspect > 0f && videoAspect.isFinite()) videoAspect else viewAspect
-
-    val keepX = 1f - 2f * insetX.coerceIn(0f, VideoLetterbox.MAX_INSET)
-    val keepY = 1f - 2f * insetY.coerceIn(0f, VideoLetterbox.MAX_INSET)
-    val pictureAspect = aspect * keepX / keepY
-
-    var pictureWidth: Float
-    var pictureHeight: Float
-    val keep = (1f - maxLoss).coerceIn(0.01f, 1f)
-    if (pictureAspect > viewAspect) {
-        pictureHeight = viewHeight
-        pictureWidth = viewHeight * pictureAspect
-        if (viewWidth / pictureWidth < keep) {
-            pictureWidth = viewWidth / keep
-            pictureHeight = pictureWidth / pictureAspect
-        }
-    } else {
-        pictureWidth = viewWidth
-        pictureHeight = viewWidth / pictureAspect
-        if (viewHeight / pictureHeight < keep) {
-            pictureHeight = viewHeight / keep
-            pictureWidth = pictureHeight * pictureAspect
-        }
+    if (!viewWidth.isFinite() || !viewHeight.isFinite() || viewWidth <= 0f || viewHeight <= 0f) {
+        return VideoTransform.Identity
     }
-
-    val frameWidth = pictureWidth / keepX
-    val frameHeight = pictureHeight / keepY
-    return VideoTransform(
-        scaleX = frameWidth / viewWidth,
-        scaleY = frameHeight / viewHeight,
-        translationX = (viewWidth - frameWidth) / 2f,
-        translationY = (viewHeight - frameHeight) / 2f,
-    )
+    val w = viewWidth.toDouble()
+    val h = viewHeight.toDouble()
+    val aspect = if (videoAspect.isFinite() && videoAspect > 0f) videoAspect.toDouble() else w / h
+    fun visible(inset: Float): Double {
+        val safe = if (inset.isFinite()) inset.coerceIn(0f, VideoLetterbox.MAX_INSET) else 0f
+        return 1.0 - 2.0 * safe
+    }
+    val visibleX = visible(insetX)
+    val visibleY = visible(insetY)
+    val contentWidth = aspect * visibleX
+    val contentHeight = visibleY
+    val required = maxOf(w / contentWidth, h / contentHeight)
+    val retained = if (maxLoss.isFinite()) (1f - maxLoss).coerceIn(0.01f, 1f).toDouble() else 1.0
+    val allowed = minOf(w / (retained * contentWidth), h / (retained * contentHeight))
+    val scale = minOf(required, allowed)
+    val fullWidth = scale * aspect
+    val fullHeight = scale
+    val sx = (fullWidth / w).toFloat()
+    val sy = (fullHeight / h).toFloat()
+    val tx = ((w - fullWidth) * 0.5).toFloat()
+    val ty = ((h - fullHeight) * 0.5).toFloat()
+    if (!sx.isFinite() || !sy.isFinite() || !tx.isFinite() || !ty.isFinite()) return VideoTransform.Identity
+    return VideoTransform(sx, sy, tx, ty)
 }
