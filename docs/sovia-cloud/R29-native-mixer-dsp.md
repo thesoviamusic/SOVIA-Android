@@ -1,0 +1,9 @@
+# R29 — Native mixer DSP and host validation
+
+Replaced the shared native mixer DSP header with tangent-prewarped filter formulas, equivalent transfer-function evaluation, bounded delay access, explicit handling of nonfinite inputs and standard smoothing/interpolation. Preserved the public C++ types, state fields, eight filter shapes, ordinary delay semantics and deterministic noise sequence. The existing mixer plugin implementations, engine, native JNI interfaces, script engine and layouts remain. Numerical and nonfinite-input behavior can differ; physical audio parity and CPU budget remain unverified.
+
+A JS mathematical model compared 1536 filter designs against standard trigonometric formulas with all five normalized coefficients matching within 1e-10. This is a model check, not a compiled C++ test. Added a C++ host test executable to the refactor CI, including transfer-function checks, finite impulse responses, gain, delay and smoothing. Host and Android build results are pending.
+
+Confirmed actual dependency declarations: providers/innertube/build.gradle.kts uses libs.newpipeextractor; app/build.gradle.kts directly includes Media3 FFmpeg and InnerTubeX; native CMake links JamesDSP/EEL2 into mochyfx and libusb into mochypass. Liveprog uses NSEEL VM APIs directly. Replacing mathematical primitives does not remove those dependencies. A compatible authorized provider/decoder/script replacement or appropriate licensing permission is necessary before any proprietary release. No dependency removed and no licences or notices deleted. No formal clean-room provenance or legal clearance. No OTA publication.
+
+R27 remains the last verified green baseline at the time of preparation; R28 CI was still running. R29 host tests are additional validation, not a substitute for Android and real-device parity.

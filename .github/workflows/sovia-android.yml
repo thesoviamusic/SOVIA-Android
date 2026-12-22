@@ -103,6 +103,15 @@ jobs:
           print('SOVIA Firebase client configuration verified.')
           PYCONFIG
 
+      - name: Run native mixer host tests
+        if: github.ref_name == 'sovia-refactor'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p validation
+          c++ -std=c++17 -O2 -Wall -Wextra -pedantic -Iapp/src/main/cpp tools/sovia-audit/native_dsp_test.cpp -o "$RUNNER_TEMP/sovia-native-dsp-test"
+          "$RUNNER_TEMP/sovia-native-dsp-test" | tee validation/native-dsp-test.txt
+
       - name: Resolve refactor dependency inventory
         if: github.ref_name == 'sovia-refactor'
         shell: bash

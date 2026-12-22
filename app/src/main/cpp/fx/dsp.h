@@ -1,4 +1,4 @@
-// small dsp pieces every mixer effect shares: level maths, smoothing, filters, delay lines
+// Shared native mixer signal-processing primitives.
 #pragma once
 
 #include <algorithm>
@@ -6,208 +6,223 @@
 #include <cstdint>
 #include <cstring>
 #include <vector>
+#include <stdexcept>
 
 namespace fx {
 
 constexpr float Pi = 3.14159265358979f;
 constexpr float TwoPi = 6.28318530717959f;
+inline float dbToGain(float db) { return std::pow(10.0f, db / 20.0f); }
+inline float gainToDb(float value) {
+    return value > 1e-9f ? 20.0f * std::log10(value) : -180.0f;
+}
+inline float clampf(float value, float lo, float hi) {
+    return value < lo ? lo : (value > hi ? hi : value);
+}
+inline bool finite(float value) { return std::isfinite(value); }
+inline float undenormal(float value) {
+    return std::fabs(value) < 1e-20f ? 0.0f : value;
+}
 
-inline float dbToGain(float db) { return std::pow(10.0f, db * 0.05f); }
-
-inline float gainToDb(float gain) { return gain > 1e-9f ? 20.0f * std::log10(gain) : -180.0f; }
-
-inline float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
-
-// a nan or infinity from one effect would ride the feedback loops of every effect after it forever
-inline bool finite(float v) { return (v - v) == 0.0f; }
-
-// tiny numbers left in a decaying filter make some arm cores run many times slower
-inline float undenormal(float v) { return std::fabs(v) < 1e-20f ? 0.0f : v; }
-
-// glides a value to its target over a fixed time, so a knob never zips
 struct Smoothed {
-    float value = 0.0f;
-    float target = 0.0f;
-    float coeff = 0.0f;
+    float value = 0.0f, target = 0.0f, coeff = 0.0f;
     bool primed = false;
 
-    void prepare(double rate, float ms) { coeff = 1.0f - std::exp(-1.0f / (static_cast<float>(rate) * ms * 0.001f)); }
+    void prepare(double rate, float ms) {
+        const double tau = rate * ms * 0.001;
+        coeff = std::isfinite(tau) && tau > 0.0
+            ? static_cast<float>(-std::expm1(-1.0 / tau)) : 1.0f;
+    }
     void snap(float v) {
+        if (!finite(v)) return;
         value = target = v;
         primed = true;
     }
-    // the first value lands at once, so a new effect doesn't fade up from silence
     void set(float v) {
+        if (!finite(v)) return;
         if (!primed) snap(v);
-        target = v;
+        else target = v;
     }
     float next() {
-        value += (target - value) * coeff;
+        value += coeff * (target - value);
         return value;
     }
-    bool settled() const { return std::fabs(target - value) < 1e-6f; }
+    bool settled() const { return std::fabs(value - target) < 1e-6f; }
 };
 
-// one-pole low pass, used for envelopes, damping and tone
 struct OnePole {
-    float a = 0.0f;
-    float z = 0.0f;
-
-    void setCutoff(double rate, float hz) { a = 1.0f - std::exp(-TwoPi * hz / static_cast<float>(rate)); }
-    float lowpass(float x) {
-        z += a * (x - z);
-        z = undenormal(z);
+    float a = 0.0f, z = 0.0f;
+    void setCutoff(double rate, float hz) {
+        if (!std::isfinite(rate) || rate <= 0.0 || !finite(hz)) {
+            a = 0.0f;
+            return;
+        }
+        a = static_cast<float>(-std::expm1(-2.0 * 3.14159265358979323846 *
+            std::max(0.0f, hz) / rate));
+    }
+    float lowpass(float input) {
+        if (!finite(input)) input = 0.0f;
+        z = undenormal(z + a * (input - z));
         return z;
     }
-    float highpass(float x) { return x - lowpass(x); }
+    float highpass(float input) {
+        if (!finite(input)) input = 0.0f;
+        return input - lowpass(input);
+    }
     void reset() { z = 0.0f; }
 };
 
 enum class FilterShape { LowPass, HighPass, BandPass, Notch, Peak, LowShelf, HighShelf, AllPass };
 
-// rbj cookbook biquad in transposed direct form 2, which keeps its precision in float
 struct Biquad {
-    float b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0;
-    float z1 = 0, z2 = 0;
+    float b0 = 1.0f, b1 = 0.0f, b2 = 0.0f, a1 = 0.0f, a2 = 0.0f;
+    float z1 = 0.0f, z2 = 0.0f;
 
     void set(FilterShape shape, double rate, float hz, float q, float gainDb = 0.0f) {
-        const float freq = clampf(hz, 10.0f, static_cast<float>(rate) * 0.49f);
-        const float w = TwoPi * freq / static_cast<float>(rate);
-        const float cw = std::cos(w), sw = std::sin(w);
-        const float alpha = sw / (2.0f * std::max(q, 0.025f));
-        const float amp = std::pow(10.0f, gainDb / 40.0f);
-        float nb0, nb1, nb2, na0, na1, na2;
-        switch (shape) {
-            case FilterShape::LowPass:
-                nb0 = (1 - cw) * 0.5f; nb1 = 1 - cw; nb2 = nb0; na0 = 1 + alpha; na1 = -2 * cw; na2 = 1 - alpha;
-                break;
-            case FilterShape::HighPass:
-                nb0 = (1 + cw) * 0.5f; nb1 = -(1 + cw); nb2 = nb0; na0 = 1 + alpha; na1 = -2 * cw; na2 = 1 - alpha;
-                break;
-            case FilterShape::BandPass:
-                nb0 = alpha; nb1 = 0; nb2 = -alpha; na0 = 1 + alpha; na1 = -2 * cw; na2 = 1 - alpha;
-                break;
-            case FilterShape::Notch:
-                nb0 = 1; nb1 = -2 * cw; nb2 = 1; na0 = 1 + alpha; na1 = -2 * cw; na2 = 1 - alpha;
-                break;
-            case FilterShape::Peak:
-                nb0 = 1 + alpha * amp; nb1 = -2 * cw; nb2 = 1 - alpha * amp;
-                na0 = 1 + alpha / amp; na1 = -2 * cw; na2 = 1 - alpha / amp;
-                break;
-            case FilterShape::LowShelf: {
-                const float s = 2 * std::sqrt(amp) * alpha;
-                nb0 = amp * ((amp + 1) - (amp - 1) * cw + s);
-                nb1 = 2 * amp * ((amp - 1) - (amp + 1) * cw);
-                nb2 = amp * ((amp + 1) - (amp - 1) * cw - s);
-                na0 = (amp + 1) + (amp - 1) * cw + s;
-                na1 = -2 * ((amp - 1) + (amp + 1) * cw);
-                na2 = (amp + 1) + (amp - 1) * cw - s;
-                break;
-            }
-            case FilterShape::HighShelf: {
-                const float s = 2 * std::sqrt(amp) * alpha;
-                nb0 = amp * ((amp + 1) + (amp - 1) * cw + s);
-                nb1 = -2 * amp * ((amp - 1) + (amp + 1) * cw);
-                nb2 = amp * ((amp + 1) + (amp - 1) * cw - s);
-                na0 = (amp + 1) - (amp - 1) * cw + s;
-                na1 = 2 * ((amp - 1) - (amp + 1) * cw);
-                na2 = (amp + 1) - (amp - 1) * cw - s;
-                break;
-            }
-            case FilterShape::AllPass:
-            default:
-                nb0 = 1 - alpha; nb1 = -2 * cw; nb2 = 1 + alpha; na0 = 1 + alpha; na1 = -2 * cw; na2 = 1 - alpha;
-                break;
+        if (!std::isfinite(rate) || rate <= 0.0 || !finite(hz) ||
+            !finite(q) || !finite(gainDb)) {
+            b0 = 1.0f; b1 = b2 = a1 = a2 = 0.0f;
+            reset();
+            return;
         }
-        b0 = nb0 / na0; b1 = nb1 / na0; b2 = nb2 / na0; a1 = na1 / na0; a2 = na2 / na0;
+        // Bilinear transform of normalized analog transfer functions.
+        const double upper = rate * 0.49;
+        const double frequency = std::clamp(static_cast<double>(hz), std::min(10.0, upper), upper);
+        const double k = std::tan(3.14159265358979323846 * frequency / rate);
+        const double kk = k * k;
+        const double d = k / std::max(0.025, static_cast<double>(q));
+        const double A = std::pow(10.0, std::clamp(static_cast<double>(gainDb), -120.0, 120.0) / 40.0);
+        const double u = 1.0 + kk;
+        const double m = 2.0 * (kk - 1.0);
+        const double s = std::sqrt(A) * d;
+        double n0 = u, n1 = m, n2 = u;
+        double d0 = u + d, d1 = m, d2 = u - d;
+
+        switch (shape) {
+            case FilterShape::LowPass: n0 = kk; n1 = 2.0 * kk; n2 = kk; break;
+            case FilterShape::HighPass: n0 = 1.0; n1 = -2.0; n2 = 1.0; break;
+            case FilterShape::BandPass: n0 = d; n1 = 0.0; n2 = -d; break;
+            case FilterShape::Notch: break;
+            case FilterShape::Peak:
+                n0 = u + A*d; n2 = u - A*d;
+                d0 = u + d/A; d2 = u - d/A;
+                break;
+            case FilterShape::LowShelf:
+                n0 = A*(1.0+A*kk+s); n1 = 2.0*A*(A*kk-1.0); n2 = A*(1.0+A*kk-s);
+                d0 = A+kk+s; d1 = 2.0*(kk-A); d2 = A+kk-s;
+                break;
+            case FilterShape::HighShelf:
+                n0 = A*(A+kk+s); n1 = 2.0*A*(kk-A); n2 = A*(A+kk-s);
+                d0 = 1.0+A*kk+s; d1 = 2.0*(A*kk-1.0); d2 = 1.0+A*kk-s;
+                break;
+            case FilterShape::AllPass:
+            default: n0 = u-d; n2 = u+d; break;
+        }
+        b0 = static_cast<float>(n0/d0);
+        b1 = static_cast<float>(n1/d0);
+        b2 = static_cast<float>(n2/d0);
+        a1 = static_cast<float>(d1/d0);
+        a2 = static_cast<float>(d2/d0);
     }
 
-    float process(float x) {
-        const float y = b0 * x + z1;
-        z1 = undenormal(b1 * x - a1 * y + z2);
-        z2 = undenormal(b2 * x - a2 * y);
-        return y;
+    float process(float input) {
+        if (!finite(input)) input = 0.0f;
+        const float output = b0 * input + z1;
+        const float next1 = b1 * input + z2 - a1 * output;
+        const float next2 = b2 * input - a2 * output;
+        if (!finite(output) || !finite(next1) || !finite(next2)) {
+            reset();
+            return 0.0f;
+        }
+        z1 = undenormal(next1);
+        z2 = undenormal(next2);
+        return output;
     }
-
     void reset() { z1 = z2 = 0.0f; }
 
-    // the filter's gain at [hz], for drawing response curves
     float magnitude(double rate, float hz) const {
-        const double w = 2.0 * 3.14159265358979 * hz / rate;
-        const double cr = std::cos(w), ci = -std::sin(w), c2r = std::cos(2 * w), c2i = -std::sin(2 * w);
-        const double nr = b0 + b1 * cr + b2 * c2r, ni = b1 * ci + b2 * c2i;
-        const double dr = 1 + a1 * cr + a2 * c2r, di = a1 * ci + a2 * c2i;
-        return static_cast<float>(std::sqrt((nr * nr + ni * ni) / (dr * dr + di * di)));
+        if (!std::isfinite(rate) || rate <= 0.0 || !finite(hz)) return 1.0f;
+        const double angle = 2.0 * 3.14159265358979323846 * hz / rate;
+        const double c = std::cos(angle), s = std::sin(angle);
+        const double nr = b1 + (static_cast<double>(b0) + b2)*c;
+        const double ni = (static_cast<double>(b0) - b2)*s;
+        const double dr = a1 + (1.0 + a2)*c;
+        const double di = (1.0-a2)*s;
+        const double den = std::hypot(dr, di);
+        return den > 0.0 ? static_cast<float>(std::hypot(nr, ni)/den) : 0.0f;
     }
 };
 
-// a power-of-two ring read at whole or fractional delays
 struct DelayLine {
     std::vector<float> buffer;
-    uint32_t mask = 0;
-    uint32_t pos = 0;
+    uint32_t mask = 0, pos = 0;
 
     void prepare(int maxSamples) {
-        uint32_t size = 4;
-        while (size < static_cast<uint32_t>(maxSamples) + 4) size <<= 1;
-        buffer.assign(size, 0.0f);
-        mask = size - 1;
+        // The mixer only requests bounded audio delays. Guard malformed sizes.
+        const uint64_t needed = static_cast<uint64_t>(std::max(0, maxSamples)) + 4;
+        if (needed > (uint64_t{1} << 30)) throw std::length_error("DSP delay too large");
+        uint32_t count = 4;
+        while (count < needed) count *= 2;
+        buffer.assign(count, 0.0f);
+        mask = count - 1;
         pos = 0;
     }
-
     void reset() {
         std::fill(buffer.begin(), buffer.end(), 0.0f);
         pos = 0;
     }
-
-    void write(float x) {
-        buffer[pos] = x;
+    void write(float value) {
+        if (buffer.empty()) return;
+        buffer[pos] = finite(value) ? value : 0.0f;
         pos = (pos + 1) & mask;
     }
-
-    // the sample written [delay] writes ago; read before the next write and that's exactly [delay] samples back
-    float read(int delay) const { return buffer[(pos - static_cast<uint32_t>(delay)) & mask]; }
-
-    // hermite between samples, so a moving delay doesn't buzz
+    float read(int delay) const {
+        if (buffer.empty()) return 0.0f;
+        const uint32_t back = static_cast<uint32_t>(std::clamp(delay, 0, static_cast<int>(mask)));
+        return buffer[(pos - back) & mask];
+    }
     float readCubic(float delay) const {
-        const int whole = static_cast<int>(delay);
-        const float frac = delay - static_cast<float>(whole);
-        const float xm1 = read(whole - 1 < 1 ? 1 : whole - 1);
-        const float x0 = read(whole < 1 ? 1 : whole);
-        const float x1 = read(whole + 1);
-        const float x2 = read(whole + 2);
-        const float c1 = 0.5f * (x1 - xm1);
-        const float c2 = xm1 - 2.5f * x0 + 2.0f * x1 - 0.5f * x2;
-        const float c3 = 0.5f * (x2 - xm1) + 1.5f * (x0 - x1);
-        return ((c3 * frac + c2) * frac + c1) * frac + x0;
+        if (buffer.empty() || !finite(delay)) return 0.0f;
+        const float bounded = std::clamp(delay, 0.0f, static_cast<float>(std::max(0,capacity())));
+        const int i = static_cast<int>(bounded);
+        const float t = bounded - i;
+        const float a = read(std::max(1,i-1)), b = read(std::max(1,i));
+        const float c = read(i+1), d = read(i+2);
+        // Catmull-Rom interpolation written in its Hermite basis.
+        const float t2 = t*t, t3 = t2*t;
+        return (2*t3-3*t2+1)*b + (t3-2*t2+t)*0.5f*(c-a)
+            + (-2*t3+3*t2)*c + (t3-t2)*0.5f*(d-b);
     }
-
-    int capacity() const { return static_cast<int>(mask) - 3; }
+    int capacity() const { return buffer.empty() ? 0 : std::max(0,static_cast<int>(mask)-3); }
 };
 
-// a free-running sine, phase kept in 0..1 so it never loses precision over a long song
 struct Lfo {
-    float phase = 0.0f;
-    float step = 0.0f;
-
-    void set(double rate, float hz) { step = hz / static_cast<float>(rate); }
+    float phase = 0.0f, step = 0.0f;
+    void set(double rate, float hz) {
+        step = std::isfinite(rate) && rate > 0.0 && finite(hz)
+            ? static_cast<float>(hz/rate) : 0.0f;
+    }
     float next() {
-        const float v = std::sin(TwoPi * phase);
+        if (!finite(phase)) phase = 0.0f;
+        const float result = std::sin(TwoPi * phase);
         phase += step;
-        if (phase >= 1.0f) phase -= 1.0f;
-        return v;
+        if (phase >= 1.0f || phase < 0.0f) phase -= std::floor(phase);
+        return result;
     }
 };
 
-// cheap white noise that's the same on every run, for reverb modulation and dither
 struct Noise {
     uint32_t state = 0x9e3779b9u;
     float next() {
-        state ^= state << 13;
-        state ^= state >> 17;
-        state ^= state << 5;
-        return static_cast<float>(static_cast<int32_t>(state)) * (1.0f / 2147483648.0f);
+        // Preserve the deterministic xorshift32 sequence used by saved effects.
+        uint32_t x = state;
+        x ^= x << 13;
+        x ^= x >> 17;
+        x ^= x << 5;
+        state = x;
+        const double signedValue = x < 0x80000000u ? x : static_cast<double>(x)-4294967296.0;
+        return static_cast<float>(signedValue/2147483648.0);
     }
 };
 
-}  // namespace fx
+} // namespace fx
