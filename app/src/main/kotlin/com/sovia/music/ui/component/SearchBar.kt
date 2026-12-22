@@ -1,5 +1,3 @@
-// SearchBar.kt
-
 package com.sovia.music.ui.component
 
 import androidx.activity.compose.BackHandler
@@ -9,35 +7,13 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextFieldColors
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarColors
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -46,7 +22,9 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -63,6 +41,11 @@ import androidx.compose.ui.unit.dp
 import com.sovia.music.R
 import com.sovia.music.constants.AppBarHeight
 
+val InputFieldHeight = 48.dp
+internal val TopAppBarVerticalPadding: Dp = 8.dp
+internal val TopAppBarHorizontalPadding: Dp = 12.dp
+val SearchBarIconOffsetX: Dp = 4.dp
+
 @ExperimentalMaterial3Api
 @Composable
 fun TopSearch(
@@ -78,7 +61,7 @@ fun TopSearch(
     trailingIcon: @Composable (() -> Unit)? = null,
     shape: Shape? = null,
     colors: TopAppBarColors = TopAppBarDefaults.topAppBarColors(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ),
     scrollBehavior: TopAppBarScrollBehavior? = null,
     windowInsets: WindowInsets = WindowInsets.systemBars,
@@ -86,164 +69,83 @@ fun TopSearch(
     focusRequester: FocusRequester = remember { FocusRequester() },
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
-    Box(modifier = modifier) {
+    val palette = MaterialTheme.colorScheme
+    val fieldColors = TextFieldDefaults.colors(
+        focusedTextColor=palette.onSurface,unfocusedTextColor=palette.onSurfaceVariant,
+        focusedContainerColor=Color.Transparent,unfocusedContainerColor=Color.Transparent,
+        disabledContainerColor=Color.Transparent,cursorColor=palette.primary,
+        focusedIndicatorColor=Color.Transparent,unfocusedIndicatorColor=Color.Transparent,
+    )
+    Box(modifier) {
         TopAppBar(
             title = {
-                SearchBarInputField(
-                    query = query,
-                    onQueryChange = onQueryChange,
-                    onSearch = onSearch,
-                    active = active,
-                    onActiveChange = onActiveChange,
-                    enabled = enabled,
-                    placeholder = placeholder,
-
-                    leadingIcon = null,
-                    trailingIcon = null,
-                    colors = TextFieldDefaults.colors(
-                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
-                        unfocusedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        focusedContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent,
-                        disabledContainerColor = Color.Transparent,
-                        cursorColor = MaterialTheme.colorScheme.primary,
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent
-                    ),
-                    interactionSource = interactionSource,
-                    focusRequester = focusRequester,
-                )
+                SearchEditor(query,onQueryChange,onSearch,active,onActiveChange,enabled,
+                    placeholder,fieldColors,interactionSource,focusRequester)
             },
-            navigationIcon = {
-                if (leadingIcon != null) {
-                    leadingIcon()
-                }
-            },
-            actions = {
-                if (trailingIcon != null) {
-                    trailingIcon()
-                }
-            },
-            colors = colors,
-            scrollBehavior = scrollBehavior,
-            windowInsets = windowInsets
+            navigationIcon={ leadingIcon?.invoke() },
+            actions={ trailingIcon?.invoke() },
+            colors=colors,scrollBehavior=scrollBehavior,windowInsets=windowInsets,
         )
-
         if (active) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = AppBarHeight + windowInsets.asPaddingValues().calculateTopPadding())
-                    .background(MaterialTheme.colorScheme.surface)
-            ) {
-                 Column {
-                    content()
-                 }
-            }
-
-            BackHandler(enabled = active) {
-                onActiveChange(false)
-            }
+            val inset = windowInsets.asPaddingValues().calculateTopPadding()
+            Column(Modifier.fillMaxWidth().padding(top=AppBarHeight+inset).background(palette.surface),
+                content=content)
         }
     }
+    BackHandler(enabled=active) { onActiveChange(false) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SearchBarInputField(
-    query: TextFieldValue,
-    onQueryChange: (TextFieldValue) -> Unit,
-    onSearch: (String) -> Unit,
+private fun SearchEditor(
+    value: TextFieldValue,
+    change: (TextFieldValue)->Unit,
+    submit: (String)->Unit,
     active: Boolean,
-    onActiveChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    placeholder: @Composable (() -> Unit)? = null,
-    leadingIcon: @Composable (() -> Unit)? = null,
-    trailingIcon: @Composable (() -> Unit)? = null,
+    activate: (Boolean)->Unit,
+    enabled: Boolean,
+    placeholder: (@Composable ()->Unit)?,
     colors: TextFieldColors,
-    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
-    focusRequester: FocusRequester = remember { FocusRequester() },
+    interaction: MutableInteractionSource,
+    focus: FocusRequester,
 ) {
-    val focused = interactionSource.collectIsFocusedAsState().value
-    val textColor = LocalTextStyle.current.color.takeOrElse {
-        if (focused) colors.focusedTextColor else colors.unfocusedTextColor
-    }
-    val searchDescription = stringResource(R.string.search)
-    val suggestionsDescription = stringResource(R.string.pc_search_suggestions)
-
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(InputFieldHeight),
-    ) {
-        if (leadingIcon != null) {
-            Spacer(Modifier.width(SearchBarIconOffsetX))
-            leadingIcon()
+    val onActivate by rememberUpdatedState(activate)
+    val isFocused by interaction.collectIsFocusedAsState()
+    val style = LocalTextStyle.current
+    val color = style.color.takeOrElse { if(isFocused) colors.focusedTextColor else colors.unfocusedTextColor }
+    val fieldLabel = stringResource(R.string.search)
+    val suggestionsLabel = stringResource(R.string.pc_search_suggestions)
+    val input = Modifier.fillMaxWidth().height(InputFieldHeight).focusRequester(focus)
+        .pointerInput(enabled) {
+            if (!enabled) return@pointerInput
+            awaitEachGesture {
+                awaitFirstDown(pass=PointerEventPass.Initial)
+                if (waitForUpOrCancellation(pass=PointerEventPass.Initial)!=null) onActivate(true)
+            }
         }
-
-        BasicTextField(
-            value = query,
-            onValueChange = onQueryChange,
-            modifier = Modifier
-                .weight(1f)
-                .focusRequester(focusRequester)
-                .pointerInput(Unit) {
-                    awaitEachGesture {
-                        awaitFirstDown(pass = PointerEventPass.Initial)
-                        val upEvent = waitForUpOrCancellation(pass = PointerEventPass.Initial)
-                        if (upEvent != null) {
-                            onActiveChange(true)
-                        }
-                    }
-                }
-                .semantics {
-                    contentDescription = searchDescription
-                    if (active) {
-                        stateDescription = suggestionsDescription
-                    }
-                }
-                .onKeyEvent {
-                    if (it.key == Key.Enter) {
-                        onSearch(query.text)
-                        return@onKeyEvent true
-                    }
-                    false
-                },
-            enabled = enabled,
-            singleLine = true,
-            textStyle = LocalTextStyle.current.merge(TextStyle(color = textColor)),
-            cursorBrush = SolidColor(colors.cursorColor),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { onSearch(query.text) }),
-            interactionSource = interactionSource,
-            decorationBox = @Composable { innerTextField ->
-                TextFieldDefaults.DecorationBox(
-                    value = query.text,
-                    innerTextField = innerTextField,
-                    enabled = enabled,
-                    singleLine = true,
-                    visualTransformation = VisualTransformation.None,
-                    interactionSource = interactionSource,
-                    placeholder = placeholder,
-                    shape = RoundedCornerShape(0.dp),
-                    colors = colors,
-                    contentPadding = PaddingValues(),
-                    container = {},
-                )
-            },
-        )
-
-        if (trailingIcon != null) {
-            trailingIcon()
-            Spacer(Modifier.width(SearchBarIconOffsetX))
+        .semantics {
+            contentDescription=fieldLabel
+            if(active) stateDescription=suggestionsLabel
         }
-    }
+        .onKeyEvent { event ->
+            if(enabled && event.key==Key.Enter) {
+                if(event.type==KeyEventType.KeyUp) submit(value.text)
+                true
+            } else false
+        }
+    BasicTextField(
+        value=value,onValueChange=change,modifier=input,enabled=enabled,singleLine=true,
+        textStyle=style.merge(TextStyle(color=color)),cursorBrush=SolidColor(colors.cursorColor),
+        keyboardOptions=KeyboardOptions(imeAction=ImeAction.Search),
+        keyboardActions=KeyboardActions(onSearch={submit(value.text)}),
+        interactionSource=interaction,
+        decorationBox={ inner ->
+            TextFieldDefaults.DecorationBox(
+                value=value.text,innerTextField=inner,enabled=enabled,singleLine=true,
+                visualTransformation=VisualTransformation.None,interactionSource=interaction,
+                placeholder=placeholder,shape=RoundedCornerShape(0.dp),colors=colors,
+                contentPadding=PaddingValues(),container={},
+            )
+        },
+    )
 }
-
-val InputFieldHeight = 48.dp
-internal val TopAppBarVerticalPadding: Dp = 8.dp
-internal val TopAppBarHorizontalPadding: Dp = 12.dp
-val SearchBarIconOffsetX: Dp = 4.dp
-private const val AnimationDurationMillis: Int = 300

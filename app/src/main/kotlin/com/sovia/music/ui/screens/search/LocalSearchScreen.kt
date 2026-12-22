@@ -1,38 +1,18 @@
-// LocalSearchScreen.kt
-
 package com.sovia.music.ui.screens.search
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -49,249 +29,121 @@ import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
 import com.sovia.music.constants.CONTENT_TYPE_LIST
 import com.sovia.music.constants.ListItemHeight
-import com.sovia.music.db.entities.Album
-import com.sovia.music.db.entities.Artist
-import com.sovia.music.db.entities.Playlist
-import com.sovia.music.db.entities.Song
+import com.sovia.music.db.entities.*
 import com.sovia.music.extensions.toMediaItem
 import com.sovia.music.playback.queues.ListQueue
-import com.sovia.music.ui.component.AlbumListItem
-import com.sovia.music.ui.component.ArtistListItem
-import com.sovia.music.ui.component.ChipsRow
-import com.sovia.music.ui.component.EmptyPlaceholder
-import com.sovia.music.ui.component.LocalMenuState
-import com.sovia.music.ui.component.PlaylistListItem
-import com.sovia.music.ui.component.SongListItem
+import com.sovia.music.ui.component.*
 import com.sovia.music.ui.menu.SongMenu
 import com.sovia.music.utils.listItemShape
 import com.sovia.music.viewmodels.LocalFilter
 import com.sovia.music.viewmodels.LocalSearchViewModel
 import kotlinx.coroutines.flow.drop
 
+private fun LocalFilter.label(): Int = when(this) {
+    LocalFilter.ALL->R.string.filter_all
+    LocalFilter.SONG->R.string.filter_songs
+    LocalFilter.ALBUM->R.string.filter_albums
+    LocalFilter.ARTIST->R.string.filter_artists
+    LocalFilter.PLAYLIST->R.string.filter_playlists
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LocalSearchScreen(
     query: String,
     navController: NavController,
-    onDismiss: () -> Unit,
-    isFromCache: Boolean = false,
+    onDismiss: ()->Unit,
+    isFromCache: Boolean=false,
     pureBlack: Boolean,
-    viewModel: LocalSearchViewModel = hiltViewModel(),
+    viewModel: LocalSearchViewModel=hiltViewModel(),
 ) {
-    val context = LocalContext.current
-    val keyboardController = LocalSoftwareKeyboardController.current
-    val menuState = LocalMenuState.current
-    val playerConnection = LocalPlayerConnection.current ?: return
-
-    val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
-    val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
-
-    val searchFilter by viewModel.filter.collectAsState()
+    val context=LocalContext.current
+    val keyboard=LocalSoftwareKeyboardController.current
+    val menu=LocalMenuState.current
+    val player=LocalPlayerConnection.current ?: return
+    val playing by player.isEffectivelyPlaying.collectAsState()
+    val metadata by player.mediaMetadata.collectAsState()
+    val filter by viewModel.filter.collectAsState()
     val result by viewModel.result.collectAsState()
-
-    val lazyListState = rememberLazyListState()
-
-    LaunchedEffect(Unit) {
-        snapshotFlow { lazyListState.firstVisibleItemScrollOffset }
-            .drop(1)
-            .collect {
-                keyboardController?.hide()
-            }
+    val state=rememberLazyListState()
+    val viewport=LocalWindowInfo.current.containerSize
+    val background=if(pureBlack) Color.Black else MaterialTheme.colorScheme.background
+    val groups=remember(result) { result.map.mapValues { (_,items)->items.distinctBy { it.id } } }
+    val allSongs=remember(groups) { groups[LocalFilter.SONG].orEmpty().filterIsInstance<Song>() }
+    LaunchedEffect(query) { viewModel.query.value=query }
+    LaunchedEffect(state) {
+        snapshotFlow { state.firstVisibleItemIndex to state.firstVisibleItemScrollOffset }
+            .drop(1).collect { keyboard?.hide() }
     }
-
-    LaunchedEffect(query) {
-        viewModel.query.value = query
+    val open: (String)->Unit = { route -> onDismiss();navController.navigate(route) }
+    val showMenu: (Song)->Unit = { song ->
+        menu.show {
+            SongMenu(originalSong=song,navController=navController,
+                onDismiss={onDismiss();menu.dismiss()},isFromCache=isFromCache)
+        }
     }
-
-    val configuration = LocalWindowInfo.current
-    val isLandscape = configuration.containerSize.width > configuration.containerSize.height
-
-    val distinctResultMap = remember(result) {
-        result.map.mapValues { (_, sectionItems) -> sectionItems.distinctBy { it.id } }
+    val play: (Song)->Unit = { song ->
+        if(song.id==metadata?.id) player.togglePlayPause() else {
+            val queue=allSongs.map { it.toMediaItem() }
+            val start=queue.indexOfFirst { it.mediaId==song.id }
+            if(start>=0) player.playQueue(ListQueue(
+                title=context.getString(R.string.queue_searched_songs),items=queue,startIndex=start))
+        }
     }
-
+    val edge=if(viewport.width>viewport.height)
+        Modifier.windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)) else Modifier
     LazyColumn(
-        state = lazyListState,
-        contentPadding = LocalPlayerAwareWindowInsets.current
-            .only(WindowInsetsSides.Bottom)
-            .asPaddingValues(),
-        modifier = Modifier
-            .fillMaxSize()
-            .background(if (pureBlack) Color.Black else MaterialTheme.colorScheme.background)
-            .let { base ->
-                if (isLandscape) {
-                    base.windowInsetsPadding(
-                        WindowInsets.systemBars.only(WindowInsetsSides.Horizontal)
-                    )
-                } else base
-            }
+        state=state,
+        contentPadding=LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom).asPaddingValues(),
+        modifier=Modifier.fillMaxSize().background(background).then(edge),
     ) {
         stickyHeader {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(if (pureBlack) Color.Black else MaterialTheme.colorScheme.background)
-            ) {
-                ChipsRow(
-                    chips = listOf(
-                        LocalFilter.ALL to stringResource(R.string.filter_all),
-                        LocalFilter.SONG to stringResource(R.string.filter_songs),
-                        LocalFilter.ALBUM to stringResource(R.string.filter_albums),
-                        LocalFilter.ARTIST to stringResource(R.string.filter_artists),
-                        LocalFilter.PLAYLIST to stringResource(R.string.filter_playlists),
-                    ),
-                    currentValue = searchFilter,
-                    onValueUpdate = { viewModel.filter.value = it },
-                )
+            Box(Modifier.fillMaxWidth().background(background)) {
+                ChipsRow(chips=LocalFilter.entries.map { it to stringResource(it.label()) },
+                    currentValue=filter,onValueUpdate={viewModel.filter.value=it})
             }
         }
-
-        distinctResultMap.forEach { (filter, items) ->
-            if (result.filter == LocalFilter.ALL) {
-                item(key = filter) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(ListItemHeight)
-                            .clickable { viewModel.filter.value = filter }
-                            .padding(start = 12.dp, end = 18.dp),
-                    ) {
-                        Text(
-                            text = stringResource(
-                                when (filter) {
-                                    LocalFilter.SONG -> R.string.filter_songs
-                                    LocalFilter.ALBUM -> R.string.filter_albums
-                                    LocalFilter.ARTIST -> R.string.filter_artists
-                                    LocalFilter.PLAYLIST -> R.string.filter_playlists
-                                    LocalFilter.ALL -> error("")
-                                }
-                            ),
-                            style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier.weight(1f),
-                        )
-
-                        Icon(
-                            painter = painterResource(R.drawable.navigate_next),
-                            contentDescription = null,
-                        )
-                    }
-                }
+        for((category,items) in groups) {
+            if(result.filter==LocalFilter.ALL) item(key="section_"+category.name) {
+                LocalResultHeading(category) { viewModel.filter.value=category }
             }
-
-            itemsIndexed(
-                items = items,
-                key = { _, it -> it.id },
-                contentType = { _, _ -> CONTENT_TYPE_LIST },
-            ) { index, item ->
-                when (item) {
+            itemsIndexed(items,key={_,item->category.name+":"+item.id},
+                contentType={_,_->CONTENT_TYPE_LIST}) { index,item ->
+                when(item) {
                     is Song -> SongListItem(
-                        song = item,
-                        showInLibraryIcon = true,
-                        isActive = item.id == mediaMetadata?.id,
-                        isPlaying = isPlaying && item.id == mediaMetadata?.id,
-                        shape = listItemShape(index, items.size),
-                        trailingContent = {
-                            IconButton(
-                                onClick = {
-                                    menuState.show {
-                                        SongMenu(
-                                            originalSong = item,
-                                            navController = navController,
-                                            onDismiss = {
-                                                onDismiss()
-                                                menuState.dismiss()
-                                            },
-                                            isFromCache = isFromCache
-                                        )
-                                    }
-                                }
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.more_vert),
-                                    contentDescription = null,
-                                )
+                        song=item,showInLibraryIcon=true,isActive=item.id==metadata?.id,
+                        isPlaying=playing&&item.id==metadata?.id,shape=listItemShape(index,items.size),
+                        trailingContent={
+                            IconButton(onClick={showMenu(item)}) {
+                                Icon(painterResource(R.drawable.more_vert),contentDescription=null)
                             }
                         },
-                        modifier = Modifier
-                            .combinedClickable(
-                                onClick = {
-                                    if (item.id == mediaMetadata?.id) {
-                                        playerConnection.togglePlayPause()
-                                    } else {
-                                        val songs = result.map
-                                            .getOrDefault(LocalFilter.SONG, emptyList())
-                                            .filterIsInstance<Song>()
-                                            .map { it.toMediaItem() }
-                                        playerConnection.playQueue(
-                                            ListQueue(
-                                                title = context.getString(R.string.queue_searched_songs),
-                                                items = songs,
-                                                startIndex = songs.indexOfFirst { it.mediaId == item.id },
-                                            )
-                                        )
-                                    }
-                                },
-                                onLongClick = {
-                                    menuState.show {
-                                        SongMenu(
-                                            originalSong = item,
-                                            navController = navController,
-                                            onDismiss = {
-                                                onDismiss()
-                                                menuState.dismiss()
-                                            },
-                                            isFromCache = isFromCache
-                                        )
-                                    }
-                                }
-                            )
-                            .animateItem(),
+                        modifier=Modifier.combinedClickable(onClick={play(item)},onLongClick={showMenu(item)}).animateItem(),
                     )
-
-                    is Album -> AlbumListItem(
-                        album = item,
-                        isActive = item.id == mediaMetadata?.album?.id,
-                        isPlaying = isPlaying && item.id == mediaMetadata?.album?.id,
-                        modifier = Modifier
-                            .clickable {
-                                onDismiss()
-                                navController.navigate("album/${item.id}")
-                            }
-                            .animateItem(),
-                    )
-
-                    is Artist -> ArtistListItem(
-                        artist = item,
-                        modifier = Modifier
-                            .clickable {
-                                onDismiss()
-                                navController.navigate("artist/${item.id}")
-                            }
-                            .animateItem(),
-                    )
-
-                    is Playlist -> PlaylistListItem(
-                        playlist = item,
-                        modifier = Modifier
-                            .clickable {
-                                onDismiss()
-                                navController.navigate("local_playlist/${item.id}")
-                            }
-                            .animateItem(),
-                    )
+                    is Album -> AlbumListItem(album=item,isActive=item.id==metadata?.album?.id,
+                        isPlaying=playing&&item.id==metadata?.album?.id,
+                        modifier=Modifier.clickable{open("album/"+item.id)}.animateItem())
+                    is Artist -> ArtistListItem(artist=item,
+                        modifier=Modifier.clickable{open("artist/"+item.id)}.animateItem())
+                    is Playlist -> PlaylistListItem(playlist=item,
+                        modifier=Modifier.clickable{open("local_playlist/"+item.id)}.animateItem())
                 }
             }
         }
-
-        if (result.query.isNotEmpty() && result.map.isEmpty()) {
-            item(key = "no_result") {
-                EmptyPlaceholder(
-                    icon = R.drawable.music_note,
-                    text = stringResource(R.string.no_results_found),
-                )
-            }
+        if(result.query.isNotEmpty()&&groups.isEmpty()) item(key="no_result") {
+            EmptyPlaceholder(icon=R.drawable.music_note,text=stringResource(R.string.no_results_found))
         }
+    }
+}
+
+@Composable
+private fun LocalResultHeading(category: LocalFilter,expand: ()->Unit) {
+    Row(
+        modifier=Modifier.fillMaxWidth().height(ListItemHeight).clickable(onClick=expand)
+            .padding(start=12.dp,end=18.dp),
+        horizontalArrangement=Arrangement.spacedBy(16.dp),verticalAlignment=Alignment.CenterVertically,
+    ) {
+        Text(stringResource(category.label()),style=MaterialTheme.typography.titleLarge,modifier=Modifier.weight(1f))
+        Icon(painterResource(R.drawable.navigate_next),contentDescription=null)
     }
 }

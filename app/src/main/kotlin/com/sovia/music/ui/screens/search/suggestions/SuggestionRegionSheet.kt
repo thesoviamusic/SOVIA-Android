@@ -1,5 +1,3 @@
-// SuggestionRegionSheet.kt
-
 package com.sovia.music.ui.screens.search.suggestions
 
 import androidx.compose.animation.core.animateDpAsState
@@ -20,9 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.sovia.music.R
 import com.sovia.music.constants.SuggestionRegionSlugToName
@@ -33,221 +29,107 @@ import kotlinx.coroutines.launch
 @Composable
 fun SuggestionRegionSheet(
     currentRegionSlug: String,
-    onRegionSelected: (String) -> Unit,
-    onDismiss: () -> Unit,
+    onRegionSelected: (String)->Unit,
+    onDismiss: ()->Unit,
 ) {
-    var searchQuery by remember { mutableStateOf("") }
-
-    val filteredRegions =
-        remember(searchQuery) {
-            SuggestionRegionSlugToName
-                .toList()
-                .filter { it.first != "system" }
-                .filter { it.second.contains(searchQuery, ignoreCase = true) }
-        }
-
-    val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
-    val bottomSheetState = rememberModalBottomSheetState()
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = bottomSheetState,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = stringResource(R.string.suggestion_choose_region),
-                style = MaterialTheme.typography.labelLarge,
-            )
-
-            DockedSearchBar(
-                inputField = {
-                    SearchBarDefaults.InputField(
-                        query = searchQuery,
-                        onQueryChange = { searchQuery = it },
-                        onSearch = {},
-                        expanded = false,
-                        onExpandedChange = {},
-                        placeholder = { Text(stringResource(R.string.suggestion_search_regions)) },
-                        leadingIcon = {
-                            Icon(
-                                Icons.Default.Search,
-                                contentDescription = stringResource(R.string.suggestion_search_desc),
-                            )
-                        },
-                    )
-                },
-                expanded = false,
-                onExpandedChange = {},
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-            ) {}
-
-            LazyColumn(
-                state = listState,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .clip(RoundedCornerShape(24.dp)),
-            ) {
-                item {
-                    Text(
-                        text = stringResource(R.string.suggestion_system),
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                    )
-                }
-                item {
-                    val isSelected = currentRegionSlug == "system"
-                    RegionListItem(
-                        headlineContent = { Text(stringResource(R.string.suggestion_system_default)) },
-                        selected = isSelected,
-                        items = 1,
-                        index = 0,
-                        onClick = {
-                            onRegionSelected("system")
-                            scope.launch { bottomSheetState.hide() }.invokeOnCompletion {
-                                if (!bottomSheetState.isVisible) {
-                                    onDismiss()
-                                }
-                            }
-                        },
-                    )
-                }
-
-                item {
-                    Spacer(Modifier.height(12.dp))
-                }
-
-                item {
-                    Text(
-                        text = stringResource(R.string.suggestion_countries_regions),
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier =
-                            Modifier.padding(
-                                top = 14.dp,
-                                bottom = 16.dp,
-                                start = 16.dp,
-                                end = 16.dp,
-                            ),
-                    )
-                }
-
-                itemsIndexed(filteredRegions, key = { _, pair -> pair.first }) { index, (slug, name) ->
-                    val isSelected = slug == currentRegionSlug
-                    RegionListItem(
-                        headlineContent = { Text(name) },
-                        selected = isSelected,
-                        items = filteredRegions.size,
-                        index = index,
-                        onClick = {
-                            onRegionSelected(slug)
-                            scope.launch { bottomSheetState.hide() }.invokeOnCompletion {
-                                if (!bottomSheetState.isVisible) {
-                                    onDismiss()
-                                }
-                            }
-                        },
-                    )
-                    Spacer(Modifier.height(2.dp))
-                }
-                item {
-                    Spacer(modifier = Modifier.height(24.dp))
+    var query by remember { mutableStateOf("") }
+    val regions=remember(query) {
+        SuggestionRegionSlugToName.entries.filter {
+            it.key!="system" && it.value.contains(query,ignoreCase=true)
+        }.map { it.key to it.value }
+    }
+    val list=rememberLazyListState()
+    val sheet=rememberModalBottomSheetState()
+    val scope=rememberCoroutineScope()
+    val selectedCallback by rememberUpdatedState(onRegionSelected)
+    val dismissCallback by rememberUpdatedState(onDismiss)
+    var closing by remember { mutableStateOf(false) }
+    val choose: (String)->Unit = { slug ->
+        if(!closing) {
+            closing=true
+            selectedCallback(slug)
+            scope.launch {
+                try {
+                    sheet.hide()
+                    if(!sheet.isVisible) dismissCallback()
+                } finally {
+                    closing=false
                 }
             }
         }
     }
-
-    LaunchedEffect(searchQuery) {
-        if (filteredRegions.isNotEmpty()) {
-            listState.scrollToItem(0)
+    ModalBottomSheet(onDismissRequest=onDismiss,sheetState=sheet) {
+        Column(horizontalAlignment=Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.suggestion_choose_region),style=MaterialTheme.typography.labelLarge)
+            DockedSearchBar(
+                inputField={
+                    SearchBarDefaults.InputField(
+                        query=query,onQueryChange={query=it},onSearch={},expanded=false,onExpandedChange={},
+                        placeholder={Text(stringResource(R.string.suggestion_search_regions))},
+                        leadingIcon={Icon(Icons.Default.Search,stringResource(R.string.suggestion_search_desc))},
+                    )
+                },
+                expanded=false,onExpandedChange={},
+                modifier=Modifier.fillMaxWidth().padding(16.dp),
+            ) {}
+            LazyColumn(state=list,modifier=Modifier.fillMaxWidth().padding(horizontal=16.dp)
+                .clip(RoundedCornerShape(24.dp))) {
+                item(key="system-title") {
+                    Text(stringResource(R.string.suggestion_system),style=MaterialTheme.typography.titleSmall,
+                        modifier=Modifier.padding(start=16.dp,end=16.dp,bottom=16.dp))
+                }
+                item(key="system-option") {
+                    RegionListItem(
+                        headlineContent={Text(stringResource(R.string.suggestion_system_default))},
+                        selected=currentRegionSlug=="system",items=1,index=0,onClick={choose("system")},
+                    )
+                }
+                item(key="region-title") {
+                    Spacer(Modifier.height(12.dp))
+                    Text(stringResource(R.string.suggestion_countries_regions),style=MaterialTheme.typography.titleSmall,
+                        modifier=Modifier.padding(top=14.dp,bottom=16.dp,start=16.dp,end=16.dp))
+                }
+                itemsIndexed(regions,key={_,it->it.first}) { index,(slug,name) ->
+                    RegionListItem(headlineContent={Text(name)},selected=slug==currentRegionSlug,
+                        items=regions.size,index=index,onClick={choose(slug)})
+                    Spacer(Modifier.height(2.dp))
+                }
+                item(key="region-bottom") { Spacer(Modifier.height(24.dp)) }
+            }
         }
+    }
+    LaunchedEffect(query) {
+        if(regions.isNotEmpty()) list.scrollToItem(0)
     }
 }
 
 @Composable
 fun RegionListItem(
-    headlineContent: @Composable (() -> Unit),
+    headlineContent: @Composable (()->Unit),
     selected: Boolean,
     items: Int,
     index: Int,
-    supportingContent: @Composable (() -> Unit)? = null,
-    onClick: () -> Unit,
+    supportingContent: @Composable (()->Unit)? = null,
+    onClick: ()->Unit,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-
-    val top by animateDpAsState(
-        if (isPressed) {
-            36.dp
-        } else {
-            if (items == 1 || index == 0) {
-                20.dp
-            } else {
-                4.dp
-            }
-        },
-        label = "top",
-    )
-    val bottom by animateDpAsState(
-        if (isPressed) {
-            36.dp
-        } else {
-            if (items == 1 || index == items - 1) {
-                20.dp
-            } else {
-                4.dp
-            }
-        },
-        label = "bottom",
-    )
-
+    val interactions=remember { MutableInteractionSource() }
+    val pressed by interactions.collectIsPressedAsState()
+    fun radius(edge: Boolean)=when {
+        pressed->36.dp
+        edge->20.dp
+        else->4.dp
+    }
+    val top by animateDpAsState(radius(items==1||index==0),label="top")
+    val bottom by animateDpAsState(radius(items==1||index==items-1),label="bottom")
+    val shape=if(selected) CircleShape else RoundedCornerShape(
+        topStart=top,topEnd=top,bottomStart=bottom,bottomEnd=bottom)
+    val palette=MaterialTheme.colorScheme
     ListItem(
-        headlineContent = headlineContent,
-        supportingContent = supportingContent,
-        leadingContent =
-            if (selected) {
-                {
-                    Icon(
-                        Icons.Default.Check,
-                        contentDescription = stringResource(R.string.suggestion_selected_desc),
-                    )
-                }
-            } else {
-                null
-            },
-        colors =
-            if (selected) {
-                ListItemDefaults.colors(
-                    containerColor =
-                        MaterialTheme.colorScheme.primaryContainer.copy(
-                            alpha = 0.3f,
-                        ),
-                    leadingIconColor = MaterialTheme.colorScheme.primary,
-                )
-            } else {
-                ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-            },
-        modifier =
-            Modifier
-                .clip(
-                    if (selected) {
-                        CircleShape
-                    } else {
-                        RoundedCornerShape(
-                            topStart = top,
-                            topEnd = top,
-                            bottomStart = bottom,
-                            bottomEnd = bottom,
-                        )
-                    },
-                ).clickable(
-                    onClick = onClick,
-                    interactionSource = interactionSource,
-                    indication = RemoteFocus,
-                ),
+        headlineContent=headlineContent,supportingContent=supportingContent,
+        leadingContent=if(selected) ({Icon(Icons.Default.Check,stringResource(R.string.suggestion_selected_desc))}) else null,
+        colors=if(selected) ListItemDefaults.colors(containerColor=palette.primaryContainer.copy(alpha=0.3f),
+            leadingIconColor=palette.primary)
+        else ListItemDefaults.colors(containerColor=palette.surfaceVariant.copy(alpha=0.5f)),
+        modifier=Modifier.clip(shape).clickable(onClick=onClick,interactionSource=interactions,indication=RemoteFocus),
     )
 }

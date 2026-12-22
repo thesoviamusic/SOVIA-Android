@@ -1,0 +1,5 @@
+# R33B — Search editor, region selector and local results
+
+Three complete source-file replacements: SearchBar.kt, SuggestionRegionSheet.kt and LocalSearchScreen.kt. Public signatures, preference keys, search categories, existing resources, navigation destinations, menu actions and theme values retained. Physical keyboard submission now acts on key-up only; the picker rejects repeated taps while closing; search result keys are namespaced by category, preventing duplicate keys across media types. Queue actions use the displayed unique songs and reject a missing selection. Region and local search presentation are intended to match previous behavior but remain unverified.
+
+R33 compilation and R33B compilation are pending verification. Still not replaced: GenreDescriptions (content), GenreScreen, OnlineSearchResult, OnlineSearchScreen, SuggestionModels (schema); portions of SearchScreen, SearchDesign, SearchSidePane and recent-search row rendering. Retain the existing licence and source notices. No full section completion or clean-room claim, no change to other sections.
