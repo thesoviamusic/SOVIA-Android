@@ -56,8 +56,8 @@ internal class PillState(private val player: () -> Player?) {
     fun durationMs(): Long {
         val known = player()?.duration ?: C.TIME_UNSET
         if (known != C.TIME_UNSET && known > 0L) return known
-        return (song?.duration ?: 0) * 1000L
+        return (song?.duration ?: 0).coerceAtLeast(0) * 1000L
     }
 
-    fun speed(): Float = player()?.playbackParameters?.speed?.takeIf { it > 0f } ?: 1f
+    fun speed(): Float = player()?.playbackParameters?.speed?.takeIf { it.isFinite() && it > 0f } ?: 1f
 }

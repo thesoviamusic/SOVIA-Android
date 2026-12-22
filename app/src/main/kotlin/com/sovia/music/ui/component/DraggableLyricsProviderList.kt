@@ -21,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,18 +47,21 @@ fun DraggableLyricsProviderList(
 ) {
     val lazyListState = rememberLazyListState()
     var hasDragged by remember { mutableStateOf(false) }
+    val currentOnReordered by rememberUpdatedState(onItemsReordered)
     val reorderableState = rememberReorderableLazyListState(
         lazyListState = lazyListState,
     ) { from, to ->
-        val movedItem = items.removeAt(from.index)
-        items.add(to.index, movedItem)
-        hasDragged = true
+        if (from.index in items.indices && to.index in items.indices && from.index != to.index) {
+            val movedItem = items.removeAt(from.index)
+            items.add(to.index, movedItem)
+            hasDragged = true
+        }
     }
 
     LaunchedEffect(reorderableState.isAnyItemDragging) {
         if (!reorderableState.isAnyItemDragging && hasDragged) {
-            onItemsReordered(items.toList())
             hasDragged = false
+            currentOnReordered(items.toList())
         }
     }
 

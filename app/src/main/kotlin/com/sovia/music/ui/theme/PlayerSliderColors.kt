@@ -31,14 +31,15 @@ object PlayerSliderColors {
             }
         }
 
+        val resolvedActiveColor = if (activeColor == Color.Unspecified) MaterialTheme.colorScheme.primary else activeColor
         return SliderDefaults.colors(
-            activeTrackColor = activeColor,
-            activeTickColor = activeColor,
-            thumbColor = activeColor,
+            activeTrackColor = resolvedActiveColor,
+            activeTickColor = resolvedActiveColor,
+            thumbColor = resolvedActiveColor,
             inactiveTrackColor = inactiveTrackColor,
-            disabledActiveTrackColor = activeColor,
+            disabledActiveTrackColor = resolvedActiveColor,
             disabledInactiveTrackColor = inactiveTrackColor,
-            disabledThumbColor = activeColor
+            disabledThumbColor = resolvedActiveColor
         )
     }
 }

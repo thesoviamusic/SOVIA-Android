@@ -22,7 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,9 +41,9 @@ import com.sovia.music.link.tv.TvControl
 // "controlled from kei's pixel": a small pill under the logo while a phone steers the tv, so the room knows who's picking
 @Composable
 internal fun TvControllerPill(modifier: Modifier = Modifier) {
-    val controller by TvControl.controller.collectAsState()
+    val controller by TvControl.controller.collectAsStateWithLifecycle()
     // the name stays put while the pill fades out
-    var shownName by remember { mutableStateOf("") }
+    var shownName by remember { mutableStateOf(controller.orEmpty()) }
     LaunchedEffect(controller) { controller?.let { shownName = it } }
 
     AnimatedVisibility(

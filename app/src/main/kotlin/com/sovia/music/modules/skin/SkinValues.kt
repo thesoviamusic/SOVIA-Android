@@ -21,7 +21,7 @@ internal fun JsonObject.bool(name: String): Boolean? =
 
 /** a shader's own float uniforms by name, leaving out the ones mochy fills in itself */
 internal fun shaderUniforms(element: JsonElement?, reserved: Set<String>): Map<String, Float> =
-    (element as? JsonObject).orEmpty().entries
+    (element as? JsonObject).orEmpty().entries.asSequence()
         .filter { (name, _) -> UniformName.matches(name) && name !in reserved }
         .mapNotNull { (name, value) -> (value as? JsonPrimitive)?.floatOrNull?.takeIf { it.isFinite() }?.let { name to it } }
         .take(MaxUniforms)
@@ -67,6 +67,7 @@ internal fun skinAlign(raw: String?): SkinAlign? = when (raw?.trim()?.lowercase(
 /** "#RRGGBB" or "#AARRGGBB", the way skins and the accent colour write a colour */
 fun parseHexColor(raw: String?): Color? {
     val digits = raw?.trim()?.removePrefix("#") ?: return null
+    if (digits.length !in setOf(6, 8) || digits.any { it !in '0'..'9' && it !in 'a'..'f' && it !in 'A'..'F' }) return null
     val value = digits.toLongOrNull(16) ?: return null
     return when (digits.length) {
         6 -> Color(0xFF000000L or value)

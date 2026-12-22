@@ -7,10 +7,14 @@ import java.util.Locale
 // a dash manifest written from the sizes youtube handed us, so exoplayer can fetch small pieces and change size on its own
 internal object VideoDash {
     fun manifest(family: List<VideoTrack>, durationMs: Long): String? {
-        if (!family.chunked || durationMs <= 0L) return null
+        if (family.isEmpty() || !family.chunked || durationMs <= 0L) return null
         // one codec per manifest, the player can only glide between sizes of the same kind
         val mimeType = family.first().mimeType
-        val tracks = family.filter { it.mimeType == mimeType }
+        val tracks = family.filter { track ->
+            track.mimeType == mimeType && track.initRange != null && track.indexRange != null &&
+                track.bitrate > 0 && track.width > 0 && track.height > 0 && track.fps > 0
+        }.distinctBy { it.itag }
+        if (tracks.isEmpty()) return null
         val duration = seconds(durationMs)
         return buildString {
             append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>")

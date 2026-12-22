@@ -24,6 +24,8 @@ private fun askForOverlay(context: Context): Boolean {
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     // a few phones hide that screen, the app's own settings page has the same switch
     return runCatching { context.startActivity(ask) }.recoverCatching {
+        context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }.recoverCatching {
         context.startActivity(
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),

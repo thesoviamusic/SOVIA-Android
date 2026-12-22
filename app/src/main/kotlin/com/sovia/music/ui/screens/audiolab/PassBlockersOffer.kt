@@ -30,6 +30,8 @@ import com.sovia.music.ui.theme.InterFontFamily
 
 // asked right when passthrough goes on while something still changes the sound, so nobody has to find the card further down to learn why nothing happened
 fun PopupSheetState.showPassBlockersOffer(blockers: Set<PassBlocker>, onTurnOff: () -> Unit) {
+    if (blockers.isEmpty()) return
+    val snapshot = blockers.toSet()
     val popup = this
     show(
         buttonBar = {
@@ -45,7 +47,7 @@ fun PopupSheetState.showPassBlockersOffer(blockers: Set<PassBlocker>, onTurnOff:
             }
         },
     ) {
-        PassBlockersOfferContent(blockers)
+        PassBlockersOfferContent(snapshot)
     }
 }
 

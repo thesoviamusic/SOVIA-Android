@@ -23,7 +23,7 @@ internal fun chevronMenuLabelStyle(color: Color, fontSize: TextUnit): TextStyle 
     val fontFamily = InterFontFamily
     return remember(color, fontSize, density, fontFamily) {
         // a very soft shade, dark under light words and light under dark ones, so it lifts them without a hard edge
-        val shade = if (color.luminance() > 0.5f) Color.Black else Color.White
+        val shade = if (color != Color.Unspecified && color.luminance() > 0.5f) Color.Black else Color.White
         TextStyle(
             color = color,
             fontFamily = fontFamily,

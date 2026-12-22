@@ -34,12 +34,21 @@ internal fun InputStream.copyFontTo(
     maxBytes: Long = MaxCustomFontBytes,
     checkCancellation: () -> Unit = {},
 ) {
+    require(maxBytes >= 0) { "Negative font size limit" }
     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
     var remaining = maxBytes
     while (true) {
         checkCancellation()
         val count = read(buffer)
         if (count < 0) return
+        if (count == 0) {
+            val single = read()
+            if (single < 0) return
+            if (remaining == 0L) throw FontTooLargeException()
+            output.write(single)
+            remaining--
+            continue
+        }
         if (count > remaining) throw FontTooLargeException()
         output.write(buffer, 0, count)
         remaining -= count

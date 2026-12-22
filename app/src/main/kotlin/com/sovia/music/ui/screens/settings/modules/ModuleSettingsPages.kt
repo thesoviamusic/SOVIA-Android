@@ -17,7 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -39,7 +39,7 @@ private val SelectedBubbleColor = Color(0xFF3A3A3E)
 
 @Composable
 fun ModuleSettingsPages(open: (String) -> Unit, selected: String? = null, viewModel: ModulesViewModel = hiltViewModel()) {
-    val entries by viewModel.entries.collectAsState()
+    val entries by viewModel.entries.collectAsStateWithLifecycle()
     val rows = remember(entries) {
         entries.filter { it.active }.flatMap { entry ->
             val skin = viewModel.skinOf(entry.id)
@@ -48,7 +48,7 @@ fun ModuleSettingsPages(open: (String) -> Unit, selected: String? = null, viewMo
                 val icon = page.icon?.let { path -> skin?.resolve(path)?.let { if (it is java.io.File) it.path else it.toString() } } ?: entry.icon
                 SettingsPageRow(modulePageRoute(entry.id, page.id), page.title, page.subtitle ?: entry.module.info.name, icon, entry.id, entry.module.info.name)
             }
-        }
+        }.distinctBy { it.route }
     }
     rows.forEach { row ->
         Row(
@@ -72,7 +72,7 @@ fun ModuleSettingsPages(open: (String) -> Unit, selected: String? = null, viewMo
                 }
             }
             Spacer(Modifier.width(12.dp))
-            Column {
+            Column(Modifier.weight(1f)) {
                 Text(row.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(row.subtitle, fontFamily = InterFontFamily, fontSize = 12.sp, color = Color.White.copy(alpha = 0.55f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

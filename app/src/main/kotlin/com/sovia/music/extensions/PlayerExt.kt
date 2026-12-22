@@ -26,7 +26,7 @@ fun Player.toggleRepeatMode() {
             REPEAT_MODE_OFF -> REPEAT_MODE_ALL
             REPEAT_MODE_ALL -> REPEAT_MODE_ONE
             REPEAT_MODE_ONE -> REPEAT_MODE_OFF
-            else -> throw IllegalStateException()
+            else -> REPEAT_MODE_OFF
         }
 }
 
@@ -39,6 +39,7 @@ fun Player.getQueueWindows(): List<Timeline.Window> {
     val queueSize = timeline.windowCount
 
     val currentMediaItemIndex: Int = currentMediaItemIndex
+    if (currentMediaItemIndex !in 0 until queueSize) return emptyList()
     queue.add(timeline.getWindow(currentMediaItemIndex, Timeline.Window()))
 
     var firstMediaItemIndex = currentMediaItemIndex
@@ -67,13 +68,12 @@ fun Player.getQueueWindows(): List<Timeline.Window> {
 }
 
 fun Player.getCurrentQueueIndex(): Int {
-    if (currentTimeline.isEmpty) {
-        return -1
-    }
-    var index = 0
+    val timeline = currentTimeline
     var currentMediaItemIndex = currentMediaItemIndex
-    while (currentMediaItemIndex != C.INDEX_UNSET) {
-        currentMediaItemIndex = currentTimeline.getPreviousWindowIndex(
+    if (currentMediaItemIndex !in 0 until timeline.windowCount) return -1
+    var index = 0
+    while (currentMediaItemIndex != C.INDEX_UNSET && index < timeline.windowCount) {
+        currentMediaItemIndex = timeline.getPreviousWindowIndex(
             currentMediaItemIndex,
             REPEAT_MODE_OFF,
             shuffleModeEnabled
@@ -98,9 +98,10 @@ val Player.mediaItems: List<MediaItem>
         }
 
 fun Player.findNextMediaItemById(mediaId: String): MediaItem? {
-    for (i in currentMediaItemIndex until mediaItemCount) {
-        if (getMediaItemAt(i).mediaId == mediaId) {
-            return getMediaItemAt(i)
+    for (i in currentMediaItemIndex.coerceAtLeast(0) until mediaItemCount) {
+        val item = getMediaItemAt(i)
+        if (item.mediaId == mediaId) {
+            return item
         }
     }
     return null

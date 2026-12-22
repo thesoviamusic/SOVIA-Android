@@ -20,11 +20,11 @@ internal const val HoldRampMs = 110L
  */
 internal fun Context.playHoldRamp() {
     val vibrator = vibrator() ?: return
-    if (!vibrator.hasVibrator()) return
     runCatching {
+        if (!vibrator.hasVibrator()) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && vibrator.hasAmplitudeControl()) {
             val steps = 8
-            val timings = LongArray(steps) { HoldRampMs / steps }
+            val timings = LongArray(steps) { i -> HoldRampMs / steps + if (i < HoldRampMs % steps) 1 else 0 }
             // eased, so most of the rise is felt near the end
             val amplitudes = IntArray(steps) { i ->
                 val t = (i + 1f) / steps

@@ -18,7 +18,8 @@ object DeviceDecoders {
 
     /** [codec] ("FLAC", "ALAC"...) at [sampleRateHz], or at any rate when 0 */
     fun canPlay(codec: String?, sampleRateHz: Int = 0): Boolean {
-        val mimes = when (codec?.uppercase()) {
+        val rate = sampleRateHz.coerceAtLeast(0)
+        val mimes = when (codec?.trim()?.uppercase()) {
             "FLAC" -> listOf("audio/flac")
             "ALAC" -> listOf("audio/alac")
             // media3 plays atmos on a plain e-ac-3 decoder too, it just folds the height channels into the bed
@@ -28,7 +29,7 @@ object DeviceDecoders {
             // AAC and the rest: every phone decodes them
             else -> return true
         }
-        return mimes.any { mime -> known.getOrPut("$mime@$sampleRateHz") { hasDecoder(mime, sampleRateHz) || ffmpegDecodes(mime) } }
+        return mimes.any { mime -> known.getOrPut("$mime@$rate") { hasDecoder(mime, rate) || ffmpegDecodes(mime) } }
     }
 
     /** a decoder for [mime] that takes [sampleRateHz] (any rate when 0); true when it can't be told */

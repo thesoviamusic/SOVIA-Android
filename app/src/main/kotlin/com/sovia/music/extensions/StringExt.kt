@@ -5,14 +5,6 @@ package com.sovia.music.extensions
 import androidx.sqlite.db.SimpleSQLiteQuery
 
 inline fun <reified T : Enum<T>> String?.toEnum(defaultValue: T): T =
-    if (this == null) {
-        defaultValue
-    } else {
-        try {
-            enumValueOf(this)
-        } catch (e: IllegalArgumentException) {
-            defaultValue
-        }
-    }
+    enumValues<T>().firstOrNull { it.name == this } ?: defaultValue
 
 fun String.toSQLiteQuery(): SimpleSQLiteQuery = SimpleSQLiteQuery(this)

@@ -32,16 +32,17 @@ object CoverThemeColor {
     fun cached(url: String?): Color? = url?.let { cache.get(it) }?.let { Color(it) }
 
     suspend fun extract(context: Context, url: String): Color? {
+        if (url.isBlank()) return null
         cached(url)?.let { return it }
         return try {
             withContext(Dispatchers.IO) {
-                val request = ImageRequest.Builder(context)
+                val request = ImageRequest.Builder(context.applicationContext)
                     .data(url)
                     .size(112, 112)
                     .allowHardware(false)
                     .memoryCachePolicy(coil3.request.CachePolicy.DISABLED)
                     .build()
-                val bitmap = context.imageLoader.execute(request).image?.toBitmap() ?: return@withContext null
+                val bitmap = context.applicationContext.imageLoader.execute(request).image?.toBitmap() ?: return@withContext null
                 val argb = withContext(Dispatchers.Default) {
                     val palette = Palette.from(bitmap)
                         .setRegion(0, (bitmap.height * 0.62f).toInt(), bitmap.width, bitmap.height)
@@ -77,7 +78,7 @@ fun rememberCoverThemeColor(url: String?): State<Color?> {
     val context = LocalContext.current
     val state = remember(url) { mutableStateOf(CoverThemeColor.cached(url)) }
     LaunchedEffect(url) {
-        if (url != null && state.value == null) {
+        if (!url.isNullOrBlank() && state.value == null) {
             state.value = CoverThemeColor.extract(context, url)
         }
     }

@@ -38,32 +38,32 @@ fun IntegrationsScreen(navController: NavController) {
                 name = "Discord",
                 description = stringResource(R.string.integration_discord_desc),
                 icon = R.drawable.integration_discord,
-                onClick = { navController.navigate(DiscordRoute) },
+                onClick = { navController.navigate(DiscordRoute) { launchSingleTop = true } },
             )
             IntegrationRow(
                 name = ScrobbleSite.LASTFM.label,
                 description = stringResource(R.string.integration_scrobbling_desc, ScrobbleSite.LASTFM.label),
                 icon = R.drawable.integration_lastfm,
-                onClick = { navController.navigate(scrobbleServiceRoute(ScrobbleSite.LASTFM)) },
+                onClick = { navController.navigate(scrobbleServiceRoute(ScrobbleSite.LASTFM)) { launchSingleTop = true } },
             )
             IntegrationRow(
                 name = ScrobbleSite.LIBREFM.label,
                 description = stringResource(R.string.integration_scrobbling_desc, ScrobbleSite.LIBREFM.label),
                 icon = R.drawable.integration_librefm,
-                onClick = { navController.navigate(scrobbleServiceRoute(ScrobbleSite.LIBREFM)) },
+                onClick = { navController.navigate(scrobbleServiceRoute(ScrobbleSite.LIBREFM)) { launchSingleTop = true } },
             )
             IntegrationRow(
                 name = ScrobbleSite.LISTENBRAINZ.label,
                 description = stringResource(R.string.integration_scrobbling_desc, ScrobbleSite.LISTENBRAINZ.label),
                 icon = R.drawable.integration_listenbrainz,
-                onClick = { navController.navigate(scrobbleServiceRoute(ScrobbleSite.LISTENBRAINZ)) },
+                onClick = { navController.navigate(scrobbleServiceRoute(ScrobbleSite.LISTENBRAINZ)) { launchSingleTop = true } },
             )
             IntegrationRow(
                 name = stringResource(R.string.module_youtube_name),
                 description = stringResource(R.string.module_youtube_desc),
                 icon = R.drawable.provider_youtube_music,
                 iconBackground = YouTubeMusicRed,
-                onClick = { navController.navigate(YouTubeSyncRoute) },
+                onClick = { navController.navigate(YouTubeSyncRoute) { launchSingleTop = true } },
             )
             IntegrationRow(
                 name = stringResource(R.string.integration_backup_name),
@@ -71,7 +71,7 @@ fun IntegrationsScreen(navController: NavController) {
                 icon = R.drawable.backup,
                 iconBackground = BackupBlue,
                 iconPadding = 7.dp,
-                onClick = { navController.navigate(BackupRoute) },
+                onClick = { navController.navigate(BackupRoute) { launchSingleTop = true } },
             )
         }
 

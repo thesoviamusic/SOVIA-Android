@@ -42,13 +42,14 @@ class ScrobbleTimer(
     fun onSongStart(metadata: MediaMetadata?, durationMs: Long) {
         onSongStop()
         val song = metadata?.toScrobbleTrack() ?: return
-        val seconds = if (durationMs > 0) (durationMs / 1000).toInt() else metadata.duration
+        val seconds = if (durationMs > 0) (durationMs / 1000).coerceAtMost(Int.MAX_VALUE.toLong()).toInt() else metadata.duration
         track = song.copy(durationSeconds = seconds.takeIf { it > 0 })
         trackId = metadata.id
         startedAt = System.currentTimeMillis() / 1000
         scrobbler.nowPlaying(track!!)
-        if (seconds <= minSongSeconds) return
-        remainingMs = min((seconds * 1000L * playedFraction).toLong(), maxWaitSeconds * 1000L)
+        if (seconds <= minSongSeconds.coerceAtLeast(0)) return
+        val fraction = playedFraction.takeIf { it.isFinite() && it > 0f }?.coerceAtMost(1f) ?: DEFAULT_PLAYED_FRACTION
+        remainingMs = min((seconds * 1000L * fraction).toLong(), maxWaitSeconds.coerceAtLeast(1) * 1000L)
         resume()
     }
 
@@ -77,11 +78,13 @@ class ScrobbleTimer(
         val song = track ?: return
         if (remainingMs <= 0 || runningSince != 0L) return
         runningSince = SystemClock.elapsedRealtime()
+        val timestamp = startedAt
         job = scope().launch {
             delay(remainingMs)
+            if (track !== song || startedAt != timestamp) return@launch
             remainingMs = 0
             runningSince = 0
-            scrobbler.scrobble(song, startedAt)
+            scrobbler.scrobble(song, timestamp)
         }
     }
 

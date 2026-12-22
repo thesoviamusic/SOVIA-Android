@@ -32,9 +32,9 @@ class MiniPillSpace(val start: Dp, val end: Dp, val height: Dp, val contentStart
 @Composable
 fun ModuleMiniPlayer(mini: ActiveMini, carousel: SongCarousel?, progress: () -> Float, space: MiniPillSpace) {
     // gone by halfway open, the way mochy's own title goes, so the rest of the open never draws it
-    val shown by remember(progress) { derivedStateOf { progress() < 0.5f } }
+    val shown by remember(progress) { derivedStateOf { progress().let { it.isFinite() && it < 0.5f } } }
     if (!shown) return
-    val showing = remember(progress) { { progress() < 0.5f } }
+    val showing = remember(progress) { { progress().let { it.isFinite() && it < 0.5f } } }
     CompositionLocalProvider(LocalStyleShowing provides showing) {
         MiniBody(mini, carousel, progress, space)
     }
@@ -50,7 +50,7 @@ private fun MiniBody(mini: ActiveMini, carousel: SongCarousel?, progress: () -> 
         Modifier
             .fillMaxWidth()
             .height(space.height)
-            .graphicsLayer { alpha = (1f - progress() / 0.5f).coerceIn(0f, 1f) },
+            .graphicsLayer { alpha = progress().takeIf { it.isFinite() }?.let { (1f - it / 0.5f).coerceIn(0f, 1f) } ?: 0f },
     ) {
         // the module's own ground over mochy's glass; a mini player that names none keeps the glass as it is
         if (layout.background != SkinBackground.Tones) {

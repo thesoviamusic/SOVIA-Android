@@ -23,22 +23,23 @@ class RoundedStarShape(
         const val TWO_PI = 2 * PI
     }
 
-    private val steps = (TWO_PI) / min(iterations, 360)
-    private val rotationDegree = (PI / 180) * rotation
+    private val steps = (TWO_PI) / iterations.coerceIn(3, 360)
+    private val rotationDegree = (PI / 180) * (rotation.takeIf { it.isFinite() } ?: 0f)
 
     override fun createOutline(
         size: Size,
         layoutDirection: LayoutDirection,
         density: Density
     ): Outline = Outline.Generic(Path().apply {
-        val r = min(size.height, size.width) * 0.4 * mapRange(1.0, 0.0, 0.5, 1.0, curve)
+        val safeCurve = curve.takeIf { it.isFinite() }?.coerceIn(0.0, 1.0) ?: 0.09
+        val r = min(size.height, size.width) * 0.4 * mapRange(1.0, 0.0, 0.5, 1.0, safeCurve)
 
         val xCenter = size.width * .5f
         val yCenter = size.height * .5f
 
         fun pointAt(t: Double): Pair<Float, Float> {
-            val x = r * (cos(t - rotationDegree) * (1 + curve * cos(sides * t)))
-            val y = r * (sin(t - rotationDegree) * (1 + curve * cos(sides * t)))
+            val x = r * (cos(t - rotationDegree) * (1 + safeCurve * cos(sides * t)))
+            val y = r * (sin(t - rotationDegree) * (1 + safeCurve * cos(sides * t)))
             return (x + xCenter).toFloat() to (y + yCenter).toFloat()
         }
 

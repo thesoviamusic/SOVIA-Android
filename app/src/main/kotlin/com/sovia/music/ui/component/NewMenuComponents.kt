@@ -72,12 +72,12 @@ fun NewActionGrid(
  */
 @Composable
 private fun rememberTapTrigger(action: NewAction): () -> Unit {
-    var tapped by remember { mutableStateOf(false) }
+    var tapped by remember(action.text) { mutableStateOf(false) }
     if (tapped) {
-        action.onClick()
+        if (action.enabled) action.onClick()
         LaunchedEffect(Unit) { tapped = false }
     }
-    return { tapped = true }
+    return { if (action.enabled) tapped = true }
 }
 
 /** The actions bring icons tinted for the old grey buttons; this draws them white whatever they ask for. */

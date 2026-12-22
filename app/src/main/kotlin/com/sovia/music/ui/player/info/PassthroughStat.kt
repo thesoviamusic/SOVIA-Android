@@ -2,7 +2,7 @@ package com.sovia.music.ui.player.info
 
 import android.os.Build
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -24,11 +24,11 @@ import com.sovia.music.utils.rememberPreference
 fun rememberPassthroughStat(service: MusicService, device: AudioOutputs.Device?): Pair<String, String>? {
     val (on) = rememberPreference(UsbPassthroughKey, defaultValue = false)
     val (mode) = rememberEnumPreference(AudioPassModeKey, defaultValue = AudioPassMode.Default)
-    val status by service.audioPass.status.collectAsState()
-    val skip by service.audioPass.skip.collectAsState()
-    val blockers by service.passBlockers.collectAsState()
     // off and nothing to pass to, there's nothing worth a line
     if (!on && device?.kind != AudioOutputs.Kind.USB) return null
+    val status by service.audioPass.status.collectAsStateWithLifecycle()
+    val skip by service.audioPass.skip.collectAsStateWithLifecycle()
+    val blockers by service.passBlockers.collectAsStateWithLifecycle()
     val resources = LocalContext.current.resources
     val value = when {
         !on -> stringResource(R.string.audiopass_stat_off)

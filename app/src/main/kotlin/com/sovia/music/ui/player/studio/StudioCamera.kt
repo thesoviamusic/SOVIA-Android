@@ -14,7 +14,7 @@ import kotlin.math.roundToInt
 
 /** 0..1 eased in and out more softly than [ease], with no jolt at either end */
 internal fun smoother(x: Float): Float {
-    val t = x.coerceIn(0f, 1f)
+    val t = x.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
     return t * t * t * (t * (t * 6f - 15f) + 10f)
 }
 
@@ -26,11 +26,12 @@ internal fun lerpO(a: Offset, b: Offset, t: Float) = Offset(lerpF(a.x, b.x, t), 
  * the player) and brings that point to [target]. `cz` is how far in it is, 0 to 1.
  */
 internal class StudioCamera(val zoom: Float, val anchor: Offset, val target: Offset) {
-    fun zoomAt(cz: Float) = 1f + (zoom - 1f) * cz
+    private fun progress(cz: Float) = cz.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
+    fun zoomAt(cz: Float) = 1f + ((zoom.takeIf { it.isFinite() }?.coerceAtLeast(1f) ?: 1f) - 1f) * progress(cz)
 
     /** where the camera puts point [p] of the player */
     fun map(p: Offset, cz: Float): Offset {
-        val a = lerpO(anchor, target, cz)
+        val a = lerpO(anchor, target, progress(cz))
         return a + (p - anchor) * zoomAt(cz)
     }
 
@@ -57,7 +58,7 @@ internal class StudioCamera(val zoom: Float, val anchor: Offset, val target: Off
 
 /** the still of the player, under the camera, at [alpha] */
 internal fun DrawScope.drawStill(image: ImageBitmap?, camera: StudioCamera, cz: Float, alpha: Float) {
-    if (image == null || alpha <= 0.003f) return
+    if (image == null || !alpha.isFinite() || alpha <= 0.003f || size.width <= 0f || size.height <= 0f) return
     val zoom = camera.zoomAt(cz)
     val origin = camera.stillOrigin(cz, size.width, size.height)
     drawImage(
@@ -73,7 +74,7 @@ internal fun DrawScope.drawStill(image: ImageBitmap?, camera: StudioCamera, cz: 
 
 /** one lifted piece, drawn from its own recording with its centre at [center] */
 internal fun DrawScope.drawPiece(layer: GraphicsLayer, rect: Rect, center: Offset, scale: Float, alpha: Float, rotation: Float = 0f) {
-    if (alpha <= 0.003f || rect.width <= 0f) return
+    if (!alpha.isFinite() || alpha <= 0.003f || rect.width <= 0f || rect.height <= 0f || !scale.isFinite() || scale <= 0f || !rotation.isFinite()) return
     layer.alpha = alpha.coerceIn(0f, 1f)
     withTransform({
         translate(center.x - rect.width / 2f, center.y - rect.height / 2f)

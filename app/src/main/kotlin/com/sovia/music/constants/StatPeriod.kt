@@ -3,8 +3,7 @@
 package com.sovia.music.constants
 
 import com.sovia.music.ui.screens.OptionStats
-import java.time.LocalDateTime
-import java.time.ZoneOffset
+import java.time.ZonedDateTime
 
 enum class StatPeriod {
     WEEK_1,
@@ -18,38 +17,38 @@ enum class StatPeriod {
     fun toTimeMillis(): Long =
         when (this) {
             WEEK_1 ->
-                LocalDateTime
+                ZonedDateTime
                     .now()
                     .minusWeeks(1)
-                    .toInstant(ZoneOffset.UTC)
+                    .toInstant()
                     .toEpochMilli()
 
             MONTH_1 ->
-                LocalDateTime
+                ZonedDateTime
                     .now()
                     .minusMonths(1)
-                    .toInstant(ZoneOffset.UTC)
+                    .toInstant()
                     .toEpochMilli()
 
             MONTH_3 ->
-                LocalDateTime
+                ZonedDateTime
                     .now()
                     .minusMonths(3)
-                    .toInstant(ZoneOffset.UTC)
+                    .toInstant()
                     .toEpochMilli()
 
             MONTH_6 ->
-                LocalDateTime
+                ZonedDateTime
                     .now()
                     .minusMonths(6)
-                    .toInstant(ZoneOffset.UTC)
+                    .toInstant()
                     .toEpochMilli()
 
             YEAR_1 ->
-                LocalDateTime
+                ZonedDateTime
                     .now()
                     .minusMonths(12)
-                    .toInstant(ZoneOffset.UTC)
+                    .toInstant()
                     .toEpochMilli()
 
             ALL -> 0
@@ -62,36 +61,34 @@ fun statToPeriod(
 ): Long =
     when (selection) {
         OptionStats.WEEKS -> {
-            LocalDateTime
+            ZonedDateTime
                 .now()
-                .minusWeeks(test.toLong())
+                .minusWeeks(test.coerceAtLeast(0).toLong())
                 .minusDays(1)
-                .toInstant(ZoneOffset.UTC)
+                .toInstant()
                 .toEpochMilli()
         }
 
         OptionStats.MONTHS -> {
-            LocalDateTime
+            ZonedDateTime
                 .now()
                 .withDayOfMonth(1)
-                .minusMonths(test.toLong())
-                .toInstant(ZoneOffset.UTC)
+                .minusMonths(test.coerceAtLeast(0).toLong())
+                .toInstant()
                 .toEpochMilli()
         }
 
         OptionStats.YEARS -> {
-            LocalDateTime
+            ZonedDateTime
                 .now()
                 .withDayOfMonth(1)
                 .withMonth(1)
-                .minusYears(test.toLong())
-                .toInstant(
-                    ZoneOffset.UTC,
-                ).toEpochMilli()
+                .minusYears(test.coerceAtLeast(0).toLong())
+                .toInstant().toEpochMilli()
         }
 
         OptionStats.CONTINUOUS -> {
-            val index = if (test >= StatPeriod.entries.size) StatPeriod.entries.size - 1 else test
+            val index = test.coerceIn(0, StatPeriod.entries.lastIndex)
             StatPeriod.entries[index].toTimeMillis()
         }
     }

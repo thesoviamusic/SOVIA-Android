@@ -16,7 +16,13 @@ data class ReverbSettings(
     val lowCutHz: Float = 180f,
     val presetId: String? = ReverbPresets.Default.id,
 ) {
-    fun toParams() = ReverbParams(enabled, mix, roomSize, damping, wet, dry, width, preDelayMs, lowCutHz)
+    fun toParams(): ReverbParams {
+        val defaults = ReverbSettings()
+        fun Float.finiteOr(default: Float) = takeIf { it.isFinite() } ?: default
+        return ReverbParams(enabled, mix.finiteOr(defaults.mix), roomSize.finiteOr(defaults.roomSize),
+            damping.finiteOr(defaults.damping), wet.finiteOr(defaults.wet), dry.finiteOr(defaults.dry),
+            width.finiteOr(defaults.width), preDelayMs.finiteOr(defaults.preDelayMs), lowCutHz.finiteOr(defaults.lowCutHz))
+    }
 
     fun withPreset(preset: ReverbPresets.Preset) = copy(
         mix = preset.mix,

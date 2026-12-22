@@ -16,6 +16,9 @@ private const val MaxBandBytes = 24 * 1024
 private const val BytesPerPoint = 16
 
 internal class BandedMesh(private val cols: Int, private val rows: Int) {
+    init {
+        require(cols in 1..1024 && rows in 1..1024) { "Invalid mesh dimensions" }
+    }
     private val perRow = cols + 1
     private val bandRows = (MaxBandBytes / (BytesPerPoint * perRow) - 1).coerceIn(1, rows)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
@@ -41,6 +44,7 @@ internal class BandedMesh(private val cols: Int, private val rows: Int) {
 
     // verts holds every grid point row by row, like drawBitmapMesh takes them
     fun draw(canvas: Canvas, bitmap: Bitmap, verts: FloatArray) {
+        if (bitmap.isRecycled || verts.size < texs.size) return
         // hardware canvases only draw vertices from android 10, older phones keep the one big mesh
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             canvas.drawBitmapMesh(bitmap, cols, rows, verts, 0, null, 0, paint)

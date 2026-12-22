@@ -6,6 +6,7 @@ import com.mochyy.mochymusic.module.MetadataModule
 import com.mochyy.mochymusic.module.TrackMetadata
 import com.mochyy.mochymusic.module.TrackQuery
 import com.sovia.music.modules.security.ModuleUrlGuard
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -22,15 +23,20 @@ object ModuleMetadata {
 
     /** null when no module is on or none knew the song; a module that takes too long is left out */
     suspend fun lookup(track: TrackQuery): ModuleFacts? {
-        val asked = sources
+        val asked = sources.toList()
         if (asked.isEmpty()) return null
         val answers = coroutineScope {
             asked.map { module ->
                 async {
                     val found = withTimeoutOrNull(AnswerBudgetMs) {
-                        runCatching { module.metadata(track) }
-                            .onFailure { Timber.tag(Tag).w(it, "${module.info.name} failed for ${track.title}") }
-                            .getOrNull()
+                        try {
+                            module.metadata(track)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            Timber.tag(Tag).w(e, "${module.info.name} failed for ${track.title}")
+                            null
+                        }
                     }
                     found?.let { module.info.name to it }
                 }

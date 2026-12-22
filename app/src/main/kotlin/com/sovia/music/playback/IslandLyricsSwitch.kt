@@ -38,5 +38,7 @@ private fun askForLiveUpdates(context: Context): Boolean {
         Intent(action).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
     )
     // some skins leave out the live update page, the notification page usually has the same switch
-    return runCatching { open(page) }.recoverCatching { open(Settings.ACTION_APP_NOTIFICATION_SETTINGS) }.isSuccess
+    if (runCatching { open(page) }.isSuccess) return true
+    return page != Settings.ACTION_APP_NOTIFICATION_SETTINGS &&
+        runCatching { open(Settings.ACTION_APP_NOTIFICATION_SETTINGS) }.isSuccess
 }

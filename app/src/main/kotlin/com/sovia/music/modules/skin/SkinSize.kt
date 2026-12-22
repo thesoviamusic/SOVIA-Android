@@ -17,9 +17,9 @@ data class SkinSize(val designWidth: Float? = null, val scale: Float = 1f, val s
 
     /** what every dp and sp inside the part is multiplied by on a screen [screenWidthDp] wide */
     fun factor(screenWidthDp: Float, values: Map<String, String>): Float {
-        val fit = designWidth?.takeIf { screenWidthDp > 0f }?.let { (screenWidthDp / it).coerceIn(MinFit, MaxFit) } ?: 1f
+        val fit = designWidth?.takeIf { it.isFinite() && it > 0f && screenWidthDp.isFinite() && screenWidthDp > 0f }?.let { (screenWidthDp / it).coerceIn(MinFit, MaxFit) } ?: 1f
         // a setting that isn't a number yet (a blank text field) leaves the part at its own scale
-        val own = scaleKey?.let { values[it]?.trim()?.toFloatOrNull() }?.takeIf { it.isFinite() } ?: scale
+        val own = scaleKey?.let { values[it]?.trim()?.toFloatOrNull() }?.takeIf { it.isFinite() } ?: scale.takeIf { it.isFinite() } ?: 1f
         return fit * own.coerceIn(MinScale, MaxScale)
     }
 
@@ -32,7 +32,7 @@ data class SkinSize(val designWidth: Float? = null, val scale: Float = 1f, val s
 
         // "designWidth": 390 and "scale": 1.1, "$size" or { "value": 1, "setting": "size" }; a block reads its scale under its own [scaleName], since "scale" already sizes every block's layer
         internal fun of(o: JsonObject, scaleName: String = "scale"): SkinSize {
-            val design = (o.float("designWidth") ?: o.float("fit"))?.coerceIn(200f, 1600f)
+            val design = (o.float("designWidth") ?: o.float("fit"))?.takeIf { it.isFinite() }?.coerceIn(200f, 1600f)
             val (scale, key) = scaleOf(o[scaleName])
             return SkinSize(design, scale, key)
         }
@@ -41,9 +41,9 @@ data class SkinSize(val designWidth: Float? = null, val scale: Float = 1f, val s
             is JsonPrimitive -> {
                 val text = element.contentOrNull?.trim().orEmpty()
                 if (text.startsWith("$")) 1f to text.removePrefix("$").take(60).takeIf { it.isNotBlank() }
-                else (element.floatOrNull ?: text.toFloatOrNull() ?: 1f).coerceIn(MinScale, MaxScale) to null
+                else ((element.floatOrNull ?: text.toFloatOrNull())?.takeIf { it.isFinite() } ?: 1f).coerceIn(MinScale, MaxScale) to null
             }
-            is JsonObject -> (element.float("value") ?: 1f).coerceIn(MinScale, MaxScale) to element.string("setting")?.take(60)
+            is JsonObject -> (element.float("value")?.takeIf { it.isFinite() } ?: 1f).coerceIn(MinScale, MaxScale) to element.string("setting")?.take(60)
             else -> 1f to null
         }
     }

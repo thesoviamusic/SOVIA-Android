@@ -2,7 +2,7 @@ package com.sovia.music.ui.screens.settings
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.painterResource
@@ -20,7 +20,7 @@ fun crossmixTestItems(isVisible: Boolean = true): List<SettingsItem> {
     val statusFlow: StateFlow<String> = remember(playerConnection) {
         playerConnection?.crossmixStatus ?: MutableStateFlow("")
     }
-    val status by statusFlow.collectAsState()
+    val status by statusFlow.collectAsStateWithLifecycle()
     return listOf(
         SettingsItem(
             title = { Text(stringResource(R.string.xmix_status_title)) },

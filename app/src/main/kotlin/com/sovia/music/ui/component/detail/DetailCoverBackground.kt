@@ -12,6 +12,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -25,6 +26,7 @@ import coil3.request.ImageRequest
 import coil3.request.allowHardware
 import coil3.toBitmap
 import com.sovia.music.ui.theme.PlayerColorExtractor
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -41,11 +43,12 @@ fun DetailCoverBackground(
 
     var extractedColor by remember { mutableStateOf<Color?>(null) }
 
-    LaunchedEffect(thumbnailUrl, isDarkTheme) {
+    val currentCallback by rememberUpdatedState(onColorExtracted)
+    LaunchedEffect(thumbnailUrl, isDarkTheme, fallbackColorInt) {
         extractedColor = null
-        if (thumbnailUrl == null) return@LaunchedEffect
-        withContext(Dispatchers.IO) {
-            try {
+        if (thumbnailUrl.isNullOrBlank()) return@LaunchedEffect
+        try {
+            val color = withContext(Dispatchers.IO) {
                 val request = ImageRequest.Builder(context)
                     .data(thumbnailUrl)
                     .size(100, 100)
@@ -64,13 +67,16 @@ fun DetailCoverBackground(
                         palette = palette,
                         fallbackColor = fallbackColorInt,
                     )
-                    extractedColor = colors.firstOrNull()?.let {
+                    colors.firstOrNull()?.let {
                         PlayerColorExtractor.darkenIfTooLight(it, isDarkTheme = isDarkTheme)
                     }
-                    extractedColor?.let { onColorExtracted(it) }
-                }
-            } catch (_: Exception) {
+                } else null
             }
+            extractedColor = color
+            color?.let { currentCallback(it) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
         }
     }
 

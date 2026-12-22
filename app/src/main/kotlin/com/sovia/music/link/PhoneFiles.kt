@@ -28,20 +28,24 @@ object PhoneFiles {
     val reachable: StateFlow<Boolean> = _reachable.asStateFlow()
 
     // the phone's list arrives with every sync; the address can change while the list stays the same
+    @Synchronized
     fun update(files: Map<String, PhoneFile>) {
-        _files.value = files
+        _files.value = files.toMap()
     }
 
+    @Synchronized
     fun reachedAt(baseUrl: String, auth: LinkCredentials) {
         remote = Remote(baseUrl, auth)
         _reachable.value = true
     }
 
+    @Synchronized
     fun lost() {
         _reachable.value = false
     }
 
     // a profile without a phone, or a switch to another one, forgets everything the last phone said
+    @Synchronized
     fun clear() {
         remote = null
         _files.value = emptyMap()
@@ -51,6 +55,7 @@ object PhoneFiles {
     fun has(songId: String): Boolean = _files.value.containsKey(songId)
 
     // where to stream a song from right now, null when the phone doesn't have it or can't be reached; signed in the query, since the player sends no headers of ours
+    @Synchronized
     fun streamUrl(songId: String): String? {
         if (!_reachable.value || !has(songId)) return null
         val at = remote ?: return null

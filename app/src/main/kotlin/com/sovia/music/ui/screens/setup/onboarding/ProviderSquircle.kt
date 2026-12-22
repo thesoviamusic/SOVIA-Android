@@ -45,7 +45,7 @@ internal fun ProviderSquircle(service: AccountService, size: Dp = 40.dp, modifie
     }
     Box(
         modifier = modifier
-            .size(size)
+            .size(size.value.takeIf { it.isFinite() }?.coerceAtLeast(0f)?.dp ?: 40.dp)
             .clip(SquircleShape)
             .background(art.background),
         contentAlignment = Alignment.Center,
@@ -76,6 +76,7 @@ internal val SquircleShape = GenericShape { size, _ -> addPath(squirclePath(size
 /** continuous-corner squircle (superellipse, n = 5), the shape app icons use */
 private fun squirclePath(size: Size): Path {
     val path = Path()
+    if (!size.width.isFinite() || !size.height.isFinite() || size.width <= 0f || size.height <= 0f) return path
     val cx = size.width / 2f
     val cy = size.height / 2f
     val rx = size.width / 2f

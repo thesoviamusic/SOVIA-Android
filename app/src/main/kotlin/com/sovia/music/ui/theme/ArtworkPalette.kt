@@ -36,6 +36,7 @@ data class ArtworkPalette(
          * different lightness always reads as a set.
          */
         fun from(seed: Color): ArtworkPalette {
+            if (seed == Color.Unspecified || seed.alpha == 0f) return Neutral
             val hsl = FloatArray(3)
             ColorUtils.colorToHSL(seed.toArgb(), hsl)
 

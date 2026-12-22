@@ -37,6 +37,12 @@ fun AskForLocalNetwork(wanted: Boolean = true, onGranted: () -> Unit = {}) {
     LaunchedEffect(wanted) {
         if (!wanted || asked || LocalNetworkAccess.granted(context)) return@LaunchedEffect
         asked = true
-        launcher.launch(LocalNetworkAccess.Permission)
+        try {
+            launcher.launch(LocalNetworkAccess.Permission)
+        } catch (_: IllegalStateException) {
+            asked = false
+        } catch (_: android.content.ActivityNotFoundException) {
+            asked = false
+        }
     }
 }

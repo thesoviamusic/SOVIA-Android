@@ -50,7 +50,7 @@ internal fun WipeCurtain(progress: () -> Float, modifier: Modifier = Modifier) {
                 val outline = Stroke(width = 1.6.dp.toPx())
                 onDrawBehind {
                     val p = progress()
-                    if (p <= 0f || p >= CurtainTravel) return@onDrawBehind
+                    if (!p.isFinite() || p <= 0f || p >= CurtainTravel || size.width <= 0f || size.height <= 0f) return@onDrawBehind
                     val right = size.width * p
                     val left = right - size.width * CurtainSpan
                     clipRect(left = left.coerceAtLeast(0f), right = right.coerceAtMost(size.width)) {

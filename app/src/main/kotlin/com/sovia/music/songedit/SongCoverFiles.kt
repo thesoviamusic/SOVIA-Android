@@ -18,6 +18,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
+import java.util.UUID
 
 // pictures people pick as a song's cover, copied into the app's own files because the photo picker's link stops working later
 object SongCoverFiles {
@@ -26,6 +28,7 @@ object SongCoverFiles {
 
     // crops the picture to a square, shrinks it and returns its file:// link, or null when it won't load
     suspend fun save(context: Context, songId: String, picked: Uri): String? = withContext(Dispatchers.IO) {
+        var partial: File? = null
         try {
             val request = ImageRequest.Builder(context)
                 .data(picked)
@@ -34,12 +37,15 @@ object SongCoverFiles {
                 .allowHardware(false)
                 .build()
             val decoded = context.imageLoader.execute(request).image?.toBitmap() ?: return@withContext null
-            val file = File(folder(context), "${safe(songId)}.${System.currentTimeMillis()}.webp")
+            val file = File(folder(context), "${safe(songId)}.${UUID.randomUUID()}.webp")
+            partial = file
             write(centerCropSquare(decoded), file)
             Uri.fromFile(file).toString()
         } catch (e: CancellationException) {
+            partial?.delete()
             throw e
         } catch (_: Exception) {
+            partial?.delete()
             null
         }
     }
@@ -61,7 +67,9 @@ object SongCoverFiles {
     @Suppress("DEPRECATION")
     private fun write(bitmap: Bitmap, file: File) {
         val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP
-        file.outputStream().buffered().use { bitmap.compress(format, 92, it) }
+        file.outputStream().buffered().use {
+            if (!bitmap.compress(format, 92, it)) throw IOException("Unable to encode cover")
+        }
     }
 
     private fun centerCropSquare(src: Bitmap): Bitmap {

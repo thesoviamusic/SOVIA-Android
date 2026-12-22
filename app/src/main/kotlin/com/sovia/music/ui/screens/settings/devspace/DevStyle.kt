@@ -36,7 +36,7 @@ internal fun devText(
 
 /** a big figure's size in dp, so it follows the card's width rather than the font-size setting */
 @Composable
-internal fun devFigureSp(dp: Float): TextUnit = with(LocalDensity.current) { dp.dp.toSp() }
+internal fun devFigureSp(dp: Float): TextUnit = with(LocalDensity.current) { (dp.takeIf { it.isFinite() }?.coerceAtLeast(0f) ?: 0f).dp.toSp() }
 
 internal fun Context.openDevUrl(url: String) {
     val clean = url.trim()
@@ -44,7 +44,7 @@ internal fun Context.openDevUrl(url: String) {
     val scheme = parsed.scheme?.lowercase()
     // never let a module or bad link fire intent://, file://, or javascript:
     if (scheme != "https" && scheme != "http") return
-    if (parsed.host.isNullOrBlank()) return
+    if (parsed.host.isNullOrBlank() || parsed.userInfo != null || !parsed.isHierarchical) return
     runCatching {
         startActivity(Intent(Intent.ACTION_VIEW, parsed).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }

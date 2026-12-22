@@ -76,38 +76,41 @@ fun Queue.toPersistQueue(
 }
 
 fun PersistQueue.toQueue(): Queue {
+    val restoredItems = items.map { it.toMediaItem() }
+    val restoredIndex = if (restoredItems.isEmpty()) 0 else mediaItemIndex.coerceIn(restoredItems.indices)
+    val restoredPosition = position.coerceAtLeast(0L)
     return when (queueType) {
         is QueueType.LIST -> ListQueue(
             title = title,
-            items = items.map { it.toMediaItem() },
-            startIndex = mediaItemIndex,
-            position = position
+            items = restoredItems,
+            startIndex = restoredIndex,
+            position = restoredPosition
         )
         is QueueType.YOUTUBE -> {
 
             ListQueue(
                 title = title,
-                items = items.map { it.toMediaItem() },
-                startIndex = mediaItemIndex,
-                position = position
+                items = restoredItems,
+                startIndex = restoredIndex,
+                position = restoredPosition
             )
         }
         is QueueType.YOUTUBE_ALBUM_RADIO -> {
 
             ListQueue(
                 title = title,
-                items = items.map { it.toMediaItem() },
-                startIndex = mediaItemIndex,
-                position = position
+                items = restoredItems,
+                startIndex = restoredIndex,
+                position = restoredPosition
             )
         }
         is QueueType.LOCAL_ALBUM_RADIO -> {
 
             ListQueue(
                 title = title,
-                items = items.map { it.toMediaItem() },
-                startIndex = mediaItemIndex,
-                position = position
+                items = restoredItems,
+                startIndex = restoredIndex,
+                position = restoredPosition
             )
         }
     }

@@ -44,6 +44,9 @@ object AudioResampler {
         decodedAudio: DecodedAudio,
         outputSampleRate: Int
     ): Result<DecodedAudio> = withContext(Dispatchers.Default) {
+        if (outputSampleRate <= 0 || decodedAudio.sampleRate <= 0 || decodedAudio.channelCount <= 0) {
+            return@withContext Result.failure(IllegalArgumentException("Invalid audio format"))
+        }
         if (decodedAudio.sampleRate == outputSampleRate) {
             return@withContext Result.success(decodedAudio)
         }
@@ -70,17 +73,23 @@ object AudioResampler {
             val outputChunks = mutableListOf<ByteArray>()
             var outputChunksByteSize = 0
 
+            var emptyReads = 0
             while (!sonic.isEnded) {
                 ensureActive()
                 val outputBuffer = sonic.output
-                if (!outputBuffer.hasRemaining()) continue
+                if (!outputBuffer.hasRemaining()) {
+                    if (++emptyReads >= 8) throw IllegalStateException("Audio processor did not drain")
+                    continue
+                }
+                emptyReads = 0
+                if (outputBuffer.remaining() > Int.MAX_VALUE - outputChunksByteSize) {
+                    throw IllegalStateException("Resampled audio too large")
+                }
                 val chunk = ByteArray(outputBuffer.remaining())
                 outputBuffer.get(chunk)
                 outputChunks.add(chunk)
                 outputChunksByteSize += chunk.size
             }
-            sonic.reset()
-
             val resampledData = if (outputChunks.size == 1) {
                 outputChunks[0]
             } else {

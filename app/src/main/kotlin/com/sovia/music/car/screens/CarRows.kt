@@ -15,12 +15,12 @@ import com.sovia.music.car.CarSong
 // the rows and tiles every car list is made of, so a song looks the same wherever it shows up
 
 // the car refuses a row without a title, and a song saved without one still deserves a row
-private fun String.orDash(): String = ifBlank { "–" }
+private fun String.orDash(): String = trim().ifBlank { "–" }
 
 internal fun songRow(song: CarSong, cover: CarIcon, onClick: () -> Unit): Row =
     Row.Builder()
         .setTitle(song.title.orDash())
-        .apply { if (song.subtitle.isNotBlank()) addText(song.subtitle) }
+        .apply { song.subtitle.trim().takeIf { it.isNotEmpty() }?.let { addText(it) } }
         .setImage(cover, Row.IMAGE_TYPE_LARGE)
         .setOnClickListener(onClick)
         .build()
@@ -28,7 +28,7 @@ internal fun songRow(song: CarSong, cover: CarIcon, onClick: () -> Unit): Row =
 internal fun collectionRow(collection: CarCollection, cover: CarIcon, onClick: () -> Unit): Row =
     Row.Builder()
         .setTitle(collection.title.orDash())
-        .apply { collection.subtitle?.takeIf { it.isNotBlank() }?.let { addText(it) } }
+        .apply { collection.subtitle?.trim()?.takeIf { it.isNotEmpty() }?.let { addText(it) } }
         .setImage(cover, Row.IMAGE_TYPE_LARGE)
         .setBrowsable(true)
         .setOnClickListener(onClick)
@@ -37,7 +37,7 @@ internal fun collectionRow(collection: CarCollection, cover: CarIcon, onClick: (
 internal fun songTile(song: CarSong, cover: CarIcon, onClick: () -> Unit): GridItem =
     GridItem.Builder()
         .setTitle(song.title.orDash())
-        .apply { if (song.subtitle.isNotBlank()) setText(song.subtitle) }
+        .apply { song.subtitle.trim().takeIf { it.isNotEmpty() }?.let { setText(it) } }
         .setImage(cover, GridItem.IMAGE_TYPE_LARGE)
         .setOnClickListener(onClick)
         .build()
@@ -45,7 +45,7 @@ internal fun songTile(song: CarSong, cover: CarIcon, onClick: () -> Unit): GridI
 internal fun collectionTile(title: String, subtitle: String?, cover: CarIcon, onClick: () -> Unit): GridItem =
     GridItem.Builder()
         .setTitle(title.orDash())
-        .apply { subtitle?.takeIf { it.isNotBlank() }?.let { setText(it) } }
+        .apply { subtitle?.trim()?.takeIf { it.isNotEmpty() }?.let { setText(it) } }
         .setImage(cover, GridItem.IMAGE_TYPE_LARGE)
         .setOnClickListener(onClick)
         .build()

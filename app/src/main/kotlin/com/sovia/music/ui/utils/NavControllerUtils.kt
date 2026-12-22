@@ -6,11 +6,11 @@ import androidx.navigation.NavController
 import com.sovia.music.ui.screens.Screens
 
 fun NavController.backToMain() {
-    val mainRoutes = Screens.MainScreens.map { it.route }
+    val mainRoutes = Screens.MainScreens.mapTo(HashSet()) { it.route }
 
     while (previousBackStackEntry != null &&
         currentBackStackEntry?.destination?.route !in mainRoutes
     ) {
-        popBackStack()
+        if (!popBackStack()) break
     }
 }

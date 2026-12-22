@@ -14,14 +14,14 @@ internal object SkinLyricsParser {
     fun style(o: JsonObject, library: Map<String, SkinKeyframes>, shader: (JsonElement?) -> SkinShaderSource?): SkinLyricStyle {
         val color = skinColor(o.string("color")) ?: SkinColor.InkSoft
         return SkinLyricStyle(
-            size = (o.float("size") ?: 26f).coerceIn(10f, 72f).sp,
+            size = (o.finiteFloat("size") ?: 26f).coerceIn(10f, 72f).sp,
             weight = skinWeight(o.string("weight")) ?: FontWeight.Bold,
             color = color,
             sung = skinColor(o.string("sung") ?: o.string("active")) ?: SkinColor.Ink,
             align = skinAlign(o.string("align")),
-            gap = (o.float("gap") ?: 14f).coerceIn(0f, 80f).dp,
-            anchor = (o.float("anchor") ?: 0.3f).coerceIn(0f, 1f),
-            lines = (o.float("lines")?.toInt() ?: 3).coerceIn(1, 4),
+            gap = (o.finiteFloat("gap") ?: 14f).coerceIn(0f, 80f).dp,
+            anchor = (o.finiteFloat("anchor") ?: 0.3f).coerceIn(0f, 1f),
+            lines = (o.finiteFloat("lines")?.toInt() ?: 3).coerceIn(1, 4),
             // without poses of its own the sung line stands out the way mochy's lyrics do
             current = (o["current"] as? JsonObject)?.let(SkinAnimationParser::pose).orEmpty(),
             past = (o["past"] as? JsonObject)?.let(SkinAnimationParser::pose) ?: DefaultPast,
@@ -39,6 +39,8 @@ internal object SkinLyricsParser {
             wordEnter = (o["wordEnter"] as? JsonObject)?.let { SkinAnimationParser.timeline(it, library, SkinRepeat.Once, DefaultWordMs) }?.copy(clock = SkinClock.Time),
         )
     }
+
+    private fun JsonObject.finiteFloat(key: String): Float? = float(key)?.takeIf { it.isFinite() }
 
     private val DefaultPast = mapOf(PoseProp.Opacity to 0.35f, PoseProp.Scale to 0.94f)
     private val DefaultNext = mapOf(PoseProp.Opacity to 0.55f, PoseProp.Scale to 0.94f)

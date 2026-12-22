@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import androidx.annotation.RequiresApi
@@ -34,7 +35,9 @@ class IpodHaptics(context: Context) {
     // handed to a thread of its own: each buzz is a call into the system, and on miui a fast spin of them stuttered the list
     private fun play(effect: Any?, fallbackMs: Long) {
         val motor = vibrator ?: return
+        val requestedAt = SystemClock.elapsedRealtime()
         HapticsThread.handler.post {
+            if (SystemClock.elapsedRealtime() - requestedAt > 100L) return@post
             runCatching {
                 if (Build.VERSION.SDK_INT >= 26 && effect is VibrationEffect) {
                     motor.vibrate(effect)
@@ -81,6 +84,6 @@ private object HapticsThread {
 
 @Composable
 fun rememberIpodHaptics(): IpodHaptics {
-    val context = LocalContext.current
+    val context = LocalContext.current.applicationContext
     return remember(context) { IpodHaptics(context) }
 }

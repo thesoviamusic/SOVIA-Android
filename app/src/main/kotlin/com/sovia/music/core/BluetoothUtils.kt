@@ -4,17 +4,13 @@ import android.content.Context
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Build
-import androidx.annotation.RequiresApi
 
 fun isBluetoothHeadphoneConnected(context: Context): Boolean {
-    val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
 
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
         val audioDevices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-        audioDevices.any { device ->
-            device.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
-                    device.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO
-        }
+        audioDevices.any { isBluetoothOutput(it.type) }
     } else {
 
         @Suppress("DEPRECATION")
@@ -23,22 +19,24 @@ fun isBluetoothHeadphoneConnected(context: Context): Boolean {
 }
 
 fun getConnectedBluetoothDeviceName(context: Context): String? {
-    val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-
-    val isBluetoothActive = audioManager.isBluetoothA2dpOn || audioManager.isBluetoothScoOn
-    if (!isBluetoothActive) return null
+    val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return null
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
         val audioDevices = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
 
         val activeBluetoothDevice = audioDevices.find { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }
-            ?: audioDevices.find { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO }
+            ?: audioDevices.find { isBluetoothOutput(it.type) }
 
         return activeBluetoothDevice?.productName?.toString()
     } else {
         return null
     }
 }
+
+private fun isBluetoothOutput(type: Int): Boolean =
+    type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
+        type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+        (Build.VERSION.SDK_INT >= 31 && (type == AudioDeviceInfo.TYPE_BLE_HEADSET || type == AudioDeviceInfo.TYPE_BLE_SPEAKER))
 
 fun isBuds(name: String?): Boolean {
     if (name == null) return false
