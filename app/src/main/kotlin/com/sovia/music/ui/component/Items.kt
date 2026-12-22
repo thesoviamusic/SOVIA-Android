@@ -42,7 +42,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -146,7 +146,7 @@ private fun DownloadBadge(songId: String, downloadState: Int?) {
         val downloadUtil = LocalDownloadUtil.current
         val download by remember(downloadUtil, songId) {
             downloadUtil.getDownload(songId)
-        }.collectAsState(initial = null)
+        }.collectAsStateWithLifecycle(initialValue = null)
         Icon.Download(download?.state)
     }
 }

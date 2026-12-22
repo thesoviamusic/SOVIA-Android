@@ -28,7 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -94,10 +94,10 @@ internal fun TvNowPlayingPill(
     // the full player grows out of exactly this spot, so it needs the pill's own rect while it's sitting still
     onPlaced: (Rect) -> Unit = {},
 ) {
-    val metadata by player.mediaMetadata.collectAsState()
-    val isPlaying by player.isPlaying.collectAsState()
-    val song by player.currentSong.collectAsState(initial = null)
-    val shuffle by player.shuffleModeEnabled.collectAsState()
+    val metadata by player.mediaMetadata.collectAsStateWithLifecycle()
+    val isPlaying by player.isPlaying.collectAsStateWithLifecycle()
+    val song by player.currentSong.collectAsStateWithLifecycle(initialValue = null)
+    val shuffle by player.shuffleModeEnabled.collectAsStateWithLifecycle()
     var focusedInside by remember { mutableStateOf(false) }
     val current = metadata
 

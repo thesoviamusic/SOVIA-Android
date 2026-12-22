@@ -40,7 +40,7 @@ internal class VideoFrame(val width: Dp, val height: Dp) {
     val upright: Boolean = height > width
 
     // the lyrics pane takes this much of the right side, or the whole screen upright
-    val paneWidth: Dp = if (upright) width else (width * 0.4f).coerceIn(280.dp, 420.dp)
+    val paneWidth: Dp = if (upright) width.coerceAtLeast(0.dp) else (width * 0.4f).coerceIn(280.dp, 420.dp).coerceAtMost(width.coerceAtLeast(0.dp))
 
     // the video moves left by part of the pane, so more of the picture stays in view beside it
     val videoSlide: Dp = if (upright) 0.dp else paneWidth * 0.4f
@@ -136,6 +136,7 @@ internal class VideoModeState(private val scope: CoroutineScope) {
     }
 
     fun dragPaneBy(delta: Float) {
+        if (!paneDragging || !delta.isFinite()) return
         dragValue = (dragValue + delta).coerceIn(0f, 1f)
         val to = dragValue
         scope.launch { pane.snapTo(to) }
@@ -144,14 +145,15 @@ internal class VideoModeState(private val scope: CoroutineScope) {
     // let go: a flick decides (speed in pane widths a second, opening is positive), otherwise whichever side it's nearer
     fun settlePane(velocity: Float) {
         paneDragging = false
+        val speed = velocity.takeIf { it.isFinite() }?.coerceIn(-10f, 10f) ?: 0f
         val open = when {
-            velocity > 0.8f -> true
-            velocity < -0.8f -> false
-            else -> pane.value > 0.4f
+            speed > 0.8f -> true
+            speed < -0.8f -> false
+            else -> dragValue > 0.4f
         }
         paneJob?.cancel()
         paneJob = scope.launch {
-            pane.animateTo(if (open) 1f else 0f, spring(dampingRatio = 1f, stiffness = 260f), initialVelocity = velocity)
+            pane.animateTo(if (open) 1f else 0f, spring(dampingRatio = 1f, stiffness = 260f), initialVelocity = speed)
             if (!open) paneMounted = false
         }
     }

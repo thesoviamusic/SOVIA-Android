@@ -43,7 +43,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -266,8 +266,8 @@ internal fun FlagshipLandscape(
     bottomFlush: Boolean = false,
 ) {
     val connection = LocalPlayerConnection.current ?: return
-    val track by connection.uiState.trackInfo.collectAsState()
-    val transportState by connection.uiState.transportState.collectAsState()
+    val track by connection.uiState.trackInfo.collectAsStateWithLifecycle()
+    val transportState by connection.uiState.transportState.collectAsStateWithLifecycle()
     val carousel = LocalSongCarousel.current
     val onTv = com.sovia.music.ui.utils.isTvLayout()
     val fadeShare = if (onTv) TvCoverFadeShare else CoverFadeShare
@@ -1069,7 +1069,7 @@ private fun BoxScope.LandscapeRecord(
 ) {
     val connection = LocalPlayerConnection.current ?: return
     val carousel = LocalSongCarousel.current
-    val transport by connection.uiState.transportState.collectAsState()
+    val transport by connection.uiState.transportState.collectAsStateWithLifecycle()
     val open by remember { derivedStateOf { expanded() } }
     DiscCoverStack(
         style = PlayerCoverStyle.TURNTABLE,

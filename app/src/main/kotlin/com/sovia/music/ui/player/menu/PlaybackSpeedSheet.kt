@@ -41,7 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.platform.LocalContext
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
@@ -66,8 +66,8 @@ fun PlaybackSpeedSheet(onDismiss: () -> Unit) {
     }
     val store = remember(entryPoint) { entryPoint.audioLabStore() }
     val songTuning = remember(entryPoint) { entryPoint.songTuning() }
-    val playback by store.playback.collectAsState()
-    val metadata by connection.mediaMetadata.collectAsState()
+    val playback by store.playback.collectAsStateWithLifecycle()
+    val metadata by connection.mediaMetadata.collectAsStateWithLifecycle()
     val songId = metadata?.id
 
     // audio lab's speed when the sheet opened, so ticking "this song only" can put every other song back

@@ -21,6 +21,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -101,9 +102,9 @@ private fun ModuleUpdatesContent(browser: ModuleBrowserViewModel, modules: Modul
     val context = LocalContext.current
     val overlay = LocalZoomOutOverlayState.current
     val scope = rememberCoroutineScope()
-    val page by browser.page.collectAsState()
-    val fetching by browser.fetching.collectAsState()
-    val entries by modules.entries.collectAsState()
+    val page by browser.page.collectAsStateWithLifecycle()
+    val fetching by browser.fetching.collectAsStateWithLifecycle()
+    val entries by modules.entries.collectAsStateWithLifecycle()
     val updating by modules.updating.collectAsState()
     val added = remember(entries) { addedModules(entries) }
     val pending = remember(page, entries, added) { pendingUpdates((page as? FeedResult.Modules)?.modules.orEmpty(), entries, added) }

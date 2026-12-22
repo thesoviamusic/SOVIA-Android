@@ -24,7 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -67,7 +67,7 @@ private val BannerHeight = 260.dp
 
 @Composable
 fun ModuleScreen(navController: NavController, id: String, viewModel: ModulesViewModel = hiltViewModel()) {
-    val entries by viewModel.entries.collectAsState()
+    val entries by viewModel.entries.collectAsStateWithLifecycle()
     val entry = entries.firstOrNull { it.id == id }
     val context = LocalContext.current
     val overlay = LocalZoomOutOverlayState.current
@@ -126,14 +126,14 @@ fun ModuleScreen(navController: NavController, id: String, viewModel: ModulesVie
                 InfoCard(entry, onRaise = { viewModel.raise(id) })
                 UpdateCard(
                     entry = entry,
-                    updating = viewModel.updating.collectAsState().value == id,
-                    checking = viewModel.checkingUpdate.collectAsState().value == id,
+                    updating = viewModel.updating.collectAsStateWithLifecycle().value == id,
+                    checking = viewModel.checkingUpdate.collectAsStateWithLifecycle().value == id,
                     onUpdate = { scope.launch { context.updateModule(viewModel, entry) } },
                     onCheck = { viewModel.checkUpdate(id) },
                 )
                 AccountActions(
                     entry = entry,
-                    checking = viewModel.checking.collectAsState().value,
+                    checking = viewModel.checking.collectAsStateWithLifecycle().value,
                     onSignIn = ::signIn,
                     onCheck = { viewModel.verify(id) },
                     onSignOut = { viewModel.signOut(id) },

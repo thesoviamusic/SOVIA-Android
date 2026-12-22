@@ -23,7 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -125,9 +125,9 @@ fun VideoPlayerStyle(actions: StyleActions, modifier: Modifier = Modifier, previ
 private fun VideoModeScreen(actions: StyleActions, modifier: Modifier) {
     val connection = LocalPlayerConnection.current ?: return
     val sheet = LocalPlayerBottomSheetState.current
-    val track by connection.uiState.trackInfo.collectAsState()
-    val transport by connection.uiState.transportState.collectAsState()
-    val metadata by connection.mediaMetadata.collectAsState()
+    val track by connection.uiState.trackInfo.collectAsStateWithLifecycle()
+    val transport by connection.uiState.transportState.collectAsStateWithLifecycle()
+    val metadata by connection.mediaMetadata.collectAsStateWithLifecycle()
     val isVideoSong = metadata?.id == track.mediaId && metadata?.isVideoSong == true
     val lookup = rememberSongVideoLookup(
         mediaId = track.mediaId,
@@ -625,7 +625,7 @@ private fun VideoArtwork(thumbnailUrl: String?) {
 private fun VideoAddToPlaylist(visible: Boolean, onDismiss: () -> Unit) {
     val connection = LocalPlayerConnection.current ?: return
     val database = LocalDatabase.current
-    val metadata = connection.mediaMetadata.collectAsState().value ?: return
+    val metadata = connection.mediaMetadata.collectAsStateWithLifecycle().value ?: return
     AddToPlaylistDialog(
         isVisible = visible,
         onGetSong = {
@@ -681,7 +681,7 @@ private fun rememberAmbient(): VideoAmbientState {
 @Composable
 private fun VideoModePreview(modifier: Modifier) {
     val connection = LocalPlayerConnection.current
-    val thumbnail = connection?.uiState?.trackInfo?.collectAsState()?.value?.thumbnailUrl
+    val thumbnail = connection?.uiState?.trackInfo?.collectAsStateWithLifecycle()?.value?.thumbnailUrl
     Box(modifier = modifier.fillMaxSize().background(Color.Black)) {
         Box(modifier = Modifier.fillMaxSize().quarterTurn(true)) {
             AsyncImage(

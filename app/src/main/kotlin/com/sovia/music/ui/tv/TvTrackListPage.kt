@@ -26,7 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -89,7 +89,7 @@ internal fun TvTrackListPage(
 ) {
     val actions = LocalTvActions.current
     val player = LocalPlayerConnection.current
-    val playingId by remember(player) { player?.mediaMetadata ?: MutableStateFlow<MediaMetadata?>(null) }.collectAsState()
+    val playingId by remember(player) { player?.mediaMetadata ?: MutableStateFlow<MediaMetadata?>(null) }.collectAsStateWithLifecycle()
     val firstSong = remember { FocusRequester() }
     val seen = remember { HashSet<Any>() }
     LaunchedEffect(tracks.isNotEmpty()) { if (tracks.isNotEmpty()) runCatching { firstSong.requestFocus() } }

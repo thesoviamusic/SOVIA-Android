@@ -9,7 +9,7 @@ package com.sovia.music.ui.player.studio
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -106,12 +106,12 @@ fun rememberPlayerMenuExtras(playerConnection: PlayerConnection, openLyrics: () 
     val context = LocalContext.current
     val database = LocalDatabase.current
     val downloadUtil = LocalDownloadUtil.current
-    val song by playerConnection.mediaMetadata.collectAsState()
+    val song by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
     val download by remember(downloadUtil, song?.id) {
         song?.id?.let(downloadUtil::getDownload) ?: flowOf(null)
-    }.collectAsState(initial = null)
+    }.collectAsStateWithLifecycle(initialValue = null)
     val (keepScreenOn, setKeepScreenOn) = rememberPreference(KeepScreenOn, defaultValue = false)
-    val translating by LyricsTranslationHelper.translationOn.collectAsState()
+    val translating by LyricsTranslationHelper.translationOn.collectAsStateWithLifecycle()
     var addingToPlaylist by remember { mutableStateOf(false) }
 
     song?.let { current ->

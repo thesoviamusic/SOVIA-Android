@@ -36,6 +36,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -101,8 +102,8 @@ import com.sovia.music.ui.component.sheetHandleRoom
 fun LyricsEditorSheet(onDismiss: () -> Unit) {
     val playerConnection = LocalPlayerConnection.current ?: return
     val viewModel: LyricsMenuViewModel = hiltViewModel()
-    val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
-    val lyricsEntity by playerConnection.currentLyrics.collectAsState(initial = null)
+    val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+    val lyricsEntity by playerConnection.currentLyrics.collectAsStateWithLifecycle(initialValue = null)
 
     val parsed = remember(lyricsEntity?.lyrics) {
         val raw = lyricsEntity?.lyrics
@@ -245,9 +246,9 @@ internal fun buildLrc(times: List<Long>, texts: List<String>): String = buildStr
 fun LyricsProviderSheet(onDismiss: () -> Unit) {
     val playerConnection = LocalPlayerConnection.current ?: return
     val viewModel: LyricsMenuViewModel = hiltViewModel()
-    val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
-    val lyricsEntity by playerConnection.currentLyrics.collectAsState(initial = null)
-    val sources by viewModel.sources.collectAsState()
+    val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+    val lyricsEntity by playerConnection.currentLyrics.collectAsStateWithLifecycle(initialValue = null)
+    val sources by viewModel.sources.collectAsStateWithLifecycle()
 
     androidx.compose.runtime.LaunchedEffect(mediaMetadata?.id) {
         mediaMetadata?.let(viewModel::checkSources)
@@ -516,7 +517,7 @@ fun LyricsTranslationSheet(onDismiss: () -> Unit) {
     var pickingSource by remember { mutableStateOf(false) }
 
     val status by LyricsTranslationHelper.status.collectAsState()
-    val translationOn by LyricsTranslationHelper.translationOn.collectAsState()
+    val translationOn by LyricsTranslationHelper.translationOn.collectAsStateWithLifecycle()
     val isTranslating = status is LyricsTranslationHelper.TranslationStatus.Translating
     val youtubeLanguages = rememberYouTubeTranslationLanguages()
 

@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -59,7 +60,7 @@ internal val LocalTvLink = staticCompositionLocalOf<TvLink> { error("No TvLink p
 
 @Composable
 internal fun TvPhoneScreen(profile: TvProfile) {
-    val profiles by TvProfiles.profiles.collectAsState()
+    val profiles by TvProfiles.profiles.collectAsStateWithLifecycle()
     val current = profiles.firstOrNull { it.id == profile.id } ?: profile
     if (current.phone != null) TvPhoneLinked(current) else TvPhonePairing(current)
 }
@@ -69,10 +70,10 @@ internal fun TvPhoneScreen(profile: TvProfile) {
 private fun TvPhoneLinked(profile: TvProfile, library: LibraryHomeViewModel = hiltViewModel()) {
     val link = LocalTvLink.current
     val actions = LocalTvActions.current
-    val state by link.sync.state.collectAsState()
-    val files by PhoneFiles.files.collectAsState()
-    val liked by library.likedSongs.collectAsState()
-    val playlists by library.playlists.collectAsState()
+    val state by link.sync.state.collectAsStateWithLifecycle()
+    val files by PhoneFiles.files.collectAsStateWithLifecycle()
+    val liked by library.likedSongs.collectAsStateWithLifecycle()
+    val playlists by library.playlists.collectAsStateWithLifecycle()
     val syncFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { syncFocus.requestFocus() } }
 

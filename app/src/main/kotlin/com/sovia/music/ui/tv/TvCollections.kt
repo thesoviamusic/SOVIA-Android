@@ -17,7 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -63,7 +63,7 @@ private fun Song.tvTrack() = TvTrack(
 
 @Composable
 internal fun TvAlbumScreen(viewModel: AlbumViewModel = hiltViewModel(), transformKey: String? = null) {
-    val album by viewModel.albumWithSongs.collectAsState()
+    val album by viewModel.albumWithSongs.collectAsStateWithLifecycle()
     val player = LocalPlayerConnection.current
     val current = album
     val built = rememberTvTracks(current?.songs.orEmpty()) { it.tvTrack() }
@@ -91,9 +91,9 @@ internal fun TvAlbumScreen(viewModel: AlbumViewModel = hiltViewModel(), transfor
 
 @Composable
 internal fun TvOnlinePlaylistScreen(viewModel: OnlinePlaylistViewModel = hiltViewModel(), transformKey: String? = null) {
-    val playlist by viewModel.playlist.collectAsState()
-    val songs by viewModel.playlistSongs.collectAsState()
-    val loading by viewModel.isLoading.collectAsState()
+    val playlist by viewModel.playlist.collectAsStateWithLifecycle()
+    val songs by viewModel.playlistSongs.collectAsStateWithLifecycle()
+    val loading by viewModel.isLoading.collectAsStateWithLifecycle()
     val actions = LocalTvActions.current
     val built = rememberTvTracks(songs) {
         TvTrack(it.id, it.title, it.artists.joinToString { a -> a.name }, it.thumbnail, it.duration ?: 0, it.tvRef())
@@ -112,8 +112,8 @@ internal fun TvOnlinePlaylistScreen(viewModel: OnlinePlaylistViewModel = hiltVie
 
 @Composable
 internal fun TvLocalPlaylistScreen(viewModel: LocalPlaylistViewModel = hiltViewModel(), transformKey: String? = null) {
-    val playlist by viewModel.playlist.collectAsState()
-    val entries by viewModel.playlistSongs.collectAsState()
+    val playlist by viewModel.playlist.collectAsStateWithLifecycle()
+    val entries by viewModel.playlistSongs.collectAsStateWithLifecycle()
     val actions = LocalTvActions.current
     val songs = remember(entries) { entries.map { it.song } }
     val built = rememberTvTracks(songs) { it.tvTrack() }
@@ -177,7 +177,7 @@ internal class TvSongsViewModel @Inject constructor(
 
 @Composable
 internal fun TvSongsScreen(viewModel: TvSongsViewModel = hiltViewModel()) {
-    val songs by viewModel.songs.collectAsState()
+    val songs by viewModel.songs.collectAsStateWithLifecycle()
     val actions = LocalTvActions.current
     val list = songs.orEmpty()
     val built = rememberTvTracks(list) { it.tvTrack() }
@@ -200,9 +200,9 @@ private const val RevealCards = 18
 @Composable
 internal fun TvGridScreen(kind: String, viewModel: LibraryHomeViewModel = hiltViewModel()) {
     val actions = LocalTvActions.current
-    val albums by viewModel.albums.collectAsState()
-    val artists by viewModel.artists.collectAsState()
-    val playlists by viewModel.playlists.collectAsState()
+    val albums by viewModel.albums.collectAsStateWithLifecycle()
+    val artists by viewModel.artists.collectAsStateWithLifecycle()
+    val playlists by viewModel.playlists.collectAsStateWithLifecycle()
     val (title, items) = when (kind) {
         "artists" -> stringResource(R.string.artists) to artists
         "playlists" -> stringResource(R.string.playlists) to playlists

@@ -71,6 +71,7 @@ internal fun ColourSpectrum(colour: Color, onPick: (Color) -> Unit, modifier: Mo
             .clip(RoundedCornerShape(18.dp))
             .pointerInput(Unit) {
                 fun choose(at: Offset) {
+                    if (size.width <= 0 || size.height <= 0 || !at.x.isFinite() || !at.y.isFinite()) return
                     val next = Spot((at.x / size.width).coerceIn(0f, 1f), (at.y / size.height).coerceIn(0f, 1f))
                     if ((next.hue * HapticSlices).toInt() != (spot.hue * HapticSlices).toInt()) {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -82,13 +83,16 @@ internal fun ColourSpectrum(colour: Color, onPick: (Color) -> Unit, modifier: Mo
                     // taken straight away, so a drag up or down picks a shade instead of scrolling the sheet
                     val down = awaitFirstDown()
                     dragging = true
-                    down.consume()
-                    choose(down.position)
-                    drag(down.id) { change ->
-                        change.consume()
-                        choose(change.position)
+                    try {
+                        down.consume()
+                        choose(down.position)
+                        drag(down.id) { change ->
+                            change.consume()
+                            choose(change.position)
+                        }
+                    } finally {
+                        dragging = false
                     }
-                    dragging = false
                 }
             }
             .drawWithCache {
@@ -128,6 +132,7 @@ private fun colourAt(spot: Spot): Color {
  * are on it exactly; anything greyer lands on the nearest of the two.
  */
 private fun spotOf(colour: Color): Spot {
+    if (colour == Color.Unspecified) return Spot(0f, 1f)
     val hsv = FloatArray(3)
     android.graphics.Color.colorToHSV(colour.toArgb(), hsv)
     val (hue, saturation, value) = Triple(hsv[0] / 360f, hsv[1], hsv[2])

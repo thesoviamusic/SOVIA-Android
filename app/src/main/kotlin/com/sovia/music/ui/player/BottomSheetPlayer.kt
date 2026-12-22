@@ -41,6 +41,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -253,8 +254,8 @@ private fun PlayerSheet(
     pureBlack: Boolean,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
-    val trackInfo by playerConnection.uiState.trackInfo.collectAsState()
-    val transportState by playerConnection.uiState.transportState.collectAsState()
+    val trackInfo by playerConnection.uiState.trackInfo.collectAsStateWithLifecycle()
+    val transportState by playerConnection.uiState.transportState.collectAsStateWithLifecycle()
 
     val morphingGlassState = remember { GlassState() }
     // The like animation: hearts fly home to the like button on whichever page is showing.
@@ -1400,7 +1401,7 @@ private fun PlayerSheet(
             com.sovia.music.ui.utils.OwnScope {
             LikedLabel(
                 likeCount = likeBurst.likeCount,
-                mixing = playerConnection.isCrossmixing.collectAsState().value,
+                mixing = playerConnection.isCrossmixing.collectAsStateWithLifecycle().value,
                 sourceRectProvider = { songInfoSourceRect },
                 headerTitleX = LyricsHeaderArtX + LyricsHeaderArtSize + 18.dp,
                 headerTitleY = statusBarTopInset + 38.dp,

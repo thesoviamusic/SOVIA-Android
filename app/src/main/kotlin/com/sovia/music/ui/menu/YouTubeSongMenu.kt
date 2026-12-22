@@ -32,7 +32,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -97,15 +97,15 @@ fun YouTubeSongMenu(
     val context = LocalContext.current
     val database = LocalDatabase.current
     val playerConnection = LocalPlayerConnection.current ?: return
-    val librarySong by remember(database, song.id) { database.song(song.id) }.collectAsState(initial = null)
+    val librarySong by remember(database, song.id) { database.song(song.id) }.collectAsStateWithLifecycle(initialValue = null)
     val downloadUtil = LocalDownloadUtil.current
 
     val download by remember(downloadUtil, song.id) {
         downloadUtil.getDownload(song.id)
-    }.collectAsState(initial = null)
+    }.collectAsStateWithLifecycle(initialValue = null)
     val coroutineScope = rememberCoroutineScope()
     val syncUtils = LocalSyncUtils.current
-    val isPinned by remember(database, song.id) { database.speedDialDao.isPinned(song.id) }.collectAsState(initial = false)
+    val isPinned by remember(database, song.id) { database.speedDialDao.isPinned(song.id) }.collectAsStateWithLifecycle(initialValue = false)
     val artists = remember {
         song.artists.mapNotNull {
             it.id?.let { artistId ->

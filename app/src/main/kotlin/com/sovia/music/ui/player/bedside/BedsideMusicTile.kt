@@ -20,7 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -231,7 +231,7 @@ private fun TileTransport(modifier: Modifier = Modifier, vertical: Boolean = fal
     // the remote plays and skips on a tv
     if (com.sovia.music.ui.utils.isTvLayout()) return
     val connection = LocalPlayerConnection.current ?: return
-    val transport by connection.uiState.transportState.collectAsState()
+    val transport by connection.uiState.transportState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val previous = remember { SkipCycleState() }
     val next = remember { SkipCycleState() }

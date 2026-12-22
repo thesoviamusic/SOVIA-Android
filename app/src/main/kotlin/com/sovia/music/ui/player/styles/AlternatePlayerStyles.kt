@@ -27,7 +27,7 @@ import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -96,7 +96,7 @@ internal class StyleTrack(val title: String, val artist: String, val album: Stri
 @Composable
 internal fun rememberStyleTrack(): StyleTrack {
     val connection = LocalPlayerConnection.current ?: return StyleTrack("", "", "", null)
-    val track by connection.uiState.trackInfo.collectAsState()
+    val track by connection.uiState.trackInfo.collectAsStateWithLifecycle()
     return remember(track) { StyleTrack(track.title, track.artist, track.album, track.thumbnailUrl) }
 }
 
@@ -598,7 +598,7 @@ private fun CreditLine(text: String, color: Color, style: androidx.compose.ui.te
 @Composable
 internal fun rememberStyleLyrics(readings: Boolean): StyleLyrics {
     val connection = LocalPlayerConnection.current
-    val lyricsEntity = connection?.currentLyrics?.collectAsState(initial = null)?.value
+    val lyricsEntity = connection?.currentLyrics?.collectAsStateWithLifecycle(initialValue = null)?.value
     val all = remember(lyricsEntity?.lyrics) {
         val raw = lyricsEntity?.lyrics
         if (raw.isNullOrBlank() || raw == LYRICS_NOT_FOUND) emptyList()
@@ -606,7 +606,7 @@ internal fun rememberStyleLyrics(readings: Boolean): StyleLyrics {
             .takeIf { it.isNotEmpty() && !LyricsUtils.isUnsynced(it) }.orEmpty()
     }
     if (readings && connection != null) {
-        val metadata by connection.mediaMetadata.collectAsState()
+        val metadata by connection.mediaMetadata.collectAsStateWithLifecycle()
         // The flagship's bottom card is what asks for a song's lyrics; a style has no card, so it
         // asks itself. Without this the words only came once the flagship had been shown.
         val loader: com.sovia.music.viewmodels.LyricsScreenViewModel = androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel()

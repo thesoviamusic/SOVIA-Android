@@ -11,7 +11,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -37,7 +37,7 @@ fun ImportProgressScreen(
     navController: NavController,
     viewModel: ImportSyncViewModel = hiltViewModel(),
 ) {
-    val progress by viewModel.importProgress.collectAsState()
+    val progress by viewModel.importProgress.collectAsStateWithLifecycle()
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
 

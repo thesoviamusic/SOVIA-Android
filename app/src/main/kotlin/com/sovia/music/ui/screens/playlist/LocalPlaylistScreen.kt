@@ -48,7 +48,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.runtime.getValue
@@ -180,15 +180,15 @@ fun LocalPlaylistScreen(
     val database = LocalDatabase.current
     val haptic = LocalHapticFeedback.current
     val playerConnection = LocalPlayerConnection.current ?: return
-    val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
-    val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
-    val queueTitle by playerConnection.queueTitle.collectAsState()
-    val activePlaylistId by playerConnection.activePlaylistId.collectAsState()
+    val isPlaying by playerConnection.isEffectivelyPlaying.collectAsStateWithLifecycle()
+    val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+    val queueTitle by playerConnection.queueTitle.collectAsStateWithLifecycle()
+    val activePlaylistId by playerConnection.activePlaylistId.collectAsStateWithLifecycle()
 
-    val playlist by viewModel.playlist.collectAsState()
-    val imported by viewModel.imported.collectAsState()
-    val songs by viewModel.playlistSongs.collectAsState()
-    val transitions by viewModel.transitions.collectAsState()
+    val playlist by viewModel.playlist.collectAsStateWithLifecycle()
+    val imported by viewModel.imported.collectAsStateWithLifecycle()
+    val songs by viewModel.playlistSongs.collectAsStateWithLifecycle()
+    val transitions by viewModel.transitions.collectAsStateWithLifecycle()
     val mutableSongs = remember { mutableStateListOf<com.sovia.music.db.entities.PlaylistSong>() }
     val playlistLength = remember(songs) { songs.fastSumBy { it.song.song.duration } }
     val (sortType, onSortTypeChange) = rememberEnumPreference(PlaylistSongSortTypeKey, PlaylistSongSortType.CUSTOM)
@@ -969,7 +969,7 @@ fun LocalPlaylistScreen(
 
         if (!isSearching) {
             item(key = "related_playlists") {
-                val allPlaylists by remember(database) { database.playlists(PlaylistSortType.CREATE_DATE, true) }.collectAsState(initial = emptyList())
+                val allPlaylists by remember(database) { database.playlists(PlaylistSortType.CREATE_DATE, true) }.collectAsStateWithLifecycle(initialValue = emptyList())
                 val relatedPlaylists = remember(allPlaylists, playlist) {
                     allPlaylists.filter { it.id != playlist?.id }.shuffled().take(5)
                 }

@@ -11,7 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,7 +57,7 @@ fun YouTubeSyncScreen(
     val (reportPlays, onReportPlaysChange) = rememberPreference(YtReportPlaysKey, true)
     val (pullHistory, onPullHistoryChange) = rememberPreference(YtPullHistoryKey, false)
     val (excludeImports, onExcludeImportsChange) = rememberPreference(YtExcludeImportsKey, false)
-    val state by viewModel.youTubeState.collectAsState()
+    val state by viewModel.youTubeState.collectAsStateWithLifecycle()
 
     var confirmSignOut by remember { mutableStateOf(false) }
     var confirmUpload by remember { mutableStateOf(false) }

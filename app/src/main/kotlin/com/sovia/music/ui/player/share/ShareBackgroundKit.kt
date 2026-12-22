@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -69,7 +70,7 @@ internal fun AddCircle(contentDescription: String, onClick: () -> Unit) {
             .size(100.dp)
             .clip(CircleShape)
             .background(Color(0xFF4F4F52))
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
     ) {
         Icon(painterResource(R.drawable.add), contentDescription = contentDescription, tint = Color.White, modifier = Modifier.size(34.dp))
     }

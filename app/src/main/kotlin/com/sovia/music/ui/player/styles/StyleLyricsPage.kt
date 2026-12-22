@@ -18,7 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -121,7 +121,7 @@ private fun StyleOverlayPage(
     if (!open && shown.value < 0.001f) return
 
     val connection = LocalPlayerConnection.current ?: return
-    val track by connection.uiState.trackInfo.collectAsState()
+    val track by connection.uiState.trackInfo.collectAsStateWithLifecycle()
     val nav = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     val backgroundStyle by com.sovia.music.utils.rememberEnumPreference(

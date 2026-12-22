@@ -26,6 +26,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -95,7 +96,7 @@ fun LyricsOffsetSheet(onDismiss: () -> Unit) {
     }
 
     // Auto offset needs lyrics timed by line or word: plain text has no timing to move.
-    val lyricsEntity by playerConnection.currentLyrics.collectAsState(initial = null)
+    val lyricsEntity by playerConnection.currentLyrics.collectAsStateWithLifecycle(initialValue = null)
     val timedLines = remember(lyricsEntity?.lyrics) {
         val raw = lyricsEntity?.lyrics?.takeIf { it.isNotBlank() && it != LyricsEntity.LYRICS_NOT_FOUND }
         raw?.let(LyricsUtils::parseLyrics)?.takeIf { it.isNotEmpty() && !LyricsUtils.isUnsynced(it) }

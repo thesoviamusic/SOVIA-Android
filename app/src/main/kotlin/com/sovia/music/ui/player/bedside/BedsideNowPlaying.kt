@@ -18,7 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
@@ -249,7 +249,7 @@ internal fun ProgressLine(progress: BedsideProgress, colour: () -> Color, modifi
 @Composable
 internal fun rememberPlayingTrack(): TrackInfo {
     val connection = LocalPlayerConnection.current ?: return TrackInfo()
-    val track by connection.uiState.trackInfo.collectAsState()
+    val track by connection.uiState.trackInfo.collectAsStateWithLifecycle()
     return track
 }
 

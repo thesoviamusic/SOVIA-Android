@@ -21,7 +21,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -210,7 +210,7 @@ fun AddToPlaylistDialog(
     // Read through these: the sheet is composed by the popup host from lambdas made when it opened.
     val currentOnGetSong by rememberUpdatedState(onGetSong)
     val currentOnDismiss by rememberUpdatedState(onDismiss)
-    val playlists = viewModel.allPlaylists.collectAsState()
+    val playlists = viewModel.allPlaylists.collectAsStateWithLifecycle()
 
     var showCreate by remember { mutableStateOf(false) }
     var showDuplicate by remember { mutableStateOf(false) }

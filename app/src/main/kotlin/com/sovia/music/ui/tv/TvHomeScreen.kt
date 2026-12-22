@@ -40,7 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -129,16 +129,16 @@ internal fun TvHomeScreen(profile: TvProfile, viewModel: HomeViewModel = hiltVie
     // the view model learns what's played and skipped from the player, like on the phone
     LaunchedEffect(player) { player?.let(viewModel::attachPlayer) }
 
-    val playing by remember(player) { player?.mediaMetadata ?: MutableStateFlow<MediaMetadata?>(null) }.collectAsState()
+    val playing by remember(player) { player?.mediaMetadata ?: MutableStateFlow<MediaMetadata?>(null) }.collectAsStateWithLifecycle()
     // read by the hero's words only, so play and pause don't recompose all of home
-    val isPlaying = remember(player) { player?.isPlaying ?: MutableStateFlow(false) }.collectAsState()
-    val lastPlayed by viewModel.lastPlayedSong.collectAsState()
-    val keepListening by viewModel.keepListening.collectAsState()
-    val dailyDiscover by viewModel.dailyDiscover.collectAsState()
-    val similar by viewModel.similarRecommendations.collectAsState()
-    val onRepeat by viewModel.mostPlayedSongsForHome.collectAsState()
-    val forgotten by viewModel.forgottenFavorites.collectAsState()
-    val starterSongs by viewModel.starterSongs.collectAsState()
+    val isPlaying = remember(player) { player?.isPlaying ?: MutableStateFlow(false) }.collectAsStateWithLifecycle()
+    val lastPlayed by viewModel.lastPlayedSong.collectAsStateWithLifecycle()
+    val keepListening by viewModel.keepListening.collectAsStateWithLifecycle()
+    val dailyDiscover by viewModel.dailyDiscover.collectAsStateWithLifecycle()
+    val similar by viewModel.similarRecommendations.collectAsStateWithLifecycle()
+    val onRepeat by viewModel.mostPlayedSongsForHome.collectAsStateWithLifecycle()
+    val forgotten by viewModel.forgottenFavorites.collectAsStateWithLifecycle()
+    val starterSongs by viewModel.starterSongs.collectAsStateWithLifecycle()
     val recap by produceState<RecapAvailability.Ready?>(null, database) {
         value = runCatching { RecapRepository.recapFor(database, LocalDate.now()) as? RecapAvailability.Ready }.getOrNull()
     }
@@ -354,17 +354,17 @@ private fun TvHeroDots(count: Int, current: Int, modifier: Modifier = Modifier) 
 // home's rows in the phone's order: history first, the recommendation rows dealt in between, youtube's shelves last
 @Composable
 private fun rememberHomeRows(viewModel: HomeViewModel, keepListening: List<LocalItem>?): List<TvHomeRow> {
-    val recentlyPlayed by viewModel.recentlyPlayed.collectAsState()
-    val mostPlayed by viewModel.mostPlayedSongsForHome.collectAsState()
-    val categories by viewModel.homeCategories.collectAsState()
-    val community by viewModel.communityPlaylists.collectAsState()
-    val speedDial by viewModel.speedDialItems.collectAsState()
-    val history by viewModel.recentHistorySongs.collectAsState()
-    val accountPlaylists by viewModel.accountPlaylists.collectAsState()
-    val localPlaylists by viewModel.localPlaylists.collectAsState()
-    val forgotten by viewModel.forgottenFavorites.collectAsState()
-    val homePage by viewModel.homePage.collectAsState()
-    val allTimeHits by viewModel.allTimeHits.collectAsState()
+    val recentlyPlayed by viewModel.recentlyPlayed.collectAsStateWithLifecycle()
+    val mostPlayed by viewModel.mostPlayedSongsForHome.collectAsStateWithLifecycle()
+    val categories by viewModel.homeCategories.collectAsStateWithLifecycle()
+    val community by viewModel.communityPlaylists.collectAsStateWithLifecycle()
+    val speedDial by viewModel.speedDialItems.collectAsStateWithLifecycle()
+    val history by viewModel.recentHistorySongs.collectAsStateWithLifecycle()
+    val accountPlaylists by viewModel.accountPlaylists.collectAsStateWithLifecycle()
+    val localPlaylists by viewModel.localPlaylists.collectAsStateWithLifecycle()
+    val forgotten by viewModel.forgottenFavorites.collectAsStateWithLifecycle()
+    val homePage by viewModel.homePage.collectAsStateWithLifecycle()
+    val allTimeHits by viewModel.allTimeHits.collectAsStateWithLifecycle()
 
     val regular = stringResource(R.string.tv_regular_music)
     val recentTitle = stringResource(R.string.recently_played)

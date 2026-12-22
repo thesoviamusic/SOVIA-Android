@@ -30,7 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -75,15 +75,15 @@ private data class TvShelfCard(
 internal fun TvLibraryScreen(viewModel: LibraryHomeViewModel = hiltViewModel()) {
     val actions = LocalTvActions.current
     var tab by rememberSaveable { mutableStateOf(TvLibraryTab.All) }
-    val liked by viewModel.likedSongs.collectAsState()
-    val songs by viewModel.songs.collectAsState()
-    val albums by viewModel.albums.collectAsState()
-    val artists by viewModel.artists.collectAsState()
-    val playlists by viewModel.playlists.collectAsState()
-    val imported by viewModel.importedSources.collectAsState()
-    val onDevice by viewModel.local.songs.collectAsState(initial = emptyList())
-    val cached by viewModel.cached.songs.collectAsState(initial = emptyList())
-    val phoneFiles by PhoneFiles.files.collectAsState()
+    val liked by viewModel.likedSongs.collectAsStateWithLifecycle()
+    val songs by viewModel.songs.collectAsStateWithLifecycle()
+    val albums by viewModel.albums.collectAsStateWithLifecycle()
+    val artists by viewModel.artists.collectAsStateWithLifecycle()
+    val playlists by viewModel.playlists.collectAsStateWithLifecycle()
+    val imported by viewModel.importedSources.collectAsStateWithLifecycle()
+    val onDevice by viewModel.local.songs.collectAsStateWithLifecycle(initialValue = emptyList())
+    val cached by viewModel.cached.songs.collectAsStateWithLifecycle(initialValue = emptyList())
+    val phoneFiles by PhoneFiles.files.collectAsStateWithLifecycle()
 
     val songCount: @Composable (Int) -> String = { pluralStringResource(R.plurals.tv_song_count, it, it) }
     @Composable

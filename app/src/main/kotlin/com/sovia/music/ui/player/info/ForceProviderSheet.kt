@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -74,9 +75,9 @@ private fun qualityLabelRes(quality: AudioQuality): Int = when (quality) {
 fun ForceProviderSheet(currentProviderId: String?, onDismiss: () -> Unit) {
     val service = LocalPlayerConnection.current?.service ?: return
     val modules = service.sourceModules
-    val order by modules.order.collectAsState()
-    val youTubeOn by modules.youTubeEnabled.collectAsState()
-    val entries by modules.entries.collectAsState()
+    val order by modules.order.collectAsStateWithLifecycle()
+    val youTubeOn by modules.youTubeEnabled.collectAsStateWithLifecycle()
+    val entries by modules.entries.collectAsStateWithLifecycle()
     val state by service.providerSwitch.state.collectAsState()
     val (youTubeQuality, setYouTubeQuality) = rememberPreference(AudioQualityKey, AudioQuality.AUTO.name)
     // only what's switched on (and signed in) is offered: a provider that's off couldn't play it anyway

@@ -20,7 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -43,8 +43,8 @@ internal fun TvSongMenu(song: TvSongRef, onDismiss: () -> Unit) {
     val actions = LocalTvActions.current
     val link = LocalTvLink.current
     val database = LocalDatabase.current
-    val saved by remember(song.id) { database.song(song.id) }.collectAsState(initial = null)
-    val phoneFiles by PhoneFiles.files.collectAsState()
+    val saved by remember(song.id) { database.song(song.id) }.collectAsStateWithLifecycle(initialValue = null)
+    val phoneFiles by PhoneFiles.files.collectAsStateWithLifecycle()
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
     BackHandler(onBack = onDismiss)

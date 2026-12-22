@@ -33,7 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -140,7 +140,7 @@ fun modulePageRoute(id: String, page: String) = "module_page/${Uri.encode(id)}/$
 
 @Composable
 fun ModulePageScreen(navController: NavController, id: String, pageId: String, viewModel: ModulesViewModel = hiltViewModel()) {
-    val entries by viewModel.entries.collectAsState()
+    val entries by viewModel.entries.collectAsStateWithLifecycle()
     val entry = entries.firstOrNull { it.id == id }
     val skin = remember(entry) { viewModel.skinOf(id) }
     // a page only shows while its module is on, the same as everything else a module adds
@@ -175,7 +175,7 @@ internal fun ModulePageSheetContent(
     val registry = remember(context) {
         EntryPointAccessors.fromApplication(context.applicationContext, ModulesEntryPoint::class.java).moduleRegistry()
     }
-    val entries by registry.entries.collectAsState()
+    val entries by registry.entries.collectAsStateWithLifecycle()
     val entry = entries.firstOrNull { it.id == moduleId && it.enabled }
     val skin = remember(entry) { (entry?.module as? com.sovia.music.modules.skin.SkinSource)?.skin }
     val page = skin?.pages?.firstOrNull { it.id == pageId }
@@ -264,7 +264,7 @@ internal fun ModulePage(
     val needsTitleMeta = page.header && '{' in page.title
     val playing by remember(connection, needsTitleMeta) {
         if (needsTitleMeta) connection?.mediaMetadata ?: PageNullMeta else PageNullMeta
-    }.collectAsState()
+    }.collectAsStateWithLifecycle()
     Box(Modifier.fillMaxSize()) {
         if (page.background != null || page.layers.isNotEmpty()) {
             PageBackdrop(page, skin, glass, entry.values, subject.cover)
@@ -457,7 +457,7 @@ private fun PageActionButtonBlock(block: PageBlock.ActionButton, page: PageConte
     val connection = LocalPlayerConnection.current
     val playing by remember(connection, block.text) {
         if ('{' in block.text) connection?.mediaMetadata ?: PageNullMeta else PageNullMeta
-    }.collectAsState()
+    }.collectAsStateWithLifecycle()
     val runAction = rememberPageActionRunner(page)
     val accent = MaterialTheme.colorScheme.primary
     val resolvedColors = block.colors.map { it.onChrome(accent, page.entry.values) }
@@ -769,7 +769,7 @@ private fun PageBlockView(block: PageBlock, page: PageContext) {
     }
     val playing by remember(connection, needsMeta) {
         if (needsMeta) connection?.mediaMetadata ?: PageNullMeta else PageNullMeta
-    }.collectAsState()
+    }.collectAsStateWithLifecycle()
     val skin = page.skin
     val navController = page.navController
     when (block) {

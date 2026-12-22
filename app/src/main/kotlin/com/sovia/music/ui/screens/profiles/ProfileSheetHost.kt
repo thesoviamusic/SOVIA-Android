@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -194,7 +195,7 @@ private class OriginHolder {
 @Composable
 private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder) {
     val look = controller.look ?: return
-    val profiles by Profiles.profiles.collectAsState()
+    val profiles by Profiles.profiles.collectAsStateWithLifecycle()
     val activeId by Profiles.activeId.collectAsState()
     val active = profiles.firstOrNull { it.id == activeId } ?: Profiles.active()
 

@@ -26,7 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -53,10 +53,10 @@ import com.sovia.music.viewmodels.ArtistViewModel
 internal fun TvArtistScreen(viewModel: ArtistViewModel = hiltViewModel()) {
     val actions = LocalTvActions.current
     val player = LocalPlayerConnection.current
-    val page by viewModel.page.collectAsState()
-    val header by viewModel.header.collectAsState()
-    val release by viewModel.release.collectAsState()
-    val subscribed by viewModel.subscribed.collectAsState()
+    val page by viewModel.page.collectAsStateWithLifecycle()
+    val header by viewModel.header.collectAsStateWithLifecycle()
+    val release by viewModel.release.collectAsStateWithLifecycle()
+    val subscribed by viewModel.subscribed.collectAsStateWithLifecycle()
     val sections = page?.sections.orEmpty()
     val songSection = remember(sections) { sections.firstOrNull { s -> s.items.isNotEmpty() && s.items.all { it is SongItem } } }
     val topSongs = remember(songSection) { songSection?.items?.filterIsInstance<SongItem>().orEmpty() }

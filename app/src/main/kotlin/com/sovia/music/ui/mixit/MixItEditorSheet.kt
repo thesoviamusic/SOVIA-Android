@@ -28,7 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -198,7 +198,7 @@ private fun MixItEditorContent(
     // Keep previewState as State so 60 Hz playhead ticks never recompose the entire editor sheet.
     val previewState = (playerConnection?.mixItPreviewState
         ?: remember { kotlinx.coroutines.flow.MutableStateFlow(com.sovia.music.playback.MixItPreviewState()) })
-        .collectAsState()
+        .collectAsStateWithLifecycle()
 
     // Stop live preview cleanly whenever the Transition Editor closes
     DisposableEffect(Unit) {

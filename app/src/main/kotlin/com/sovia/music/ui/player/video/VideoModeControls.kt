@@ -30,7 +30,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
@@ -394,7 +394,7 @@ internal fun BoxScope.VideoSeekRow(
     // the times change once a second, so that's how often this recomposes
     val playedSeconds by remember(connection) {
         connection.progressState.map { it.position / 1000L }.distinctUntilChanged()
-    }.collectAsState(initial = connection.progressState.value.position / 1000L)
+    }.collectAsStateWithLifecycle(initialValue = connection.progressState.value.position / 1000L)
     var dragFraction by remember { mutableStateOf<Float?>(null) }
     val shownMs = dragFraction?.let { (it * durationMs).toLong() } ?: playedSeconds * 1000L
     // moves with the music every frame while the controls are up; paused, it only has to catch a seek

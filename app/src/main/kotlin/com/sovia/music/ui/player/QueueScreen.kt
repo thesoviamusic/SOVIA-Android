@@ -27,7 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -136,11 +136,11 @@ fun QueueScreen(
     val playerConnection = LocalPlayerConnection.current ?: return
     // One value for list + current index + title, so the sections are never split against a
     // stale index.
-    val snapshot by playerConnection.queueSnapshot.collectAsState()
+    val snapshot by playerConnection.queueSnapshot.collectAsStateWithLifecycle()
     val queueItems = snapshot.items
     val currentIndex = snapshot.currentIndex
     val queueTitle = snapshot.title
-    val trackInfo by playerConnection.uiState.trackInfo.collectAsState()
+    val trackInfo by playerConnection.uiState.trackInfo.collectAsStateWithLifecycle()
     val haptic = LocalHapticFeedback.current
 
     val playerRows = remember(queueItems, currentIndex) { buildQueueRows(queueItems, currentIndex) }
@@ -729,7 +729,7 @@ private fun QueueSongRow(
 @Composable
 private fun NowPlayingIndicator() {
     val playerConnection = LocalPlayerConnection.current ?: return
-    val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
+    val isPlaying by playerConnection.isEffectivelyPlaying.collectAsStateWithLifecycle()
     PlayingIndicatorBox(
         isActive = true,
         playWhenReady = isPlaying,

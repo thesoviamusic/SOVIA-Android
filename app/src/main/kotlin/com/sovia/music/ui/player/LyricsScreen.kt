@@ -42,6 +42,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -245,11 +246,11 @@ fun LyricsScreen(
     val viewModel: LyricsScreenViewModel = hiltViewModel()
     val density = LocalDensity.current
 
-    val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
-    val lyricsEntity by playerConnection.currentLyrics.collectAsState(initial = null)
+    val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+    val lyricsEntity by playerConnection.currentLyrics.collectAsStateWithLifecycle(initialValue = null)
     // kept as state rather than read here, so 15 hz position ticks only recalculate the derived line indices
-    val progress = playerConnection.progressState.collectAsState()
-    val lyricsOffsetMs = playerConnection.lyricsOffsetMs.collectAsState()
+    val progress = playerConnection.progressState.collectAsStateWithLifecycle()
+    val lyricsOffsetMs = playerConnection.lyricsOffsetMs.collectAsStateWithLifecycle()
 
     // frame-accurate, so the sweep, the gap dots and backing vocals glide at the display's rate instead of stepping with the 66ms poller
     val positionProvider = remember(playerConnection) {

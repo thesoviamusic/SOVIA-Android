@@ -20,6 +20,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -279,7 +280,7 @@ fun AccountImportScreen(
     importViewModel: ImportSyncViewModel = hiltViewModel(),
 ) {
     val service = viewModel.service
-    val state by viewModel.state.collectAsState()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val ready by viewModel.ready.collectAsState()
     val notice by viewModel.notice.collectAsState()
     val resyncStart by viewModel.resyncStart.collectAsState()

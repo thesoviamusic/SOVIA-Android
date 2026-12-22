@@ -31,7 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -118,10 +118,10 @@ internal fun TvSearchScreen(
     moods: MoodAndGenresViewModel = hiltViewModel(),
 ) {
     val actions = LocalTvActions.current
-    val history by viewModel.history.collectAsState()
-    val results by viewModel.results.collectAsState()
-    val searching by viewModel.searching.collectAsState()
-    val genres by moods.moodAndGenres.collectAsState()
+    val history by viewModel.history.collectAsStateWithLifecycle()
+    val results by viewModel.results.collectAsStateWithLifecycle()
+    val searching by viewModel.searching.collectAsStateWithLifecycle()
+    val genres by moods.moodAndGenres.collectAsStateWithLifecycle()
     var query by remember { mutableStateOf(viewModel.initialQuery) }
     val fieldFocus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current

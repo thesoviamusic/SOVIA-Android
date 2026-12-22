@@ -48,7 +48,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -225,7 +225,7 @@ private fun TvRemoteLayer(player: PlayerConnection, onOpen: (String) -> Unit) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TvPlayingNext(player: PlayerConnection, firstFocus: FocusRequester, onLeave: () -> Unit) {
-    val queue by player.queueSnapshot.collectAsState()
+    val queue by player.queueSnapshot.collectAsStateWithLifecycle()
     val current = queue.items.getOrNull(queue.currentIndex)
     val upcoming = remember(queue) { queue.items.drop(queue.currentIndex + 1).take(MaxShownNext) }
     var menuFor by remember { mutableStateOf<Int?>(null) }
@@ -382,7 +382,7 @@ private fun TvControlStrip(
             }
         }
     }
-    val song by player.mediaMetadata.collectAsState()
+    val song by player.mediaMetadata.collectAsStateWithLifecycle()
 
     // video mode remembers where it was opened from, so leaving it goes back there
     fun pick(look: TvLook) {
@@ -456,7 +456,7 @@ private fun TvControlStrip(
 // previous, play and next as the main player's own running glyphs, no circles round them
 @Composable
 private fun TvTransport(player: PlayerConnection, playFocus: FocusRequester) {
-    val isPlaying by player.isPlaying.collectAsState()
+    val isPlaying by player.isPlaying.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val previous = remember { SkipCycleState() }
     val next = remember { SkipCycleState() }
@@ -478,8 +478,8 @@ private fun TvTransport(player: PlayerConnection, playFocus: FocusRequester) {
 // shuffle, repeat and like beside the transport, bare glyphs that dim when they're off; repeat cycles off, all, then one
 @Composable
 private fun TvTransportExtras(player: PlayerConnection) {
-    val transport by player.uiState.transportState.collectAsState()
-    val track by player.uiState.trackInfo.collectAsState()
+    val transport by player.uiState.transportState.collectAsStateWithLifecycle()
+    val track by player.uiState.trackInfo.collectAsStateWithLifecycle()
     val dim = Color.White.copy(alpha = 0.45f)
     Row(verticalAlignment = Alignment.CenterVertically) {
         TvGlyphButton(onClick = { player.player.shuffleModeEnabled = !transport.shuffleModeEnabled }) {

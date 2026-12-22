@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -37,7 +38,7 @@ fun ImportSyncScreen(
     navController: NavController,
     viewModel: ImportSyncViewModel = hiltViewModel(),
 ) {
-    val progress by viewModel.importProgress.collectAsState()
+    val progress by viewModel.importProgress.collectAsStateWithLifecycle()
     val exportMessage by viewModel.exportMessage.collectAsState()
     val signedIn = rememberYouTubeSignedIn()
     val sheets = LocalZoomOutOverlayState.current

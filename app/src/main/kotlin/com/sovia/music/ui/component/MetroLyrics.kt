@@ -19,7 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
@@ -139,7 +139,7 @@ fun MetroLyricsLine(
     val (appleMusicLyricsBlur) = rememberPreference(AppleMusicLyricsBlurKey, true)
     val (romanizeAsMain) = rememberPreference(LyricsRomanizeAsMainKey, false)
 
-    val romanizedTextState by entry.romanizedTextFlow.collectAsState()
+    val romanizedTextState by entry.romanizedTextFlow.collectAsStateWithLifecycle()
     val isRomanizedAvailable = romanizedTextState != null
 
     val mainTextRaw = if (showRomanized && romanizeAsMain && isRomanizedAvailable) romanizedTextState else entry.text
@@ -316,7 +316,7 @@ fun MetroLyricsLine(
         }
 
         if (showTranslated) {
-            val translatedText by entry.translatedTextFlow.collectAsState()
+            val translatedText by entry.translatedTextFlow.collectAsStateWithLifecycle()
             translatedText?.let { translated ->
                 Text(
                     text = translated,

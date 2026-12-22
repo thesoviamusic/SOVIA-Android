@@ -29,7 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -62,9 +62,9 @@ private data class TvMochyTile(val key: String, val title: String, val detail: S
 @Composable
 internal fun TvSoviaScreen(profile: TvProfile) {
     val actions = LocalTvActions.current
-    val profiles by TvProfiles.profiles.collectAsState()
+    val profiles by TvProfiles.profiles.collectAsStateWithLifecycle()
     val current = profiles.firstOrNull { it.id == profile.id } ?: profile
-    val phoneControl by TvControl.allowed.collectAsState()
+    val phoneControl by TvControl.allowed.collectAsStateWithLifecycle()
     val popup = LocalZoomOutOverlayState.current
     val updateState by rememberUpdateState()
     val first = remember { FocusRequester() }

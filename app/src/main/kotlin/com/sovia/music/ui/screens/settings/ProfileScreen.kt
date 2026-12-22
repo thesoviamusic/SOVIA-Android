@@ -63,7 +63,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -269,7 +269,7 @@ fun ProfileScreen(navController: NavController) {
         com.music.innertube.YouTube.accountInfo().onSuccess { liveAccountName = it.name }
     }
     val accountName = localUsername.ifBlank { liveAccountName.orEmpty() }
-    val totalListeningMs by remember(database) { database.totalListeningTimeMs() }.collectAsState(initial = 0L)
+    val totalListeningMs by remember(database) { database.totalListeningTimeMs() }.collectAsStateWithLifecycle(initialValue = 0L)
 
     // the onboarding writes the card's number and join date; an install from before it gets them once, here
     LaunchedEffect(cardNumberPref, joinedEpochDay) {

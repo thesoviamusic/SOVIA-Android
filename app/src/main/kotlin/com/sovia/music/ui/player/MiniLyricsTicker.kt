@@ -28,7 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -222,7 +222,7 @@ internal fun MiniLyricsTicker(
         combine(playerConnection.progressState, playerConnection.lyricsOffsetMs) { progress, offsetMs ->
             tickerSlot(lines, progress.position + offsetMs)
         }.distinctUntilChanged()
-    }.collectAsState(initial = tickerSlot(lines, positionProvider()))
+    }.collectAsStateWithLifecycle(initialValue = tickerSlot(lines, positionProvider()))
 
     val (motionStyle) = rememberEnumPreference(LyricsMotionStyleKey, defaultValue = LyricsMotionStyle.MOTION)
     val waveEnabled = motionStyle.shaded
@@ -502,7 +502,7 @@ private fun TickerLine(
     val viewport = remember { mutableFloatStateOf(0f) }
     val scroll = remember(entry) { mutableFloatStateOf(0f) }
 
-    val playingState = LocalPlayerConnection.current?.isPlaying?.collectAsState()
+    val playingState = LocalPlayerConnection.current?.isPlaying?.collectAsStateWithLifecycle()
     // The sideways slide: follows the sweep for a word-synced line, the clock for a line-synced
     // one. A critically damped follow, so a sweep that jumps (a seek) still glides.
     LaunchedEffect(entry, karaoke) {

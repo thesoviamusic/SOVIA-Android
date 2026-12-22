@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -91,11 +92,11 @@ fun AudioPassScreen(navController: NavController) {
     val context = LocalContext.current
     val service = LocalPlayerConnection.current?.service
     val outputs = service?.audioOutputs
-    val devices by remember(outputs) { outputs?.devices ?: MutableStateFlow(emptyList()) }.collectAsState()
-    val blockers by remember(service) { service?.passBlockers ?: MutableStateFlow(emptySet()) }.collectAsState()
+    val devices by remember(outputs) { outputs?.devices ?: MutableStateFlow(emptyList()) }.collectAsStateWithLifecycle()
+    val blockers by remember(service) { service?.passBlockers ?: MutableStateFlow(emptySet()) }.collectAsStateWithLifecycle()
     val pass = service?.audioPass
-    val status by remember(pass) { pass?.status ?: MutableStateFlow(AudioPass.Status.Off) }.collectAsState()
-    val dacVolume by remember(pass) { pass?.dacVolume ?: MutableStateFlow(null) }.collectAsState()
+    val status by remember(pass) { pass?.status ?: MutableStateFlow(AudioPass.Status.Off) }.collectAsStateWithLifecycle()
+    val dacVolume by remember(pass) { pass?.dacVolume ?: MutableStateFlow(null) }.collectAsStateWithLifecycle()
     val usbPermitted by remember(pass) { pass?.usbPermitted ?: MutableStateFlow(null) }.collectAsState()
     val canRestore by remember(service) { service?.canRestorePassBlockers ?: MutableStateFlow(false) }.collectAsState(initial = false)
 
@@ -108,7 +109,7 @@ fun AudioPassScreen(navController: NavController) {
         mixerRate = rate
     }
     val bluetooth = rememberBluetoothCodec()
-    val codecState by bluetooth.state.collectAsState()
+    val codecState by bluetooth.state.collectAsStateWithLifecycle()
 
     val activeKind = devices.firstOrNull { it.isActive }?.kind
     val plugged = dac

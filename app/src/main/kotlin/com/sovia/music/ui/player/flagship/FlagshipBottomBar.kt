@@ -39,7 +39,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -305,10 +305,10 @@ private fun speakersWidth(heightPx: Float): Float = (QuietSpeakerWidth + LoudSpe
 @Composable
 private fun OutputPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val service = LocalPlayerConnection.current?.service
-    val devices by remember(service) { service?.audioOutputs?.devices ?: MutableStateFlow(emptyList()) }.collectAsState()
+    val devices by remember(service) { service?.audioOutputs?.devices ?: MutableStateFlow(emptyList()) }.collectAsStateWithLifecycle()
     val cast = service?.castConnectionHandler
-    val isCasting by remember(cast) { cast?.isCasting ?: MutableStateFlow(false) }.collectAsState()
-    val castingTo by remember(cast) { cast?.castDeviceName ?: MutableStateFlow(null) }.collectAsState()
+    val isCasting by remember(cast) { cast?.isCasting ?: MutableStateFlow(false) }.collectAsStateWithLifecycle()
+    val castingTo by remember(cast) { cast?.castDeviceName ?: MutableStateFlow(null) }.collectAsStateWithLifecycle()
     val active = devices.firstOrNull { it.isActive }
 
     val label = when {

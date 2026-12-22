@@ -15,7 +15,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -76,7 +76,7 @@ private class DroppedCover(val key: String, val url: String?) {
 @Composable
 fun LibraryDownloadIcon(icon: @Composable () -> Unit) {
     val downloadUtil = LocalDownloadUtil.current
-    val batchState = downloadUtil.batch.collectAsState()
+    val batchState = downloadUtil.batch.collectAsStateWithLifecycle()
     val downloading by remember { derivedStateOf { batchState.value.isRunning } }
     // between the half-second updates the ring glides instead of stepping
     val progress by animateFloatAsState(

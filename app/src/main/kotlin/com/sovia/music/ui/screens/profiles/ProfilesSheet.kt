@@ -45,6 +45,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -100,7 +101,7 @@ internal fun ProfilesSheetContent(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val player = LocalPlayerConnection.current?.service
-    val profiles by Profiles.profiles.collectAsState()
+    val profiles by Profiles.profiles.collectAsStateWithLifecycle()
     val activeId by Profiles.activeId.collectAsState()
     var busy by remember { mutableStateOf<String?>(null) }
 
@@ -147,7 +148,7 @@ internal fun ProfilesSheetContent(
     fun openDelete(profile: MochyProfile) {
         var sheet: PopupSheetHandle? = null
         sheet = popup.showWithHandle(fullBleed = true, surface = Onb.Page) {
-            val currentProfiles by Profiles.profiles.collectAsState()
+            val currentProfiles by Profiles.profiles.collectAsStateWithLifecycle()
             val live = currentProfiles.firstOrNull { it.id == profile.id } ?: return@showWithHandle
             var deleting by remember { mutableStateOf(false) }
             Column(
@@ -266,7 +267,7 @@ private fun UnlockSheetContent(
     onUnlocked: (MochyProfile) -> Unit,
     onCancel: () -> Unit,
 ) {
-    val profiles by Profiles.profiles.collectAsState()
+    val profiles by Profiles.profiles.collectAsStateWithLifecycle()
     val profile = profiles.firstOrNull { it.id == profileId } ?: return
     var forgot by remember { mutableStateOf(false) }
 

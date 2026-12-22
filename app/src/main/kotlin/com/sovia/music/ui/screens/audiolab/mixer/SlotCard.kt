@@ -24,7 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -85,7 +85,7 @@ fun SlotCard(
     // only this slot's own changes recompose it, not a knob turned on the card above
     val slot by remember(uid) { derivedStateOf { state.value.slot(uid) } }
     androidx.compose.runtime.LaunchedEffect(store) { store.ensureLoaded() }
-    val builtins by store.builtins.collectAsState()
+    val builtins by store.builtins.collectAsStateWithLifecycle()
     val current = slot ?: return
     val kind = remember(current.kind, current.script, builtins) { store.kindFor(current) }
     val problem = rememberSlotProblem(uid)

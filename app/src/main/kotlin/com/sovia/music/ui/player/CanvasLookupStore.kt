@@ -3,6 +3,7 @@
 package com.sovia.music.ui.player
 
 import android.content.Context
+import android.util.AtomicFile
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import com.sovia.music.canvas.CanvasArtwork
@@ -60,7 +61,8 @@ internal object CanvasLookupStore {
         val map = load(context)
         val entry = map[key] ?: return@withLock null
         val life = if (entry.artwork != null) FoundForMs else MissingForMs
-        if (System.currentTimeMillis() - entry.at > life) {
+        val now = System.currentTimeMillis()
+        if (entry.at <= 0L || entry.at > now || now - entry.at > life) {
             map.remove(key)
             scheduleSave(context)
             return@withLock null
@@ -84,7 +86,11 @@ internal object CanvasLookupStore {
         saveJob = null
         dirty = false
         entries = null
-        withContext(Dispatchers.IO) { file(context).delete() }
+        withContext(Dispatchers.IO) {
+            val target = file(context)
+            AtomicFile(target).delete()
+            !target.exists()
+        }
     }
 
     fun bytes(context: Context): Long = file(context).length()
@@ -98,11 +104,11 @@ internal object CanvasLookupStore {
     private suspend fun load(context: Context): LinkedHashMap<String, Entry> {
         entries?.let { return it }
         val read = withContext(Dispatchers.IO) {
-            runCatching { json.decodeFromString(serializer, file(context).readText()) }.getOrNull()
+            runCatching { json.decodeFromString(serializer, AtomicFile(file(context)).readFully().toString(Charsets.UTF_8)) }.getOrNull()
         }
         // in the order they were last used, so the oldest is the one dropped once it's full
-        val map = LinkedHashMap<String, Entry>(maxOf(16, read?.size ?: 0), 0.75f, true)
-        read?.let(map::putAll)
+        val map = LinkedHashMap<String, Entry>((read?.size ?: 0).coerceIn(16, MaxSongs), 0.75f, true)
+        read?.entries?.toList()?.takeLast(MaxSongs)?.forEach { map[it.key] = it.value }
         entries = map
         return map
     }
@@ -117,17 +123,18 @@ internal object CanvasLookupStore {
             lock.withLock {
                 saveJob = null
                 val map = entries ?: return@withLock
-                dirty = false
-                // a side file swapped in, so a crash mid-write can't leave half a list behind
-                runCatching {
-                    val target = file(app)
-                    val temp = File(target.parentFile, "$FileName.tmp")
-                    temp.writeText(json.encodeToString(serializer, map))
-                    if (!temp.renameTo(target)) {
-                        temp.copyTo(target, overwrite = true)
-                        temp.delete()
+                dirty = !runCatching {
+                    val bytes = json.encodeToString(serializer, map).toByteArray(Charsets.UTF_8)
+                    val target = AtomicFile(file(app))
+                    val stream = target.startWrite()
+                    try {
+                        stream.write(bytes)
+                        target.finishWrite(stream)
+                    } catch (e: Exception) {
+                        target.failWrite(stream)
+                        throw e
                     }
-                }
+                }.isSuccess
             }
         }
     }

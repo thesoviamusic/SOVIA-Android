@@ -37,7 +37,7 @@ fun phoneGeometry(w: Float, h: Float, top: Float, bottom: Float, tall: Boolean):
     if (tall) tallPhone(w, h, top, floor)?.let { return it }
     val screenTop = chevron.y + w * 0.091f
     val screen = Rect(w * ScreenLeft, screenTop, w * (ScreenLeft + ScreenWidth), screenTop + w * ScreenWidth * ScreenAspect)
-    val diameter = minOf(w * WheelShare, (floor - screen.bottom) * 0.84f)
+    val diameter = minOf(w * WheelShare, (floor - screen.bottom) * 0.84f).coerceAtLeast(0f)
     // the mockup's wheel sits a little past halfway down what's left under the glass
     val cy = (screen.bottom + (h - screen.bottom) * 0.548f).coerceAtMost(floor - diameter / 2f - w * 0.04f)
     return IpodGeometry(Rect(0f, 0f, w, h), 0f, w, chevron, screen, Rect(Offset(w / 2f, cy), diameter / 2f))
@@ -58,8 +58,8 @@ private fun tallPhone(w: Float, h: Float, top: Float, floor: Float): IpodGeometr
 
 // a big screen: the whole ipod at the mockup's proportions, as large as fits, on black
 fun deviceGeometry(w: Float, h: Float, top: Float, bottom: Float, tall: Boolean): IpodGeometry {
-    val room = h - top - bottom
-    val bodyW = minOf(w * 0.88f, room * 0.94f / BodyAspect)
+    val room = (h - top - bottom).coerceAtLeast(0f)
+    val bodyW = minOf(w * 0.88f, room * 0.94f / BodyAspect).coerceAtLeast(0f)
     val bodyH = bodyW * BodyAspect
     val body = Rect(Offset((w - bodyW) / 2f, top + (room - bodyH) / 2f), Size(bodyW, bodyH))
     val screenTop = body.top + bodyW * 0.1976f
@@ -100,8 +100,8 @@ class IpodBodyPaint(geometry: IpodGeometry, look: IpodLook) {
 }
 
 fun Modifier.place(rect: Rect, density: Density): Modifier = with(density) {
-    offset { IntOffset(rect.left.roundToInt(), rect.top.roundToInt()) }
-        .size(rect.width.toDp(), rect.height.toDp())
+    offset { IntOffset(rect.left.takeIf { it.isFinite() }?.roundToInt() ?: 0, rect.top.takeIf { it.isFinite() }?.roundToInt() ?: 0) }
+        .size((rect.width.takeIf { it.isFinite() }?.coerceAtLeast(0f) ?: 0f).toDp(), (rect.height.takeIf { it.isFinite() }?.coerceAtLeast(0f) ?: 0f).toDp())
 }
 
 // the mockup's body is 572 px wide, its screen 486 x 367 starting 43 px in, its wheel 375 px across

@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
@@ -179,7 +179,7 @@ private fun BedsideBars(ink: BedsideInk, live: Boolean, visible: () -> Boolean, 
     val bars = remember { BarLevels() }
     val frame = remember { mutableLongStateOf(0L) }
     val showing = rememberStyleShowing()
-    val playing = connection?.isPlaying?.collectAsState()?.value == true
+    val playing = connection?.isPlaying?.collectAsStateWithLifecycle()?.value == true
     LaunchedEffect(live, playing, connection) {
         if (!live || connection == null) return@LaunchedEffect
         snapshotFlow { showing() && visible() }.distinctUntilChanged().collectLatest { shown ->

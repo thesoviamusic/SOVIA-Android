@@ -18,7 +18,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -209,8 +209,8 @@ internal fun FlowLyricsView(
                         ),
                 )
                 if (translation && sung) {
-                    val romanized by line.romanizedTextFlow.collectAsState()
-                    val translated by line.translatedTextFlow.collectAsState()
+                    val romanized by line.romanizedTextFlow.collectAsStateWithLifecycle()
+                    val translated by line.translatedTextFlow.collectAsStateWithLifecycle()
                     val sub = translated?.takeIf { it.isNotBlank() } ?: romanized?.takeIf { it.isNotBlank() }
                     if (sub != null) {
                         Text(

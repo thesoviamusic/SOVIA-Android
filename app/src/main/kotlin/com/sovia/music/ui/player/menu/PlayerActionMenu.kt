@@ -33,7 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -112,7 +112,7 @@ fun PlayerActionMenu(
     onOpenRoute: ((String) -> Unit)? = null,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
-    val trackInfo by playerConnection.uiState.trackInfo.collectAsState()
+    val trackInfo by playerConnection.uiState.trackInfo.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val density = LocalDensity.current
 
@@ -120,14 +120,14 @@ fun PlayerActionMenu(
     val downloadUtil = LocalDownloadUtil.current
 
     // The song playing right now - what add to playlist, library and download act on.
-    val currentMetadata by playerConnection.mediaMetadata.collectAsState()
+    val currentMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
     val songId = currentMetadata?.id
     val download by remember(downloadUtil, songId) {
         if (songId != null) downloadUtil.getDownload(songId) else flowOf(null)
-    }.collectAsState(initial = null)
-    val librarySong by remember(database, songId) { database.song(songId) }.collectAsState(initial = null)
+    }.collectAsStateWithLifecycle(initialValue = null)
+    val librarySong by remember(database, songId) { database.song(songId) }.collectAsStateWithLifecycle(initialValue = null)
     // only a song autoplay picked is ours to stop recommending, a song you chose yourself stays as it is
-    val queue by playerConnection.queueSnapshot.collectAsState()
+    val queue by playerConnection.queueSnapshot.collectAsStateWithLifecycle()
     val isAutoplaySong = queue.items.getOrNull(queue.currentIndex)?.isAutoplay == true
 
     var showChoosePlaylistDialog by remember { mutableStateOf(false) }
@@ -149,8 +149,8 @@ fun PlayerActionMenu(
     // Only touched by the lyrics section. hiltViewModel() itself is cheap, but the flows are
     // collected lazily so a menu opened from the player does no lyrics work at all.
     val lyricsMenuViewModel: com.sovia.music.viewmodels.LyricsMenuViewModel = hiltViewModel()
-    val lyricsMetadata by playerConnection.mediaMetadata.collectAsState()
-    val lyricsEntity by playerConnection.currentLyrics.collectAsState(initial = null)
+    val lyricsMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
+    val lyricsEntity by playerConnection.currentLyrics.collectAsStateWithLifecycle(initialValue = null)
 
     // Shared by this menu and every sheet it opens, so they stack: the menu shrinks back and
     // peeks above "Change device output", a lyrics tool, etc. instead of being dimmed under it.

@@ -25,7 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,17 +67,17 @@ internal fun TvSongInfoPanel(
     onDismiss: () -> Unit,
     lyricsViewModel: LyricsMenuViewModel = hiltViewModel(),
 ) {
-    val song by player.mediaMetadata.collectAsState()
+    val song by player.mediaMetadata.collectAsStateWithLifecycle()
     val current = song ?: return
     val database = LocalDatabase.current
     val context = LocalContext.current
     val about by remember(current.id) { SongAboutLoader.load(current, database, context.applicationContext) }
-        .collectAsState(initial = SongAbout(artist = current.artists.joinToString { it.name }))
-    val playingFrom by player.service.playingFrom.collectAsState()
-    val facts by remember(current.id) { player.streamFacts(current.id) }.collectAsState(initial = null)
-    val format by remember(player) { player.currentFormat }.collectAsState(initial = null)
-    val lyricsEntity by player.currentLyrics.collectAsState(initial = null)
-    val sources by lyricsViewModel.sources.collectAsState()
+        .collectAsStateWithLifecycle(initialValue = SongAbout(artist = current.artists.joinToString { it.name }))
+    val playingFrom by player.service.playingFrom.collectAsStateWithLifecycle()
+    val facts by remember(current.id) { player.streamFacts(current.id) }.collectAsStateWithLifecycle(initialValue = null)
+    val format by remember(player) { player.currentFormat }.collectAsStateWithLifecycle(initialValue = null)
+    val lyricsEntity by player.currentLyrics.collectAsStateWithLifecycle(initialValue = null)
+    val sources by lyricsViewModel.sources.collectAsStateWithLifecycle()
     val firstFocus = remember { FocusRequester() }
     val lyricsFocus = remember { FocusRequester() }
     var aboutOpen by remember { mutableStateOf(false) }

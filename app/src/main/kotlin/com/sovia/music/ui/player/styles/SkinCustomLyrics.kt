@@ -21,7 +21,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -358,7 +358,7 @@ private fun rememberLyricText(style: SkinLyricStyle, factor: Float, fill: SkinPr
 
 @Composable
 private fun LyricTranslation(line: LyricsEntry, textStyle: TextStyle, color: Color) {
-    val translation = line.translatedTextFlow.collectAsState().value?.takeIf { it.isNotBlank() } ?: return
+    val translation = line.translatedTextFlow.collectAsStateWithLifecycle().value?.takeIf { it.isNotBlank() } ?: return
     Text(
         text = translation,
         style = TextStyle(fontFamily = textStyle.fontFamily, fontWeight = textStyle.fontWeight, fontSize = textStyle.fontSize * 0.6f, lineHeight = textStyle.lineHeight * 0.6f),

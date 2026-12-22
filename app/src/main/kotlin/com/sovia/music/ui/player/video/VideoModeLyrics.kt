@@ -35,6 +35,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -157,8 +158,8 @@ internal class VideoLyricLook(
 @Composable
 internal fun rememberVideoLyrics(): VideoLyrics {
     val connection = LocalPlayerConnection.current ?: return remember { VideoLyrics(emptyList(), false, true) }
-    val metadata by connection.mediaMetadata.collectAsState()
-    val entity by connection.currentLyrics.collectAsState(initial = null)
+    val metadata by connection.mediaMetadata.collectAsStateWithLifecycle()
+    val entity by connection.currentLyrics.collectAsStateWithLifecycle(initialValue = null)
     // the flagship's card is what usually asks for a song's lyrics; here nothing else does
     val loader: LyricsScreenViewModel = hiltViewModel()
     LaunchedEffect(metadata?.id) { metadata?.let(loader::ensureLyricsLoaded) }
@@ -259,12 +260,12 @@ internal fun VideoRegularLyrics(
         combine(connection.progressState, connection.lyricsOffsetMs) { progress, offsetMs ->
             tickerSlot(lines, progress.position + offsetMs)
         }.distinctUntilChanged()
-    }.collectAsState(initial = tickerSlot(lines, positionProvider()))
+    }.collectAsStateWithLifecycle(initialValue = tickerSlot(lines, positionProvider()))
     val anchor by remember(lines, connection) {
         combine(connection.progressState, connection.lyricsOffsetMs) { progress, offsetMs ->
             lyricAnchorIndex(lines, progress.position + offsetMs)
         }.distinctUntilChanged()
-    }.collectAsState(initial = -1)
+    }.collectAsStateWithLifecycle(initialValue = -1)
     val useAgents = remember(lines) { usesAgentAlignment(lines) }
 
     // the line flies only into the row the lyrics pane rests on; anything else (a gap, the queue) just fades across
@@ -541,8 +542,8 @@ internal fun FollowingLyrics(
         }
 
         // kept as state rather than read here, so 15 hz position ticks only recalculate the derived line indices
-        val progress = connection.progressState.collectAsState()
-        val offsetMs by connection.lyricsOffsetMs.collectAsState()
+        val progress = connection.progressState.collectAsStateWithLifecycle()
+        val offsetMs by connection.lyricsOffsetMs.collectAsStateWithLifecycle()
         val currentIndex by remember(lines, unsynced) {
             derivedStateOf { if (unsynced) -1 else LyricsUtils.findCurrentLineIndex(lines, progress.value.position + offsetMs) }
         }

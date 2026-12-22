@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,7 +48,7 @@ import com.sovia.music.link.tv.TvProfiles
 @Composable
 internal fun TvProfilePicker(onPick: (TvProfile) -> Unit, onAdd: () -> Unit) {
     val context = LocalContext.current
-    val profiles by TvProfiles.profiles.collectAsState()
+    val profiles by TvProfiles.profiles.collectAsStateWithLifecycle()
     val activeId by TvProfiles.activeId.collectAsState()
     var removing by remember { mutableStateOf<TvProfile?>(null) }
     val lastUsed = remember { FocusRequester() }

@@ -26,7 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -97,7 +97,7 @@ fun FlagshipTransportRow(
     compact: Boolean = false,
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
-    val transportState by playerConnection.uiState.transportState.collectAsState()
+    val transportState by playerConnection.uiState.transportState.collectAsStateWithLifecycle()
     val shapes = rememberTransportShapes(small = layout != FlagshipTransportLayout.THREE)
 
     val holdSpeed = remember(playerConnection) { HoldSpeed(playerConnection.player) }

@@ -101,7 +101,7 @@ internal fun StatsRuler(
         if (selected.kind == StatsRange.Kind.Month) {
             (1..12).map { StatsRange(StatsRange.Kind.Month, selected.year, it) }
         } else {
-            val first = minOf(available.minOfOrNull { it.year } ?: today.year, today.year) - 2
+            val first = (minOf(available.minOfOrNull { it.year } ?: today.year, today.year) - 2).coerceAtLeast(today.year - 150)
             (first..today.year + 1).map { StatsRange(StatsRange.Kind.Year, it) }
         }
     }
@@ -130,7 +130,8 @@ internal fun StatsRuler(
 
     fun settle(velocity: Float) {
         dragging = false
-        val projected = pos.value - velocity / itemPx * 0.18f
+        val speed = velocity.takeIf { it.isFinite() } ?: 0f
+        val projected = pos.value - speed / itemPx.coerceAtLeast(1f) * 0.18f
         var target = projected.roundToInt().coerceIn(0, items.lastIndex)
         // nothing there: back to where it started
         if (items[target] !in currentAvailable) target = currentCommitted
@@ -161,7 +162,7 @@ internal fun StatsRuler(
                     change.consume()
                     tracker.addPosition(change.uptimeMillis, change.position)
                     scope.launch {
-                        pos.snapTo((pos.value - dx / itemPx).coerceIn(-0.45f, items.lastIndex + 0.45f))
+                        pos.snapTo((pos.value - (dx.takeIf { it.isFinite() } ?: 0f) / itemPx.coerceAtLeast(1f)).coerceIn(-0.45f, items.lastIndex + 0.45f))
                         val under = pos.value.roundToInt().coerceIn(0, items.lastIndex)
                         if (under != lastTick) {
                             lastTick = under
