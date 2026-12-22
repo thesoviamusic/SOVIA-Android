@@ -1,44 +1,32 @@
-// ModifierExt.kt
-
 package com.sovia.music.extensions
 
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.input.pointer.pointerInput
-import kotlin.math.abs
 
 fun Modifier.SwipeGesture(
-    enabled: Boolean = true,
-    onSwipeRight: () -> Unit,
-    onSwipeLeft: () -> Unit,
-    swipeThreshold: Float = 100f
-): Modifier = if (enabled) {
-    this.pointerInput(Unit) {
-        var totalDrag = 0f
-
+    enabled: Boolean=true,onSwipeRight: ()->Unit,onSwipeLeft: ()->Unit,swipeThreshold: Float=100f,
+): Modifier = if(!enabled) this else composed {
+    val right by rememberUpdatedState(onSwipeRight)
+    val left by rememberUpdatedState(onSwipeLeft)
+    val threshold=if(swipeThreshold.isFinite()) swipeThreshold.coerceAtLeast(0f) else 100f
+    Modifier.pointerInput(threshold) {
+        var distance=0f
         detectHorizontalDragGestures(
-            onDragStart = {
-                totalDrag = 0f
+            onDragStart={distance=0f},
+            onDragCancel={distance=0f},
+            onDragEnd={
+                val completed=distance
+                distance=0f
+                if(completed>threshold) right() else if(completed< -threshold) left()
             },
-            onDragEnd = {
-                if (abs(totalDrag) > swipeThreshold) {
-                    if (totalDrag > 0) {
-                        onSwipeRight()
-                    } else {
-                        onSwipeLeft()
-                    }
-                }
-                totalDrag = 0f
-            },
-            onDragCancel = {
-                totalDrag = 0f
-            },
-            onHorizontalDrag = { change, dragAmount ->
+            onHorizontalDrag={change,delta->
                 change.consume()
-                totalDrag += dragAmount
-            }
+                if(delta.isFinite()) distance+=delta
+            },
         )
     }
-} else {
-    this
 }

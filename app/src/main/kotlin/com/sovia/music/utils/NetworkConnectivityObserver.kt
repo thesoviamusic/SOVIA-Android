@@ -1,66 +1,42 @@
-// NetworkConnectivityObserver.kt
-
 package com.sovia.music.utils
 
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
-import android.net.NetworkRequest
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.util.concurrent.atomic.AtomicBoolean
 
-class NetworkConnectivityObserver(context: Context) {
-    private val connectivityManager =
-        context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-
-    private val _networkStatus = Channel<Boolean>(Channel.CONFLATED)
-    val networkStatus = _networkStatus.receiveAsFlow()
-
-    private val networkCallback = object : ConnectivityManager.NetworkCallback() {
-        override fun onAvailable(network: Network) {
-            _networkStatus.trySend(true)
-        }
-
-        override fun onLost(network: Network) {
-            _networkStatus.trySend(false)
-        }
+class NetworkConnectivityObserver(context:Context) {
+    private val manager=context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+    private val registered=AtomicBoolean(false)
+    private val status=MutableStateFlow(isCurrentlyConnected())
+    val networkStatus=status.asStateFlow()
+    private fun refresh() { if(registered.get()) status.value=isCurrentlyConnected() }
+    private val callback=object:ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network:Network)=refresh()
+        override fun onLost(network:Network)=refresh()
+        override fun onCapabilitiesChanged(network:Network,networkCapabilities:NetworkCapabilities)=refresh()
     }
-
     init {
-        val request = NetworkRequest.Builder()
-            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-            .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_RESTRICTED)
-            .build()
-
         try {
-            connectivityManager.registerNetworkCallback(request, networkCallback)
-        } catch (e: Exception) {
-
-            _networkStatus.trySend(true)
-        }
-
-        val isInitiallyConnected = isCurrentlyConnected()
-        _networkStatus.trySend(isInitiallyConnected)
+            if(manager!=null) {
+                registered.set(true)
+                manager.registerDefaultNetworkCallback(callback)
+            }
+        } catch(_:Exception) { registered.set(false) }
+        status.value=isCurrentlyConnected()
     }
-
     fun unregister() {
-        connectivityManager.unregisterNetworkCallback(networkCallback)
-    }
-
-    fun isCurrentlyConnected(): Boolean {
-        return try {
-            val activeNetwork = connectivityManager.activeNetwork
-            val networkCapabilities = connectivityManager.getNetworkCapabilities(activeNetwork)
-
-            val hasInternet = networkCapabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
-
-            val isValidated =
-                networkCapabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
-
-            hasInternet && isValidated
-        } catch (e: Exception) {
-            false
+        if(registered.getAndSet(false)) {
+            try { manager?.unregisterNetworkCallback(callback) } catch(_:IllegalArgumentException) {}
         }
     }
+    fun isCurrentlyConnected():Boolean = try {
+        val network=manager?.activeNetwork
+        val capabilities=manager?.getNetworkCapabilities(network)
+        capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)==true &&
+            capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    } catch(_:Exception) { false }
 }

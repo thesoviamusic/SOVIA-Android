@@ -1,5 +1,3 @@
-// SmoothFrames.kt
-
 package com.sovia.music.ui.utils
 
 import androidx.compose.runtime.MonotonicFrameClock
@@ -8,24 +6,25 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.coroutineContext
 
-// a frame longer than this counts as this long, the same cap the song swipe uses
-private const val MaxFrameNanos = 25_000_000L
-
-// the time an animation sees only moves on by a capped step each frame, so a long frame slows it for a moment instead of skipping part of it
-private class CappedFrameClock(private val real: MonotonicFrameClock) : MonotonicFrameClock {
-    private var lastReal = 0L
-    private var shown = 0L
-
-    override suspend fun <R> withFrameNanos(onFrame: (frameTimeNanos: Long) -> R): R =
-        real.withFrameNanos { now ->
-            shown = if (lastReal == 0L) now else shown + (now - lastReal).coerceIn(0L, MaxFrameNanos)
-            lastReal = now
-            onFrame(shown)
+private class CappedFrameClock(private val real:MonotonicFrameClock):MonotonicFrameClock {
+    private val lock=Any()
+    private var last:Long?=null
+    private var virtual=0L
+    override suspend fun <R> withFrameNanos(onFrame:(Long)->R):R = real.withFrameNanos{now->
+        val time=synchronized(lock) {
+            val before=last
+            if(before==null) virtual=now
+            else if(now>before) {
+                val advance=(now-before).coerceIn(0L,25_000_000L)
+                virtual=if(virtual>Long.MAX_VALUE-advance) Long.MAX_VALUE else virtual+advance
+            }
+            if(before==null||now>=before) last=now
+            virtual
         }
+        onFrame(time)
+    }
 }
-
-// runs animations that should glide through a busy frame, like the tab pill while the new page is being built
-suspend fun <T> smoothFrames(block: suspend CoroutineScope.() -> T): T {
-    val real = coroutineContext[MonotonicFrameClock] ?: return coroutineScope(block)
-    return withContext(CappedFrameClock(real), block)
+suspend fun <T> smoothFrames(block:suspend CoroutineScope.()->T):T {
+    val clock=coroutineContext[MonotonicFrameClock] ?: return coroutineScope(block)
+    return if(clock is CappedFrameClock) coroutineScope(block) else withContext(CappedFrameClock(clock),block)
 }

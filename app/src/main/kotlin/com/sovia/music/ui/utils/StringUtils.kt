@@ -1,38 +1,19 @@
-// StringUtils.kt
-
 package com.sovia.music.ui.utils
 
 import java.text.DecimalFormat
-import kotlin.math.absoluteValue
+
+private val units=arrayOf("B","KB","MB","GB","TB","PB")
 
 fun formatFileSize(sizeBytes: Long): String {
-    val prefix = if (sizeBytes < 0) "-" else ""
-    var result: Long = sizeBytes.absoluteValue
-    var suffix = "B"
-    if (result > 900) {
-        suffix = "KB"
-        result /= 1024
+    // Unsigned magnitude also handles Long.MIN_VALUE exactly.
+    var magnitude=if(sizeBytes<0) (0uL-sizeBytes.toULong()) else sizeBytes.toULong()
+    var unit=0
+    while(magnitude>900uL && unit<units.lastIndex) { magnitude/=1024uL;unit++ }
+    return buildString {
+        if(sizeBytes<0) append('-')
+        append(magnitude);append(' ');append(units[unit])
     }
-    if (result > 900) {
-        suffix = "MB"
-        result /= 1024
-    }
-    if (result > 900) {
-        suffix = "GB"
-        result /= 1024
-    }
-    if (result > 900) {
-        suffix = "TB"
-        result /= 1024
-    }
-    if (result > 900) {
-        suffix = "PB"
-        result /= 1024
-    }
-    return "$prefix$result $suffix"
 }
 
-fun numberFormatter(n: Int) =
-    DecimalFormat("#,###")
-        .format(n)
-        .replace(",", ".")
+fun numberFormatter(n: Int): String =
+    DecimalFormat("#,###").format(n).replace(',','.')

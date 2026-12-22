@@ -1,40 +1,39 @@
-// JsonHelpers.kt
-
 package com.sovia.music.importer
 
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.longOrNull
+import kotlinx.serialization.json.*
+import java.time.OffsetDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatterBuilder
+import java.time.temporal.ChronoField
+import java.util.Locale
 
-// lenient readers for third-party json: a missing or differently-typed field is null, never a crash
+internal fun JsonElement.path(vararg keys: String): JsonElement? =
+    keys.fold(this as JsonElement?) { current,key -> (current as? JsonObject)?.get(key) }
 
-internal fun JsonElement.path(vararg keys: String): JsonElement? {
-    var current: JsonElement? = this
-    for (key in keys) current = (current as? JsonObject)?.get(key) ?: return null
-    return current
-}
+private fun JsonObject.primitive(key: String): JsonPrimitive? = this[key] as? JsonPrimitive
 
 internal fun JsonObject.string(key: String): String? =
-    (this[key] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull?.takeIf { it.isNotBlank() }
+    primitive(key)?.takeIf { it.isString }?.contentOrNull?.takeUnless { it.isBlank() }
 
-internal fun JsonObject.long(key: String): Long? = (this[key] as? JsonPrimitive)?.longOrNull
+internal fun JsonObject.long(key: String): Long? = primitive(key)?.longOrNull
 
-/** a number or a numeric string, as ids sometimes come either way */
 internal fun JsonObject.idString(key: String): String? =
-    (this[key] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() && it != "null" }
+    primitive(key)?.contentOrNull?.takeUnless { it.isBlank() || it=="null" }
 
 internal fun JsonElement?.obj(): JsonObject? = this as? JsonObject
+internal fun JsonElement?.array(): List<JsonElement> = this as? JsonArray ?: emptyList()
 
-internal fun JsonElement?.array(): List<JsonElement> = (this as? JsonArray).orEmpty()
+private val compactOffset = DateTimeFormatterBuilder()
+    .appendPattern("uuuu-MM-dd'T'HH:mm:ss")
+    .optionalStart().appendFraction(ChronoField.NANO_OF_SECOND,0,9,true).optionalEnd()
+    .appendOffset("+HHMM","Z").toFormatter(Locale.ROOT)
 
-private val OFFSET_WITHOUT_COLON = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss[.SSS]Z")
-
-/** a timestamp as services send them (iso with a z, or tidal's +0000 offset), in epoch ms */
 internal fun dateMs(text: String?): Long? {
-    if (text.isNullOrBlank()) return null
-    return runCatching { java.time.OffsetDateTime.parse(text).toInstant().toEpochMilli() }.getOrNull()
-        ?: runCatching { java.time.OffsetDateTime.parse(text, OFFSET_WITHOUT_COLON).toInstant().toEpochMilli() }.getOrNull()
+    val value=text?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    for(format in listOf(DateTimeFormatter.ISO_OFFSET_DATE_TIME,compactOffset)) {
+        try { return OffsetDateTime.parse(value,format).toInstant().toEpochMilli() }
+        catch(_:java.time.DateTimeException) {}
+        catch(_:ArithmeticException) {}
+    }
+    return null
 }

@@ -1,38 +1,37 @@
-// StringUtils.kt
-
 package com.sovia.music.utils
 
-import java.math.BigInteger
 import java.security.MessageDigest
 
 fun makeTimeString(duration: Long?): String {
-    if (duration == null || duration < 0) return ""
-    var sec = duration / 1000
-    val day = sec / 86400
-    sec %= 86400
-    val hour = sec / 3600
-    sec %= 3600
-    val minute = sec / 60
-    sec %= 60
-    return when {
-        day > 0 -> "%d:%02d:%02d:%02d".format(day, hour, minute, sec)
-        hour > 0 -> "%d:%02d:%02d".format(hour, minute, sec)
-        else -> "%d:%02d".format(minute, sec)
+    if(duration==null || duration<0) return ""
+    val seconds=duration/1000
+    val days=seconds/86400
+    val hours=seconds/3600%24
+    val minutes=seconds/60%60
+    val tail=seconds%60
+    return buildString {
+        fun field(value:Long,padded:Boolean) {
+            if(isNotEmpty()) append(':')
+            if(padded && value<10) append('0')
+            append(value)
+        }
+        if(days>0) field(days,false)
+        if(days>0 || hours>0) field(hours,days>0)
+        field(minutes,isNotEmpty())
+        field(tail,true)
     }
 }
 
 fun md5(str: String): String {
-    val md = MessageDigest.getInstance("MD5")
-    return BigInteger(1, md.digest(str.toByteArray())).toString(16).padStart(32, '0')
+    val bytes=MessageDigest.getInstance("MD5").digest(str.toByteArray(Charsets.UTF_8))
+    val alphabet="0123456789abcdef"
+    return buildString(32) {
+        for(b in bytes) { val v=b.toInt() and 255;append(alphabet[v ushr 4]);append(alphabet[v and 15]) }
+    }
 }
 
-fun joinByBullet(vararg str: String?) =
-    str
-        .filterNot {
-            it.isNullOrEmpty()
-        }.joinToString(separator = " • ")
+fun joinByBullet(vararg str: String?) = str.filterNotNull().filter { it.isNotEmpty() }.joinToString(" • ")
 
-// the id as a youtube video id (11 letters, digits, - or _), null for local files and anything else
-fun youtubeIdOrNull(id: String?): String? = id?.takeIf { YouTubeIdPattern.matches(it) }
-
-private val YouTubeIdPattern = Regex("[A-Za-z0-9_-]{11}")
+fun youtubeIdOrNull(id: String?): String? = id?.takeIf { value ->
+    value.length==11 && value.all { it in 'a'..'z'||it in 'A'..'Z'||it in '0'..'9'||it=='-'||it=='_' }
+}

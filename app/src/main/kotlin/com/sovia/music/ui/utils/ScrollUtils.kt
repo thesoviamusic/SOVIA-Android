@@ -1,61 +1,26 @@
-// ScrollUtils.kt
-
 package com.sovia.music.ui.utils
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 
 @Composable
-fun LazyListState.isScrollingUp(): Boolean {
-    var previousIndex by remember(this) { androidx.compose.runtime.mutableIntStateOf(firstVisibleItemIndex) }
-    var previousScrollOffset by remember(this) { androidx.compose.runtime.mutableIntStateOf(firstVisibleItemScrollOffset) }
-    return remember(this) {
-        derivedStateOf {
-            if (previousIndex != firstVisibleItemIndex) {
-                previousIndex > firstVisibleItemIndex
-            } else {
-                previousScrollOffset >= firstVisibleItemScrollOffset
-            }.also {
-                previousIndex = firstVisibleItemIndex
-                previousScrollOffset = firstVisibleItemScrollOffset
-            }
+private fun scrollingUp(owner:Any,position:()->Pair<Int,Int>):Boolean {
+    var up by remember(owner){mutableStateOf(true)}
+    val current by rememberUpdatedState(position)
+    LaunchedEffect(owner) {
+        var previous=current()
+        snapshotFlow{current()}.collect{next->
+            up=if(next.first!=previous.first) next.first<previous.first else next.second<=previous.second
+            previous=next
         }
-    }.value
+    }
+    return up
 }
-
 @Composable
-fun LazyGridState.isScrollingUp(): Boolean {
-    var previousIndex by remember(this) { androidx.compose.runtime.mutableIntStateOf(firstVisibleItemIndex) }
-    var previousScrollOffset by remember(this) { androidx.compose.runtime.mutableIntStateOf(firstVisibleItemScrollOffset) }
-    return remember(this) {
-        derivedStateOf {
-            if (previousIndex != firstVisibleItemIndex) {
-                previousIndex > firstVisibleItemIndex
-            } else {
-                previousScrollOffset >= firstVisibleItemScrollOffset
-            }.also {
-                previousIndex = firstVisibleItemIndex
-                previousScrollOffset = firstVisibleItemScrollOffset
-            }
-        }
-    }.value
-}
-
+fun LazyListState.isScrollingUp()=scrollingUp(this){firstVisibleItemIndex to firstVisibleItemScrollOffset}
 @Composable
-fun ScrollState.isScrollingUp(): Boolean {
-    var previousScrollOffset by remember(this) { mutableIntStateOf(value) }
-    return remember(this) {
-        derivedStateOf {
-            (previousScrollOffset >= value).also {
-                previousScrollOffset = value
-            }
-        }
-    }.value
-}
+fun LazyGridState.isScrollingUp()=scrollingUp(this){firstVisibleItemIndex to firstVisibleItemScrollOffset}
+@Composable
+fun ScrollState.isScrollingUp()=scrollingUp(this){0 to value}

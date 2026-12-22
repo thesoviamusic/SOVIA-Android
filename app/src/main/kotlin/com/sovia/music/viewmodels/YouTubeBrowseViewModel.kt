@@ -1,5 +1,3 @@
-// YouTubeBrowseViewModel.kt
-
 package com.sovia.music.viewmodels
 
 import android.content.Context
@@ -16,37 +14,28 @@ import com.sovia.music.utils.get
 import com.sovia.music.utils.reportException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class YouTubeBrowseViewModel
-@Inject
-constructor(
-    @ApplicationContext val context: Context,
-    savedStateHandle: SavedStateHandle,
-) : ViewModel() {
-    private val browseId = savedStateHandle.get<String>("browseId")!!
-    private val params = savedStateHandle.get<String>("params")
-
-    val result = MutableStateFlow<BrowseResult?>(null)
-
+class YouTubeBrowseViewModel @Inject constructor(
+    @ApplicationContext val context:Context,savedStateHandle:SavedStateHandle,
+):ViewModel() {
+    private val id=savedStateHandle.get<String>("browseId").orEmpty()
+    private val params=savedStateHandle.get<String>("params")
+    val result=MutableStateFlow<BrowseResult?>(null)
     init {
-        viewModelScope.launch {
-            val hideExplicit = context.dataStore.get(HideExplicitKey, false)
-            val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
-            val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, true)
-            YouTube
-                .browse(browseId, params)
-                .onSuccess {
-                    result.value = it
-                        .filterExplicit(hideExplicit)
-                        .filterVideoSongs(hideVideoSongs)
-                        .filterYoutubeShorts(hideYoutubeShorts)
-                }.onFailure {
-                    reportException(it)
-                }
+        if(id.isNotBlank()) viewModelScope.launch {
+            try {
+                val page=YouTube.browse(id,params).getOrThrow()
+                val store=context.dataStore
+                result.value=page.filterExplicit(store.get(HideExplicitKey,false))
+                    .filterVideoSongs(store.get(HideVideoSongsKey,false))
+                    .filterYoutubeShorts(store.get(HideYoutubeShortsKey,true))
+            } catch(e:CancellationException) { throw e }
+            catch(e:Exception) { reportException(e) }
         }
     }
 }

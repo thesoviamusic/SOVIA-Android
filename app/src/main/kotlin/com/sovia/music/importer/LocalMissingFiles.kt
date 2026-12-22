@@ -1,5 +1,3 @@
-// LocalMissingFiles.kt
-
 package com.sovia.music.importer
 
 import android.net.Uri
@@ -8,31 +6,35 @@ import androidx.core.net.toUri
 import com.mochyy.mochymusic.db.entities.SongEntity
 import java.io.File
 
-/** local songs whose file is gone for certain; anything that might only be out of reach for now (a memory card taken out, a folder that didn't read) counts as still there */
 object LocalMissingFiles {
-
-    /** the songs in [songs] whose file a re-scan ([scan]) shows is really gone */
-    fun find(songs: List<SongEntity>, scan: FolderScan): List<SongEntity> {
-        val found = scan.files.mapNotNullTo(HashSet()) { LocalFolders.documentKey(it.uri) }
-        return songs.filter { song ->
-            val uri = song.localUri?.toUri() ?: return@filter false
-            runCatching { isGone(uri, scan, found) }.getOrDefault(false)
+    fun find(songs:List<SongEntity>,scan:FolderScan):List<SongEntity> {
+        val present=HashSet<String>()
+        for(file in scan.files) LocalFolders.documentKey(file.uri)?.let{present.add(it)}
+        return buildList {
+            for(song in songs) {
+                val uri=song.localUri?.toUri() ?: continue
+                val gone=try { missing(uri,scan,present) } catch(_:Exception) { false }
+                if(gone) add(song)
+            }
         }
     }
 
-    private fun isGone(uri: Uri, scan: FolderScan, found: Set<String>): Boolean = when (uri.scheme) {
-        // a shared file's own copy: gone when its folder is there and it isn't
-        "file" -> {
-            val file = File(uri.path ?: return false)
-            !file.exists() && file.parentFile?.exists() == true
+    private fun missing(uri:Uri,scan:FolderScan,present:Set<String>):Boolean {
+        return when(uri.scheme) {
+            "file"->{
+                val path=uri.path ?: return false
+                val file=File(path)
+                val parent=file.parentFile ?: return false
+                parent.isDirectory&&parent.canRead()&&!file.exists()
+            }
+            "content"->{
+                val tree=LocalFolders.treeKey(uri) ?: return false
+                val document=LocalFolders.documentKey(uri) ?: return false
+                if(tree !in scan.readTrees || document in present) return false
+                val name=DocumentsContract.getDocumentId(uri).substringAfterLast('/')
+                LocalFileNames.canPlay(name)
+            }
+            else->false
         }
-        // a song that came through a picked folder, when that whole folder was just read and it wasn't in it; single picks and the phone-wide scan can't be told apart from a card taken out, so they're left alone
-        "content" -> {
-            val tree = LocalFolders.treeKey(uri)
-            // a wma or aiff that came in before the scan left those out is still there, only not looked at
-            val name = runCatching { DocumentsContract.getDocumentId(uri) }.getOrNull()?.substringAfterLast('/').orEmpty()
-            tree != null && tree in scan.readTrees && LocalFolders.documentKey(uri) !in found && LocalFileNames.canPlay(name)
-        }
-        else -> false
     }
 }

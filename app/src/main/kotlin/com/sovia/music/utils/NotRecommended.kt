@@ -1,41 +1,33 @@
-// NotRecommended.kt
-
 package com.sovia.music.utils
 
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 
-/** songs you asked us to stop suggesting; autoplay, radios and home's picks all leave them out */
 object NotRecommended {
-    const val PREFS_NAME = "not_recommended"
-    private const val KEY_SONGS = "songs"
+    const val PREFS_NAME="not_recommended"
+    private const val KEY_SONGS="songs"
+    private var prefs:SharedPreferences?=null
+    @Volatile private var snapshot:Set<String>?=null
 
-    private lateinit var prefs: SharedPreferences
-
-    @Volatile
-    private var cached: Set<String>? = null
-
-    // opening the file here starts loading it in the background, so the first check later doesn't wait on disk
-    fun init(context: Context) {
-        prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    }
-
-    val songs: Set<String>
-        get() = cached ?: synchronized(this) {
-            cached ?: prefs.getStringSet(KEY_SONGS, null).orEmpty().toSet().also { cached = it }
+    @Synchronized
+    fun init(context:Context) {
+        if(prefs==null) {
+            prefs=context.applicationContext.getSharedPreferences(PREFS_NAME,Context.MODE_PRIVATE)
+            val previous=snapshot.orEmpty()
+            val loaded=prefs?.getStringSet(KEY_SONGS,null).orEmpty().toSet()
+            snapshot=loaded+previous
+            if(previous.isNotEmpty()) prefs?.edit{putStringSet(KEY_SONGS,snapshot)}
         }
-
-    operator fun contains(songId: String): Boolean = songId in songs
-
-    @Synchronized
-    fun add(songId: String) = save(songs + songId)
-
-    @Synchronized
-    fun remove(songId: String) = save(songs - songId)
-
-    private fun save(next: Set<String>) {
-        cached = next
-        prefs.edit { putStringSet(KEY_SONGS, next) }
+    }
+    val songs:Set<String> get()=snapshot ?: synchronized(this) {
+        snapshot ?: prefs?.getStringSet(KEY_SONGS,null).orEmpty().toSet().also{snapshot=it}
+    }
+    operator fun contains(songId:String)=songId in songs
+    @Synchronized fun add(songId:String) { if(songId.isNotBlank()&&songId !in songs) persist(songs+songId) }
+    @Synchronized fun remove(songId:String) { if(songId in songs) persist(songs-songId) }
+    private fun persist(next:Set<String>) {
+        snapshot=next
+        prefs?.edit{putStringSet(KEY_SONGS,next)}
     }
 }
