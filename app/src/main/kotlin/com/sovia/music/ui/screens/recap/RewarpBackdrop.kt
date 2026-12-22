@@ -249,7 +249,7 @@ internal suspend fun loadRewarpPhoto(context: Context, url: String): Bitmap? {
                 .allowHardware(false)
                 .build()
             context.imageLoader.execute(request).image?.toBitmap()
-        }.getOrNull()
+        }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()
     } ?: return null
     return withContext(Dispatchers.Default) { runCatching { streaked(source) }.getOrNull() }
 }

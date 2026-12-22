@@ -353,7 +353,7 @@ internal fun SimilarPage(
                                         isActive = active,
                                         isPlaying = active && isPlaying,
                                         modifier = Modifier.combinedClickable(
-                                            interactionSource = null,
+                                            role = androidx.compose.ui.semantics.Role.Button, interactionSource = null,
                                             indication = HomeCardHighlight,
                                             onClick = { open(album) },
                                             onLongClick = { showMenu(album) },
@@ -528,7 +528,7 @@ private fun TallPlaylistCard(
             .clip(TallCardShape)
             .background(BoneColor)
             .combinedClickable(
-                interactionSource = null,
+                role = androidx.compose.ui.semantics.Role.Button, interactionSource = null,
                 indication = HomeCardHighlight,
                 onClick = onClick,
                 onLongClick = onLongClick,

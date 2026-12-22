@@ -64,7 +64,7 @@ object Genius {
         val key = "${title.lowercase()}|${artist.lowercase()}"
         songs[key]?.let { return@withContext (it as? Lookup.Found)?.song }
         val lookup = runCatching { lookUp(title, artist) }
-            .onFailure { Timber.tag(Tag).w(it, "couldn't read $title by $artist") }
+            .onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it else Timber.tag(Tag).w(it, "couldn't read song metadata") }
             .getOrNull()
         if (lookup != null) songs[key] = lookup
         (lookup as? Lookup.Found)?.song

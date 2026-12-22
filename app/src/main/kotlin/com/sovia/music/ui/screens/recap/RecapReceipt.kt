@@ -65,7 +65,7 @@ private fun Modifier.fadingTopEdge(
     }
     .drawWithContent {
         drawContent()
-        val topF = topFadeFraction().coerceIn(0f, 0.45f)
+        val topF = (topFadeFraction().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 0.45f)
         if (topF > 0.002f) {
             drawRect(
                 brush = Brush.verticalGradient(
@@ -295,7 +295,7 @@ internal fun RecapReceiptPaper(
                         modifier = Modifier.weight(1f),
                     )
                     Text(
-                        text = "${(genre.fraction * 100f).roundToInt().coerceAtLeast(1)}%",
+                        text = "${((genre.fraction.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f) * 100f).roundToInt().coerceAtLeast(1)}%",
                         style = ReceiptMonoStyle.copy(textAlign = TextAlign.End, fontWeight = FontWeight.Bold),
                     )
                 }

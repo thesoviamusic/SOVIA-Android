@@ -88,6 +88,7 @@ private fun IntegrationCardItemRow(
             .fillMaxWidth()
             .clickable(
                 enabled = item.onClick != null,
+                role = androidx.compose.ui.semantics.Role.Button,
                 onClick = { item.onClick?.invoke() }
             )
             .padding(horizontal = 20.dp, vertical = 16.dp),

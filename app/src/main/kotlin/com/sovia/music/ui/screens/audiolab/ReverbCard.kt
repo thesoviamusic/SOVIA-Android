@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -41,7 +41,7 @@ import kotlin.math.roundToInt
 
 @Composable
 internal fun ReverbCard(viewModel: AudioLabViewModel) {
-    val reverb by viewModel.reverb.collectAsState()
+    val reverb by viewModel.reverb.collectAsStateWithLifecycle()
     EffectCard(
         picture = { ReverbPicture(reverb) },
         header = {
@@ -64,9 +64,9 @@ internal fun ReverbCard(viewModel: AudioLabViewModel) {
                 FineTuneLabel()
                 LabSlider(stringResource(R.string.fx_dry), pct(reverb.dry), reverb.dry, { v -> viewModel.updateReverb { it.copy(dry = v, presetId = null) } }, 0f..1f)
                 LabSlider(stringResource(R.string.fx_width), pct(reverb.width), reverb.width, { v -> viewModel.updateReverb { it.copy(width = v, presetId = null) } }, 0f..1f)
-                LabSlider(stringResource(R.string.fx_pre_delay), "${reverb.preDelayMs.roundToInt()} ms", reverb.preDelayMs,
+                LabSlider(stringResource(R.string.fx_pre_delay), "${(reverb.preDelayMs.takeIf { it.isFinite() } ?: 0f).roundToInt()} ms", reverb.preDelayMs,
                     { v -> viewModel.updateReverb { it.copy(preDelayMs = v.roundToInt().toFloat(), presetId = null) } }, 0f..120f)
-                LabSlider(stringResource(R.string.fx_low_cut), "${reverb.lowCutHz.roundToInt()} Hz", log10(reverb.lowCutHz),
+                LabSlider(stringResource(R.string.fx_low_cut), "${(reverb.lowCutHz.takeIf { it.isFinite() } ?: 10f).roundToInt()} Hz", log10((reverb.lowCutHz.takeIf { it.isFinite() } ?: 10f).coerceAtLeast(10f)),
                     { v -> viewModel.updateReverb { it.copy(lowCutHz = 10f.pow(v).roundToInt().toFloat(), presetId = null) } },
                     log10(20f)..log10(1000f))
             }

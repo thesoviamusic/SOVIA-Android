@@ -189,7 +189,7 @@ internal suspend fun exportStill(
         frames.warmUp(WarmUpFrames)
         val frame = frames.capture()
         // cinematic words have no card to crop to: the sticker is the whole picture, see-through round the words
-        val bounds = if (cardOnly) null else session.cardBounds.takeIf { cropToCard && session.hasCard }
+        val bounds = if (cardOnly) null else session.cardBounds.takeIf { cropToCard && session.hasCard }?.takeIf { it.left.isFinite() && it.top.isFinite() && it.right.isFinite() && it.bottom.isFinite() && it.width > 0f && it.height > 0f }
         val picture = if (bounds != null) {
             val left = (bounds.left * frame.width).toInt().coerceIn(0, frame.width - 1)
             val top = (bounds.top * frame.height).toInt().coerceIn(0, frame.height - 1)
@@ -201,7 +201,14 @@ internal suspend fun exportStill(
         }
         // written before the frames are let go: android hands back the frame itself when the crop is the whole of it, and letting go recycles it
         return withContext(Dispatchers.IO) {
-            newExportFile(context, "png").also { file -> file.outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+            newExportFile(context, "png").also { file ->
+                try {
+                    file.outputStream().use { check(picture.compress(Bitmap.CompressFormat.PNG, 100, it)) { "PNG encoding failed" } }
+                } catch (e: Exception) {
+                    file.delete()
+                    throw e
+                }
+            }
         }
     } finally {
         frames.release()

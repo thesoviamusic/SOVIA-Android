@@ -131,7 +131,7 @@ private fun ModuleMenuRow(title: String, picture: Any?, enabled: Boolean, onClic
             .fillMaxWidth()
             .clip(RoundedCornerShape(rowCorner))
             .background(rowBg)
-            .clickable(enabled = enabled, interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus, onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, enabled = enabled, interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 14.dp),
     ) {
         if (picture != null) {

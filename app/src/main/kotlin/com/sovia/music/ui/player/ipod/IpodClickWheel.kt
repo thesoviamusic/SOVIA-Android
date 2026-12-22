@@ -354,7 +354,7 @@ private class Spinner {
         lastAt = at
         lastDirection = direction
         if (!accelerates) return direction
-        val seconds = ((at - streakStart) / 1000L).toInt().coerceIn(0, 4)
+        val seconds = ((at - streakStart) / 1000L).coerceIn(0L, 4L).toInt()
         return direction * (1 shl seconds)
     }
 }

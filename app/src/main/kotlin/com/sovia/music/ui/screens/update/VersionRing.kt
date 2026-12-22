@@ -76,7 +76,7 @@ fun VersionRing(
         modifier
             .size(radius * 2)
             .graphicsLayer {
-                val p = latestProgress.value().coerceIn(0f, 1f)
+                val p = (latestProgress.value().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                 val eased = p * p * (3f - 2f * p)
                 val scale = 1f + RingScrollZoom * eased
                 scaleX = scale

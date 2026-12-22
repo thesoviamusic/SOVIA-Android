@@ -129,7 +129,7 @@ internal fun PopupSheetState.showYouTubeVideoPicker(
                         val title = state.pickedTitle
                             ?: state.results.firstOrNull { it.id == chosen.videoId }?.title
                             ?: ""
-                        val done = runCatching { onPick(chosen.videoId, title) }.getOrDefault(false)
+                        val done = runCatching { onPick(chosen.videoId, title) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrDefault(false)
                         handle[0]?.setLocked(false)
                         if (done) {
                             handle[0]?.dismiss()
@@ -212,7 +212,7 @@ private fun VideoPickerContent(state: VideoPickState) {
         delay(SearchSettleMs)
         state.searching = true
         val found = withContext(Dispatchers.IO) {
-            YouTube.search(text, YouTube.SearchFilter.FILTER_VIDEO).getOrNull()?.items.orEmpty().filterIsInstance<SongItem>()
+            YouTube.search(text, YouTube.SearchFilter.FILTER_VIDEO).onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.items.orEmpty().filterIsInstance<SongItem>()
         }
         state.results.clear()
         state.results.addAll(found)

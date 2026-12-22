@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -131,7 +131,7 @@ object LikedCoverColors {
 fun rememberLikedCoverColors(): List<Color> {
     val database = LocalDatabase.current
     val context = LocalContext.current
-    val urls by remember(database) { database.likedCovers() }.collectAsState(initial = null)
+    val urls by remember(database) { database.likedCovers() }.collectAsStateWithLifecycle(initialValue = null)
     var colors by remember { mutableStateOf(LikedCoverColors.last) }
     LaunchedEffect(urls) {
         urls?.let { colors = LikedCoverColors.of(context, it) }

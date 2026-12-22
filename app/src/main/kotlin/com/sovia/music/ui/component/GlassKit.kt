@@ -655,7 +655,7 @@ fun ProgressiveGlassBackground(
             val heightFraction = 1f - fadeStart
 
             if (heightFraction > 0f) {
-                val internalFadeDistance = (1f / steps) / heightFraction
+                val internalFadeDistance = ((1f / steps) / heightFraction).coerceIn(0f, 1f)
                 // Each step fades in over its first slice. The mask used to be DstIn-ed over the
                 // step in an offscreen layer of its own - one more full-width buffer per step,
                 // every frame the bar's backdrop moved; it now runs inside the step's blur.

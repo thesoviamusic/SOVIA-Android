@@ -92,7 +92,7 @@ internal fun MenuItemRow(
             .clip(RoundedCornerShape(16.dp))
             .background(MenuRowSurface)
             .clickable(
-                enabled = enabled,
+                role = androidx.compose.ui.semantics.Role.Button, enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
                 onClick = onClick,

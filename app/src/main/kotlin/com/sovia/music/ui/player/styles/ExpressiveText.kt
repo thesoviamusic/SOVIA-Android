@@ -13,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.GraphicsLayerScope
@@ -863,9 +863,9 @@ fun ExpressiveLyrics(
             for (index in first.coerceAtLeast(0)..shown) {
                 androidx.compose.runtime.key(index) {
                     val entry = lines[index]
-                    val roman by entry.romanizedTextFlow.collectAsState()
-                    val ruby by entry.rubyFlow.collectAsState()
-                    val translated by entry.translatedTextFlow.collectAsState()
+                    val roman by entry.romanizedTextFlow.collectAsStateWithLifecycle()
+                    val ruby by entry.rubyFlow.collectAsStateWithLifecycle()
+                    val translated by entry.translatedTextFlow.collectAsStateWithLifecycle()
                     val key = LineKey(
                         index,
                         readingOf(roman, ruby, entry.text),

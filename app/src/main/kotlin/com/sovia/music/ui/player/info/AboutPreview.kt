@@ -53,7 +53,7 @@ fun AboutPreviewCard(about: SongAbout, onOpen: () -> Unit) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(MenuRowSurface)
-            .clickable(interactionSource = null, indication = RemoteFocus, onClick = onOpen)
+            .clickable(interactionSource = null, indication = RemoteFocus, role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen)
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
         Box(Modifier.fillMaxWidth().height(textHeight)) {

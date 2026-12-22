@@ -301,8 +301,8 @@ fun SliderPreference(
                     Text(
                         text = pluralStringResource(
                             R.plurals.seconds,
-                            sliderValue.roundToInt(),
-                            sliderValue.roundToInt()
+                            (sliderValue.takeIf { it.isFinite() } ?: 15f).coerceIn(15f, 60f).roundToInt(),
+                            (sliderValue.takeIf { it.isFinite() } ?: 15f).coerceIn(15f, 60f).roundToInt()
                         ),
                         style = MaterialTheme.typography.bodyLarge,
                     )
@@ -310,7 +310,7 @@ fun SliderPreference(
                     Spacer(Modifier.height(16.dp))
 
                     Slider(
-                        value = sliderValue,
+                        value = (sliderValue.takeIf { it.isFinite() } ?: 15f).coerceIn(15f, 60f),
                         onValueChange = { sliderValue = it },
                         valueRange = 15f..60f,
                         modifier = Modifier.fillMaxWidth()

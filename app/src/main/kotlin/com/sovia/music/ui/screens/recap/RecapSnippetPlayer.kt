@@ -110,7 +110,7 @@ internal class RecapSnippetPlayer(
     // the song the way the main player would play it, so local files and module songs work too; youtube straight when the service is down
     private suspend fun sourceFor(songId: String): Pair<MediaItem, MediaSource.Factory>? {
         songSource?.let { source ->
-            val song = withContext(Dispatchers.IO) { runCatching { database.getSongById(songId) }.getOrNull() }
+            val song = withContext(Dispatchers.IO) { runCatching { database.getSongById(songId) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull() }
             val item = song?.toMediaItem() ?: MediaItem.Builder().setMediaId(songId).setUri(songId).setCustomCacheKey(songId).build()
             return item to DefaultMediaSourceFactory(source)
         }

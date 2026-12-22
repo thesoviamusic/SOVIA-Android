@@ -93,9 +93,10 @@ class StorageMover @Inject constructor(
                         while (true) {
                             val read = input.read(buffer)
                             if (read < 0) break
+                            if (read == 0) throw java.io.IOException("No progress copying download")
                             output.write(buffer, 0, read)
                             copied += read
-                            val progress = (copied.toFloat() / total).coerceAtMost(0.99f)
+                            val progress = (copied.toFloat() / total.coerceAtLeast(1L)).coerceIn(0f, 0.99f)
                             // a step every half percent is plenty for a bar, and spares the page thousands of updates
                             if (progress - shown >= 0.005f) {
                                 shown = progress

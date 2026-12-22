@@ -91,7 +91,7 @@ fun CreatePlaylistDialog(
                                 val browseId = when {
                                     form.sync && signedIn ->
                                         // a failed YouTube create still leaves the user a local playlist
-                                        runCatching { YouTube.createPlaylist(name) }.getOrNull()
+                                        runCatching { YouTube.createPlaylist(name) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()
                                     form.sync -> {
                                         Timber.tag("CreatePlaylistDialog").w("Not signed in")
                                         form.busy = false

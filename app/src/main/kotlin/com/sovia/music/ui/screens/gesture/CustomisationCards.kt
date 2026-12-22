@@ -127,7 +127,7 @@ fun CoverRoundingSection(
     modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
-    var lastTick by remember { mutableIntStateOf((radiusPx / 5f).roundToInt()) }
+    var lastTick by remember { mutableIntStateOf(((radiusPx.takeIf { it.isFinite() } ?: DefaultCoverRadius) / 5f).roundToInt()) }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Box(
@@ -144,7 +144,7 @@ fun CoverRoundingSection(
                 onReset = { onRadiusChange(DefaultCoverRadius) },
             )
             BasicText(
-                text = "${radiusPx.roundToInt()}px",
+                text = "${(radiusPx.takeIf { it.isFinite() } ?: DefaultCoverRadius).roundToInt()}px",
                 style = CardValueStyle,
                 modifier = Modifier
                     .align(Alignment.BottomStart)
@@ -244,7 +244,7 @@ private val SliderTitleStyle: TextStyle get() = SliderTitleStyleCache.current()
 @Composable
 private fun RoundingSwatch(radiusPx: Float, modifier: Modifier) {
     Canvas(modifier = modifier) {
-        val r = radiusPx.coerceIn(0f, MaxCoverRadius).dp.toPx()
+        val r = (radiusPx.takeIf { it.isFinite() } ?: DefaultCoverRadius).coerceIn(0f, MaxCoverRadius).dp.toPx()
         val left = size.width - SwatchWidth.toPx()
         val bottom = SwatchHeight.toPx()
         // only the bottom left corner shows, the other three run off past the card's edges
@@ -279,12 +279,12 @@ private fun RoundingSwatch(radiusPx: Float, modifier: Modifier) {
 @Composable
 private fun BareSlider(fraction: Float, onFractionChange: (Float) -> Unit, enabled: Boolean) {
     var widthPx by remember { mutableFloatStateOf(1f) }
-    val shown = fraction.coerceIn(0f, 1f)
+    val shown = (fraction.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
     val currentShown by androidx.compose.runtime.rememberUpdatedState(shown)
     val currentOnChange by androidx.compose.runtime.rememberUpdatedState(onFractionChange)
 
     fun updateFromX(x: Float) {
-        currentOnChange((x / widthPx).coerceIn(0f, 1f))
+        if (x.isFinite() && widthPx > 0f) currentOnChange((x / widthPx).coerceIn(0f, 1f))
     }
 
     // the finger's own spot, so a slider that snaps to steps still moves when each move is smaller than a step

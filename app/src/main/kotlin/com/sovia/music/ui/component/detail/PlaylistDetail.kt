@@ -378,7 +378,7 @@ fun PlaylistDetailScaffold(
             if (lazyListState.firstVisibleItemIndex > 0) {
                 1f
             } else {
-                (lazyListState.firstVisibleItemScrollOffset / collapseHeightPx).coerceIn(0f, 1f)
+                (lazyListState.firstVisibleItemScrollOffset / collapseHeightPx.coerceAtLeast(1f)).coerceIn(0f, 1f)
             }
         }
     }
@@ -716,7 +716,7 @@ internal fun PlaylistTopBar(
             // the theme colour underneath keeps the sharp rows from showing through the frost
             ProgressiveGlassBackground(
                 state = glassState,
-                maxBlurRadius = { 34f * morph().coerceIn(0f, 1f) },
+                maxBlurRadius = { 34f * (morph().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f) },
                 tint = background.value.copy(alpha = 0.4f),
                 foundationColor = background.value,
                 direction = BlurDirection.BottomToTop,
@@ -724,7 +724,7 @@ internal fun PlaylistTopBar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(statusBarTop + 96.dp)
-                    .graphicsLayer { alpha = morph().coerceIn(0f, 1f) }
+                    .graphicsLayer { alpha = (morph().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f) }
             )
         }
 
@@ -806,7 +806,7 @@ private fun PlaylistNormalBarRow(
                     .size(30.dp)
                     .clip(CircleShape)
                     .drawBehind {
-                        val m = morph().coerceIn(0f, 1f)
+                        val m = (morph().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                         drawCircle(Color.Black.copy(alpha = 0.28f * (1f - m)))
                         drawCircle(Color.White.copy(alpha = 0.18f * m))
                     }
@@ -862,7 +862,7 @@ private fun BackPill(
                     val placeable = measurable.measure(Constraints.fixed(width, height))
                     layout(width, height) { placeable.place(0, 0) }
                 }
-                .graphicsLayer { alpha = morph().coerceIn(0f, 1f) }
+                .graphicsLayer { alpha = (morph().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f) }
         ) {
             // fully clear at morph 0, so the glass isn't composed (or recomposed by the theme colour tween) until the bar collapses
             val showPill by remember { derivedStateOf { morph() > 0f } }
@@ -877,7 +877,7 @@ private fun BackPill(
                 .size(30.dp)
                 .clip(CircleShape)
                 .drawBehind {
-                    val m = morph().coerceIn(0f, 1f)
+                    val m = (morph().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                     drawCircle(Color.Black.copy(alpha = 0.28f + 0.17f * m))
                 }
                 .combinedClickable(onClick = onBackClick, onLongClick = onBackLongClick)

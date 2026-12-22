@@ -20,8 +20,8 @@ internal fun List<Track>.bestMatchingFor(duration: Int): Track? {
         return firstOrNull { it.syncedLyrics != null } ?: firstOrNull()
     }
 
-    return minByOrNull { abs(it.duration.toInt() - duration) }
-        ?.takeIf { abs(it.duration.toInt() - duration) <= 2 }
+    return minByOrNull { abs(it.duration.toInt().toLong() - duration) }
+        ?.takeIf { abs(it.duration.toInt().toLong() - duration) <= 2 }
 }
 
 internal fun List<Track>.bestMatchingForRelaxed(duration: Int): Track? {
@@ -32,13 +32,13 @@ internal fun List<Track>.bestMatchingForRelaxed(duration: Int): Track? {
     }
 
     val syncedMatch = filter { it.syncedLyrics != null }
-        .minByOrNull { abs(it.duration.toInt() - duration) }
-        ?.takeIf { abs(it.duration.toInt() - duration) <= 5 }
+        .minByOrNull { abs(it.duration.toInt().toLong() - duration) }
+        ?.takeIf { abs(it.duration.toInt().toLong() - duration) <= 5 }
 
     if (syncedMatch != null) return syncedMatch
 
-    return minByOrNull { abs(it.duration.toInt() - duration) }
-        ?.takeIf { abs(it.duration.toInt() - duration) <= 5 }
+    return minByOrNull { abs(it.duration.toInt().toLong() - duration) }
+        ?.takeIf { abs(it.duration.toInt().toLong() - duration) <= 5 }
 }
 
 internal fun List<Track>.bestMatchingFor(

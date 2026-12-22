@@ -319,7 +319,7 @@ private fun Modifier.silverSurface(sheen: () -> Float): Modifier = drawWithCache
             val y = i * 3f
             drawLine(Color.White.copy(alpha = if (i % 2 == 0) 0.05f else 0.025f), Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
         }
-        val center = sheen().coerceIn(-0.2f, 1.2f) * size.width
+        val center = (sheen().takeIf { it.isFinite() } ?: 0f).coerceIn(-0.2f, 1.2f) * size.width
         drawRect(
             Brush.linearGradient(
                 0f to Color.Transparent,

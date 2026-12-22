@@ -80,7 +80,7 @@ private class Shape(
 
     // 1 while only the old song plays, -1 once only the new one does, eased so the lines leave and land flat
     fun opening(x: Float): Float {
-        val p = ((x - fadeStart) / fade).coerceIn(0f, 1f)
+        val p = (((x - fadeStart) / fade.coerceAtLeast(0.001f)).takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
         val eased = if (manual) 0.35f * p + 0.65f * smoothStep(p) else smootherStep(p)
         return 1f - 2f * eased
     }

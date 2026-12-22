@@ -70,11 +70,11 @@ object ArtistVideoCanvasProvider {
                     if (album != null) parameter("al", album)
                     if (duration != null && duration > 0) parameter("d", duration)
                 }
-            }.getOrNull()
+            }.onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }.getOrNull()
 
         val value =
             when (response?.status) {
-                HttpStatusCode.OK -> runCatching { response.body<ArtistVideoResponse>() }.getOrNull()
+                HttpStatusCode.OK -> runCatching { response.body<ArtistVideoResponse>() }.onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }.getOrNull()
                 else -> null
             }
 

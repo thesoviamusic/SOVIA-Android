@@ -93,6 +93,7 @@ internal suspend fun loadLocalPicture(context: Context, source: String, size: In
 
 // keeps a picked picture in mochy's own folder (the picker's link stops working later) and gives back its file uri, or null if it can't be read
 internal suspend fun savePresencePicture(context: Context, picked: Uri, slot: String): String? {
+    if (!slot.matches(Regex("[A-Za-z0-9_-]{1,32}"))) return null
     val picture = loadLocalPicture(context, picked.toString(), 512) ?: return null
     return withContext(Dispatchers.IO) {
         val folder = File(context.filesDir, "discord").apply { mkdirs() }
@@ -100,9 +101,13 @@ internal suspend fun savePresencePicture(context: Context, picked: Uri, slot: St
         val file = File(folder, "custom_${slot}_${System.currentTimeMillis()}.${if (png) "png" else "jpg"}")
         runCatching {
             file.outputStream().buffered().use { out ->
-                picture.compress(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, if (png) 100 else 92, out)
+                check(picture.compress(if (png) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG, if (png) 100 else 92, out)) { "Picture encoding failed" }
             }
-        }.getOrElse { return@withContext null }
+        }.getOrElse {
+            file.delete()
+            if (it is CancellationException) throw it
+            return@withContext null
+        }
         // the one it replaces is no use any more
         folder.listFiles()?.forEach { if (it.name.startsWith("custom_${slot}_") && it != file) it.delete() }
         Uri.fromFile(file).toString()

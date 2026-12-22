@@ -81,7 +81,7 @@ internal fun rememberSongSearch(needle: String, library: List<Song>?): SongSearc
         results = SongSearchResults(query = needle, library = hits, online = null, onlineFailed = false)
 
         val found = withContext(Dispatchers.IO) {
-            YouTube.search(needle, YouTube.SearchFilter.FILTER_SONG).getOrNull()?.items
+            YouTube.search(needle, YouTube.SearchFilter.FILTER_SONG).onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.items
                 ?.filterIsInstance<SongItem>()
                 ?.filterExplicit(context.dataStore.get(HideExplicitKey, false))
                 ?.filterVideoSongs(context.dataStore.get(HideVideoSongsKey, false))
@@ -140,18 +140,18 @@ internal suspend fun loadPlaylistSuggestions(
 private suspend fun songsLike(seed: Song): List<SongItem> {
     val videoId = if (isImportedFile(seed.id)) findOnYouTube(seed) ?: return emptyList() else seed.id
 
-    YouTube.next(WatchEndpoint(videoId = videoId, playlistId = "RDAMVM$videoId")).getOrNull()?.items
+    YouTube.next(WatchEndpoint(videoId = videoId, playlistId = "RDAMVM$videoId")).onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.items
         ?.filter { it.id != videoId }
         ?.takeIf { it.isNotEmpty() }
         ?.let { return it }
 
-    YouTube.next(WatchEndpoint(videoId = videoId)).getOrNull()?.relatedEndpoint
-        ?.let { YouTube.related(it).getOrNull()?.songs }
+    YouTube.next(WatchEndpoint(videoId = videoId)).onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.relatedEndpoint
+        ?.let { YouTube.related(it).onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.songs }
         ?.takeIf { it.isNotEmpty() }
         ?.let { return it }
 
     val artistId = seed.artists.firstOrNull { it.isYouTubeArtist }?.id ?: return emptyList()
-    return YouTube.artist(artistId).getOrNull()?.sections.orEmpty()
+    return YouTube.artist(artistId).onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.sections.orEmpty()
         .flatMap { it.items }
         .filterIsInstance<SongItem>()
 }
@@ -159,7 +159,7 @@ private suspend fun songsLike(seed: Song): List<SongItem> {
 /** A song imported from the phone has no YouTube id: find its YouTube copy by title and artist. */
 private suspend fun findOnYouTube(song: Song): String? {
     val query = listOfNotNull(song.song.title, song.artists.firstOrNull()?.name).joinToString(" ")
-    return YouTube.search(query, YouTube.SearchFilter.FILTER_SONG).getOrNull()?.items
+    return YouTube.search(query, YouTube.SearchFilter.FILTER_SONG).onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.items
         ?.filterIsInstance<SongItem>()
         ?.firstOrNull()
         ?.id

@@ -184,7 +184,7 @@ Output MUST be a JSON array with EXACTLY $lineCount strings."""
                                     emit(StreamChunk.Content(chunk))
                                 }
                             } catch (e: Exception) {
-
+                                if (e is kotlinx.coroutines.CancellationException) throw e
                                 Timber.v("Ignored malformed chunk: ${e.message}")
                             }
                         }
@@ -203,6 +203,7 @@ Output MUST be a JSON array with EXACTLY $lineCount strings."""
                 }
             }
         } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
             Timber.e(e, "Streaming error")
             emit(StreamChunk.Error(e.message ?: "Unknown error"))
         }

@@ -219,7 +219,7 @@ internal fun SheetPillButton(
             .clip(RoundedCornerShape(percent = 50))
             .background(lerp(MenuRowSurface, Color.White, 0.22f))
             .clickable(
-                enabled = enabled,
+                role = androidx.compose.ui.semantics.Role.Button, enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
                 onClick = onClick,
@@ -266,7 +266,7 @@ internal fun SheetOptionRow(
             .clip(RoundedCornerShape(16.dp))
             .background(MenuRowSurface)
             .clickable(
-                enabled = enabled,
+                role = androidx.compose.ui.semantics.Role.Button, enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
                 onClick = onClick,
@@ -438,7 +438,7 @@ internal fun SheetHeaderButton(
         modifier = modifier
             .size(42.dp)
             .clickable(
-                interactionSource = remember { MutableInteractionSource() },
+                role = androidx.compose.ui.semantics.Role.Button, interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
                 onClick = onClick,
             ),
@@ -510,7 +510,7 @@ internal fun SheetActionCard(
             .clip(RoundedCornerShape(18.dp))
             .background(MenuRowSurface)
             .clickable(
-                enabled = enabled,
+                role = androidx.compose.ui.semantics.Role.Button, enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
                 onClick = onClick,
@@ -588,7 +588,7 @@ internal fun SheetSearchLauncher(
             .clip(RoundedCornerShape(18.dp))
             .background(MenuRowSurface)
             .clickable(
-                interactionSource = remember { MutableInteractionSource() },
+                role = androidx.compose.ui.semantics.Role.Button, interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
                 onClick = onClick,
             )

@@ -77,7 +77,7 @@ class IpodScale(val width: Dp, val height: Dp, private val fontScale: Float) {
     fun sp(mock: Float): TextUnit = (dp(mock).value / fontScale).sp
 
     val header: Dp get() = dp(MockHeader)
-    val content: Dp get() = height - header
+    val content: Dp get() = (height - header).coerceAtLeast(0.dp)
 
     // as many rows as fit the glass at about their mockup height, so a tall screen shows more of the list
     fun rows(art: Boolean): Int = (content / dp(if (art) MockArtRow else MockRow)).roundToInt().coerceAtLeast(3)

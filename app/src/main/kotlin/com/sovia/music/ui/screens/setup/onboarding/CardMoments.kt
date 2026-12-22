@@ -117,8 +117,8 @@ internal fun HelloCardStep(
                     },
                 ) { change, drag ->
                     change.consume()
-                    scope.launch { tiltY.snapTo((tiltY.value + drag.x * 0.12f).coerceIn(-35f, 35f)) }
-                    scope.launch { tiltX.snapTo((tiltX.value - drag.y * 0.12f).coerceIn(-35f, 35f)) }
+                    scope.launch { tiltY.snapTo((tiltY.value + (drag.x.takeIf { it.isFinite() } ?: 0f) * 0.12f).coerceIn(-35f, 35f)) }
+                    scope.launch { tiltX.snapTo((tiltX.value - (drag.y.takeIf { it.isFinite() } ?: 0f) * 0.12f).coerceIn(-35f, 35f)) }
                 }
             },
     ) {

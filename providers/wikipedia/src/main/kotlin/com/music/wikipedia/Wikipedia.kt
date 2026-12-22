@@ -60,7 +60,7 @@ object Wikipedia {
         val key = "${title.lowercase()}|${artist.lowercase()}|$language"
         songs[key]?.let { return@withContext (it as? Lookup.Found)?.song }
         val lookup = runCatching { lookUp(title, artist, language) }
-            .onFailure { Timber.tag(Tag).w(it, "couldn't read $title by $artist") }
+            .onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it else Timber.tag(Tag).w(it, "couldn't read song metadata") }
             .getOrNull()
         if (lookup != null) songs[key] = lookup
         (lookup as? Lookup.Found)?.song
@@ -81,7 +81,7 @@ object Wikipedia {
         val labels = labelsOf((genreIds + writerIds + producerIds + labelIds).distinct(), languages)
 
         val (article, articleLanguage) = articleFor(entity.obj("sitelinks"), languages)
-        val about = article?.let { extract(it, articleLanguage!!) }
+        val about = article?.let { title -> articleLanguage?.let { extract(title, it) } }
         return Lookup.Found(
             WikiSong(
                 about = about,

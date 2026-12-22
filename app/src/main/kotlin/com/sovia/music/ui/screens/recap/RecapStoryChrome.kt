@@ -52,7 +52,7 @@ internal fun RecapProgressBar(
                         val fill = when {
                             i < active -> 1f
                             i > active -> 0f
-                            else -> activeProgress().coerceIn(0f, 1f)
+                            else -> (activeProgress().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                         }
                         if (fill > 0.002f) drawRoundRect(Color.White, size = Size(size.width * fill, size.height), cornerRadius = r)
                     },
@@ -93,14 +93,14 @@ internal fun RecapHintOverlay(alpha: () -> Float, modifier: Modifier = Modifier)
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .graphicsLayer { this.alpha = alpha().coerceIn(0f, 1f) }
+            .graphicsLayer { this.alpha = (alpha().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f) }
             .background(Color.Black.copy(alpha = 0.68f)),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(54.dp),
             modifier = Modifier.graphicsLayer {
-                val a = alpha().coerceIn(0f, 1f)
+                val a = (alpha().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                 val sc = 0.94f + 0.06f * a
                 scaleX = sc
                 scaleY = sc

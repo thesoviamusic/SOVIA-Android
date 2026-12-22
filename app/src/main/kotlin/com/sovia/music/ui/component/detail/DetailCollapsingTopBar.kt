@@ -234,10 +234,10 @@ fun DetailCollapsingTopBar(
 
             Box(
                 modifier = Modifier
-                    .offset { IntOffset(localLeft.roundToInt(), localTop.roundToInt()) }
+                    .offset { IntOffset(localLeft.takeIf { it.isFinite() }?.roundToInt() ?: 0, localTop.takeIf { it.isFinite() }?.roundToInt() ?: 0) }
                     .size(
-                        with(density) { currentRect.width.toDp() },
-                        with(density) { currentRect.height.toDp() }
+                        with(density) { (currentRect.width.takeIf { it.isFinite() } ?: 0f).coerceAtLeast(0f).toDp() },
+                        with(density) { (currentRect.height.takeIf { it.isFinite() } ?: 0f).coerceAtLeast(0f).toDp() }
                     )
 
                     .clip(RoundedCornerShape(cornerRadius))
@@ -250,8 +250,8 @@ fun DetailCollapsingTopBar(
                     modifier = Modifier
                         .align(Alignment.Center)
                         .size(
-                            with(density) { currentRect.width.toDp() } + bleedMargin * 2,
-                            with(density) { currentRect.height.toDp() } + bleedMargin * 2,
+                            with(density) { (currentRect.width.takeIf { it.isFinite() } ?: 0f).coerceAtLeast(0f).toDp() } + bleedMargin * 2,
+                            with(density) { (currentRect.height.takeIf { it.isFinite() } ?: 0f).coerceAtLeast(0f).toDp() } + bleedMargin * 2,
                         )
                         .graphicsLayer {
                             compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen

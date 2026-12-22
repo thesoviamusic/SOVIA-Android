@@ -77,7 +77,7 @@ internal fun PickRow(
             .graphicsLayer { alpha = if (inPlaylist) 0.45f else 1f }
             .clip(RoundedCornerShape(14.dp))
             .clickable(
-                enabled = !inPlaylist,
+                role = androidx.compose.ui.semantics.Role.Button, enabled = !inPlaylist,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
                 onClick = { picks.toggle(id, toMetadata) },
@@ -157,7 +157,7 @@ internal fun AddMusicChip(text: String, selected: Boolean, onClick: () -> Unit) 
             .clip(RoundedCornerShape(percent = 50))
             .background(if (selected) Color.White else MenuRowSurface)
             .clickable(
-                interactionSource = remember { MutableInteractionSource() },
+                role = androidx.compose.ui.semantics.Role.Button, interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
                 onClick = onClick,
             )

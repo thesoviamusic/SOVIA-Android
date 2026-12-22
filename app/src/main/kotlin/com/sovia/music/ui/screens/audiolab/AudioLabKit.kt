@@ -275,7 +275,7 @@ fun LabSlider(
             )
         }
         DefaultPlayerSeekBarSlider(
-            value = value.coerceIn(valueRange.start, valueRange.endInclusive),
+            value = (value.takeIf { it.isFinite() } ?: valueRange.start).coerceIn(valueRange.start, valueRange.endInclusive),
             onValueChange = onValueChange,
             valueRange = valueRange,
             steps = steps,

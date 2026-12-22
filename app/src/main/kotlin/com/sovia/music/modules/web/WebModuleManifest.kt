@@ -175,11 +175,12 @@ internal data class WebModuleManifest(
     companion object {
         private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
-        fun parse(text: String): WebModuleManifest? = runCatching { json.decodeFromString(serializer(), text) }.getOrNull()
+        fun parse(text: String): WebModuleManifest? = if (text.length > 2 * 1024 * 1024) null else runCatching { json.decodeFromString(serializer(), text) }.getOrNull()
             ?.takeIf { it.name.isNotBlank() || it.id.isNotBlank() }
 
         // a site's own manifest.json, the one for installing it to a home screen, has a start page and icons but asks for nothing a module does
         fun isWebsite(text: String): Boolean {
+            if (text.length > 2 * 1024 * 1024) return false
             val root = runCatching { json.parseToJsonElement(text) as? JsonObject }.getOrNull() ?: return false
             return ModuleKeys.none { it in root } && SiteKeys.any { it in root }
         }

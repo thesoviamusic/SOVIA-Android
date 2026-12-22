@@ -78,11 +78,13 @@ private const val WashFadeSeconds = 0.42f
 private fun releasedAt(seconds: Float): Boolean = seconds.mod(LoopSeconds) in HoldUntil..(HoldUntil + ReturnSeconds)
 
 private fun washSpreadAt(seconds: Float): Float {
+    if (!seconds.isFinite()) return 0f
     val since = seconds.mod(LoopSeconds) - HoldUntil
     return if (since < 0f) 0f else FastOutSlowInEasing.transform((since / WashSpreadSeconds).coerceIn(0f, 1f))
 }
 
 private fun washAlphaAt(seconds: Float): Float {
+    if (!seconds.isFinite()) return 0f
     val since = seconds.mod(LoopSeconds) - HoldUntil
     return if (since < 0f) 0f else 1f - ((since - WashHoldSeconds) / WashFadeSeconds).coerceIn(0f, 1f)
 }

@@ -164,7 +164,7 @@ private fun Modifier.editorCard(geometry: EditorGeometry, column: Int, progress:
 private val cornerShapes = HashMap<Int, RoundedCornerShape>()
 
 private fun editorCornerShape(radiusPx: Float): RoundedCornerShape {
-    val key = radiusPx.roundToInt()
+    val key = (radiusPx.takeIf { it.isFinite() } ?: 0f).coerceAtLeast(0f).roundToInt()
     return cornerShapes.getOrPut(key) { RoundedCornerShape(key.toFloat()) }
 }
 
@@ -177,7 +177,7 @@ private fun EditorHeader(statusTop: Dp, progress: () -> Float) {
             .padding(top = statusTop + 10.dp, start = 22.dp, end = 22.dp)
             .height(40.dp)
             .graphicsLayer {
-                val e = progress().coerceIn(0f, 1f)
+                val e = (progress().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                 translationY = -(1f - e) * (statusTop.toPx() + 70.dp.toPx())
                 alpha = e
             },
@@ -216,7 +216,7 @@ private fun EditorFooter(restingBottom: Float, progress: () -> Float) {
                 val p = measurable.measure(constraints.copy(minHeight = 0))
                 layout(constraints.maxWidth, constraints.maxHeight) {
                     p.placeWithLayer(0, (restingBottom + 18.dp.toPx()).roundToInt()) {
-                        val e = progress().coerceIn(0f, 1f)
+                        val e = (progress().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                         translationY = (1f - e) * 160.dp.toPx()
                         alpha = e
                     }

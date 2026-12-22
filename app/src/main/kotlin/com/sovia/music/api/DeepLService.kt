@@ -123,6 +123,7 @@ object DeepLService {
                     }
                 }
             } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
                 if (currentAttempt == maxRetries - 1) {
                     return@withContext Result.failure(e)
                 }

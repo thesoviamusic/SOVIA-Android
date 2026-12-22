@@ -87,7 +87,7 @@ fun LazyGridScope.GridMenuItem(
                 .clip(ShapeDefaults.Large)
                 .height(GridMenuItemHeight)
                 .clickable(
-                    enabled = enabled,
+                    role = androidx.compose.ui.semantics.Role.Button, enabled = enabled,
                     onClick = onClick
                 )
                 .alpha(if (enabled) 1f else 0.5f)
@@ -164,7 +164,7 @@ fun LazyGridScope.SleepTimerGridMenu(
                 .clip(ShapeDefaults.Large)
                 .height(GridMenuItemHeight)
                 .clickable(
-                    onClick = onClick
+                    role = androidx.compose.ui.semantics.Role.Button, onClick = onClick
                 )
                 .padding(12.dp)
         ) {

@@ -117,7 +117,7 @@ object SongAboutLoader {
         val artistName = song.artists.firstOrNull()?.name.orEmpty()
         launch {
             val description = if (song.id.startsWith("LOCAL_")) null
-            else YouTube.getMediaInfo(song.id).getOrNull()?.description?.trim()?.takeIf { it.isNotEmpty() }
+            else YouTube.getMediaInfo(song.id).onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.description?.trim()?.takeIf { it.isNotEmpty() }
             publish { it.copy(youtubeDone = true, youtubeDescription = description) }
         }
         launch {
@@ -198,8 +198,8 @@ object SongAboutLoader {
             async {
                 val id = artist.id!!
                 val url = runCatching {
-                    database.artist(id).first()?.artist?.thumbnailUrl ?: YouTube.artist(id).getOrNull()?.artist?.thumbnail
-                }.getOrNull()?.resize(240, 240)
+                    database.artist(id).first()?.artist?.thumbnailUrl ?: YouTube.artist(id).onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.artist?.thumbnail
+                }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.resize(240, 240)
                 url?.let { artist.name to it }
             }
         }.mapNotNull { it.await() }.toMap()

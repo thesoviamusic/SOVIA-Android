@@ -77,7 +77,7 @@ internal fun SongArtistPicker(state: SongEditState, sidePadding: Dp) {
         }
         delay(SearchSettleMs)
         val found = withContext(Dispatchers.IO) {
-            YouTube.search(text, YouTube.SearchFilter.FILTER_ARTIST).getOrNull()?.items.orEmpty()
+            YouTube.search(text, YouTube.SearchFilter.FILTER_ARTIST).onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.items.orEmpty()
                 .filterIsInstance<ArtistItem>()
                 .map { EditedArtist(it.id, it.title, it.thumbnail?.resize(240, 240)) }
         }

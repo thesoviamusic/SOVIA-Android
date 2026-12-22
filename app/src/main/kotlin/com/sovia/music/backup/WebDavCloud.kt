@@ -26,7 +26,7 @@ internal class WebDavCloud(account: CloudAccount) : BackupCloud {
         val size = file.length()
         val reply = CloudHttp.text(
             request(fileUrl(name))
-                .put(FileSliceBody(file, 0L, size) { sent -> onProgress((sent.toDouble() / size).toFloat().coerceIn(0f, 1f)) })
+                .put(FileSliceBody(file, 0L, size) { sent -> onProgress(if (size > 0L) (sent.toDouble() / size).toFloat().coerceIn(0f, 1f) else 0f) })
                 .build(),
         )
         if (!reply.ok) throw CloudException(problemOf(reply.code))

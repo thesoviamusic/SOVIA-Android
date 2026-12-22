@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -78,8 +78,8 @@ internal fun SkinCoverMedia(
     val shown by remember(showing) { derivedStateOf { showing() && !obscured.value } }
     if (!shown) return
     val connection = LocalPlayerConnection.current ?: return
-    val track by connection.uiState.trackInfo.collectAsState()
-    val metadata by connection.mediaMetadata.collectAsState()
+    val track by connection.uiState.trackInfo.collectAsStateWithLifecycle()
+    val metadata by connection.mediaMetadata.collectAsStateWithLifecycle()
     val songMetadata = metadata?.takeIf { it.id == track.mediaId }
     val songIsVideo = songMetadata?.isVideoSong == true
     val dataSaving = rememberDataSaverActive()
@@ -89,7 +89,7 @@ internal fun SkinCoverMedia(
     val animated = rememberAnimatedCover(track.mediaId, track.title, track.artist, durationSec, enabled = CoverMedia.Animated in kinds)
     val skin = context.skin
     val pick = remember(kinds, video, animated, skin, dataSaving) { pickMedia(kinds, video, animated, skin, dataSaving) } ?: return
-    val playing by connection.isPlaying.collectAsState()
+    val playing by connection.isPlaying.collectAsStateWithLifecycle()
 
     // a fitted video sits on black, so the still picture doesn't peek round its edges
     var ready by remember { mutableStateOf(false) }

@@ -100,7 +100,7 @@ import com.sovia.music.extensions.togglePlayPause
 import com.sovia.music.ui.player.models.TrackInfo
 import com.sovia.music.ui.utils.resize
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -466,7 +466,7 @@ fun MorphingCover(
         .takeIf { !coverStyle.isDisc && !alternateStyle && it < 1f }
     val disableVideoAutoplay = rememberPreference(DisableVideoAutoplayKey, defaultValue = false).value || dataSaving
     val currentMetadata by (playerConnection?.mediaMetadata ?: remember { kotlinx.coroutines.flow.MutableStateFlow(null) })
-        .collectAsState()
+        .collectAsStateWithLifecycle()
     // a track that is a video itself (a music video or live row, the Videos search tab) plays that
     // video here on its own; songs only get one when the video background setting asks for it
     val songIsVideo = currentMetadata?.id == trackInfo.mediaId && currentMetadata?.isVideoSong == true

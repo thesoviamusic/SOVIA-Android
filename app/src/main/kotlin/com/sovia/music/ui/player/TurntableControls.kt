@@ -25,7 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -86,7 +86,7 @@ fun TurntableControls(
     onStreamInfoClick: (() -> Unit)? = null,
 ) {
     val connection = LocalPlayerConnection.current ?: return
-    val track by connection.uiState.trackInfo.collectAsState()
+    val track by connection.uiState.trackInfo.collectAsStateWithLifecycle()
 
     val configuration = androidx.compose.ui.platform.LocalConfiguration.current
     val isWide = isTurntableWideLayout(configuration.screenWidthDp)
@@ -163,8 +163,8 @@ fun TurntableControls(
 @Composable
 fun TurntablePills(modifier: Modifier = Modifier, likeBurst: LikeBurstState? = null, horizontal: Boolean = false) {
     val connection = LocalPlayerConnection.current ?: return
-    val track by connection.uiState.trackInfo.collectAsState()
-    val transport by connection.uiState.transportState.collectAsState()
+    val track by connection.uiState.trackInfo.collectAsStateWithLifecycle()
+    val transport by connection.uiState.transportState.collectAsStateWithLifecycle()
 
     val holdSpeed = remember(connection) { HoldSpeed(connection.player) }
     DisposableEffect(holdSpeed) { onDispose { holdSpeed.end() } }
@@ -339,7 +339,7 @@ private fun TitleLines(mediaId: String, title: String, artist: String, modifier:
     val (showBadge) = rememberPreference(ShowFormatBadgeKey, defaultValue = true)
     val (showSampleRate) = rememberPreference(ShowFormatSampleRateKey, defaultValue = false)
     Column(modifier = modifier) {
-        val facts by remember(mediaId) { connection.streamFacts(mediaId) }.collectAsState(initial = null)
+        val facts by remember(mediaId) { connection.streamFacts(mediaId) }.collectAsStateWithLifecycle(initialValue = null)
         val larp = rememberLarpMode()
         val badge = when {
             larp != null -> larpBadgeText(larp)

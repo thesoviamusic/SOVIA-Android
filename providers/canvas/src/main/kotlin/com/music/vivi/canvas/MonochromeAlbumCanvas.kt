@@ -88,7 +88,7 @@ object MonochromeAlbumCanvas {
                     )
                 } else null
             } else null
-        }.getOrNull()
+        }.onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }.getOrNull()
     }
 
     private fun cacheKey(vararg parts: String): String {

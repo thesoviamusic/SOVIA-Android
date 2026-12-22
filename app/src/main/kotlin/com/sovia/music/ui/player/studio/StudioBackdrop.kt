@@ -49,10 +49,13 @@ class StudioCapture internal constructor(internal val layer: GraphicsLayer) {
     /** has the sheet record itself for a frame or two, then keeps that as [image] */
     internal suspend fun take(): ImageBitmap? {
         recording = true
-        withFrameNanos { }
-        withFrameNanos { }
-        val frame = runCatching { layer.toImageBitmap() }.getOrNull()
-        recording = false
+        val frame = try {
+            withFrameNanos { }
+            withFrameNanos { }
+            runCatching { layer.toImageBitmap() }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()
+        } finally {
+            recording = false
+        }
         image = frame
         return frame
     }

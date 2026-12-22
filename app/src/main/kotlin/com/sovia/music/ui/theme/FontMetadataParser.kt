@@ -44,7 +44,7 @@ internal object FontMetadataParser {
             val tag = String(bytes, base, 4, StandardCharsets.ISO_8859_1)
             val offset = readU32(bytes, base + 8)
             val length = readU32(bytes, base + 12)
-            if (offset in 0..bytes.size && length > 0 && offset.toLong() + length.toLong() <= bytes.size.toLong()) {
+            if (offset in (12 + numTables * 16)..bytes.size && length > 0 && offset.toLong() + length.toLong() <= bytes.size.toLong()) {
                 tables[tag] = offset to length
             }
         }
@@ -67,7 +67,7 @@ internal object FontMetadataParser {
             val tag = String(dir, base, 4, StandardCharsets.ISO_8859_1)
             val offset = readU32(dir, base + 8)
             val length = readU32(dir, base + 12)
-            if (offset >= 12 && length > 0 && offset.toLong() + length.toLong() <= fileLength) {
+            if (offset >= 12 + dirSize && length > 0 && offset.toLong() + length.toLong() <= fileLength) {
                 tables[tag] = offset to length
             }
         }
@@ -174,7 +174,7 @@ internal object FontMetadataParser {
             val length = readU16(data, pos + 8)
             val offset = readU16(data, pos + 10)
             val start = stringOffset + offset
-            if (length <= 0 || start < 0 || start + length > data.size) continue
+            if (length <= 0 || start < 0 || start + length > data.size || ((platformId == 0 || platformId == 3) && length % 2 != 0)) continue
 
             val decoded = when (platformId) {
                 0, 3 -> String(data, start, length, StandardCharsets.UTF_16BE)

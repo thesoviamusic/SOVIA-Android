@@ -99,7 +99,7 @@ fun PopupSheetState.showEditPlaylistSheet(
                                 PlaylistCoverStore.deleteStale(appContext, playlist.id, thumbnail)
                             }
                             if (titleChanged) {
-                                current.browseId?.let { runCatching { YouTube.renamePlaylist(it, name) } }
+                                current.browseId?.let { runCatching { YouTube.renamePlaylist(it, name) }.onFailure { error -> if (error is CancellationException) throw error } }
                             }
 
                             withContext(Dispatchers.Main) { sheet?.dismiss() }

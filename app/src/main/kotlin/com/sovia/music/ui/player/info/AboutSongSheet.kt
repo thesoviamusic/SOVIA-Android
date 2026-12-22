@@ -254,7 +254,7 @@ private fun AboutCard(about: SongAbout, source: AboutSource, onSwitch: (AboutSou
                         .fillMaxWidth()
                         .then(
                             if (pageUrl != null) {
-                                Modifier.clickable(interactionSource = null, indication = RemoteFocus) { runCatching { uriHandler.openUri(pageUrl) } }
+                                Modifier.clickable(interactionSource = null, indication = RemoteFocus, role = androidx.compose.ui.semantics.Role.Button) { runCatching { uriHandler.openUri(pageUrl) } }
                             } else Modifier,
                         ),
                 )
@@ -354,7 +354,7 @@ private fun StoreRow(links: List<StoreLink>) = BoxWithConstraints(Modifier.fillM
             Column(
                 modifier = Modifier
                     .width(tile)
-                    .clickable(interactionSource = null, indication = RemoteFocus) { runCatching { uriHandler.openUri(link.url) } },
+                    .clickable(interactionSource = null, indication = RemoteFocus, role = androidx.compose.ui.semantics.Role.Button) { runCatching { uriHandler.openUri(link.url) } },
             ) {
                 ProviderSquircle(service = link.service, size = tile)
                 Spacer(Modifier.height(8.dp))

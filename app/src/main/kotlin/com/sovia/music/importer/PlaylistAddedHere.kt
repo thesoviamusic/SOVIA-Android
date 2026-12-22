@@ -67,7 +67,7 @@ object PlaylistAddedHere {
     fun added(context: Context, playlistId: String): List<String> {
         val text = context.getSharedPreferences(Prefs, Context.MODE_PRIVATE).getString(addedKey(playlistId), null) ?: return emptyList()
         val array = runCatching { JSONArray(text) }.getOrNull() ?: return emptyList()
-        return (0 until array.length()).mapNotNull { array.optString(it).takeIf(String::isNotBlank) }
+        return (0 until array.length()).mapNotNull { (array.opt(it) as? String)?.takeIf(String::isNotBlank) }.distinct()
     }
 
     // songs removed locally that have NOT yet been confirmed removed on YouTube

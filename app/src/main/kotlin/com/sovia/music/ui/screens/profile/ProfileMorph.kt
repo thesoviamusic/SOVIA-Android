@@ -275,7 +275,7 @@ internal fun Modifier.zoomsAwayFor(state: ProfileMorphState): Modifier = graphic
     val scale = state.pageScale
     scaleX = scale
     scaleY = scale
-    state.zoomPivot()?.let { transformOrigin = TransformOrigin(it.x / size.width, it.y / size.height) }
+    state.zoomPivot()?.let { transformOrigin = TransformOrigin(it.x / size.width.coerceAtLeast(1f), it.y / size.height.coerceAtLeast(1f)) }
     alpha = (1f - out * 1.15f).coerceIn(0f, 1f)
     // the page holds still meanwhile, so one cached picture zooms instead of the page redrawing each frame
     compositingStrategy = CompositingStrategy.Offscreen
@@ -384,7 +384,7 @@ private fun FlyingParts(
                 val lean = 1f - state.photo.value
                 rotationX = state.cardTiltX * lean
                 rotationY = state.cardTiltY * lean
-                transformOrigin = TransformOrigin(pivot.x / size.width, pivot.y / size.height)
+                transformOrigin = TransformOrigin(pivot.x / size.width.coerceAtLeast(1f), pivot.y / size.height.coerceAtLeast(1f))
                 // the card's own camera, so the lean matches it exactly at take-off
                 cameraDistance = 14f * density
             },
@@ -446,7 +446,7 @@ private fun GraphicsLayerScope.flyPhoto(state: ProfileMorphState) {
     }
     val t = state.photo.value
     val width = lerpF(fromPart.size.width * state.pageScale, toPart.size.width.toFloat(), t)
-    val scale = width / size.width
+    val scale = width / size.width.coerceAtLeast(1f)
     translationX = lerpF(from.x, to.x, t)
     translationY = lerpF(from.y, to.y, lead(t))
     scaleX = scale

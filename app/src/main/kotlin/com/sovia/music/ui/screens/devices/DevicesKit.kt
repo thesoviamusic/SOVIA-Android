@@ -4,6 +4,7 @@ package com.sovia.music.ui.screens.devices
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -150,7 +151,7 @@ internal fun PillButton(text: String, modifier: Modifier = Modifier, bright: Boo
             .pressBounce(interaction, pressedScale = 0.95f)
             .clip(CircleShape)
             .background(if (bright) Color.White else Color.White.copy(alpha = 0.12f))
-            .clickable(interactionSource = interaction, indication = RemoteFocus, enabled = enabled, onClick = onClick)
+            .clickable(interactionSource = interaction, indication = RemoteFocus, enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 7.dp),
     )
 }
@@ -185,7 +186,7 @@ internal fun ToggleRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(enabled = enabled) { onChange(!checked) }
+            .toggleable(value = checked, enabled = enabled, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onChange)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

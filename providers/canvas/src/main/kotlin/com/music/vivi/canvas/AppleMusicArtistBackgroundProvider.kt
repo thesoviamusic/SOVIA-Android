@@ -182,7 +182,7 @@ object AppleMusicArtistBackgroundProvider {
             }
         }
         null
-    }.getOrNull()
+    }.onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }.getOrNull()
 
     private suspend fun fetchArtist(
         artistId: String,
@@ -247,7 +247,7 @@ object AppleMusicArtistBackgroundProvider {
             bio = attributes["artistBio"]?.jsonPrimitive?.contentOrNull?.let(::plainText),
             latestRelease = latest,
         )
-    }.getOrNull()
+    }.onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }.getOrNull()
 
     // apple's bios are small bits of html: line breaks, the odd <i>, entities
     private fun plainText(html: String): String? =

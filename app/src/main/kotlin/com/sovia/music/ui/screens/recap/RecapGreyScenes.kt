@@ -369,7 +369,7 @@ private fun StoryAvatar(data: RecapStoryData, geo: StoryGeometry, chapter: Recap
             )
         } else {
             Text(
-                text = data.name.first().uppercase(),
+                text = data.name.firstOrNull()?.uppercase().orEmpty(),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 64.sp,

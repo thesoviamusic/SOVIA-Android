@@ -211,6 +211,8 @@ fun LyricsImageCard(
                             tileMode = TileMode.Clamp
                         )
                     }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (_: Exception) {}
             }
         }

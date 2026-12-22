@@ -365,7 +365,7 @@ internal fun LabBackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
             .size(BackSize)
             .clip(CircleShape)
             .background(Color(0xFF5E5E62))
-            .clickable(onClick = onBack),
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onBack),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

@@ -251,7 +251,7 @@ private fun DetectedRow(peer: LinkPeer, onConnect: () -> Unit) {
             .fillMaxWidth()
             .clip(CardShape)
             .background(MenuRowSurface)
-            .clickable(onClick = onConnect)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onConnect)
             .padding(start = 16.dp, end = 12.dp, top = 14.dp, bottom = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

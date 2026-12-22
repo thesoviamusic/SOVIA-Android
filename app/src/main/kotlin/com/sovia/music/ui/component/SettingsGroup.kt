@@ -253,6 +253,7 @@ private fun SettingsItemRow(
                 }
             }
             .combinedClickable(
+                role = androidx.compose.ui.semantics.Role.Button,
                 enabled = item.enabled && (item.onClick != null || item.descriptionText != null),
                 onClick = { item.onClick?.invoke() },
                 // holding a row shows its whole description, since the line under it is cut to one

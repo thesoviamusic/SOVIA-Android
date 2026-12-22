@@ -54,7 +54,7 @@ fun ArtistListCard(
             .width(276.dp)
             .height(344.dp)
             .clip(RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
     ) {
         Box(
             modifier = Modifier

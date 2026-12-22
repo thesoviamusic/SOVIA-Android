@@ -446,7 +446,7 @@ private fun SubscribePill(subscribed: Boolean, onClick: () -> Unit) {
             .clip(RoundedCornerShape(50))
             .drawBehind { drawRect(fill) }
             .border(1.dp, Color.White.copy(alpha = if (subscribed) 0.22f else 0f), RoundedCornerShape(50))
-            .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
             .animateContentSize(spring(dampingRatio = 0.7f, stiffness = 500f))
             .padding(start = 14.dp, end = 17.dp)
     ) {
@@ -518,7 +518,7 @@ private fun ArtistCard(onClick: () -> Unit, content: @Composable BoxScope.() -> 
             .clip(ArtistCardShape)
             .background(Color.White.copy(alpha = 0.08f))
             .border(1.dp, Color.White.copy(alpha = 0.13f), ArtistCardShape)
-            .clickable(onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(start = 16.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
         content = content,
     )
@@ -655,7 +655,7 @@ internal fun ArtistShelfTitle(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .clip(RoundedCornerShape(10.dp))
-                .clickable(enabled = onClick != null) { onClick?.invoke() }
+                .clickable(role = androidx.compose.ui.semantics.Role.Button, enabled = onClick != null) { onClick?.invoke() }
                 .padding(horizontal = 4.dp, vertical = 4.dp)
         ) {
             Text(text = title, style = SectionTitleStyle, color = Color.White, maxLines = 1)
@@ -700,7 +700,7 @@ internal fun ArtistShelfTitle(
                     modifier = Modifier
                         .size(30.dp)
                         .clip(CircleShape)
-                        .clickable(onClick = onClick)
+                        .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_chevron_right),
@@ -783,7 +783,7 @@ internal fun ArtistTopBar(
                         val m = morph().coerceIn(0f, 1f)
                         drawCircle(Color.Black.copy(alpha = 0.28f + 0.1f * m))
                     }
-                    .combinedClickable(onClick = onBackClick, onLongClick = onBackLongClick)
+                    .combinedClickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onBackClick, onLongClick = onBackLongClick)
             ) {
                 Icon(
                     painter = painterResource(R.drawable.arrow_back_ios),

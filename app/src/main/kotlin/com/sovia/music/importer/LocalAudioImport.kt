@@ -211,10 +211,14 @@ suspend fun importSharedAudio(
     }?.replace(Regex("[\\\\/:*?\"<>|]"), "_") ?: "audio"
     val copy = withContext(Dispatchers.IO) {
         val dir = java.io.File(context.filesDir, "shared_audio/${UUID.randomUUID()}").apply { mkdirs() }
-        java.io.File(dir, name).also { file ->
-            context.contentResolver.openInputStream(shared)!!.use { input ->
-                file.outputStream().use { input.copyTo(it) }
+        try {
+            java.io.File(dir, name.takeIf { it.isNotBlank() && it != "." && it != ".." }?.take(180) ?: "audio").also { file ->
+                val input = context.contentResolver.openInputStream(shared) ?: throw java.io.IOException("Could not open shared audio")
+                input.use { stream -> file.outputStream().use { stream.copyTo(it) } }
             }
+        } catch (e: Exception) {
+            dir.deleteRecursively()
+            throw e
         }
     }
     try {

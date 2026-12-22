@@ -145,6 +145,12 @@ private suspend fun saveToGallery(context: Context, file: ShareFile): Boolean = 
         }
         val collection = if (video) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
         val uri = context.contentResolver.insert(collection, values) ?: return@runCatching false
-        context.contentResolver.openOutputStream(uri)?.use { out -> file.file.inputStream().use { it.copyTo(out) } } != null
+        var complete = false
+        try {
+            complete = context.contentResolver.openOutputStream(uri)?.use { out -> file.file.inputStream().use { it.copyTo(out) } } != null
+            complete
+        } finally {
+            if (!complete) runCatching { context.contentResolver.delete(uri, null, null) }
+        }
     }.getOrDefault(false)
 }

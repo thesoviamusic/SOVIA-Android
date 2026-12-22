@@ -119,7 +119,17 @@ class OnboardingViewModel @Inject constructor(
     /** A Mochy (or any playlist) CSV; null on success, otherwise what went wrong. */
     suspend fun importBackup(uri: Uri): String? = withContext(Dispatchers.IO) {
         try {
-            val text = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+            val text = context.contentResolver.openInputStream(uri)?.use { input ->
+                val out = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(8192)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    if (count == 0 || out.size().toLong() + count > 16L * 1024 * 1024) throw java.io.IOException("Invalid or oversized CSV backup")
+                    out.write(buffer, 0, count)
+                }
+                out.toString(Charsets.UTF_8.name())
+            }
                 ?: return@withContext "Couldn't open that file."
             val parsed = parseImportCsv(text, fallbackPlaylistName = "Imported playlist")
             if (parsed.totalSongs == 0 && parsed.totalPlaylists == 0) return@withContext "No songs in that file."
@@ -153,6 +163,8 @@ class OnboardingViewModel @Inject constructor(
                 file.outputStream().use { input.copyTo(it) }
                 Uri.fromFile(file)
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Timber.w(e, "Account photo download failed")
             null

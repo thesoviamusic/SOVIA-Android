@@ -143,7 +143,7 @@ private fun LayoutToggle(icon: Int, selected: Boolean, description: String, onCl
             .size(30.dp)
             .clip(CircleShape)
             .drawBehind { drawCircle(fill) }
-            .clickable(onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
     ) {
         Icon(
             painter = painterResource(icon),
@@ -196,7 +196,7 @@ internal fun SubpageSquareCell(
         modifier = modifier
             .fillMaxWidth()
             .combinedClickable(
-                interactionSource = null,
+                role = androidx.compose.ui.semantics.Role.Button, interactionSource = null,
                 indication = HomeCardHighlight,
                 onClick = onClick,
                 onLongClick = onLongClick,
@@ -258,7 +258,7 @@ internal fun SubpageVideoCell(
         modifier = Modifier
             .fillMaxWidth()
             .combinedClickable(
-                interactionSource = null,
+                role = androidx.compose.ui.semantics.Role.Button, interactionSource = null,
                 indication = HomeCardHighlight,
                 onClick = onClick,
                 onLongClick = onLongClick,

@@ -86,7 +86,7 @@ internal object SkinAnimationParser {
         val text = raw?.trim()?.lowercase() ?: return null
         if (text.startsWith("cubic-bezier(") || text.startsWith("cubicbezier(")) {
             val n = NumberPattern.findAll(text.substringAfter('(')).mapNotNull { it.value.toFloatOrNull() }.toList()
-            if (n.size != 4) return null
+            if (n.size != 4 || n.any { !it.isFinite() }) return null
             return CubicBezierEasing(n[0].coerceIn(0f, 1f), n[1].coerceIn(-2f, 3f), n[2].coerceIn(0f, 1f), n[3].coerceIn(-2f, 3f))
         }
         if (text.startsWith("steps(")) {
@@ -164,7 +164,7 @@ internal object SkinAnimationParser {
     fun transition(element: JsonElement?): SkinTransition? = when (element) {
         is JsonPrimitive -> element.contentOrNull?.trim()?.lowercase()?.let { text ->
             if (text == "spring") SkinTransition(DefaultTransitionMs, FastOutSlowInEasing, spring = true)
-            else text.toFloatOrNull()?.let { SkinTransition(it.coerceIn(0f, 10_000f).toInt(), FastOutSlowInEasing, spring = false) }
+            else text.toFloatOrNull()?.takeIf { it.isFinite() }?.let { SkinTransition(it.coerceIn(0f, 10_000f).toInt(), FastOutSlowInEasing, spring = false) }
         }
         is JsonObject -> SkinTransition(
             durationMs = (element.float("duration") ?: DefaultTransitionMs.toFloat()).coerceIn(0f, 10_000f).toInt(),
