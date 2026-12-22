@@ -1,4 +1,9 @@
 #include "fx/dsp.h"
+#include "fx/loudness.h"
+#include "stage/hrtf.h"
+#include "stage/tail.h"
+#include <vector>
+#include <cstring>
 #include <cassert>
 #include <cmath>
 #include <complex>
@@ -14,7 +19,73 @@ static void near(double a, double b, double tolerance) {
     }
 }
 
+static void testRoomAndLoudness() {
+    fx::LoudnessMeter meter;
+    meter.configure(48000,1);
+    std::vector<float> signal(48000*4);
+    for(size_t i=0;i<signal.size();++i) signal[i]=0.1f*std::sin(2.0*3.14159265358979323846*1000*i/48000);
+    float* plane=signal.data();
+    meter.process(&plane,int(signal.size()));
+    near(meter.reading().integrated,-23.0,0.3);
+    near(meter.reading().truePeakDb,-20.0,0.3);
+    near(meter.reading().range,0.0,0.2);
+    meter.reset();
+    std::fill(signal.begin(),signal.end(),0.f);
+    signal[100]=std::numeric_limits<float>::quiet_NaN();
+    meter.process(&plane,int(signal.size()));
+    assert(meter.reading().integrated==fx::LoudnessMeter::None);
+    meter.configure(0,1);
+    meter.process(&plane,100);
+    assert(meter.reading().truePeakDb==fx::LoudnessMeter::None);
+
+    stage::Tail tail(48000);
+    tail.setRoom(5,6,3,0.3f,0.5f);
+    double energy=0;
+    for(int i=0;i<96000;++i) {
+        float l=0,r=0;
+        if(i%128==0) tail.step(128);
+        tail.run(i==0?1.f:0.f,l,r);
+        assert(std::isfinite(l)&&std::isfinite(r));
+        energy+=double(l)*l+double(r)*r;
+    }
+    assert(energy>0&&energy<100);
+    tail.clear();
+    tail.setRoom(0,std::numeric_limits<float>::quiet_NaN(),0,-1,2);
+    for(int i=0;i<48000;++i) {
+        float l,r;
+        tail.step(1);
+        tail.run(i==0?std::numeric_limits<float>::infinity():0.f,l,r);
+        assert(std::isfinite(l)&&std::isfinite(r));
+    }
+
+    assert(!stage::loadHrtf(nullptr,0));
+    std::vector<uint8_t> asset(24+4+4*4,0);
+    std::memcpy(asset.data(),"MHRT",4);
+    auto put32=[&](int offset,uint32_t value) {
+        for(int i=0;i<4;++i) asset[offset+i]=uint8_t(value>>(8*i));
+    };
+    put32(4,1);put32(8,48000);put32(12,4);put32(16,1);
+    float scale=1.f/32768.f;
+    uint32_t bits;
+    std::memcpy(&bits,&scale,4);put32(20,bits);
+    asset[28]=0;asset[29]=64;
+    assert(!stage::loadHrtf(asset.data(),asset.size()-1));
+    assert(stage::loadHrtf(asset.data(),asset.size()));
+    auto response=stage::hrtfFor(48000);
+    assert(response&&response->taps==4&&response->count==1);
+    near(response->leftOf(0)[3],0.5,1e-6);
+    assert(!stage::hrtfFor(0));
+    for(int rate:{24000,44100,48000,96000,192000}) {
+        auto set=stage::hrtfFor(rate);
+        assert(set&&set->taps>0);
+        for(float v:set->left) assert(std::isfinite(v));
+    }
+    near(response->leftOf(0)[3],0.5,1e-6);
+    std::cout << "PASS: loudness, room decay, HRTF validation and rate cache checks\\n";
+}
+
 int main() {
+    testRoomAndLoudness();
     int checks = 0;
     for (double rate : {44100.0,48000.0,96000.0,192000.0}) {
         for (float hz : {100.0f,1000.0f,8000.0f}) {

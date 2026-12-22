@@ -1,142 +1,158 @@
 #include "hrtf.h"
-
 #include <algorithm>
 #include <atomic>
 #include <cmath>
 #include <cstring>
 #include <map>
 #include <mutex>
+#include <new>
 
 namespace stage {
-
 namespace {
-constexpr float Pi = 3.14159265358979f;
-constexpr int SincHalf = 16;
-constexpr int MaxTaps = 1024;
-
-// the asset as measured, both sides, taps front to back
+constexpr double Pi = 3.14159265358979323846;
+constexpr int MaxTaps=1024, MaxMeasuredTaps=4096, MaxDirections=4096;
+constexpr size_t MaxAssetBytes=32*1024*1024;
+constexpr size_t RateCacheLimit=4;
 struct Measured {
-    int rate = 0, taps = 0;
-    std::vector<float> dirs, left, right;
+    int rate=0,taps=0;
+    std::vector<float> directions,ears[2];
 };
+std::mutex mutex;
+std::shared_ptr<const Measured> source;
+std::map<int,std::shared_ptr<const HrtfSet>> cache;
+std::vector<int> recent;
+std::atomic<bool> ready{false};
 
-std::mutex lock;
-std::shared_ptr<Measured> measured;
-std::map<int, std::shared_ptr<const HrtfSet>> byRate;
-std::atomic<bool> loaded{false};
-
-template <typename T>
-T readLe(const uint8_t* p) {
-    T value;
-    std::memcpy(&value, p, sizeof(T));
+bool validRate(int rate) { return rate>=8000 && rate<=384000; }
+uint32_t u32(const uint8_t* p) {
+    return uint32_t(p[0])|(uint32_t(p[1])<<8)|(uint32_t(p[2])<<16)|(uint32_t(p[3])<<24);
+}
+int s16(const uint8_t* p) {
+    const int v=int(p[0])|(int(p[1])<<8);
+    return v>=32768?v-65536:v;
+}
+float f32(const uint8_t* p) {
+    const uint32_t bits=u32(p);
+    float value;
+    std::memcpy(&value,&bits,sizeof(value));
     return value;
 }
-
-void addDirection(Measured& m, float elevation, float azimuth, const float* l, const float* r) {
-    float el = elevation * Pi / 180.f, az = azimuth * Pi / 180.f;
-    m.dirs.push_back(std::cos(el) * std::sin(az));
-    m.dirs.push_back(std::sin(el));
-    m.dirs.push_back(std::cos(el) * std::cos(az));
-    m.left.insert(m.left.end(), l, l + m.taps);
-    m.right.insert(m.right.end(), r, r + m.taps);
+void direction(Measured& m,int elevation,int azimuth,const float* left,const float* right) {
+    const double el=elevation*Pi/180,az=azimuth*Pi/180;
+    m.directions.insert(m.directions.end(),{
+        float(std::cos(el)*std::sin(az)),float(std::sin(el)),float(std::cos(el)*std::cos(az))
+    });
+    m.ears[0].insert(m.ears[0].end(),left,left+m.taps);
+    m.ears[1].insert(m.ears[1].end(),right,right+m.taps);
 }
+double sinc(double x) { return std::abs(x)<1e-12 ? 1.0 : std::sin(Pi*x)/(Pi*x); }
 
-float sinc(float x) { return std::fabs(x) < 1e-6f ? 1.f : std::sin(Pi * x) / (Pi * x); }
-
-// windowed sinc from the measured rate to another, scaled so each response keeps its loudness
-void resample(const float* in, int inTaps, float ratio, float* out, int outTaps) {
-    float cut = std::min(1.f, 1.f / ratio);
-    for (int t = 0; t < outTaps; t++) {
-        float p = t / ratio;
-        int from = std::max(0, static_cast<int>(std::floor(p)) - SincHalf);
-        int to = std::min(inTaps - 1, static_cast<int>(std::floor(p)) + SincHalf);
-        float sum = 0.f;
-        for (int k = from; k <= to; k++) {
-            float d = p - k;
-            float w = 0.5f + 0.5f * std::cos(Pi * d / (SincHalf + 1));
-            sum += in[k] * cut * sinc(cut * d) * w;
+void convert(const float* input,int length,double ratio,float* reversed,int outLength) {
+    // Lower the cutoff on downsampling, not upsampling; preserve IR area scaling.
+    const double cutoff=std::min(1.0,ratio);
+    const int radius=std::min(length,std::max(16,int(std::ceil(16.0/cutoff))));
+    for (int i=0;i<outLength;++i) {
+        const double position=i/ratio;
+        const int center=int(std::floor(position));
+        double sum=0;
+        for (int j=std::max(0,center-radius);j<=std::min(length-1,center+radius);++j) {
+            const double distance=position-j;
+            const double window=0.5+0.5*std::cos(Pi*distance/(radius+1));
+            sum+=input[j]*cutoff*sinc(cutoff*distance)*window;
         }
-        out[t] = sum / ratio;
+        reversed[outLength-1-i]=float(sum/ratio);
     }
 }
 
-std::shared_ptr<const HrtfSet> build(const Measured& m, int sampleRate) {
-    auto set = std::make_shared<HrtfSet>();
-    float ratio = static_cast<float>(sampleRate) / m.rate;
-    int count = static_cast<int>(m.dirs.size() / 3);
-    int taps = std::min(MaxTaps, static_cast<int>(std::ceil(m.taps * ratio)));
-    set->taps = taps;
-    set->count = count;
-    set->dirs = m.dirs;
-    set->left.resize(static_cast<size_t>(count) * taps);
-    set->right.resize(static_cast<size_t>(count) * taps);
-    std::vector<float> scratch(taps);
-    for (int d = 0; d < count; d++) {
-        for (int ear = 0; ear < 2; ear++) {
-            const float* src = (ear == 0 ? m.left : m.right).data() + static_cast<size_t>(d) * m.taps;
-            if (sampleRate == m.rate) std::copy(src, src + taps, scratch.begin());
-            else resample(src, m.taps, ratio, scratch.data(), taps);
-            float* dst = (ear == 0 ? set->left : set->right).data() + static_cast<size_t>(d) * taps;
-            for (int t = 0; t < taps; t++) dst[t] = scratch[taps - 1 - t];
+std::shared_ptr<const HrtfSet> build(const Measured& m,int rate) {
+    auto result=std::make_shared<HrtfSet>();
+    const double ratio=double(rate)/m.rate;
+    result->count=int(m.directions.size()/3);
+    result->taps=std::max(1,std::min(MaxTaps,int(std::ceil(m.taps*ratio))));
+    result->dirs=m.directions;
+    const size_t count=size_t(result->count)*result->taps;
+    result->left.resize(count);
+    result->right.resize(count);
+    for (int ear=0;ear<2;++ear) {
+        auto& destination=ear==0?result->left:result->right;
+        for (int d=0;d<result->count;++d) {
+            const float* input=m.ears[ear].data()+size_t(d)*m.taps;
+            float* output=destination.data()+size_t(d)*result->taps;
+            if(rate==m.rate) std::reverse_copy(input,input+result->taps,output);
+            else convert(input,m.taps,ratio,output,result->taps);
         }
     }
-    return set;
+    return result;
 }
 }
 
-int HrtfSet::nearest(float x, float y, float z) const {
-    int best = 0;
-    float bestDot = -2.f;
-    const float* d = dirs.data();
-    for (int i = 0; i < count; i++, d += 3) {
-        float dot = d[0] * x + d[1] * y + d[2] * z;
-        if (dot > bestDot) {
-            bestDot = dot;
-            best = i;
-        }
+int HrtfSet::nearest(float x,float y,float z) const {
+    if (!std::isfinite(x)||!std::isfinite(y)||!std::isfinite(z)) return 0;
+    int selected=0;
+    double best=-1e300;
+    for (int d=0;d<count;++d) {
+        const float* v=dirs.data()+3*d;
+        const double dot=double(v[0])*x+double(v[1])*y+double(v[2])*z;
+        if(dot>best){best=dot;selected=d;}
     }
-    return best;
+    return selected;
 }
 
-bool loadHrtf(const uint8_t* data, size_t size) {
-    if (loaded.load()) return true;
-    if (size < 24 || std::memcmp(data, "MHRT", 4) != 0) return false;
-    int version = readLe<int32_t>(data + 4), rate = readLe<int32_t>(data + 8);
-    int taps = readLe<int32_t>(data + 12), count = readLe<int32_t>(data + 16);
-    float scale = readLe<float>(data + 20);
-    size_t entry = 4 + static_cast<size_t>(taps) * 4;
-    if (version != 1 || taps <= 0 || count <= 0 || size < 24 + entry * count) return false;
-
-    auto m = std::make_shared<Measured>();
-    m->rate = rate;
-    m->taps = taps;
-    std::vector<float> l(taps), r(taps);
-    const uint8_t* p = data + 24;
-    for (int i = 0; i < count; i++, p += entry) {
-        float elevation = readLe<int16_t>(p), azimuth = readLe<int16_t>(p + 2);
-        for (int t = 0; t < taps; t++) {
-            l[t] = readLe<int16_t>(p + 4 + t * 2) * scale;
-            r[t] = readLe<int16_t>(p + 4 + (taps + t) * 2) * scale;
+bool loadHrtf(const uint8_t* data,size_t size) {
+    if(ready.load()) return true;
+    if(!data||size<24||size>MaxAssetBytes||std::memcmp(data,"MHRT",4)!=0) return false;
+    const uint32_t rate=u32(data+8),taps=u32(data+12),count=u32(data+16);
+    const float scale=f32(data+20);
+    if(u32(data+4)!=1||rate>384000||!validRate(int(rate))||
+       taps==0||taps>MaxMeasuredTaps||count==0||count>MaxDirections||
+       !std::isfinite(scale)||scale<=0||scale>1.f) return false;
+    const size_t stride=4+size_t(taps)*4;
+    if(count>(size-24)/stride) return false;
+    try {
+        auto m=std::make_shared<Measured>();
+        m->rate=int(rate);
+        m->taps=int(taps);
+        m->directions.reserve(size_t(count)*6);
+        for(auto& ear:m->ears) ear.reserve(size_t(count)*taps*2);
+        std::vector<float> left(taps),right(taps);
+        for(uint32_t d=0;d<count;++d) {
+            const uint8_t* p=data+24+size_t(d)*stride;
+            const int el=s16(p),az=s16(p+2);
+            if(el < -90 || el > 90 || az < -180 || az > 180) return false;
+            for(uint32_t t=0;t<taps;++t) {
+                left[t]=s16(p+4+2*t)*scale;
+                right[t]=s16(p+4+2*(taps+t))*scale;
+            }
+            direction(*m,el,az,left.data(),right.data());
+            if(az>0&&az<180) direction(*m,el,-az,right.data(),left.data());
         }
-        addDirection(*m, elevation, azimuth, l.data(), r.data());
-        // the set only covers the right side; the dummy head is symmetric, so the left is the same with the ears swapped
-        if (azimuth > 0 && azimuth < 180) addDirection(*m, elevation, -azimuth, r.data(), l.data());
+        std::lock_guard<std::mutex> guard(mutex);
+        if(!ready.load()){
+            source=m;
+            ready.store(true);
+        }
+        return true;
+    } catch(const std::bad_alloc&) { return false; }
+}
+
+std::shared_ptr<const HrtfSet> hrtfFor(int rate) {
+    if(!ready.load()||!validRate(rate)) return nullptr;
+    std::lock_guard<std::mutex> guard(mutex);
+    auto found=cache.find(rate);
+    if(found!=cache.end()) {
+        recent.erase(std::remove(recent.begin(),recent.end(),rate),recent.end());
+        recent.push_back(rate);
+        return found->second;
     }
-    std::lock_guard<std::mutex> guard(lock);
-    measured = m;
-    byRate.clear();
-    loaded.store(true);
-    return true;
+    try {
+        auto result=build(*source,rate);
+        if(recent.size()>=RateCacheLimit) {
+            cache.erase(recent.front());
+            recent.erase(recent.begin());
+        }
+        cache.emplace(rate,result);
+        recent.push_back(rate);
+        return result;
+    } catch(const std::bad_alloc&) { return nullptr; }
 }
-
-std::shared_ptr<const HrtfSet> hrtfFor(int sampleRate) {
-    if (!loaded.load()) return nullptr;
-    std::lock_guard<std::mutex> guard(lock);
-    auto found = byRate.find(sampleRate);
-    if (found != byRate.end()) return found->second;
-    auto set = build(*measured, sampleRate);
-    byRate[sampleRate] = set;
-    return set;
-}
-
 }

@@ -1,0 +1,7 @@
+# R36 — Native loudness and spatial room processing
+
+Replaces native implementations in fx/loudness.h, stage/hrtf.cpp and stage/tail.cpp. The existing JNI contracts, HRTF asset, stage parameters, third-party licenses and application identity are retained. The loudness meter uses running energy windows, bounded histograms, per-channel K weighting and a four-phase peak estimator. It is an approximate loudness meter, not a certified BS.1770/EBU compliance claim. Nonfinite inputs and unsupported formats are guarded.
+
+The HRTF reader validates binary dimensions and values before allocation, reads explicit little-endian fields, preserves mirrored direction handling, corrects sinc cutoff for downsampling and caps cached sample rates. The room tail uses an explicit eight-channel orthogonal transform and bounded physical parameters. These changes may affect measured or audible output; A/B device verification remains pending. The host test adds synthetic fixtures for loudness, room impulse decay and HRTF format/resampling/cache checks. The workflow links the spatial implementations into the existing host test.
+
+No Crossmix code changed in this batch; the next work should target remaining Crossmix and playback systems without repeating prior changes. No manual APK release or OTA. R35 validation was still running at the start of this work. R36 native compilation, regression tests and Android build are unverified at commit time. No claim of independent copyright provenance or licensing clearance.

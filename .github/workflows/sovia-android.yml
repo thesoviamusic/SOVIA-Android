@@ -109,7 +109,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p validation
-          c++ -std=c++17 -O2 -Wall -Wextra -pedantic -Iapp/src/main/cpp tools/sovia-audit/native_dsp_test.cpp -o "$RUNNER_TEMP/sovia-native-dsp-test"
+          c++ -std=c++17 -O2 -Wall -Wextra -pedantic -pthread -Iapp/src/main/cpp tools/sovia-audit/native_dsp_test.cpp app/src/main/cpp/stage/hrtf.cpp app/src/main/cpp/stage/tail.cpp -o "$RUNNER_TEMP/sovia-native-dsp-test"
           "$RUNNER_TEMP/sovia-native-dsp-test" | tee validation/native-dsp-test.txt
 
       - name: Resolve refactor dependency inventory
