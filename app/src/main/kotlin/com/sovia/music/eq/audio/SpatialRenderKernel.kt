@@ -11,9 +11,9 @@ internal class CrossfeedRenderer(
     private val highPole: Float
     private val highGain: Float
     private val trim: Float
-    private val low=prior?.low?.copyOf() ?: FloatArray(2)
-    private val high=prior?.high?.copyOf() ?: FloatArray(2)
-    private val last=prior?.last?.copyOf() ?: FloatArray(2)
+    private val low: FloatArray = prior?.low?.copyOf() ?: FloatArray(2)
+    private val high: FloatArray = prior?.high?.copyOf() ?: FloatArray(2)
+    private val last: FloatArray = prior?.last?.copyOf() ?: FloatArray(2)
     var left=0f
         private set
     var right=0f

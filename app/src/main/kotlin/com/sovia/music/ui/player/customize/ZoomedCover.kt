@@ -1,14 +1,8 @@
-// ZoomedCover.kt
-
 package com.sovia.music.ui.player.customize
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Size
@@ -16,35 +10,27 @@ import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
-import kotlin.math.max
-import kotlin.math.min
 
-// drawn fitted and scaled up in the layer, so zoom 0 shows the whole picture, 1 crops to fill, and it can move every frame
 @Composable
-fun ZoomedCover(model: Any?, zoom: () -> Float, modifier: Modifier = Modifier) {
-    var picture by remember(model) { mutableStateOf(Size.Unspecified) }
-    Box(modifier = modifier.clipToBounds()) {
-        AsyncImage(
-            model = model,
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            onSuccess = { picture = it.painter.intrinsicSize },
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    val scale = 1f + (fillScale(picture, size) - 1f) * zoom().coerceIn(0f, 1f)
-                    scaleX = scale
-                    scaleY = scale
-                },
-        )
+fun ZoomedCover(model:Any?,zoom:()->Float,modifier:Modifier=Modifier) {
+    var picture by remember(model){mutableStateOf(Size.Unspecified)}
+    Box(modifier.clipToBounds()) {
+        AsyncImage(model=model,contentDescription=null,contentScale=ContentScale.Fit,
+            onSuccess={picture=it.painter.intrinsicSize},
+            modifier=Modifier.fillMaxSize().graphicsLayer {
+                val value=zoom()
+                val t=if(value.isFinite()) value.coerceIn(0f,1f) else 0f
+                val scale=1f+(fillScale(picture,size)-1f)*t
+                scaleX=scale;scaleY=scale
+            })
     }
 }
 
-/** how much bigger the cropped picture is than the fitted one, 1 when it can't be known yet */
-internal fun fillScale(picture: Size, box: Size): Float {
-    if (!picture.isSpecified || picture.width <= 0f || picture.height <= 0f) return 1f
-    if (box.width <= 0f || box.height <= 0f) return 1f
-    val fit = min(box.width / picture.width, box.height / picture.height)
-    val crop = max(box.width / picture.width, box.height / picture.height)
-    return crop / fit
+internal fun fillScale(picture:Size,box:Size):Float {
+    if(!picture.isSpecified||!box.isSpecified) return 1f
+    val values=listOf(picture.width,picture.height,box.width,box.height)
+    if(values.any{!it.isFinite()||it<=0f}) return 1f
+    val aspect=(box.width.toDouble()*picture.height)/(box.height.toDouble()*picture.width)
+    val factor=if(aspect>=1) aspect else 1/aspect
+    return factor.toFloat().takeIf{it.isFinite()} ?: 1f
 }

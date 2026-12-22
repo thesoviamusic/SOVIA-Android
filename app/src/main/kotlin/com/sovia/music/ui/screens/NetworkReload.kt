@@ -1,36 +1,28 @@
-// NetworkReload.kt
-
 package com.sovia.music.ui.screens
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import android.os.SystemClock
+import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import com.sovia.music.utils.NetworkConnectivityObserver
 
-private const val MinOfflineDurationMs = 3000L
-
 @Composable
-fun NetworkReload(
-    onReload: () -> Unit
-) {
-    val context = LocalContext.current
+fun NetworkReload(onReload:()->Unit) {
+    val context=LocalContext.current.applicationContext
+    val reload by rememberUpdatedState(onReload)
     LaunchedEffect(context) {
-        val observer = NetworkConnectivityObserver(context.applicationContext)
-        var offlineSinceMs: Long? = null
+        val observer=NetworkConnectivityObserver(context)
+        var disconnected:Long?=null
         try {
-            observer.networkStatus.collect { isConnected ->
-                if (isConnected) {
-                    val offlineSince = offlineSinceMs
-                    if (offlineSince != null && System.currentTimeMillis() - offlineSince >= MinOfflineDurationMs) {
-                        onReload()
-                    }
-                    offlineSinceMs = null
-                } else if (offlineSinceMs == null) {
-                    offlineSinceMs = System.currentTimeMillis()
+            observer.networkStatus.collect { connected->
+                val now=SystemClock.elapsedRealtime()
+                if(!connected) {
+                    if(disconnected==null) disconnected=now
+                } else {
+                    val since=disconnected
+                    disconnected=null
+                    if(since!=null&&now-since>=3000L) reload()
                 }
             }
-        } finally {
-            observer.unregister()
-        }
+        } finally { observer.unregister() }
     }
 }

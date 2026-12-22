@@ -1,21 +1,18 @@
-// OfflineMode.kt
-
 package com.sovia.music.utils
 
 import com.music.innertube.YouTube
 
-/**
- * Offline mode as the rest of the app reads it, without waiting on the data store: the player,
- * the lyrics lookup and the YouTube client all check it at the moment they would go online. App
- * sets it at startup and on every change of the setting.
- */
 object OfflineMode {
-    @Volatile
-    var isOn: Boolean = false
+    @Volatile var isOn:Boolean=false
         private set
-
-    fun set(on: Boolean) {
-        isOn = on
-        YouTube.offline = on
+    @Synchronized fun set(on:Boolean) {
+        // Publish restrictive state first when going offline; clear it only after the provider is enabled.
+        if(on) {
+            isOn=true
+            YouTube.offline=true
+        } else {
+            YouTube.offline=false
+            isOn=false
+        }
     }
 }

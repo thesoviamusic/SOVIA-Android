@@ -8,50 +8,51 @@ import android.telephony.TelephonyManager
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 
-// says when a call starts and ends, because playing without audio focus means android won't pause us for one
-class CallWatcher(
-    private val context: Context,
-    private val onCallChanged: (inCall: Boolean) -> Unit,
-) {
-    private var stopWatching: (() -> Unit)? = null
-    private var inCall = false
+class CallWatcher(private val context:Context,private val onCallChanged:(inCall:Boolean)->Unit) {
+    private var cleanup:(()->Unit)?=null
+    private var active=false
+    private var inCall=false
+    private var generation=0L
 
     fun start() {
-        if (stopWatching != null) return
-        stopWatching = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) watchAudioMode() else watchPhoneState()
+        if(active) return
+        active=true
+        val token=++generation
+        try {
+            cleanup=if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.S) watchAudioMode(token) else watchPhoneState(token)
+            if(cleanup==null) active=false
+        } catch(_:Exception) { active=false;cleanup=null;inCall=false }
     }
-
     fun stop() {
-        stopWatching?.invoke()
-        stopWatching = null
-        inCall = false
+        active=false
+        generation++
+        val action=cleanup
+        cleanup=null
+        inCall=false
+        try { action?.invoke() } catch(_:Exception) {}
     }
-
-    private fun report(nowInCall: Boolean) {
-        if (nowInCall == inCall) return
-        inCall = nowInCall
-        onCallChanged(nowInCall)
+    private fun report(token:Long,value:Boolean) {
+        if(!active||generation!=token||value==inCall) return
+        inCall=value
+        onCallChanged(value)
     }
-
-    // any mode but normal is a ringing phone, a phone call or a voip call, and listening needs no permission
     @RequiresApi(Build.VERSION_CODES.S)
-    private fun watchAudioMode(): () -> Unit {
-        val audioManager = context.getSystemService(AudioManager::class.java)
-        val listener = AudioManager.OnModeChangedListener { mode -> report(mode != AudioManager.MODE_NORMAL) }
-        audioManager.addOnModeChangedListener(ContextCompat.getMainExecutor(context), listener)
-        return { audioManager.removeOnModeChangedListener(listener) }
+    private fun watchAudioMode(token:Long): (()->Unit)? {
+        val manager=context.getSystemService(AudioManager::class.java) ?: return null
+        val listener=AudioManager.OnModeChangedListener{mode->report(token,mode!=AudioManager.MODE_NORMAL)}
+        manager.addOnModeChangedListener(ContextCompat.getMainExecutor(context),listener)
+        report(token,manager.mode!=AudioManager.MODE_NORMAL)
+        return { manager.removeOnModeChangedListener(listener) }
     }
-
-    // before android 12 the call state needs no permission, it just can't see voip calls
     @Suppress("DEPRECATION")
-    private fun watchPhoneState(): () -> Unit {
-        val telephony = context.getSystemService(TelephonyManager::class.java) ?: return {}
-        val listener = object : PhoneStateListener() {
-            override fun onCallStateChanged(state: Int, phoneNumber: String?) {
-                report(state != TelephonyManager.CALL_STATE_IDLE)
+    private fun watchPhoneState(token:Long): (()->Unit)? {
+        val manager=context.getSystemService(TelephonyManager::class.java) ?: return null
+        val listener=object:PhoneStateListener() {
+            override fun onCallStateChanged(state:Int,phoneNumber:String?) {
+                report(token,state!=TelephonyManager.CALL_STATE_IDLE)
             }
         }
-        telephony.listen(listener, PhoneStateListener.LISTEN_CALL_STATE)
-        return { telephony.listen(listener, PhoneStateListener.LISTEN_NONE) }
+        manager.listen(listener,PhoneStateListener.LISTEN_CALL_STATE)
+        return {manager.listen(listener,PhoneStateListener.LISTEN_NONE)}
     }
 }

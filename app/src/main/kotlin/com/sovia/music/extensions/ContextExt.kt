@@ -1,5 +1,3 @@
-// ContextExt.kt
-
 package com.sovia.music.extensions
 
 import android.content.Context
@@ -10,23 +8,19 @@ import com.sovia.music.constants.InnerTubeCookieKey
 import com.sovia.music.constants.YtmSyncKey
 import com.sovia.music.utils.dataStore
 import com.sovia.music.utils.get
-import kotlinx.coroutines.runBlocking
 
-fun Context.isSyncEnabled(): Boolean {
-    return runBlocking {
-        dataStore.get(YtmSyncKey, true) && isUserLoggedIn()
-    }
+fun Context.isSyncEnabled():Boolean =
+    dataStore.get(YtmSyncKey,true)&&isUserLoggedIn()
+
+fun Context.isUserLoggedIn():Boolean {
+    val cookie=dataStore[InnerTubeCookieKey].orEmpty()
+    if(cookie.isBlank()) return false
+    val authenticated=try {"SAPISID" in parseCookieString(cookie)} catch(_:Exception) {false}
+    return authenticated&&isInternetConnected()
 }
 
-fun Context.isUserLoggedIn(): Boolean {
-    return runBlocking {
-        val cookie = dataStore[InnerTubeCookieKey] ?: ""
-        "SAPISID" in parseCookieString(cookie) && isInternetConnected()
-    }
-}
-
-fun Context.isInternetConnected(): Boolean {
-    val connectivityManager = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-    val networkCapabilities = connectivityManager.getNetworkCapabilities(connectivityManager.activeNetwork)
-    return networkCapabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) ?: false
-}
+fun Context.isInternetConnected():Boolean = try {
+    val manager=getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+    val network=manager?.activeNetwork
+    manager?.getNetworkCapabilities(network)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)==true
+} catch(_:Exception) { false }

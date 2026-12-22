@@ -1,5 +1,3 @@
-// OkHttpAwait.kt
-
 package com.sovia.music.utils
 
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -10,12 +8,18 @@ import java.io.IOException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-/** runs the call without blocking a thread; cancelling the coroutine cancels the call too, so leaving a page doesn't leave it hanging */
-suspend fun Call.await(): Response = suspendCancellableCoroutine { continuation ->
-    continuation.invokeOnCancellation { cancel() }
-    enqueue(object : Callback {
-        override fun onFailure(call: Call, e: IOException) = continuation.resumeWithException(e)
-        override fun onResponse(call: Call, response: Response) =
-            continuation.resume(response) { _, unused, _ -> unused.close() }
-    })
+suspend fun Call.await():Response=suspendCancellableCoroutine { continuation->
+    continuation.invokeOnCancellation{cancel()}
+    if(!continuation.isActive) return@suspendCancellableCoroutine
+    val handler=object:Callback {
+        override fun onFailure(call:Call,e:IOException) {
+            if(continuation.isActive) continuation.resumeWithException(e)
+        }
+        override fun onResponse(call:Call,response:Response) {
+            continuation.resume(response){_,unused,_->unused.close()}
+        }
+    }
+    try { enqueue(handler) } catch(e:IllegalStateException) {
+        if(continuation.isActive) continuation.resumeWithException(e)
+    }
 }

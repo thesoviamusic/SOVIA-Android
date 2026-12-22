@@ -21,14 +21,16 @@ data class NowPlaying(
     /** a YouTube video id, so links can open this exact song */
     val isYouTube: Boolean,
 ) {
-    fun positionAt(nowMs: Long): Long {
-        if (!isPlaying) return positionMs
-        val moved = ((nowMs - readAtMs) * speed).toLong()
-        return (positionMs + moved).coerceIn(0, durationMs.coerceAtLeast(0))
+    fun positionAt(nowMs:Long):Long {
+        val end=durationMs.coerceAtLeast(0)
+        val start=positionMs.coerceIn(0,end)
+        if(!isPlaying||!speed.isFinite()||speed<=0f||nowMs<=readAtMs) return start
+        val elapsed=nowMs.toDouble()-readAtMs.toDouble()
+        val moved=elapsed*speed
+        return (start.toDouble()+moved).coerceIn(0.0,end.toDouble()).toLong().coerceIn(0,end)
     }
-
-    fun progressAt(nowMs: Long): Float =
-        if (durationMs <= 0) 0f else positionAt(nowMs).toFloat() / durationMs
+    fun progressAt(nowMs:Long):Float=
+        if(durationMs<=0) 0f else (positionAt(nowMs).toDouble()/durationMs).toFloat().coerceIn(0f,1f)
 
     companion object {
         /** for the preview when nothing is playing: a song that started 96 seconds ago */
