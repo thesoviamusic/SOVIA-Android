@@ -1,26 +1,27 @@
-// LocalArtistNames.kt
-
 package com.sovia.music.importer
 
-/** one artist tag as the artists it names, so a song by two artists shows up on both their pages */
+/** Separate unambiguous collaborators, while leaving ambiguous band names intact. */
 internal object LocalArtistNames {
-    // always two artists: "A; B", "A / B", "A feat. B", "A (ft. B)"
-    private val AlwaysApart = Regex("""\s*(?:;|\u0000|\s/\s|\(?\b(?:feat\.?|ft\.|featuring)\s)\s*""", RegexOption.IGNORE_CASE)
+    private val explicit = Regex(
+        "\\s*(?:;|\\u0000|\\s/\\s|\\(?\\b(?:feat\\.?|ft\\.|featuring)\\s)\\s*",
+        RegexOption.IGNORE_CASE,
+    )
+    private val conditional = Regex("\\s*(?:,|\\s&\\s|\\sx\\s|\\sand\\s)\\s*",RegexOption.IGNORE_CASE)
 
-    // two artists only when each side already is one: "A, B", "A & B", "A x B" and "A and B" are just as often one band's name ("Simon & Garfunkel")
-    private val MaybeApart = Regex("""\s*(?:,|\s&\s|\sx\s|\sand\s)\s*""", RegexOption.IGNORE_CASE)
-
-    /** the artists in tag, in order; known tells whether the library already has an artist of that name, and the album's artist always counts */
     fun split(tag: String, albumArtist: String?, known: (String) -> Boolean): List<String> {
-        val names = tag.split(AlwaysApart)
-            .map { it.trim().trim('(', ')', '[', ']').trim() }
-            .filter { it.isNotEmpty() }
-            .flatMap { part ->
-                val pieces = part.split(MaybeApart).map { it.trim() }.filter { it.isNotEmpty() }
-                val eachIsAnArtist = pieces.size > 1 && pieces.all { it.equals(albumArtist?.trim(), ignoreCase = true) || known(it) }
-                if (eachIsAnArtist) pieces else listOf(part)
+        val result = LinkedHashMap<String,String>()
+        val reference = albumArtist?.trim()
+        for (raw in explicit.split(tag)) {
+            val name = raw.trim().trim('(',')','[',']').trim()
+            if (name.isEmpty()) continue
+            val candidates = conditional.split(name).map(String::trim).filter(String::isNotEmpty)
+            val confirmed = candidates.size > 1 && candidates.all {
+                it.equals(reference,ignoreCase=true) || known(it)
             }
-            .distinctBy { it.lowercase() }
-        return names.ifEmpty { listOf(tag.trim()) }
+            for (artist in if (confirmed) candidates else listOf(name)) {
+                result.putIfAbsent(artist.lowercase(),artist)
+            }
+        }
+        return if (result.isEmpty()) listOf(tag.trim()) else result.values.toList()
     }
 }

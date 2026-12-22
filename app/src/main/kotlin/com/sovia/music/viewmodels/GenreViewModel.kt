@@ -1,5 +1,3 @@
-// GenreViewModel.kt
-
 package com.sovia.music.viewmodels
 
 import androidx.lifecycle.SavedStateHandle
@@ -10,74 +8,67 @@ import com.music.innertube.models.PlaylistItem
 import com.music.innertube.pages.BrowseResult
 import com.sovia.music.utils.reportException
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class GenreViewModel
-@Inject
-constructor(
-    savedStateHandle: SavedStateHandle,
-) : ViewModel() {
-    private val browseId = savedStateHandle.get<String>("browseId")!!
-    private val params = savedStateHandle.get<String>("params")?.takeIf { it != "null" }
-
+class GenreViewModel @Inject constructor(savedStateHandle: SavedStateHandle) : ViewModel() {
     val result = MutableStateFlow<BrowseResult?>(null)
-
     val communityPlaylists = MutableStateFlow<List<CommunityPlaylistItem>?>(null)
 
     init {
+        val route = savedStateHandle.get<String>("browseId")
+        val params = savedStateHandle.get<String>("params").takeUnless { it == "null" }
         viewModelScope.launch {
-            YouTube.browse(browseId, params)
-                .onSuccess { page ->
-                    result.value = page
-                    loadCommunity(page)
+            if (route.isNullOrBlank()) {
+                publishEmpty()
+                return@launch
+            }
+            try {
+                val page = YouTube.browse(route, params).getOrThrow()
+                result.value = page
+                val chosen = LinkedHashMap<String, PlaylistItem>()
+                outer@ for (section in page.items) {
+                    for (item in section.items) {
+                        if (item is PlaylistItem) chosen.putIfAbsent(item.id, item)
+                        if (chosen.size == 3) break@outer
+                    }
                 }
-                .onFailure {
-                    reportException(it)
-                    result.value = BrowseResult(title = null, items = emptyList())
+                communityPlaylists.value = coroutineScope {
+                    chosen.values.map { playlist ->
+                        async(Dispatchers.IO) {
+                            try {
+                                val detail = YouTube.playlist(playlist.id).getOrThrow()
+                                val songs = detail.songs.take(6)
+                                if (songs.isEmpty()) null else CommunityPlaylistItem(
+                                    playlist.copy(songCountText = detail.playlist.songCountText ?: playlist.songCountText),
+                                    songs,
+                                )
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                null
+                            }
+                        }
+                    }.awaitAll().filterNotNull()
                 }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                reportException(e)
+                publishEmpty()
+            }
         }
     }
 
-    private suspend fun loadCommunity(page: BrowseResult) {
-        val candidates = page.items
-            .asSequence()
-            .flatMap { it.items.asSequence() }
-            .filterIsInstance<PlaylistItem>()
-            .distinctBy { it.id }
-            .take(3)
-            .toList()
-
-        if (candidates.isEmpty()) {
-            communityPlaylists.value = emptyList()
-            return
-        }
-
-        val resolved = java.util.Collections.synchronizedList(mutableListOf<CommunityPlaylistItem>())
-        coroutineScope {
-            candidates.map { playlist ->
-                launch(Dispatchers.IO) {
-                    YouTube.playlist(playlist.id).onSuccess { detail ->
-                        val songs = detail.songs.take(6)
-                        if (songs.isNotEmpty()) {
-                            resolved.add(
-                                CommunityPlaylistItem(
-                                    playlist.copy(
-                                        songCountText = detail.playlist.songCountText
-                                            ?: playlist.songCountText
-                                    ),
-                                    songs,
-                                )
-                            )
-                        }
-                    }
-                }
-            }.forEach { it.join() }
-        }
-        communityPlaylists.value = resolved.toList()
+    private fun publishEmpty() {
+        result.value = BrowseResult(title = null, items = emptyList())
+        communityPlaylists.value = emptyList()
     }
 }

@@ -1,5 +1,3 @@
-// EmbeddedLyricsFile.kt
-
 package com.sovia.music.lyrics
 
 import android.content.Context
@@ -8,28 +6,29 @@ import android.os.ParcelFileDescriptor
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
 
-/** The lyrics in the file at [uri], as [EmbeddedLyrics.find] reads them; null when none or unreadable. */
-fun readEmbeddedLyrics(context: Context, uri: Uri): String? = runCatching {
-    val descriptor = context.contentResolver.openFileDescriptor(uri, "r") ?: return@runCatching null
-    // the stream owns the descriptor and closes it once, with the channel: closing the raw file
-    // descriptor and the ParcelFileDescriptor separately is a double close Android can abort on
-    ParcelFileDescriptor.AutoCloseInputStream(descriptor).channel.use { channel ->
-        EmbeddedLyrics.find(ChannelSource(channel))
+/** Use a single descriptor owner, including when parsing or I/O fails. */
+fun readEmbeddedLyrics(context: Context, uri: Uri): String? {
+    return try {
+        val descriptor = context.contentResolver.openFileDescriptor(uri, "r") ?: return null
+        ParcelFileDescriptor.AutoCloseInputStream(descriptor).use { stream ->
+            EmbeddedLyrics.find(PositionalLyricsSource(stream.channel))
+        }
+    } catch (_: Exception) {
+        null
     }
-}.getOrNull()
+}
 
-private class ChannelSource(private val channel: FileChannel) : EmbeddedLyrics.Source {
-    override val size: Long = channel.size()
+private class PositionalLyricsSource(private val file: FileChannel) : EmbeddedLyrics.Source {
+    override val size = file.size()
 
     override fun read(position: Long, length: Int): ByteArray {
-        if (position < 0 || position >= size || length <= 0) return ByteArray(0)
-        val buffer = ByteBuffer.allocate(minOf(length.toLong(), size - position).toInt())
-        var at = position
-        while (buffer.hasRemaining()) {
-            val read = channel.read(buffer, at)
-            if (read <= 0) break
-            at += read
+        if (position !in 0L until size || length <= 0) return ByteArray(0)
+        val bytes = ByteArray(minOf(length.toLong(),size-position).toInt())
+        val target = ByteBuffer.wrap(bytes)
+        while (target.hasRemaining()) {
+            val offset = position + target.position()
+            if (file.read(target,offset) <= 0) break
         }
-        return buffer.array().copyOf(buffer.position())
+        return if (target.hasRemaining()) bytes.copyOf(target.position()) else bytes
     }
 }

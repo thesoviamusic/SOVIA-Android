@@ -1,12 +1,9 @@
-// OnlineSearchSuggestionViewModel.kt
-
 package com.sovia.music.viewmodels
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.music.innertube.YouTube
-import com.music.innertube.models.WatchEndpoint
 import com.music.innertube.models.YTItem
 import com.music.innertube.models.filterExplicit
 import com.music.innertube.models.filterVideoSongs
@@ -15,120 +12,17 @@ import com.sovia.music.constants.HideExplicitKey
 import com.sovia.music.constants.HideVideoSongsKey
 import com.mochyy.mochymusic.db.MusicDatabase
 import com.sovia.music.db.entities.SearchHistory
+import com.sovia.music.utils.OfflineMode
 import com.sovia.music.utils.dataStore
 import com.sovia.music.utils.get
+import com.sovia.music.ui.screens.library.searchLibrary
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
-@OptIn(ExperimentalCoroutinesApi::class)
-@HiltViewModel
-class OnlineSearchSuggestionViewModel
-@Inject
-constructor(
-    @ApplicationContext val context: Context,
-    database: MusicDatabase,
-) : ViewModel() {
-    val query = MutableStateFlow("")
-    private val _viewState = MutableStateFlow(SearchSuggestionViewState())
-    val viewState = _viewState.asStateFlow()
-
-    init {
-        viewModelScope.launch {
-            query
-                .flatMapLatest { query ->
-                    if (query.isEmpty()) {
-                        database.searchHistory().map { history ->
-                            SearchSuggestionViewState(
-                                history = history,
-                            )
-                        }
-                    } else if (com.sovia.music.utils.OfflineMode.isOn) {
-                        // offline: the library is all there is to search, shown where YouTube's
-                        // top results would be
-                        combine(
-                            database.searchHistory(query).map { it.take(3) },
-                            database.searchSongs(query, OfflinePreviewSize),
-                            database.searchAlbums(query, OfflinePreviewSize),
-                            database.searchArtists(query, OfflinePreviewSize),
-                            database.searchPlaylists(query, OfflinePreviewSize),
-                        ) { history, songs, albums, artists, playlists ->
-                            SearchSuggestionViewState(
-                                history = history,
-                                items = com.sovia.music.ui.screens.library.searchLibrary(
-                                    query, songs, artists, albums, playlists,
-                                ),
-                            )
-                        }
-                    } else {
-                        val parsedUrl = YouTubeUrlParser.parse(query)
-                        val parsedItem = if (parsedUrl != null) fetchParsedUrlItem(parsedUrl) else null
-
-                        val result = if (parsedUrl != null) null else YouTube.searchSuggestions(query).getOrNull()
-                        val hideExplicit = context.dataStore.get(HideExplicitKey, false)
-                        val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
-
-                        database
-                            .searchHistory(query)
-                            .map { it.take(3) }
-                            .map { history ->
-                                SearchSuggestionViewState(
-                                    history = history,
-                                    suggestions =
-                                    result
-                                        ?.queries
-                                        ?.filter { suggestionQuery ->
-                                            history.none { it.query == suggestionQuery }
-                                        }
-                                        // a suggestion repeated twice gave two rows the same key and closed the app
-                                        ?.distinct()
-                                        .orEmpty(),
-                                    items = listOfNotNull(parsedItem) +
-                                    result
-                                        ?.recommendedItems
-                                        ?.distinctBy { it.id }
-                                        ?.filter { it.id != parsedItem?.id }
-                                        ?.filterExplicit(hideExplicit)
-                                        ?.filterVideoSongs(hideVideoSongs)
-                                        .orEmpty(),
-                                    isFromLink = parsedUrl != null
-                                )
-                            }
-                    }
-                }.collect {
-                    _viewState.value = it
-                }
-        }
-    }
-
-    private suspend fun fetchParsedUrlItem(parsedUrl: YouTubeUrlParser.ParsedUrl): YTItem? {
-        println("[LINK_PARSE_DEBUG] Fetching metadata for: $parsedUrl")
-        return try {
-            val item = when (parsedUrl) {
-                is YouTubeUrlParser.ParsedUrl.Video -> {
-                    YouTube.queue(listOf(parsedUrl.id)).getOrNull()?.firstOrNull()
-                }
-
-                is YouTubeUrlParser.ParsedUrl.Artist -> {
-                    YouTube.artist(parsedUrl.id).getOrNull()?.artist
-                }
-            }
-            println("[LINK_PARSE_DEBUG] Fetch successful: ${item?.id} (${item?.javaClass?.simpleName})")
-            item
-        } catch (e: Exception) {
-            println("[LINK_PARSE_DEBUG] Fetch failed: ${e.message}")
-            e.printStackTrace()
-            null
-        }
-    }
-}
 
 data class SearchSuggestionViewState(
     val history: List<SearchHistory> = emptyList(),
@@ -137,5 +31,67 @@ data class SearchSuggestionViewState(
     val isFromLink: Boolean = false,
 )
 
-/** how many of each kind offline search shows */
-private const val OfflinePreviewSize = 8
+@OptIn(ExperimentalCoroutinesApi::class)
+@HiltViewModel
+class OnlineSearchSuggestionViewModel @Inject constructor(
+    @ApplicationContext val context: Context,
+    database: MusicDatabase,
+) : ViewModel() {
+    val query = MutableStateFlow("")
+    private val state = MutableStateFlow(SearchSuggestionViewState())
+    val viewState = state.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            query.flatMapLatest { input ->
+                when {
+                    input.isEmpty() -> database.searchHistory().map { SearchSuggestionViewState(history = it) }
+                    OfflineMode.isOn -> combine(
+                        database.searchHistory(input),
+                        database.searchSongs(input,8),
+                        database.searchAlbums(input,8),
+                        database.searchArtists(input,8),
+                        database.searchPlaylists(input,8),
+                    ) { history, songs, albums, artists, playlists ->
+                        SearchSuggestionViewState(history = history.take(3),
+                            items = searchLibrary(input,songs,artists,albums,playlists))
+                    }
+                    else -> online(database, input)
+                }.catch { e ->
+                    if (e is CancellationException) throw e
+                    emit(SearchSuggestionViewState())
+                }
+            }.collect { state.value = it }
+        }
+    }
+
+    private fun online(database: MusicDatabase, input: String): Flow<SearchSuggestionViewState> = flow {
+        val link = YouTubeUrlParser.parse(input)
+        val direct = if (link == null) null else try {
+            when (link) {
+                is YouTubeUrlParser.ParsedUrl.Video -> YouTube.queue(listOf(link.id)).getOrThrow().firstOrNull()
+                is YouTubeUrlParser.ParsedUrl.Artist -> YouTube.artist(link.id).getOrThrow().artist
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+
+        val remote = if (link == null) YouTube.searchSuggestions(input).getOrNull() else null
+        val explicit = context.dataStore.get(HideExplicitKey,false)
+        val videos = context.dataStore.get(HideVideoSongsKey,false)
+        val candidates = remote?.recommendedItems.orEmpty()
+            .distinctBy { it.id }
+            .filter { it.id != direct?.id }
+            .filterExplicit(explicit)
+            .filterVideoSongs(videos)
+        val rows = listOfNotNull(direct) + candidates
+        emitAll(database.searchHistory(input).map { matches ->
+            val history = matches.take(3)
+            val existing = history.mapTo(HashSet()) { it.query }
+            val suggestions = remote?.queries.orEmpty().filterNot { it in existing }.distinct()
+            SearchSuggestionViewState(history,suggestions,rows,link != null)
+        })
+    }
+}
