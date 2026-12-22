@@ -1,212 +1,147 @@
-// VideoLetterbox.kt
-
 package com.sovia.music.ui.player
 
 import kotlin.math.abs
-import kotlin.math.max
 import kotlin.math.min
 
-/**
- * What one sampled frame says about the bars on one axis: top and bottom (letterbox) or left
- * and right (pillarbox).
- */
 internal sealed interface AxisReading {
-    /** The frame can't tell: a fade, a black frame, a dark scene, or bars that don't match. */
     data object Unknown : AxisReading
-
-    /** Bars cover [inset] of the frame on each side of this axis. 0 means there are none. */
     data class Inset(val inset: Float) : AxisReading
 }
 
-internal data class FrameReading(
-    /** Bars on the top and bottom. */
-    val vertical: AxisReading,
-    /** Bars on the left and right. */
-    val horizontal: AxisReading,
-)
+internal data class FrameReading(val vertical: AxisReading, val horizontal: AxisReading)
 
-/**
- * Finds black bars baked into a music video's frames, so the video view can zoom past them and
- * zoom back out when a scene drops them. Many music videos switch between letterboxed and full
- * frame scenes, so this runs on every sample rather than once per video.
- *
- * Pure so it can be unit tested; [com.mochyy.mochymusic.ui.player.video.YouTubeVideoSurface] feeds it small frame samples.
- */
+/** Builds row and column luminance profiles in a single traversal of the frame. */
 internal object VideoLetterbox {
-    /** Largest bar, per side, worth believing. Anything taller is a dark frame, not a bar. */
     const val MAX_INSET = 0.4f
+    private val unknown = FrameReading(AxisReading.Unknown, AxisReading.Unknown)
 
-    // A pixel this dark is bar-black. Encoded black decodes to roughly 0-16.
-    private const val DARK_LUMA = 26
+    private class Profile(val length: Int, val span: Int) {
+        val dark = IntArray(length)
+        val bright = IntArray(length)
+        val energy = LongArray(length)
 
-    // A pixel this bright is clearly picture.
-    private const val BRIGHT_LUMA = 44
+        fun add(index: Int, luma: Int) {
+            if (luma <= 26) dark[index]++
+            if (luma >= 44) bright[index]++
+            energy[index] += luma.toLong()
+        }
 
-    // A bar line is almost entirely black and has no real brightness in it.
-    private const val BAR_DARK_FRACTION = 0.96f
-    private const val BAR_MAX_MEAN = 16f
+        fun black(i: Int): Boolean =
+            dark[i].toFloat() / span >= 0.96f && energy[i].toFloat() / span <= 16f
 
-    // A line inside a bar that carries a channel logo or a subtitle is still mostly black.
-    private const val MOSTLY_DARK_FRACTION = 0.6f
+        fun mostlyBlack(i: Int): Boolean = dark[i].toFloat() / span >= 0.6f
 
-    // How far a logo or subtitle may interrupt a bar before the bar is considered to have ended.
-    private const val MAX_GAP = 0.06f
-
-    // A bar must end in a hard edge onto picture. A dark scene fades out gradually instead.
-    private const val EDGE_PROBE_LINES = 3
-    private const val EDGE_BRIGHT_FRACTION = 0.1f
-    private const val EDGE_MIN_MEAN = 34f
-
-    // Bars thinner than this are encoder edge noise, not letterboxing.
-    private const val MIN_BAR_LINES = 2
-
-    // Crop one extra line so the soft, half-grey line at the bar's edge never shows.
-    private const val EDGE_MARGIN_LINES = 1
-
-    // Real letterboxing is centred. Bars that differ by more than this are a scene, not bars.
-    private const val SYMMETRY_MIN_LINES = 3
-    private const val SYMMETRY_FRACTION = 0.2f
-
-    // A frame with almost nothing bright in it is a fade or a black frame.
-    private const val FRAME_MIN_BRIGHT_FRACTION = 0.01f
-
-    private const val EDGE_UNKNOWN = -1
-    private const val EDGE_NONE = 0
-
-    private class LineStats(val darkFraction: Float, val brightFraction: Float, val mean: Float) {
-        val isBar get() = darkFraction >= BAR_DARK_FRACTION && mean <= BAR_MAX_MEAN
-        val isMostlyDark get() = darkFraction >= MOSTLY_DARK_FRACTION
-        val isPicture get() = brightFraction >= EDGE_BRIGHT_FRACTION || mean >= EDGE_MIN_MEAN
+        fun picture(i: Int): Boolean =
+            bright[i].toFloat() / span >= 0.1f || energy[i].toFloat() / span >= 34f
     }
 
-    /**
-     * Reads one frame, given as ARGB [pixels] of [width] x [height] covering the whole video frame.
-     */
     fun analyze(pixels: IntArray, width: Int, height: Int): FrameReading {
-        val unknown = FrameReading(AxisReading.Unknown, AxisReading.Unknown)
-        if (width < 8 || height < 8 || pixels.size < width * height) return unknown
+        if (width < 8 || height < 8) return unknown
+        val count = width.toLong() * height
+        if (count > pixels.size.toLong()) return unknown
 
-        val luma = IntArray(width * height)
-        var brightPixels = 0
-        for (i in luma.indices) {
-            val p = pixels[i]
-            val l = (((p shr 16) and 0xFF) * 77 + ((p shr 8) and 0xFF) * 150 + (p and 0xFF) * 29) shr 8
-            luma[i] = l
-            if (l >= BRIGHT_LUMA) brightPixels++
-        }
-        if (brightPixels < luma.size * FRAME_MIN_BRIGHT_FRACTION) return unknown
-
-        val rowStats = Array(height) { y -> lineStats(width) { x -> luma[y * width + x] } }
-        val columnStats = Array(width) { x -> lineStats(height) { y -> luma[y * width + x] } }
-
-        return FrameReading(
-            vertical = readAxis(rowStats),
-            horizontal = readAxis(columnStats),
-        )
-    }
-
-    private inline fun lineStats(length: Int, lumaAt: (Int) -> Int): LineStats {
-        var dark = 0
-        var bright = 0
-        var sum = 0L
-        for (i in 0 until length) {
-            val l = lumaAt(i)
-            if (l <= DARK_LUMA) dark++
-            if (l >= BRIGHT_LUMA) bright++
-            sum += l
-        }
-        return LineStats(dark.toFloat() / length, bright.toFloat() / length, sum.toFloat() / length)
-    }
-
-    private fun readAxis(lines: Array<LineStats>): AxisReading {
-        val count = lines.size
-        val start = readEdge(count) { lines[it] }
-        val end = readEdge(count) { lines[count - 1 - it] }
-
-        // Picture touching either edge means there is no letterbox on this axis.
-        if (start == EDGE_NONE || end == EDGE_NONE) return AxisReading.Inset(0f)
-        if (start == EDGE_UNKNOWN || end == EDGE_UNKNOWN) return AxisReading.Unknown
-
-        val tolerance = max(SYMMETRY_MIN_LINES.toFloat(), max(start, end) * SYMMETRY_FRACTION)
-        if (abs(start - end) > tolerance) return AxisReading.Unknown
-
-        val inset = (min(start, end) + EDGE_MARGIN_LINES).toFloat() / count
-        return AxisReading.Inset(inset.coerceAtMost(MAX_INSET))
-    }
-
-    /**
-     * How many lines of bar sit at one edge, walking inwards: [EDGE_NONE] when picture starts
-     * right at the edge, [EDGE_UNKNOWN] when the frame is too dark to tell.
-     */
-    private inline fun readEdge(count: Int, lineAt: (Int) -> LineStats): Int {
-        val maxGap = max(1, (count * MAX_GAP).toInt())
-        var extent = 0
-        var i = 0
-        while (i < count) {
-            val line = lineAt(i)
-            if (line.isBar) {
-                extent = i + 1
-            } else if (!line.isMostlyDark || i - extent >= maxGap) {
-                break
+        val vertical = Profile(height, width)
+        val horizontal = Profile(width, height)
+        var illuminated = 0
+        var offset = 0
+        for (row in 0 until height) {
+            for (column in 0 until width) {
+                val argb = pixels[offset++]
+                val red = (argb ushr 16) and 255
+                val green = (argb ushr 8) and 255
+                val blue = argb and 255
+                val luma = (77 * red + 150 * green + 29 * blue) ushr 8
+                vertical.add(row, luma)
+                horizontal.add(column, luma)
+                if (luma >= 44) illuminated++
             }
-            i++
         }
+        if (illuminated < count.toFloat() * 0.01f) return unknown
+        return FrameReading(classify(vertical), classify(horizontal))
+    }
 
-        if (extent > count * MAX_INSET) return EDGE_UNKNOWN
-        if (extent < MIN_BAR_LINES) return EDGE_NONE
-
-        val probeEnd = min(count, extent + EDGE_PROBE_LINES)
-        for (j in extent until probeEnd) {
-            if (lineAt(j).isPicture) return extent
+    private fun boundary(p: Profile, reverse: Boolean): Int {
+        fun line(distance: Int): Int = if (reverse) p.length - 1 - distance else distance
+        val interruptionLimit = maxOf(1, (p.length * 0.06f).toInt())
+        var confirmed = 0
+        for (distance in 0 until p.length) {
+            val index = line(distance)
+            when {
+                p.black(index) -> confirmed = distance + 1
+                !p.mostlyBlack(index) || distance - confirmed >= interruptionLimit -> break
+            }
         }
-        return EDGE_UNKNOWN
+        if (confirmed > p.length * MAX_INSET) return -1
+        if (confirmed < 2) return 0
+        val probeLimit = min(p.length, confirmed + 3)
+        return if ((confirmed until probeLimit).any { p.picture(line(it)) }) confirmed else -1
+    }
+
+    private fun classify(p: Profile): AxisReading {
+        val first = boundary(p, false)
+        val last = boundary(p, true)
+        return when {
+            first == 0 || last == 0 -> AxisReading.Inset(0f)
+            first < 0 || last < 0 -> AxisReading.Unknown
+            abs(first - last) > maxOf(3f, maxOf(first, last) * 0.2f) -> AxisReading.Unknown
+            else -> AxisReading.Inset(((min(first, last) + 1).toFloat() / p.length).coerceAtMost(MAX_INSET))
+        }
     }
 }
 
-/**
- * Turns per-frame readings for one axis into a steady inset, so a single odd frame never moves
- * the zoom. Bars must show up in [samplesToZoomIn] agreeing samples before the view zooms in,
- * and be gone for [samplesToZoomOut] before it zooms back out. Unknown readings are skipped.
- */
+/** A fixed-size timestamped observation ring, without allocating a list per frame. */
 internal class LetterboxStabilizer(
     private val samplesToZoomIn: Int = 3,
     private val samplesToZoomOut: Int = 2,
     private val tolerance: Float = 0.015f,
     private val maxSampleAgeMs: Long = 2_500L,
 ) {
-    /** The inset the view should currently be zoomed past. */
+    init {
+        require(samplesToZoomIn > 0 && samplesToZoomOut > 0)
+        require(tolerance.isFinite() && tolerance >= 0f && maxSampleAgeMs >= 0L)
+    }
+
     var inset: Float = 0f
         private set
 
-    private val recentTimes = ArrayDeque<Long>()
-    private val recentInsets = ArrayDeque<Float>()
+    private val capacity = maxOf(samplesToZoomIn, samplesToZoomOut)
+    private val times = LongArray(capacity)
+    private val values = FloatArray(capacity)
+    private var head = 0
+    private var count = 0
+    private var previousTime: Long? = null
 
-    /** Feeds one reading taken at [nowMs]; returns true when [inset] changed. */
     fun offer(reading: AxisReading, nowMs: Long): Boolean {
-        while (recentTimes.isNotEmpty() && nowMs - recentTimes.first() > maxSampleAgeMs) {
-            recentTimes.removeFirst()
-            recentInsets.removeFirst()
+        // A clock discontinuity must not carry evidence from a future timestamp.
+        if (previousTime?.let { nowMs < it } == true) count = 0
+        previousTime = nowMs
+        while (count > 0) {
+            val oldest = (head - count + capacity) % capacity
+            val age = nowMs - times[oldest]
+            if (age >= 0 && age <= maxSampleAgeMs) break
+            count--
         }
-        if (reading !is AxisReading.Inset) return false
+        if (reading !is AxisReading.Inset || !reading.inset.isFinite() ||
+            reading.inset !in 0f..VideoLetterbox.MAX_INSET) return false
 
-        recentTimes.addLast(nowMs)
-        recentInsets.addLast(reading.inset)
-        while (recentInsets.size > max(samplesToZoomIn, samplesToZoomOut)) {
-            recentTimes.removeFirst()
-            recentInsets.removeFirst()
+        values[head] = reading.inset
+        times[head] = nowMs
+        head = (head + 1) % capacity
+        count = minOf(capacity, count + 1)
+        val upward = reading.inset > inset
+        val needed = if (upward) samplesToZoomIn else samplesToZoomOut
+        if (count < needed) return false
+
+        var low = Float.POSITIVE_INFINITY
+        var high = Float.NEGATIVE_INFINITY
+        for (back in 1..needed) {
+            val value = values[(head - back + capacity) % capacity]
+            if (if (upward) value - inset <= tolerance else inset - value <= tolerance) return false
+            low = minOf(low, value)
+            high = maxOf(high, value)
         }
-
-        val needed = if (reading.inset > inset) samplesToZoomIn else samplesToZoomOut
-        if (recentInsets.size < needed) return false
-
-        val window = recentInsets.takeLast(needed)
-        if (window.max() - window.min() > tolerance) return false
-        // Every sample in the window has to point the same way, away from where the view is.
-        if (window.any { abs(it - inset) <= tolerance }) return false
-        if (window.any { it > inset } && window.any { it < inset }) return false
-
-        // The widest agreeing reading, so no sliver of bar is left showing.
-        inset = window.max()
+        if (high - low > tolerance) return false
+        inset = high
         return true
     }
 }

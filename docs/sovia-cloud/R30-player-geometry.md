@@ -1,0 +1,7 @@
+# R30 — Player geometry and automatic video framing
+
+Scope: replace the inherited letterbox detection and stabilization implementation and extract the player layout editor's constraint calculations into a separately testable geometry model. Preserve existing UI composition, control names, thresholds, default timing, preferences, package ID, database, signing, and third-party dependencies. The crop transform from R28 is retained.
+
+The new detector accumulates both axes in one traversal and avoids an intermediate full-frame luminance array. Stabilization uses a fixed observation ring instead of per-sample list allocations. Malformed image dimensions, invalid inset samples and time reversals are handled explicitly. The layout state now keeps one immutable set of bounds and rejects nonfinite drag values. Five regression tests have been added, but the R30 Android build and on-device visual parity are pending.
+
+The R29 native host test passed; R28 Android unit tests passed, but its APK assembly was cancelled by the newer run. R27 remains the last confirmed complete Android build. No commercial licensing clearance is claimed. Third-party components remain intentionally unchanged per current scope. This is a bounded reimplementation based on inspected inherited interfaces and behavior, not a formal clean-room rewrite or evidence that the complete app is independent.

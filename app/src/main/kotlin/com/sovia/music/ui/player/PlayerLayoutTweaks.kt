@@ -47,11 +47,7 @@ class PlayerLayoutTweaks internal constructor() {
     var lastHeld by mutableStateOf<HeldPart?>(null)
         private set
 
-    // The limits, from the player's own layout (see setLimits).
-    private var slack by mutableFloatStateOf(0f)
-    private var highest by mutableFloatStateOf(0f)
-    private var lowest by mutableFloatStateOf(0f)
-    private var growthMax by mutableFloatStateOf(0f)
+    private var bounds by mutableStateOf(PlayerLayoutBounds())
 
     /** the controls are the flagship's own: the Turntable lays out its own */
     var controlsMovable by mutableStateOf(false)
@@ -72,32 +68,29 @@ class PlayerLayoutTweaks internal constructor() {
         controlsMovable: Boolean,
         cardGrowable: Boolean,
     ) = with(density) {
-        // the buttons only move half as far, so each gap shrinks by half a move: the controls can go twice the spare room
-        slack = ((roomAboveBar - MinGapAboveBar) * 2f).toPx().coerceAtLeast(0f)
-        highest = (MinCoverRegionFraction - CoverRegionFraction) * screenHeightPx
-        lowest = (MaxCoverRegionFraction - CoverRegionFraction) * screenHeightPx
-        growthMax = CardGrowthMax.toPx()
+        bounds = PlayerLayoutBounds.calculate(
+            roomPx = roomAboveBar.toPx(),
+            minimumGapPx = MinGapAboveBar.toPx(),
+            heightPx = screenHeightPx,
+            defaultCover = CoverRegionFraction,
+            minimumCover = MinCoverRegionFraction,
+            maximumCover = MaxCoverRegionFraction,
+            growthCapPx = CardGrowthMax.toPx(),
+        )
         this@PlayerLayoutTweaks.controlsMovable = controlsMovable
         this@PlayerLayoutTweaks.cardGrowable = cardGrowable
     }
 
-    /** how much taller the card is than usual, px */
-    fun cardGrowth(): Float = if (cardGrowable) growth.coerceIn(0f, growthLimit()) else 0f
+    fun cardGrowth(): Float = bounds.cardGrowth(growth, cardGrowable)
 
-    /** where the controls are, px below their usual place: where they were put, but never into the card */
-    fun controlsOffset(): Float = if (controlsMovable) shift.coerceIn(highest, lowestNow()) else 0f
-
-    /** the card grows until the controls it pushes up would leave the cover at its smallest */
-    private fun growthLimit(): Float = minOf(growthMax, slack - highest).coerceAtLeast(0f)
-
-    /** the lowest the controls may sit right now: above the card, and the cover no bigger than its biggest */
-    private fun lowestNow(): Float = minOf(lowest, slack - cardGrowth()).coerceAtLeast(highest)
+    fun controlsOffset(): Float = bounds.controlOffset(shift, cardGrowth(), controlsMovable)
 
     internal fun canMoveControls(up: Boolean): Boolean =
-        if (up) controlsOffset() > highest + 0.5f else controlsOffset() < lowestNow() - 0.5f
+        if (up) controlsOffset() > bounds.minimumShift + 0.5f
+        else controlsOffset() < bounds.controlLimit(cardGrowth()) - 0.5f
 
     internal fun canGrowCard(taller: Boolean): Boolean =
-        if (taller) cardGrowth() < growthLimit() - 0.5f else cardGrowth() > 0.5f
+        if (taller) cardGrowth() < bounds.growthLimit() - 0.5f else cardGrowth() > 0.5f
 
     /** picks [part] up, or puts down whatever was held (and saves where it went) */
     internal fun hold(part: HeldPart?) {
@@ -109,16 +102,18 @@ class PlayerLayoutTweaks internal constructor() {
 
     /** moves the controls with the finger; true when they're stopped at an end */
     internal fun dragControls(dy: Float): Boolean {
+        if (!dy.isFinite()) return true
         val wanted = controlsOffset() + dy
-        val placed = wanted.coerceIn(highest, lowestNow())
+        val placed = wanted.coerceIn(bounds.minimumShift, bounds.controlLimit(cardGrowth()))
         shift = placed
         return placed != wanted
     }
 
     /** pulls the card taller (finger up) or shorter (finger down); true when it's stopped at an end */
     internal fun dragCard(dy: Float): Boolean {
+        if (!dy.isFinite()) return true
         val wanted = cardGrowth() - dy
-        val placed = wanted.coerceIn(0f, growthLimit())
+        val placed = wanted.coerceIn(0f, bounds.growthLimit())
         growth = placed
         return placed != wanted
     }
