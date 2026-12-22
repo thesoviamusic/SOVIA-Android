@@ -3,6 +3,7 @@
 package com.sovia.music.importer
 
 import android.content.Context
+import android.util.AtomicFile
 import com.music.innertube.models.Artist
 import com.music.innertube.models.SongItem
 import kotlinx.serialization.Serializable
@@ -120,12 +121,15 @@ class ImportMatches private constructor(private val file: File) {
         if (!dirty) return
         val matches = loaded ?: return
         runCatching {
-            // write-then-rename so a crash mid-write never leaves half a file
-            val temp = File(file.parentFile, "${file.name}.tmp")
-            temp.writeText(json.encodeToString(matches.values.toList()))
-            if (!temp.renameTo(file)) {
-                file.writeText(temp.readText())
-                temp.delete()
+            val bytes = json.encodeToString(matches.values.toList()).toByteArray(Charsets.UTF_8)
+            val atomic = AtomicFile(file)
+            val stream = atomic.startWrite()
+            try {
+                stream.write(bytes)
+                atomic.finishWrite(stream)
+            } catch (e: Exception) {
+                atomic.failWrite(stream)
+                throw e
             }
             dirty = false
         }.onFailure { Timber.w(it, "Couldn't save import matches") }
@@ -133,7 +137,7 @@ class ImportMatches private constructor(private val file: File) {
 
     private fun load(): HashMap<String, TrackMatch> {
         val list = runCatching {
-            if (file.exists()) json.decodeFromString<List<TrackMatch>>(file.readText()) else emptyList()
+            if (file.exists() || File(file.path + ".bak").exists()) json.decodeFromString<List<TrackMatch>>(AtomicFile(file).readFully().toString(Charsets.UTF_8)) else emptyList()
         }.getOrElse {
             Timber.w(it, "Couldn't read import matches")
             emptyList()

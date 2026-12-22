@@ -66,7 +66,7 @@ class TransportFadingPlayer(
 
     override fun addListener(listener: Player.Listener) {
         super.addListener(listener)
-        listeners += listener
+        listeners.addIfAbsent(listener)
     }
 
     override fun removeListener(listener: Player.Listener) {
@@ -79,18 +79,18 @@ class TransportFadingPlayer(
 
     override fun getDeviceInfo(): DeviceInfo = if (dac != null) DacDevice else super.getDeviceInfo()
 
-    override fun getDeviceVolume(): Int = dac?.let { (AudioPass.levelOf(it) * AudioPass.VolumeSteps).roundToInt() } ?: super.getDeviceVolume()
+    override fun getDeviceVolume(): Int = dac?.let { (AudioPass.levelOf(it).takeIf { level -> level.isFinite() }?.coerceIn(0f, 1f)?.times(AudioPass.VolumeSteps) ?: 0f).roundToInt() } ?: super.getDeviceVolume()
 
     override fun isDeviceMuted(): Boolean = if (dac != null) false else super.isDeviceMuted()
 
     override fun setDeviceVolume(volume: Int, flags: Int) {
-        if (dac != null) pass?.setDacLevel(volume.toFloat() / AudioPass.VolumeSteps) else super.setDeviceVolume(volume, flags)
+        if (dac != null) pass?.setDacLevel(volume.coerceIn(0, AudioPass.VolumeSteps).toFloat() / AudioPass.VolumeSteps) else super.setDeviceVolume(volume, flags)
     }
 
     @Deprecated("Deprecated in Java")
     @Suppress("DEPRECATION")
     override fun setDeviceVolume(volume: Int) {
-        if (dac != null) pass?.setDacLevel(volume.toFloat() / AudioPass.VolumeSteps) else super.setDeviceVolume(volume)
+        if (dac != null) pass?.setDacLevel(volume.coerceIn(0, AudioPass.VolumeSteps).toFloat() / AudioPass.VolumeSteps) else super.setDeviceVolume(volume)
     }
 
     override fun increaseDeviceVolume(flags: Int) {

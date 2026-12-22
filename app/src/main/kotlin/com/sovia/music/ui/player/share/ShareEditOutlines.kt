@@ -71,7 +71,12 @@ private class ChasingBox {
         private set
 
     suspend fun follow(target: () -> Rect?) = coroutineScope {
-        snapshotFlow(target).filterNotNull().collect { to ->
+        snapshotFlow(target).collect { to ->
+            if (to == null || !to.left.isFinite() || !to.top.isFinite() || !to.width.isFinite() || !to.height.isFinite() || to.width <= 0f || to.height <= 0f) {
+                rect.stop()
+                placed = false
+                return@collect
+            }
             if (placed) {
                 // a fresh animation takes over the running one with its speed; cancelling the
                 // old one first would drop that speed and the box would lag behind a slide

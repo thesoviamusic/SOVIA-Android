@@ -48,7 +48,7 @@ object BetterLyrics {
         title: String,
         duration: Int = -1,
         album: String? = null,
-    ): String? = runCatching {
+    ): String? = lyricsResult {
         val response = client.get("/getLyrics") {
             parameter("s", title)
             parameter("a", artist)
@@ -71,7 +71,7 @@ object BetterLyrics {
         artist: String,
         duration: Int,
         album: String? = null,
-    ) = runCatching {
+    ) = lyricsResult {
 
         val ttml = fetchTTML(artist, title, duration, album)
             ?: throw IllegalStateException("Lyrics unavailable")
@@ -96,4 +96,12 @@ object BetterLyrics {
                 callback(lrcString)
             }
     }
+}
+
+private inline fun <T> lyricsResult(block: () -> T): Result<T> = try {
+    Result.success(block())
+} catch (e: kotlin.coroutines.cancellation.CancellationException) {
+    throw e
+} catch (e: Exception) {
+    Result.failure(e)
 }

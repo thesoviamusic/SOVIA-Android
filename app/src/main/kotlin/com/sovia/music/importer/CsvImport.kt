@@ -52,7 +52,7 @@ fun parseImportCsv(text: String, fallbackPlaylistName: String = "Imported playli
             title = title,
             artist = artist,
             album = cell(albumIdx),
-            durationMs = cell(durationMsIdx)?.toLongOrNull() ?: cell(durationIdx)?.let(::parseDurationMs),
+            durationMs = cell(durationMsIdx)?.toLongOrNull()?.takeIf { it > 0L } ?: cell(durationIdx)?.let(::parseDurationMs),
             videoId = videoId,
             thumbnailUrl = cell(thumbnailIdx)?.takeIf { it.startsWith("https://") },
         )
@@ -100,13 +100,9 @@ private fun normalizeHeader(name: String): String =
 /** "3:25", "1:02:03" or plain seconds */
 private fun parseDurationMs(text: String): Long? {
     val parts = text.split(':').map { it.trim().toLongOrNull() ?: return null }
-    val seconds = when (parts.size) {
-        1 -> parts[0]
-        2 -> parts[0] * 60 + parts[1]
-        3 -> parts[0] * 3600 + parts[1] * 60 + parts[2]
-        else -> return null
-    }
-    return (seconds * 1000).takeIf { it > 0 }
+    if (parts.size !in 1..3 || parts.any { it < 0L } || parts.drop(1).any { it >= 60L }) return null
+    val seconds = runCatching { parts.fold(0L) { total, part -> Math.addExact(Math.multiplyExact(total, 60L), part) } }.getOrNull() ?: return null
+    return seconds.takeIf { it in 1L..(Long.MAX_VALUE / 1000L) }?.times(1000L)
 }
 
 private fun StringBuilder.appendCsvLine(fields: List<String>) {
@@ -165,6 +161,7 @@ private fun parseCsvRows(text: String): List<List<String>> {
         }
         i++
     }
+    require(!inQuotes) { "Unclosed quoted CSV field" }
     if (field.isNotEmpty() || row.isNotEmpty()) endRow()
 
     return rows

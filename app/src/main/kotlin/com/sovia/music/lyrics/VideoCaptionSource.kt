@@ -27,7 +27,7 @@ internal object VideoCaptionSource {
             // a miss is asked again after a while, it may only have been a dropped connection
             if (cached.captions != null || SystemClock.elapsedRealtime() - cached.atMs < MissRetryMs) return cached.captions
         }
-        val found = withContext(Dispatchers.IO) { YouTube.videoCaptions(videoId).getOrNull() }
+        val found = withContext(Dispatchers.IO) { YouTube.videoCaptions(videoId).onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull() }
         tracks.put(videoId, Tracks(found, SystemClock.elapsedRealtime()))
         return found
     }
@@ -35,7 +35,7 @@ internal object VideoCaptionSource {
     suspend fun cues(captions: VideoCaptions, track: CaptionTrack): List<CaptionCue>? {
         val key = "${captions.videoId}|${track.languageCode}|${track.kind}|${track.baseUrl.hashCode()}"
         cues.get(key)?.let { return it }
-        val fetched = withContext(Dispatchers.IO) { YouTube.captionCues(captions, track).getOrNull() } ?: return null
+        val fetched = withContext(Dispatchers.IO) { YouTube.captionCues(captions, track).onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull() } ?: return null
         cues.put(key, fetched)
         return fetched
     }
@@ -58,8 +58,8 @@ internal object VideoCaptionSource {
 
     // youtube and google translate name a few languages differently, and chinese splits by script on one side and by region on the other
     fun sameLanguage(youtubeCode: String?, target: String): Boolean {
-        val code = youtubeCode?.lowercase() ?: return false
-        return when (val wanted = target.lowercase()) {
+        val code = youtubeCode?.trim()?.replace('_', '-')?.lowercase()?.takeIf { it.isNotEmpty() } ?: return false
+        return when (val wanted = target.trim().replace('_', '-').lowercase()) {
             "zh-cn" -> code in SimplifiedChinese
             "zh-tw" -> code in TraditionalChinese
             else -> baseLanguage(code) == baseLanguage(wanted)

@@ -273,7 +273,7 @@ internal fun marksOf(
         val level = if (slot >= 0) {
             // peaks sit low for most music, a square root lets quiet parts still breathe
             if (!stepped[slot]) {
-                val target = if (playing) sqrt(levels[slot].coerceIn(0f, 1f)) else 0f
+                val target = if (playing) sqrt(levels[slot].takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f) else 0f
                 shown[slot] += (target - shown[slot]) * if (target > shown[slot]) 0.45f else 0.12f
                 stepped[slot] = true
             }

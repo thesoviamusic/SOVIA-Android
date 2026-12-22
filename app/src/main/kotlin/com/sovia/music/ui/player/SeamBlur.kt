@@ -109,11 +109,11 @@ fun SeamBlur(
         modifier = Modifier
             .fillMaxWidth()
             .height(bandBottom - bandTop)
-            .offset { IntOffset(0, (bandTop.toPx() + offsetProvider()).roundToInt()) }
+            .offset { IntOffset(0, (bandTop.toPx() + (offsetProvider().takeIf { it.isFinite() } ?: 0f)).takeIf { it.isFinite() }?.roundToInt() ?: 0) }
             .graphicsLayer {
 
-                val p = progressProvider()
-                alpha = ((p - 0.5f) / 0.45f).coerceIn(0f, 1f) * fadeProvider().coerceIn(0f, 1f)
+                val p = progressProvider().takeIf { it.isFinite() } ?: 0f
+                alpha = ((p - 0.5f) / 0.45f).coerceIn(0f, 1f) * (fadeProvider().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
             }
     ) {
         if (blurAvailable && rememberProgressiveBlur()) ProgressiveGlassBackground(

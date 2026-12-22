@@ -50,7 +50,7 @@ object SimpMusicLyrics {
     }
 
     suspend fun getLyricsByVideoId(videoId: String): List<LyricsData> {
-        val primaryAttempt = runCatching {
+        val primaryAttempt = lyricsResult {
             val response = client.get(BASE_URL + videoId)
 
             if (response.status == HttpStatusCode.OK) {
@@ -69,7 +69,7 @@ object SimpMusicLyrics {
             return primaryAttempt
         }
 
-        return runCatching {
+        return lyricsResult {
             val response = client.get(FALLBACK_URL + videoId)
 
             if (response.status == HttpStatusCode.OK) {
@@ -88,7 +88,7 @@ object SimpMusicLyrics {
     suspend fun getLyrics(
         videoId: String,
         duration: Int = 0,
-    ): Result<String> = runCatching {
+    ): Result<String> = lyricsResult {
         val tracks = getLyricsByVideoId(videoId)
 
         if (tracks.isEmpty()) {
@@ -158,4 +158,12 @@ object SimpMusicLyrics {
             }
         }
     }
+}
+
+private inline fun <T> lyricsResult(block: () -> T): Result<T> = try {
+    Result.success(block())
+} catch (e: kotlin.coroutines.cancellation.CancellationException) {
+    throw e
+} catch (e: Exception) {
+    Result.failure(e)
 }

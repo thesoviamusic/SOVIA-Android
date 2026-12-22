@@ -82,14 +82,14 @@ private fun DrawScope.drawFlight(
     clip: Path,
     alpha: Float,
 ) {
-    if (alpha <= 0f) return
+    if (!alpha.isFinite() || alpha <= 0f || !from.left.isFinite() || !from.top.isFinite() || !from.width.isFinite() || !from.height.isFinite() || from.width <= 0f || from.height <= 0f) return
     val choreo = session.choreography
     val insets = source.insets
     val padH = insets.padH.toPx()
     val padV = insets.padV.toPx()
     val startInset = insets.start.toPx()
     val endInset = insets.end.toPx()
-    val room = (from.width - startInset - endInset - 2 * padH).roundToInt().coerceAtLeast(1)
+    val room = (from.width - startInset - endInset - 2 * padH).takeIf { it.isFinite() }?.coerceIn(1f, 16000f)?.roundToInt() ?: 1
     val lyric = measurer.measure(source.text, source.style, constraints = Constraints(maxWidth = room))
 
     // The line's tap highlight, hugging its words, exactly where the lyrics page has it
@@ -168,7 +168,7 @@ private fun DrawScope.drawFlight(
 }
 
 private fun DrawScope.rowText(measurer: TextMeasurer, text: String, rowWidth: Float): TextLayoutResult {
-    val room = (rowWidth - 2 * ShareRowPadH.toPx()).roundToInt().coerceAtLeast(1)
+    val room = (rowWidth - 2 * ShareRowPadH.toPx()).takeIf { it.isFinite() }?.coerceIn(1f, 16000f)?.roundToInt() ?: 1
     return measurer.measure(text, ShareRowTextStyle, constraints = Constraints(maxWidth = room))
 }
 

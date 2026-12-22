@@ -12,8 +12,8 @@ import org.json.JSONObject
 // database rows as plain json and back, by column name, so two app versions with slightly different tables still line up
 internal object LinkRows {
     fun columnsOf(db: SupportSQLiteDatabase, table: String): Set<String> =
-        db.query("PRAGMA table_info(`$table`)").use { cursor ->
-            val name = cursor.getColumnIndex("name")
+        db.query("PRAGMA table_info(`${table.replace("`", "``")}`)").use { cursor ->
+            val name = cursor.getColumnIndexOrThrow("name")
             buildSet { while (cursor.moveToNext()) add(cursor.getString(name)) }
         }
 
@@ -28,7 +28,7 @@ internal object LinkRows {
                 when (cursor.getType(i)) {
                     Cursor.FIELD_TYPE_NULL -> row.put(cursor.getColumnName(i), JSONObject.NULL)
                     Cursor.FIELD_TYPE_INTEGER -> row.put(cursor.getColumnName(i), cursor.getLong(i))
-                    Cursor.FIELD_TYPE_FLOAT -> row.put(cursor.getColumnName(i), cursor.getDouble(i))
+                    Cursor.FIELD_TYPE_FLOAT -> row.put(cursor.getColumnName(i), cursor.getDouble(i).takeIf { it.isFinite() } ?: JSONObject.NULL)
                     Cursor.FIELD_TYPE_STRING -> row.put(cursor.getColumnName(i), cursor.getString(i))
                     // nothing the link carries is stored as a blob
                     else -> Unit
@@ -53,7 +53,7 @@ internal object LinkRows {
                     null, JSONObject.NULL -> values.putNull(name)
                     is Int -> values.put(name, value.toLong())
                     is Long -> values.put(name, value)
-                    is Double -> values.put(name, value)
+                    is Double -> if (value.isFinite()) values.put(name, value)
                     is Boolean -> values.put(name, if (value) 1L else 0L)
                     else -> values.put(name, value.toString())
                 }

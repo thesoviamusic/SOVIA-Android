@@ -5,10 +5,11 @@ import java.io.File
 object ParametricEQParser {
 
     fun parseFile(file: File): ParametricEQ {
-        if (!file.exists()) {
+        if (!file.isFile) {
             throw IllegalArgumentException("File does not exist: ${file.absolutePath}")
         }
 
+        require(file.length() <= 1024L * 1024L) { "EQ profile exceeds 1 MiB" }
         return parseText(file.readText())
     }
 
@@ -17,7 +18,8 @@ object ParametricEQParser {
     }
 
     fun parseText(content: String): ParametricEQ {
-        val lines = content.lines()
+        require(content.length <= 1024 * 1024) { "EQ profile exceeds input limit" }
+        val lines = content.lineSequence()
         var preamp = 0.0
         val bands = mutableListOf<ParametricEQBand>()
         val metadata = mutableMapOf<String, String>()
@@ -64,7 +66,7 @@ object ParametricEQParser {
     private fun parseFilterLine(line: String): ParametricEQBand? {
         try {
 
-            if (!line.contains("ON", ignoreCase = true)) {
+            if (!Regex("""^Filter\s*\d*\s*:\s*ON\b""", RegexOption.IGNORE_CASE).containsMatchIn(line)) {
                 return null
             }
 
@@ -127,7 +129,7 @@ object ParametricEQParser {
                 "Filter ${index + 1}: ON ${band.filterType} " +
                         "Fc ${band.frequency.toInt()} Hz " +
                         "Gain ${band.gain} dB " +
-                        "Q ${String.format("%.2f", band.q)}"
+                        "Q ${String.format(java.util.Locale.ROOT, "%.2f", band.q)}"
             )
         }
         return sb.toString()
@@ -136,7 +138,7 @@ object ParametricEQParser {
     fun validate(eq: ParametricEQ): List<String> {
         val errors = mutableListOf<String>()
 
-        if (eq.preamp < -50.0 || eq.preamp > 50.0) {
+        if (!eq.preamp.isFinite() || eq.preamp !in -50.0..50.0) {
             errors.add("Preamp value ${eq.preamp} dB is out of range (-50 to +50 dB)")
         }
 
@@ -150,15 +152,15 @@ object ParametricEQParser {
 
         eq.bands.forEachIndexed { index, band ->
 
-            if (band.frequency <= 0.0 || band.frequency > 100000.0) {
+            if (!band.frequency.isFinite() || band.frequency !in 1.0..100000.0) {
                 errors.add("Band ${index + 1}: Frequency ${band.frequency} Hz is out of range (1 to 100000 Hz)")
             }
 
-            if (band.gain < -30.0 || band.gain > 30.0) {
+            if (!band.gain.isFinite() || band.gain !in -30.0..30.0) {
                 errors.add("Band ${index + 1}: Gain ${band.gain} dB is out of range (-30 to +30 dB)")
             }
 
-            if (band.q <= 0.0 || band.q > 20.0) {
+            if (!band.q.isFinite() || band.q !in 0.01..20.0) {
                 errors.add("Band ${index + 1}: Q factor ${band.q} is out of range (0.01 to 20)")
             }
         }

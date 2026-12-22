@@ -18,7 +18,7 @@ internal object OggOpusRemux {
 
     // false when the file isn't opus or the muxer refuses it, so the caller can write the original instead
     fun remux(spans: List<File>, out: File): Boolean {
-        val source = SpanSource(spans)
+        val source = runCatching { SpanSource(spans) }.getOrNull() ?: return false
         val extractor = MediaExtractor()
         return try {
             extractor.setDataSource(source)
@@ -32,8 +32,7 @@ internal object OggOpusRemux {
             out.delete()
             false
         } finally {
-            extractor.release()
-            source.close()
+            try { extractor.release() } finally { source.close() }
         }
     }
 
@@ -63,7 +62,14 @@ internal object OggOpusRemux {
 
     // the download cache's pieces read as one file, so nothing has to be glued together on disk first
     private class SpanSource(spans: List<File>) : MediaDataSource() {
-        private val files = spans.map { RandomAccessFile(it, "r") }
+        private val files = ArrayList<RandomAccessFile>().apply {
+            try {
+                spans.forEach { add(RandomAccessFile(it, "r")) }
+            } catch (e: Exception) {
+                forEach { runCatching { it.close() } }
+                throw e
+            }
+        }
         private val starts = LongArray(files.size)
         private val total: Long
 
@@ -81,8 +87,9 @@ internal object OggOpusRemux {
         // reads from one piece at a time, a short read is fine and the extractor just asks again
         @Synchronized
         override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int {
-            if (position >= total) return -1
+            require(position >= 0L && offset >= 0 && size >= 0 && offset <= buffer.size - size)
             if (size == 0) return 0
+            if (position >= total) return -1
             val index = starts.indexOfLast { it <= position }
             val file = files[index]
             file.seek(position - starts[index])

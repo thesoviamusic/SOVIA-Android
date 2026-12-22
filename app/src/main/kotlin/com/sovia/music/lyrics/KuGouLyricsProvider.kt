@@ -20,7 +20,7 @@ object KuGouLyricsProvider : LyricsProvider {
         duration: Int,
         album: String?,
     ): Result<String> =
-        KuGou.getLyrics(title, artist, duration, album)
+        KuGou.getLyrics(title, artist, duration, album).checkedLyrics()
 
     override suspend fun getAllLyrics(
         id: String,
@@ -30,6 +30,6 @@ object KuGouLyricsProvider : LyricsProvider {
         album: String?,
         callback: (String) -> Unit,
     ) {
-        KuGou.getAllPossibleLyricsOptions(title, artist, duration, album, callback)
+        KuGou.getAllPossibleLyricsOptions(title, artist, duration, album) { if (it.isNotBlank()) callback(it) }
     }
 }

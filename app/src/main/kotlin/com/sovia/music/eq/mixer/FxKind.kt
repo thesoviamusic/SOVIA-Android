@@ -19,18 +19,20 @@ data class FxKnob(
     val choices: List<String> = emptyList(),
 ) {
     fun clamp(value: Float): Float {
-        val v = if (value.isFinite()) value.coerceIn(min, max) else default
-        return if (scale == KnobScale.Int || scale == KnobScale.Choice || scale == KnobScale.Toggle) kotlin.math.round(v) else v
+        if (!min.isFinite() || !max.isFinite() || min > max) return 0f
+        val v = (value.takeIf { it.isFinite() } ?: default.takeIf { it.isFinite() } ?: min).coerceIn(min, max)
+        return if (scale == KnobScale.Int || scale == KnobScale.Choice || scale == KnobScale.Toggle) kotlin.math.round(v).coerceIn(min, max) else v
     }
 
     /** 0..1 along the knob's travel, log knobs spread evenly by octave */
-    fun toFraction(value: Float): Float = when {
-        scale == KnobScale.Log && min > 0f -> (kotlin.math.ln(value / min) / kotlin.math.ln(max / min)).toFloat()
-        else -> (value - min) / (max - min)
-    }.coerceIn(0f, 1f)
+    fun toFraction(value: Float): Float {
+        if (!min.isFinite() || !max.isFinite() || max <= min) return 0f
+        val v = clamp(value)
+        return (if (scale == KnobScale.Log && min > 0f) kotlin.math.ln(v / min) / kotlin.math.ln(max / min) else (v - min) / (max - min)).takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
+    }
 
     fun fromFraction(fraction: Float): Float {
-        val f = fraction.coerceIn(0f, 1f)
+        val f = fraction.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
         val raw = if (scale == KnobScale.Log && min > 0f) (min * kotlin.math.exp(f * kotlin.math.ln(max / min))) else min + f * (max - min)
         return clamp(raw)
     }
@@ -72,7 +74,7 @@ data class FxKind(
     val defaults: List<Float> get() = knobs.map { it.default }
 
     /** a saved slot's values fitted to these knobs: missing ones take their default, extra ones are dropped */
-    fun fit(values: List<Float>): List<Float> = knobs.mapIndexed { i, k -> values.getOrNull(i)?.let(k::clamp) ?: k.default }
+    fun fit(values: List<Float>): List<Float> = knobs.mapIndexed { i, k -> k.clamp(values.getOrNull(i) ?: k.default) }
 
     companion object {
         /** the kinds the native side describes, as builtins() and loadLibrary() write them */

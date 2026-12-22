@@ -60,7 +60,7 @@ data class MixBus(
     val isMaster: Boolean get() = id == MixerNative.Master
 
     /** the bit mask the engine reads: a bit per destination that gets any of this bus */
-    val sendMask: Int get() = sends.entries.filter { it.value > 0f }.fold(0) { mask, (to, _) -> mask or (1 shl to) }
+    val sendMask: Int get() = sends.entries.filter { it.key in 0..MixerNative.Master && it.value.isFinite() && it.value > 0f }.fold(0) { mask, (to, _) -> mask or (1 shl to) }
 }
 
 @Serializable
@@ -86,7 +86,7 @@ data class MixerState(
 
     /** whether [from] can send to [to] without closing a loop through other buses */
     fun canSend(from: Int, to: Int): Boolean {
-        if (from == to) return false
+        if (from == to || from == MixerNative.Master || bus(from) == null || bus(to) == null) return false
         if (to == MixerNative.Master) return true
         val seen = mutableSetOf<Int>()
         val stack = ArrayDeque(listOf(to))
@@ -94,7 +94,7 @@ data class MixerState(
             val id = stack.removeLast()
             if (id == from) return false
             if (!seen.add(id)) continue
-            bus(id)?.sends?.filter { it.value > 0f && it.key != MixerNative.Master }?.keys?.forEach(stack::addLast)
+            bus(id)?.sends?.filter { it.value.isFinite() && it.value > 0f && it.key != MixerNative.Master }?.keys?.forEach(stack::addLast)
         }
         return true
     }

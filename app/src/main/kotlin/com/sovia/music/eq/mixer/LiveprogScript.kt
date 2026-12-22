@@ -84,12 +84,12 @@ data class LiveprogScript(
                 val variable = m.groupValues[2].ifBlank { key }
                 val min = m.groupValues[4].toFloatOrNull() ?: continue
                 val max = m.groupValues[5].toFloatOrNull() ?: continue
-                if (max <= min) continue
+                if (!min.isFinite() || !max.isFinite() || max <= min) continue
                 val choices = m.groupValues[7].split(',').map(String::trim).filter(String::isNotEmpty)
                 // jsfx hides a slider whose name starts with '-'; it still sets its variable
                 val name = m.groupValues[8].trim().removePrefix("-").ifBlank { variable }
-                val default = (m.groupValues[3].toFloatOrNull() ?: min).coerceIn(min, max)
-                knobs += ScriptKnob(variable, name, default, min, max, m.groupValues[6].toFloatOrNull(), choices)
+                val default = (m.groupValues[3].toFloatOrNull()?.takeIf { it.isFinite() } ?: min).coerceIn(min, max)
+                knobs += ScriptKnob(variable, name, default, min, max, m.groupValues[6].toFloatOrNull()?.takeIf { it.isFinite() && it > 0f }, choices)
             }
             return LiveprogScript(description, tags, knobs.distinctBy { it.variable }, hasSlider, hasSample)
         }

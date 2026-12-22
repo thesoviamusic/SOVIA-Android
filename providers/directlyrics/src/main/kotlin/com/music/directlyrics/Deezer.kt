@@ -28,7 +28,7 @@ object Deezer {
     private var token: String? = null
     private var tokenExpiresAt = 0L
 
-    suspend fun getLyrics(title: String, artist: String, duration: Int): Result<String> = runCatching {
+    suspend fun getLyrics(title: String, artist: String, duration: Int): Result<String> = lyricsResult {
         val trackId = search(title, artist).bestMatch(title, artist, duration)
             ?: throw IllegalStateException("No matching Deezer track")
         val lyrics = fetchLyrics(trackId) ?: throw IllegalStateException("Deezer has no lyrics for this track")

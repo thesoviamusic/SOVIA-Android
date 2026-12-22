@@ -25,6 +25,16 @@ interface LyricsProvider {
         album: String? = null,
         callback: (String) -> Unit,
     ) {
-        getLyrics(id, title, artist, duration, album).onSuccess(callback)
+        getLyrics(id, title, artist, duration, album).checkedLyrics().onSuccess(callback)
     }
+}
+
+/** Empty provider responses are misses, and a cancelled request must not trigger fallback work. */
+internal fun Result<String>.checkedLyrics(): Result<String> {
+    val error = exceptionOrNull()
+    if (error is kotlinx.coroutines.CancellationException) throw error
+    return fold(
+        onSuccess = { if (it.isBlank()) Result.failure(IllegalStateException("No lyrics returned")) else Result.success(it) },
+        onFailure = { Result.failure(it) },
+    )
 }

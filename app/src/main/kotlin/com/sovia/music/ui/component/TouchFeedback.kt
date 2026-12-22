@@ -175,19 +175,21 @@ fun Modifier.pressBounce(
     pressedScale: Float = 0.88f,
 ): Modifier {
     val scale = remember { Animatable(1f) }
-    LaunchedEffect(interactionSource, pressedScale) {
+    val targetScale = pressedScale.takeIf { it.isFinite() }?.coerceIn(0.1f, 1f) ?: 0.88f
+    LaunchedEffect(interactionSource, targetScale) {
+        scale.snapTo(1f)
         var pressed = 0
         interactionSource.interactions.collect { interaction ->
             when (interaction) {
                 is PressInteraction.Press -> {
                     pressed++
-                    launch { scale.animateTo(pressedScale, spring(dampingRatio = 1f, stiffness = 1600f)) }
+                    launch { scale.animateTo(targetScale, spring(dampingRatio = 1f, stiffness = 1600f)) }
                 }
                 is PressInteraction.Release, is PressInteraction.Cancel -> {
                     pressed = (pressed - 1).coerceAtLeast(0)
                     if (pressed == 0) {
                         launch {
-                            if (scale.value > pressedScale + 0.03f) scale.animateTo(pressedScale, tween(70))
+                            if (scale.value > targetScale + 0.03f) scale.animateTo(targetScale, tween(70))
                             scale.animateTo(1f, spring(dampingRatio = 0.38f, stiffness = 520f))
                         }
                     }

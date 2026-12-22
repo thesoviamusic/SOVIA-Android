@@ -21,7 +21,7 @@ private val RecapCornerShapeCache = SparseArray<RoundedCornerShape>()
 
 /** corner shapes in half-pixel steps, so a radius that morphs every frame allocates nothing */
 internal fun cachedRecapCornerShape(radiusPx: Float): RoundedCornerShape {
-    val key = (radiusPx.coerceAtLeast(0f) * 2f).roundToInt()
+    val key = ((radiusPx.takeIf { it.isFinite() } ?: 0f).coerceAtLeast(0f) * 2f).roundToInt()
     return RecapCornerShapeCache.get(key)
         ?: RoundedCornerShape(key / 2f).also { RecapCornerShapeCache.put(key, it) }
 }
@@ -40,6 +40,7 @@ internal val AppleExit: Easing = CubicBezierEasing(0.32f, 0.0f, 0.67f, 0.0f)
 
 /** [t]'s place inside [start]..[end], as 0..1 */
 internal fun seg(t: Float, start: Float, end: Float): Float {
+    if (!t.isFinite() || !start.isFinite() || !end.isFinite()) return 0f
     if (end <= start) return if (t >= end) 1f else 0f
     return ((t - start) / (end - start)).coerceIn(0f, 1f)
 }
@@ -213,7 +214,7 @@ internal class RecapTimeline(initialChapters: List<RecapChapter>) {
     }
 
     fun step(dtSec: Float) {
-        val dt = dtSec.coerceIn(0f, 0.05f)
+        val dt = dtSec.takeIf { it.isFinite() }?.coerceIn(0f, 0.05f) ?: 0f
         fluidSeconds += dt * if (effectivelyPaused) 0.32f else 1.0f
 
         if (outgoingChapter != null && transitionT < 1f) {

@@ -37,3 +37,12 @@ internal val lyricsHttp by lazy {
         }
     }
 }
+
+/** A failed network request can be retried, but cancellation belongs to the caller. */
+internal inline fun <T> lyricsResult(block: () -> T): Result<T> = try {
+    Result.success(block())
+} catch (e: kotlin.coroutines.cancellation.CancellationException) {
+    throw e
+} catch (e: Exception) {
+    Result.failure(e)
+}

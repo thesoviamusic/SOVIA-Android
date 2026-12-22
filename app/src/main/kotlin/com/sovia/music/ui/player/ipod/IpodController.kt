@@ -98,7 +98,8 @@ internal class IpodController(
     override fun scan(forward: Boolean) {
         val conn = connection ?: return
         val end = conn.effectiveDurationMs.takeIf { it > 0 } ?: Long.MAX_VALUE
-        conn.seekTo((conn.effectivePositionMs + if (forward) ScanStepMs else -ScanStepMs).coerceIn(0L, end))
+        val position = conn.effectivePositionMs.coerceIn(0L, end)
+        conn.seekTo(if (forward) position + minOf(ScanStepMs, end - position) else (position - ScanStepMs).coerceAtLeast(0L))
     }
 
     // a tap on a line of the screen highlights it and picks it, the way pressing the middle button would
@@ -231,7 +232,7 @@ internal class IpodController(
     private fun volume(steps: Int): Boolean {
         val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
         val now = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
-        val target = (now + steps).coerceIn(0, max)
+        val target = (now.toLong() + steps).coerceIn(0L, max.toLong()).toInt()
         nowPlaying.bar = IpodBar.VOLUME
         touch()
         if (target != now) {

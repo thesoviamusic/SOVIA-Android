@@ -97,7 +97,7 @@ fun FxKnobControl(
                         onDragCancel = { dragFraction.floatValue = -1f },
                     ) { change, dy ->
                         change.consume()
-                        val next = (dragFraction.floatValue - dy / travel).coerceIn(0f, 1f)
+                        val next = (dragFraction.floatValue - (dy.takeIf { it.isFinite() } ?: 0f) / travel.coerceAtLeast(1f)).coerceIn(0f, 1f)
                         dragFraction.floatValue = next
                         val v = knob.fromFraction(next)
                         if (v != current()) {
@@ -144,16 +144,17 @@ fun FxKnobControl(
 
 /** the knob's value as people read it: whole steps without decimals, kilohertz past a thousand, one decimal where it matters */
 fun formatKnob(knob: FxKnob, value: Float): String {
-    if (knob.scale == KnobScale.Choice) return knob.choices.getOrNull(value.roundToInt()) ?: value.roundToInt().toString()
-    if (knob.scale == KnobScale.Int) return "${value.roundToInt()}${unitSuffix(knob.unit)}"
+    val safeValue = knob.clamp(value)
+    if (knob.scale == KnobScale.Choice) return knob.choices.getOrNull(safeValue.roundToInt()) ?: safeValue.roundToInt().toString()
+    if (knob.scale == KnobScale.Int) return "${safeValue.roundToInt()}${unitSuffix(knob.unit)}"
     val unit = knob.unit
-    if (unit == "Hz" && abs(value) >= 1000f) return String.format(Locale.ROOT, if (abs(value) >= 10000f) "%.1f kHz" else "%.2f kHz", value / 1000f)
-    if (unit == "s" && abs(value) < 1f) return "${(value * 1000f).roundToInt()} ms"
+    if (unit == "Hz" && abs(safeValue) >= 1000f) return String.format(Locale.ROOT, if (abs(safeValue) >= 10000f) "%.1f kHz" else "%.2f kHz", safeValue / 1000f)
+    if (unit == "s" && abs(safeValue) < 1f) return "${(safeValue * 1000f).roundToInt()} ms"
     val span = knob.max - knob.min
     val text = when {
-        span >= 100f || abs(value) >= 100f -> value.roundToInt().toString()
-        span >= 10f -> String.format(Locale.ROOT, "%.1f", value)
-        else -> String.format(Locale.ROOT, "%.2f", value)
+        span >= 100f || abs(safeValue) >= 100f -> safeValue.roundToInt().toString()
+        span >= 10f -> String.format(Locale.ROOT, "%.1f", safeValue)
+        else -> String.format(Locale.ROOT, "%.2f", safeValue)
     }
     return text + unitSuffix(unit)
 }

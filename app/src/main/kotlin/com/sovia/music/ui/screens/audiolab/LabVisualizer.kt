@@ -23,9 +23,10 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /** one spectrum for a page's pictures, worked out at most once a frame however many bars read it, values are 0..1 per band low to high */
-class LabSpectrum(val count: Int) {
-    private val analyzer = SpectrumAnalyzer(DoubleArray(count) { i -> 45.0 * (14_000.0 / 45.0).pow(i / (count - 1.0)) })
-    val values = FloatArray(count)
+class LabSpectrum(count: Int) {
+    val count = count.coerceIn(1, 256)
+    private val analyzer = SpectrumAnalyzer(DoubleArray(this.count) { i -> 45.0 * (14_000.0 / 45.0).pow(i / (this.count - 1.0).coerceAtLeast(1.0)) })
+    val values = FloatArray(this.count)
     private var lastUpdateMs = 0L
 
     fun update() {
@@ -40,7 +41,7 @@ class LabSpectrum(val count: Int) {
         for (i in 0 until count) {
             val target = if (live) {
                 // music carries less energy up high: tilt the bands level so the bars read evenly
-                val tilt = 14f * i / (count - 1f)
+                val tilt = 14f * i / (count - 1f).coerceAtLeast(1f)
                 ((analyzer.levels[i] + tilt + 66f) / 54f).coerceIn(0f, 1f)
             } else {
                 0.17f + 0.1f * sin(idleTime * 1.3f + i * 0.62f) + 0.05f * sin(idleTime * 2.1f - i * 1.13f)
@@ -72,13 +73,13 @@ fun LabBars(
     val paused = remember(held, hidden) { derivedStateOf { held.value || hidden.value } }
     val time = rememberLabTime(paused)
     // what's on screen: resampled less often at low resolution, so the motion itself is coarse
-    val shown = remember { FloatArray(spectrum.count) }
+    val shown = remember(spectrum.count) { FloatArray(spectrum.count) }
     val lastSample = remember { floatArrayOf(-1f) }
 
     Canvas(modifier.trackOnScreen(onScreen)) {
         val t = time.value
         spectrum.update()
-        val r = resolution.coerceIn(0f, 1f)
+        val r = resolution.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
         val bars = (7 + (spectrum.count - 7) * r).roundToInt().coerceIn(1, spectrum.count)
         val hold = (1f - r) * 0.16f
         if (lastSample[0] < 0f || t - lastSample[0] >= hold || t < lastSample[0]) {

@@ -142,7 +142,7 @@ internal fun ShareTimeline(
     }
 
     fun slide(dx: Float): Boolean {
-        if (scale <= 0f) return false
+        if (!scale.isFinite() || scale <= 0f || !dx.isFinite()) return false
         val next = (start - dx / scale).coerceIn(0f, (totalMs - length).coerceAtLeast(0f))
         tickBetween(start, next, seconds = false)
         val moved = next != start
@@ -151,7 +151,7 @@ internal fun ShareTimeline(
     }
 
     fun resize(grab: Grab, dx: Float) {
-        if (scale <= 0f) return
+        if (!scale.isFinite() || scale <= 0f || !dx.isFinite()) return
         if (grab == Grab.End) {
             val next = (length + dx / scale).coerceIn(shortest, minOf(longest, totalMs - start).coerceAtLeast(shortest))
             tickBetween(length, next, seconds = true)

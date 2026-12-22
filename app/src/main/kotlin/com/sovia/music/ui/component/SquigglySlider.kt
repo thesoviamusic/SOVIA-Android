@@ -19,7 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
@@ -34,7 +33,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 
 @Composable
 fun SquigglySlider(
@@ -54,13 +52,12 @@ fun SquigglySlider(
     var dragPosition by remember { mutableFloatStateOf(value) }
 
     val currentValue = if (isDragging) dragPosition else value
-    val duration = valueRange.endInclusive - valueRange.start
-    val position = currentValue - valueRange.start
+    val duration = (valueRange.endInclusive - valueRange.start).takeIf { it.isFinite() && it > 0f } ?: 0f
+    val position = (currentValue - valueRange.start).takeIf { it.isFinite() } ?: 0f
 
     var phaseOffset by remember { mutableFloatStateOf(0f) }
     var heightFraction by remember { mutableFloatStateOf(if (isPlaying) 1f else 0f) }
 
-    val scope = rememberCoroutineScope()
 
     val waveLength = 80f
     val lineAmplitude = 6f
@@ -71,7 +68,7 @@ fun SquigglySlider(
     val transitionEnabled = true
 
     LaunchedEffect(isPlaying, isDragging) {
-        scope.launch {
+        run {
             val shouldFlatten = !isPlaying || isDragging
             val targetHeight = if (shouldFlatten) 0f else 1f
             val animDuration = if (shouldFlatten) 150 else 200
@@ -111,11 +108,11 @@ fun SquigglySlider(
             .fillMaxWidth()
             .height(48.dp)
             .then(
-                if (enabled) {
+                if (enabled && duration > 0f) {
                     Modifier
                         .pointerInput(valueRange) {
                             detectTapGestures { offset ->
-                                val newPosition = (offset.x / size.width) * duration
+                                val newPosition = (offset.x / size.width.coerceAtLeast(1)) * duration
                                 val mappedValue = valueRange.start + newPosition.coerceIn(0f, duration)
                                 onValueChange(mappedValue)
                                 onValueChangeFinished?.invoke()
@@ -125,7 +122,7 @@ fun SquigglySlider(
                             detectDragGestures(
                                 onDragStart = { offset ->
                                     isDragging = true
-                                    val newPosition = (offset.x / size.width) * duration
+                                    val newPosition = (offset.x / size.width.coerceAtLeast(1)) * duration
                                     dragPosition = valueRange.start + newPosition.coerceIn(0f, duration)
                                     onValueChange(dragPosition)
                                 },
@@ -138,7 +135,7 @@ fun SquigglySlider(
                                 },
                                 onDrag = { change, _ ->
                                     change.consume()
-                                    val newPosition = (change.position.x / size.width) * duration
+                                    val newPosition = (change.position.x / size.width.coerceAtLeast(1)) * duration
                                     dragPosition = valueRange.start + newPosition.coerceIn(0f, duration)
                                     onValueChange(dragPosition)
                                 }

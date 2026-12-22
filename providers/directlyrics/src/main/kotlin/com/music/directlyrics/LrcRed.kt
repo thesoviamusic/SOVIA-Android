@@ -10,7 +10,7 @@ import kotlin.math.roundToInt
 /** lrc.red finds the song by name and hands back apple-style ttml, with word or syllable timing, singers and background vocals when it has them */
 object LrcRed {
 
-    suspend fun getTtml(title: String, artist: String, duration: Int): Result<String> = runCatching {
+    suspend fun getTtml(title: String, artist: String, duration: Int): Result<String> = lyricsResult {
         val isrc = findTrack(title, artist, duration) ?: throw IllegalStateException("No matching lrc.red track")
         lyricsHttp.get("$BaseUrl/s/$isrc.ttml").bodyAsText()
     }

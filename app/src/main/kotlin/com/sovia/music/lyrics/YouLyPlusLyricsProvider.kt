@@ -20,7 +20,7 @@ object YouLyPlusLyricsProvider : LyricsProvider {
         artist: String,
         duration: Int,
         album: String?,
-    ): Result<String> = YouLyPlus.getLyrics(title, artist, duration, album, id)
+    ): Result<String> = YouLyPlus.getLyrics(title, artist, duration, album, id).checkedLyrics()
 
     override suspend fun getAllLyrics(
         id: String,
@@ -30,6 +30,6 @@ object YouLyPlusLyricsProvider : LyricsProvider {
         album: String?,
         callback: (String) -> Unit,
     ) {
-        YouLyPlus.getAllLyrics(title, artist, duration, album, id, null, callback)
+        YouLyPlus.getAllLyrics(title, artist, duration, album, id, null) { if (it.isNotBlank()) callback(it) }
     }
 }

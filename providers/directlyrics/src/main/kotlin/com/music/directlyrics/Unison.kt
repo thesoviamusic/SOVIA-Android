@@ -15,7 +15,7 @@ object Unison {
         artist: String,
         duration: Int,
         album: String? = null,
-    ): Result<UnisonLyrics> = runCatching {
+    ): Result<UnisonLyrics> = lyricsResult {
         val found = lookupByVideo(videoId)
             ?: lookupByMetadata(title, artist, duration, album)
             ?: fallbackLookup(title, artist, duration, album)
@@ -51,7 +51,7 @@ object Unison {
     }
 
     private suspend fun fetch(params: io.ktor.client.request.HttpRequestBuilder.() -> Unit): UnisonLyrics? {
-        val response = runCatching {
+        val response = lyricsResult {
             lyricsHttp.get("$BaseUrl/lyrics", params).body<UnisonResponse>()
         }.getOrNull() ?: return null
         val data = response.data?.takeIf { response.success && it.lyrics.isNotBlank() } ?: return null

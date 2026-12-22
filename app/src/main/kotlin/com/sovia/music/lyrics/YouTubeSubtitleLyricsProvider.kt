@@ -19,5 +19,5 @@ object YouTubeSubtitleLyricsProvider : LyricsProvider {
         artist: String,
         duration: Int,
         album: String?,
-    ): Result<String> = YouTube.transcript(id)
+    ): Result<String> = YouTube.transcript(id).checkedLyrics()
 }

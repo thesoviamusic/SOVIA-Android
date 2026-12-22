@@ -9,7 +9,7 @@ import io.ktor.client.request.parameter
 /** netease cloud music asked directly with no account, many songs including english ones come with real word-by-word timing */
 object NetEase {
 
-    suspend fun getLyrics(title: String, artist: String, duration: Int): Result<String> = runCatching {
+    suspend fun getLyrics(title: String, artist: String, duration: Int): Result<String> = lyricsResult {
         val songId = search(title, artist).bestMatch(title, artist, duration)
             ?: throw IllegalStateException("No matching NetEase song")
         val response = lyricsHttp.get("https://music.163.com/api/song/lyric") {

@@ -25,5 +25,5 @@ object LrcRedLyricsProvider : LyricsProvider {
         val lines = TTMLParser.parseTTML(ttml)
         check(lines.isNotEmpty()) { "lrc.red has no timed lyrics for this track" }
         TTMLParser.toLRC(lines)
-    }
+    }.checkedLyrics()
 }

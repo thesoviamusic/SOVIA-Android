@@ -24,5 +24,5 @@ class ModuleLyricsProvider(private val module: LyricsModule) : LyricsProvider {
     ): Result<String> = runCatching {
         val query = TrackQuery(title, listOf(artist), album, duration.takeIf { it > 0 }?.times(1000L))
         withContext(Dispatchers.IO) { module.lyrics(query) } ?: error("${module.info.name} has no lyrics for $title")
-    }
+    }.checkedLyrics()
 }

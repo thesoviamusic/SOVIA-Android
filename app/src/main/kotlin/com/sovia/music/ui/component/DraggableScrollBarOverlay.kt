@@ -89,7 +89,7 @@ fun DraggableScrollbar(
                         lastTargetIndex = -1
                         val viewportHeight = size.height.toFloat()
                         val constThumbHeight = with(density) { thumbHeight.toPx() }
-                        val maxThumbY = viewportHeight - constThumbHeight
+                        val maxThumbY = (viewportHeight - constThumbHeight).coerceAtLeast(0f)
                         smoothedThumbY = (offset.y - constThumbHeight / 2).coerceIn(0f, maxThumbY)
                     },
                     onDragEnd = {
@@ -104,7 +104,7 @@ fun DraggableScrollbar(
                     val currentTime = System.currentTimeMillis()
                     val viewportHeight = size.height.toFloat()
                     val constThumbHeight = with(density) { thumbHeight.toPx() }
-                    val maxThumbY = viewportHeight - constThumbHeight
+                    val maxThumbY = (viewportHeight - constThumbHeight).coerceAtLeast(0f)
 
                     val targetThumbY = (change.position.y - constThumbHeight / 2).coerceIn(0f, maxThumbY)
 
@@ -128,7 +128,7 @@ fun DraggableScrollbar(
                     val maxScrollIndex = max(1, totalContentItems - visibleItems.size)
 
                     if (maxScrollIndex > minScrollRangeForDrag) {
-                        val touchProgress = (change.position.y / size.height).coerceIn(0f, 1f)
+                        val touchProgress = (change.position.y / size.height.coerceAtLeast(1)).coerceIn(0f, 1f)
 
                         val listSmoothingFactor = when {
                             totalContentItems < 20 -> 0.15f
@@ -183,7 +183,7 @@ fun DraggableScrollbar(
                     rawIndex.toFloat() / maxScrollIndex
                 }
 
-                val maxThumbY = viewportHeight - constThumbHeight
+                val maxThumbY = (viewportHeight - constThumbHeight).coerceAtLeast(0f)
                 val newPosition = (scrollProgress * maxThumbY).coerceIn(0f, maxThumbY)
 
                 lastThumbPosition = newPosition

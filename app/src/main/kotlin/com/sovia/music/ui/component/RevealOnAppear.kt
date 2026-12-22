@@ -78,7 +78,9 @@ class RevealSeenState(initial: Collection<String> = emptyList()) {
             burstStartedAt = now
             burstCount = 0
         }
-        return min(burstCount++, BurstMaxSteps) * BurstStepMs
+        val delay = min(burstCount, BurstMaxSteps) * BurstStepMs
+        if (burstCount < BurstMaxSteps) burstCount++
+        return delay
     }
 
     companion object {

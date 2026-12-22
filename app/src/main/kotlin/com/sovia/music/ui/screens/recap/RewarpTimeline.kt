@@ -79,7 +79,7 @@ internal class RewarpTimeline(initialChapters: List<RewarpChapter>) {
     // how far the page on screen is, for its bar along the top
     fun progressOf(index: Int): Float {
         val chapter = chapters.getOrNull(index) ?: return 0f
-        return ((storySeconds - startOf(index)) / chapter.durationSec).coerceIn(0f, 1f)
+        return ((storySeconds - startOf(index)) / chapter.durationSec).takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
     }
 
     // the pages being drawn right now, packed as first * 32 + last so a derived read doesn't allocate a list
@@ -115,7 +115,7 @@ internal class RewarpTimeline(initialChapters: List<RewarpChapter>) {
     }
 
     fun step(dtSec: Float) {
-        val dt = dtSec.coerceIn(0f, 0.05f)
+        val dt = dtSec.takeIf { it.isFinite() }?.coerceIn(0f, 0.05f) ?: 0f
         if (glideLength > 0f) {
             glideElapsed += dt
             val f = (glideElapsed / glideLength).coerceAtMost(1f)

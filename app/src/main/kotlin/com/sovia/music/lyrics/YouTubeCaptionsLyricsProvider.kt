@@ -22,5 +22,5 @@ object YouTubeCaptionsLyricsProvider : LyricsProvider {
         artist: String,
         duration: Int,
         album: String?,
-    ): Result<String> = YouTube.captions(id)
+    ): Result<String> = YouTube.captions(id).checkedLyrics()
 }

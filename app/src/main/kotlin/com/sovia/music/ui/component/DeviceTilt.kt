@@ -59,7 +59,8 @@ fun rememberDeviceTilt(maxDegrees: Float = 14f): DeviceTilt {
     val lifecycleOwner = LocalLifecycleOwner.current
     val tilt = remember { DeviceTilt() }
 
-    DisposableEffect(context, lifecycleOwner) {
+    val limit = maxDegrees.takeIf { it.isFinite() }?.coerceAtLeast(0f) ?: 14f
+    DisposableEffect(context, lifecycleOwner, limit) {
         val sensors = context.getSystemService(SensorManager::class.java)
         val sensor = sensors?.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR)
             ?: sensors?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
@@ -74,6 +75,7 @@ fun rememberDeviceTilt(maxDegrees: Float = 14f): DeviceTilt {
 
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
+                if (event.values.size < 3 || event.values.any { !it.isFinite() }) return
                 SensorManager.getRotationMatrixFromVector(matrix, event.values)
                 SensorManager.getOrientation(matrix, angles)
                 val pitch = Math.toDegrees(angles[1].toDouble()).toFloat()
@@ -87,8 +89,8 @@ fun rememberDeviceTilt(maxDegrees: Float = 14f): DeviceTilt {
                 restPitch += dPitch * Recentre
                 restRoll = wrapDegrees(restRoll + dRoll * Recentre)
 
-                val targetX = (-dPitch * Follow).coerceIn(-maxDegrees, maxDegrees)
-                val targetY = (dRoll * Follow).coerceIn(-maxDegrees, maxDegrees)
+                val targetX = (-dPitch * Follow).coerceIn(-limit, limit)
+                val targetY = (dRoll * Follow).coerceIn(-limit, limit)
                 leanX += (targetX - leanX) * Smooth
                 leanY += (targetY - leanY) * Smooth
                 if (abs(leanX - tilt.rotationX) >= StillDegrees || abs(leanY - tilt.rotationY) >= StillDegrees) {

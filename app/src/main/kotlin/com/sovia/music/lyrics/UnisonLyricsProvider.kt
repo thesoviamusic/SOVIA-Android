@@ -26,7 +26,7 @@ object UnisonLyricsProvider : LyricsProvider {
         val body = formatBody(result)
         check(body.isNotBlank()) { "unison returned empty lyrics for this track" }
         attachCredit(body, result)
-    }
+    }.checkedLyrics()
 
     // ttml goes through better lyrics' parser so word timing, singers and background vocals stay intact; lrc and plain pass straight through
     internal fun formatBody(result: UnisonLyrics): String {
@@ -50,7 +50,7 @@ object UnisonLyricsProvider : LyricsProvider {
     /** reads the unison song and curator links embedded in [rawLyrics], or null when absent */
     fun parseCredit(rawLyrics: String?): UnisonCredit? {
         if (rawLyrics.isNullOrBlank()) return null
-        val line = rawLyrics.lineSequence().firstOrNull { it.trim().startsWith(TagPrefix) }?.trim() ?: return null
+        val line = rawLyrics.lineSequence().map { it.trim() }.firstOrNull { it.startsWith(TagPrefix) && it.endsWith("]") } ?: return null
         val inner = line.removePrefix(TagPrefix).removeSuffix("]")
         val parts = inner.split("|", limit = 3)
         if (parts.size != 3) return null

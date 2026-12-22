@@ -155,8 +155,8 @@ fun SeekBarTrack(
             .fillMaxWidth()
             .height(height)
     ) {
-        val f = fractionProvider().coerceIn(0f, 1f)
-        val open = expand()
+        val f = fractionProvider().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
+        val open = expand().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
         val phase = if (wavy && waveScale > 0f) {
             (clockMs.longValue % WaveSpeedMillis) / WaveSpeedMillis.toFloat()
         } else {

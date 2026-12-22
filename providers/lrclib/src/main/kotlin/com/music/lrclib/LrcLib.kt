@@ -79,7 +79,7 @@ object LrcLib {
         artistName: String? = null,
         albumName: String? = null,
         query: String? = null,
-    ): List<Track> = runCatching {
+    ): List<Track> = lyricsResult {
         client.get("/api/search") {
             if (query != null) parameter("q", query)
             if (trackName != null) parameter("track_name", trackName)
@@ -137,7 +137,7 @@ object LrcLib {
         artist: String,
         duration: Int,
         album: String? = null,
-    ) = runCatching {
+    ) = lyricsResult {
         val tracks = queryLyrics(artist, title, album)
         val cleanedTitle = cleanTitle(title)
         val cleanedArtist = cleanArtist(artist)
@@ -157,7 +157,7 @@ object LrcLib {
         }
 
         if (res != null) {
-            return@runCatching res.text
+            return@lyricsResult res.text
         } else {
             throw IllegalStateException("Lyrics unavailable")
         }
@@ -259,7 +259,7 @@ object LrcLib {
     suspend fun lyrics(
         artist: String,
         title: String,
-    ) = runCatching {
+    ) = lyricsResult {
         queryLyrics(artist = artist, title = title, album = null)
     }
 
@@ -286,4 +286,12 @@ object LrcLib {
                     }
                 }.getOrNull()
     }
+}
+
+private inline fun <T> lyricsResult(block: () -> T): Result<T> = try {
+    Result.success(block())
+} catch (e: kotlin.coroutines.cancellation.CancellationException) {
+    throw e
+} catch (e: Exception) {
+    Result.failure(e)
 }

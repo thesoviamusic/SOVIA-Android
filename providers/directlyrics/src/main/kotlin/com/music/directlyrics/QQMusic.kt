@@ -15,7 +15,7 @@ import java.util.Base64
 /** qq music asked directly with no account, lyrics are timed per line, qq has word timing too but sends it encrypted so it isn't read here */
 object QQMusic {
 
-    suspend fun getLyrics(title: String, artist: String, duration: Int): Result<String> = runCatching {
+    suspend fun getLyrics(title: String, artist: String, duration: Int): Result<String> = lyricsResult {
         val song = search(title, artist).bestMatch(title, artist, duration)
             ?: throw IllegalStateException("No matching QQ Music song")
         val encoded = musicu(

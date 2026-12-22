@@ -107,9 +107,9 @@ object ArtistVideos {
 
     /** Home's own picks first in each pair, then YouTube's, without repeats */
     fun merge(own: List<HomeVideo>?, feed: List<HomeVideo>, limit: Int = 16): List<HomeVideo>? =
-        interleave(listOf(own.orEmpty(), feed), limit * 2)
+        interleave(listOf(own.orEmpty(), feed), limit.coerceIn(0, Int.MAX_VALUE / 2) * 2)
             .distinctBy { it.item.id }
-            .take(limit)
+            .take(limit.coerceAtLeast(0))
             .ifEmpty { null }
 
     fun homeVideo(item: SongItem, artist: String) = HomeVideo(

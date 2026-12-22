@@ -149,7 +149,11 @@ internal class ShareChoreography(private val held: Int, val hasFlight: Boolean, 
 }
 
 /** 0 before [from], 1 after [to], straight in between. */
-private fun span(t: Float, from: Float, to: Float): Float = ((t - from) / (to - from)).coerceIn(0f, 1f)
+private fun span(t: Float, from: Float, to: Float): Float {
+    if (!t.isFinite() || !from.isFinite() || !to.isFinite()) return 0f
+    if (to <= from) return if (t >= to) 1f else 0f
+    return ((t - from) / (to - from)).coerceIn(0f, 1f)
+}
 
 /** Slow at both ends, so it reads the same played forwards or backwards. */
 internal fun easeInOut(t: Float): Float = t * t * t * (t * (t * 6f - 15f) + 10f)

@@ -19,13 +19,23 @@ object SongEdits {
     val all: StateFlow<Map<String, SongEdit>> = _all.asStateFlow()
 
     private var following: Job? = null
+    private var followedDatabase: MusicDatabase? = null
+    private var generation = 0L
 
     // the music service starts this once; the table is small, so the whole of it is kept
     @Synchronized
     fun follow(database: MusicDatabase, scope: CoroutineScope) {
-        if (following?.isActive == true) return
+        if (followedDatabase === database && following?.isActive == true) return
+        following?.cancel()
+        followedDatabase = database
+        val request = ++generation
+        _all.value = emptyMap()
         following = scope.launch(Dispatchers.IO) {
-            database.songEdits().collect { edits -> _all.value = edits.associateBy { it.songId } }
+            database.songEdits().collect { edits ->
+                synchronized(this@SongEdits) {
+                    if (generation == request) _all.value = edits.associateBy { it.songId }
+                }
+            }
         }
     }
 

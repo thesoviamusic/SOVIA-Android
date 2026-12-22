@@ -86,6 +86,7 @@ object LocalFolders {
         var unplayable = 0
         var everyFolderRead = true
         val pending = ArrayDeque<String>()
+        val visited = HashSet<String>()
         pending += runCatching { DocumentsContract.getTreeDocumentId(tree) }.getOrNull() ?: return FolderScan(found)
         val columns = arrayOf(
             DocumentsContract.Document.COLUMN_DOCUMENT_ID,
@@ -93,7 +94,10 @@ object LocalFolders {
             DocumentsContract.Document.COLUMN_DISPLAY_NAME,
         )
         while (pending.isNotEmpty() && found.size < MAX_FILES) {
-            val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, pending.removeAt(pending.lastIndex))
+            val parent = pending.removeAt(pending.lastIndex)
+            if (!visited.add(parent)) continue
+            if (visited.size > MAX_FILES * 2) { everyFolderRead = false; break }
+            val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, parent)
             try {
                 // one folder at a time, so a song only pairs with the lyrics and pictures beside it
                 val inFolder = ArrayList<NamedFile>()
@@ -109,7 +113,7 @@ object LocalFolders {
                         val name = cursor.getString(2).orEmpty()
                         if (name.startsWith(".")) continue
                         if (mime == DocumentsContract.Document.MIME_TYPE_DIR) {
-                            pending += id
+                            if (id !in visited) pending += id
                             continue
                         }
                         val kind = LocalFileNames.kind(name, mime)
@@ -120,7 +124,10 @@ object LocalFolders {
                         if (kind != LocalFileNames.Kind.Other) inFolder += NamedFile(DocumentsContract.buildDocumentUriUsingTree(tree, id), name, kind)
                     }
                 }
-                found += LocalSidecars.pair(inFolder, picked = false)
+                val paired = LocalSidecars.pair(inFolder, picked = false)
+                val remaining = MAX_FILES - found.size
+                if (paired.size > remaining) everyFolderRead = false
+                found += paired.take(remaining)
             } catch (e: Exception) {
                 // a folder that was deleted or lost its access: skip it, keep the rest
                 everyFolderRead = false
@@ -128,7 +135,7 @@ object LocalFolders {
             }
         }
         // the cap is the only thing that leaves folders unread
-        val truncated = pending.isNotEmpty()
+        val truncated = pending.isNotEmpty() || visited.size > MAX_FILES * 2 || (found.size >= MAX_FILES && !everyFolderRead)
         val readAll = everyFolderRead && !truncated
         return FolderScan(
             files = found,

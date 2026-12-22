@@ -45,6 +45,7 @@ fun VolumeSlider(
     onValueChangeFinished: (() -> Unit)? = null,
     accentColor: Color = MaterialTheme.colorScheme.primary
 ) {
+    val safeVolume = value.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
     val interactionSource = remember { MutableInteractionSource() }
 
     val volumeOffIcon = painterResource(R.drawable.volume_off)
@@ -53,9 +54,9 @@ fun VolumeSlider(
     val volumeUpIcon = painterResource(R.drawable.volume_up)
 
     val currentIcon = when {
-        value <= 0f -> volumeOffIcon
-        value < 0.33f -> volumeMuteIcon
-        value < 0.66f -> volumeDownIcon
+        safeVolume <= 0f -> volumeOffIcon
+        safeVolume < 0.33f -> volumeMuteIcon
+        safeVolume < 0.66f -> volumeDownIcon
         else -> volumeUpIcon
     }
 
@@ -70,7 +71,7 @@ fun VolumeSlider(
     val stopIndicatorColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     Slider(
-        value = value,
+        value = safeVolume,
         onValueChange = onValueChange,
         modifier = modifier,
         enabled = enabled,
@@ -90,7 +91,7 @@ fun VolumeSlider(
                     .drawWithContent {
                         drawContent()
                         val yOffset = size.height / 2 - iconSize.toSize().height / 2
-                        val fraction = value.coerceIn(0f, 1f)
+                        val fraction = safeVolume
                         val thumbGapPx = VolumeSliderDefaults.ThumbTrackGapSize.toPx()
                         val activeTrackEnd = size.width * fraction - thumbGapPx
                         val inactiveTrackStart = activeTrackEnd + thumbGapPx * 2
@@ -114,7 +115,7 @@ fun VolumeSlider(
                 enabled = enabled,
                 thumbTrackGapSize = VolumeSliderDefaults.ThumbTrackGapSize,
                 trackCornerSize = VolumeSliderDefaults.TrackCornerRadius,
-                drawStopIndicator = if (value < 0.90f) { offset ->
+                drawStopIndicator = if (safeVolume < 0.90f) { offset ->
                     drawCircle(
                         color = stopIndicatorColor,
                         radius = VolumeSliderDefaults.StopIndicatorRadius.toPx(),

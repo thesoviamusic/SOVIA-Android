@@ -48,7 +48,7 @@ object KuGou {
     var useTraditionalChinese: Boolean = false
 
     suspend fun getLyrics(title: String, artist: String, duration: Int, album: String? = null): Result<String> =
-        runCatching {
+        lyricsResult {
             val keyword = generateKeyword(title, artist, album)
             getLyricsCandidate(keyword, duration)?.let { candidate ->
                 Base64.Default.decode(downloadLyrics(candidate.id, candidate.accesskey).content).decodeToString()
@@ -191,4 +191,12 @@ object KuGou {
     private val BANNED_REGEX = ".+].+[:：].+".toRegex()
 
     private const val DURATION_TOLERANCE = 8
+}
+
+private inline fun <T> lyricsResult(block: () -> T): Result<T> = try {
+    Result.success(block())
+} catch (e: kotlin.coroutines.cancellation.CancellationException) {
+    throw e
+} catch (e: Exception) {
+    Result.failure(e)
 }

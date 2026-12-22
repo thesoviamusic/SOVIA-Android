@@ -77,7 +77,10 @@ class DocumentTree(private val resolver: ContentResolver, private val tree: Uri)
         // a name any drive takes: no slashes or colons, no trailing dots, not too long
         fun safeName(raw: String, fallback: String): String {
             val cleaned = raw.replace(BadNameChars, " ").replace(Regex("\\s+"), " ").trim().trimEnd('.', ' ')
-            return cleaned.take(120).trim().ifEmpty { fallback }
+            return cleaned.take(120).trimEnd('.', ' ').ifEmpty {
+                fallback.replace(BadNameChars, " ").replace(Regex("\\s+"), " ")
+                    .trim().take(120).trimEnd('.', ' ').ifEmpty { "Untitled" }
+            }
         }
     }
 }

@@ -79,7 +79,7 @@ internal object LyricsFileFormats {
             val buffer = ByteArray(8 * 1024)
             while (!inflater.finished()) {
                 val read = inflater.inflate(buffer)
-                if (read == 0 && (inflater.needsInput() || inflater.needsDictionary())) break
+                if (read == 0 && !inflater.finished()) return null
                 out.write(buffer, 0, read)
                 if (out.size() > MaxTextBytes) return null
             }
@@ -167,8 +167,8 @@ internal object LyricsFileFormats {
     private fun fraction(digits: String): Long = digits.padEnd(3, '0').take(3).toLongOrNull() ?: 0L
 
     private fun unescapeXml(text: String): String = text
-        .replace(Regex("&#(\\d+);")) { it.groupValues[1].toIntOrNull()?.let { code -> String(Character.toChars(code)) } ?: it.value }
-        .replace(Regex("&#x([0-9a-fA-F]+);")) { it.groupValues[1].toIntOrNull(16)?.let { code -> String(Character.toChars(code)) } ?: it.value }
+        .replace(Regex("&#(\\d+);")) { it.groupValues[1].toIntOrNull()?.takeIf { Character.isValidCodePoint(it) && it !in 0xD800..0xDFFF }?.let { code -> String(Character.toChars(code)) } ?: it.value }
+        .replace(Regex("&#x([0-9a-fA-F]+);")) { it.groupValues[1].toIntOrNull(16)?.takeIf { Character.isValidCodePoint(it) && it !in 0xD800..0xDFFF }?.let { code -> String(Character.toChars(code)) } ?: it.value }
         .replace("&quot;", "\"").replace("&apos;", "'").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
 
     private fun strict(bytes: ByteArray, charset: Charset): String? = runCatching {

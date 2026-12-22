@@ -57,16 +57,16 @@ class IpodLibraryViewModel @Inject constructor(
     init {
         // warm the menus and playlists off the main thread as soon as the style is up
         viewModelScope.launch(Dispatchers.Default) {
-            runCatching { covers() }
-            runCatching { coverFlow() }
-            val playlists = runCatching { load(IpodPage.Playlists) }.getOrNull()
-            runCatching { load(IpodPage.Artists) }
-            runCatching { load(IpodPage.Albums) }
-            runCatching { load(IpodPage.LikedSongs) }
-            runCatching { load(IpodPage.Songs) }
+            runCatching { covers() }.rethrowCancelled()
+            runCatching { coverFlow() }.rethrowCancelled()
+            val playlists = runCatching { load(IpodPage.Playlists) }.rethrowCancelled().getOrNull()
+            runCatching { load(IpodPage.Artists) }.rethrowCancelled()
+            runCatching { load(IpodPage.Albums) }.rethrowCancelled()
+            runCatching { load(IpodPage.LikedSongs) }.rethrowCancelled()
+            runCatching { load(IpodPage.Songs) }.rethrowCancelled()
             playlists?.rows?.forEach { row ->
                 val open = row.pick as? IpodPick.Open ?: return@forEach
-                runCatching { load(open.page) }
+                runCatching { load(open.page) }.rethrowCancelled()
             }
         }
     }
@@ -83,7 +83,7 @@ class IpodLibraryViewModel @Inject constructor(
     fun refreshAsync(page: IpodPage) {
         if (page == IpodPage.Main || page == IpodPage.Music || page == IpodPage.NowPlaying || page == IpodPage.CoverFlow) return
         viewModelScope.launch(Dispatchers.Default) {
-            runCatching { cache[page] = buildList(page) }
+            runCatching { cache[page] = buildList(page) }.rethrowCancelled()
         }
     }
 
@@ -206,4 +206,10 @@ class IpodLibraryViewModel @Inject constructor(
         const val MaxCovers = 24
         const val FetchTimeoutMs = 10_000L
     }
+}
+
+private fun <T> Result<T>.rethrowCancelled(): Result<T> {
+    val error = exceptionOrNull()
+    if (error is kotlinx.coroutines.CancellationException) throw error
+    return this
 }

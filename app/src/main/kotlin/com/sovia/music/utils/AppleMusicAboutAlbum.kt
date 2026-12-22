@@ -97,6 +97,7 @@ object AppleMusicAboutAlbum {
 
             description?.replace(Regex("<[^>]*>"), "")?.trim()
         }.onFailure {
+            if (it is kotlinx.coroutines.CancellationException) throw it
             Timber.w("Failed to fetch Apple Music description for $albumTitle: ${it.message}")
         }.getOrNull()
     }

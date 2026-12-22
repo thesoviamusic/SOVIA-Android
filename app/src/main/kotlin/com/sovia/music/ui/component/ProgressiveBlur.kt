@@ -104,6 +104,12 @@ private class BandPlan {
     private var low = false
 
     fun update(length: Float, radius: Float, ramp: Float, low: Boolean) {
+        if (!length.isFinite() || !radius.isFinite() || !ramp.isFinite() || length <= 0f || radius <= 0f) {
+            count = 0
+            this.length = 0f
+            this.radius = 0f
+            return
+        }
         if (length == this.length && radius == this.radius && ramp == this.ramp && low == this.low) return
         this.length = length
         this.radius = radius
@@ -318,7 +324,7 @@ private fun variableBlurEffect(
     shader.setAgslUniform("maxRadius", maxRadius / k)
     shader.setAgslUniform("growDown", if (growDown) 1f else 0f)
     shader.setAgslUniform("across", if (across) 1f else 0f)
-    shader.setAgslUniform("ramp", ramp.coerceIn(0.01f, 1f))
+    shader.setAgslUniform("ramp", (ramp.takeIf { it.isFinite() } ?: 1f).coerceIn(0.01f, 1f))
     shader.setAgslUniform("preSigma", band.preSigma)
     shader.setAgslUniform("dir", 1f, 0f)
     val acrossPass = agslRenderEffect(shader, "content")

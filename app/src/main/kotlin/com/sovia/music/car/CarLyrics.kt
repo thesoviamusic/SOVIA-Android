@@ -42,7 +42,7 @@ class CarLyrics(
     private val inCar = MutableStateFlow(automotive)
 
     // android auto's phone app stays bound to the session for its resume card, so only a real projection or a car's own screen counts
-    private val onConnection = Observer<Int> { type -> inCar.value = automotive || type != CarConnection.CONNECTION_TYPE_NOT_CONNECTED }
+    private val onConnection = Observer<Int> { type -> inCar.value = automotive || (type != null && type != CarConnection.CONNECTION_TYPE_NOT_CONNECTED) }
     private var job: Job? = null
     private var shown: CarLyricsPlayer.Overlay? = null
 
@@ -52,7 +52,7 @@ class CarLyrics(
 
     // call on the main thread, the connection is live data
     fun start() {
-        if (job != null) return
+        if (job?.isActive == true) return
         connection.type.observeForever(onConnection)
         job = scope.launch {
             val carWanted = context.dataStore.data.map { it[CarLyricsKey] ?: true }.distinctUntilChanged()

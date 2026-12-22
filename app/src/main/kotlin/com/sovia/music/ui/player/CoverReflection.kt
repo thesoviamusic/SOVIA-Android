@@ -77,7 +77,7 @@ internal fun CoverReflection(
     Spacer(
         modifier = modifier.drawBehind {
             val bitmap = picture ?: return@drawBehind
-            val a = alpha().coerceIn(0f, 1f)
+            val a = alpha().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
             if (a <= 0.004f) return@drawBehind
             mesh.draw(this, bitmap, coverHeight(), magnify(), a, steady)
         },
@@ -93,7 +93,7 @@ private class ReflectionMesh {
     fun draw(scope: DrawScope, bitmap: Bitmap, coverHeight: Float, magnify: Float, alpha: Float, steady: Boolean): Unit = with(scope) {
         val w = size.width
         val h = size.height
-        if (w <= 0f || h <= 0f || coverHeight <= 0f) return
+        if (!w.isFinite() || !h.isFinite() || !coverHeight.isFinite() || !magnify.isFinite() || !alpha.isFinite() || w <= 0f || h <= 0f || coverHeight <= 0f || magnify <= 0f || bitmap.isRecycled) return
         val bw = bitmap.width.toFloat()
         val bh = bitmap.height.toFloat()
 

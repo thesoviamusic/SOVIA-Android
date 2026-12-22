@@ -120,7 +120,7 @@ fun DecayGraph(
                         ) { change, _ ->
                             change.consume()
                             val span = heldSeconds.takeIf { it > 0f } ?: return@detectHorizontalDragGestures
-                            val seconds = (change.position.x / size.width).coerceIn(0f, 1f) * span
+                            val seconds = (change.position.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f) * span
                             when (grabbed) {
                                 preKnob -> onKnob(preKnob, kind.knobs[preKnob].clamp(seconds * 1000f))
                                 decayKnob -> onKnob(decayKnob, kind.knobs[decayKnob].clamp(if (kind.knobs[decayKnob].unit == "ms") seconds * 1000f else seconds))
@@ -130,7 +130,7 @@ fun DecayGraph(
             ) {
                 val w = size.width
                 val h = size.height
-                fun y(db: Float) = (db / FloorDb).coerceIn(0f, 1f) * h
+                fun y(db: Float) = ((db.takeIf { it.isFinite() } ?: FloorDb) / FloorDb).coerceIn(0f, 1f) * h
                 for (db in listOf(-24f, -48f)) {
                     drawLine(LabColors.StageLine, Offset(0f, y(db)), Offset(w, y(db)), strokeWidth = 1.dp.toPx())
                 }
@@ -183,14 +183,14 @@ private fun DecayLabel(name: String, seconds: Float?, color: Color) {
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.handle(x: Float, height: Float, color: Color, solid: Boolean) {
     drawLine(color.copy(alpha = 0.45f), Offset(x, 0f), Offset(x, height), strokeWidth = 1.dp.toPx())
-    val r = 7.dp.toPx()
+    val r = minOf(7.dp.toPx(), size.width.coerceAtLeast(0f) / 2f)
     val at = Offset(x.coerceIn(r, size.width - r), r + 2.dp.toPx())
     drawCircle(Color(0xFF0E0E10), r, at)
     drawCircle(color, r, at, style = Stroke(2.dp.toPx()))
     if (solid) drawCircle(color, r * 0.45f, at)
 }
 
-private fun xOfSeconds(seconds: Float, span: Float, width: Float) = (seconds / span).coerceIn(0f, 1f) * width
+private fun xOfSeconds(seconds: Float, span: Float, width: Float) = ((seconds / span).takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f) * width
 
 private fun decaySeconds(kind: FxKind, knobs: List<Float>, index: Int): Float {
     val v = knobs.getOrElse(index) { 0f }

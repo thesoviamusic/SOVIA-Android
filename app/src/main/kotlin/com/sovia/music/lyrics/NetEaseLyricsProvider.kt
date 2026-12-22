@@ -18,5 +18,5 @@ object NetEaseLyricsProvider : LyricsProvider {
         artist: String,
         duration: Int,
         album: String?,
-    ): Result<String> = NetEase.getLyrics(title, artist, duration)
+    ): Result<String> = NetEase.getLyrics(title, artist, duration).checkedLyrics()
 }

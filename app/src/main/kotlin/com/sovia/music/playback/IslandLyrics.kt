@@ -56,7 +56,7 @@ class IslandLyrics(
 
     // call on the main thread, the player is read there
     fun start() {
-        if (job != null) return
+        if (job?.isActive == true) return
         job = scope.launch {
             val wanted = context.dataStore.data.map { it[IslandLyricsKey] ?: false }.distinctUntilChanged()
             // nobody sees the island with the screen off, so the lines rest until it's on again
@@ -120,7 +120,6 @@ class IslandLyrics(
     private fun post(song: MediaMetadata, line: String?) {
         val last = shown
         if (last != null && last.mediaId == song.id && last.line == line) return
-        shown = Shown(song.id, line)
         makeChannel()
         val artists = song.artists.joinToString { it.name }
         val title = line ?: song.title
@@ -143,22 +142,21 @@ class IslandLyrics(
             .setContentIntent(openApp)
             .build()
         // without the notification permission android throws on some phones instead of dropping it quietly
-        runCatching { manager.notify(NotificationId, notification) }
+        if (runCatching { manager.notify(NotificationId, notification) }.isSuccess) shown = Shown(song.id, line)
     }
 
     private fun hide() {
         if (shown == null) return
         shown = null
-        manager.cancel(NotificationId)
+        runCatching { manager.cancel(NotificationId) }
     }
 
     // low importance keeps it from buzzing on every line, and hyperos 4 still lifts a low channel's live update onto the island
     private fun makeChannel() {
         if (channelMade) return
-        channelMade = true
         val channel = NotificationChannel(ChannelId, context.getString(R.string.island_lyrics_channel), NotificationManager.IMPORTANCE_LOW)
             .apply { setShowBadge(false) }
-        manager.createNotificationChannel(channel)
+        channelMade = runCatching { manager.createNotificationChannel(channel) }.isSuccess
     }
 
     private companion object {

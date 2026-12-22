@@ -44,6 +44,7 @@ object LyricsFileReader {
 
     // a lyrics file's bytes as the text the lyrics table keeps, whichever app or player wrote it
     fun parse(bytes: ByteArray): String? {
+        if (bytes.isEmpty() || bytes.size > MaxBytes) return null
         val raw = LyricsFileFormats.decodeKrc(bytes) ?: LyricsFileFormats.decodeText(bytes)
         val lyrics = when {
             raw.contains("<tt", ignoreCase = true) -> fromTtml(raw)
@@ -61,6 +62,7 @@ object LyricsFileReader {
             while (true) {
                 val read = it.read(buffer)
                 if (read < 0) break
+                if (read == 0) return null
                 if (out.size() + read > MaxBytes) return null
                 out.write(buffer, 0, read)
             }

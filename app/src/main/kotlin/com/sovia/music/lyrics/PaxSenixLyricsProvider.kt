@@ -18,7 +18,7 @@ object PaxSenixLyricsProvider : LyricsProvider {
 
         val enabled = context.dataStore[EnablePaxsenixKey] ?: true
         if (enabled) {
-            Paxsenix.init(context)
+            Paxsenix.init(context.applicationContext)
         }
         return enabled
     }
@@ -30,9 +30,11 @@ object PaxSenixLyricsProvider : LyricsProvider {
         duration: Int,
         album: String?,
     ): Result<String> {
-        Timber.tag(TAG).d("getLyrics: title='$title', artist='$artist', duration=$duration")
+        Timber.tag(TAG).d("getLyrics requested")
         return try {
-            Paxsenix.getLyrics(title, artist, duration, album)
+            Paxsenix.getLyrics(title, artist, duration, album).checkedLyrics()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             Timber.tag(TAG).e(e, "Exception in getLyrics")
             Result.failure(e)
@@ -49,7 +51,9 @@ object PaxSenixLyricsProvider : LyricsProvider {
     ) {
         Timber.tag(TAG).d("getAllLyrics called")
         try {
-            Paxsenix.getAllLyrics(title, artist, duration, album, callback)
+            Paxsenix.getAllLyrics(title, artist, duration, album) { if (it.isNotBlank()) callback(it) }
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             Timber.tag(TAG).e(e, "Error fetching lyrics from Paxsenix")
         }

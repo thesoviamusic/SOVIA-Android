@@ -53,17 +53,21 @@ internal object Mp4FlacRemux {
             val size = readInt(moov, at - 4)
             // a box header, then four bytes of version and flags before the blocks
             val start = at + 8
-            val end = at - 4 + size
+            val end = at.toLong() - 4L + size
             if (size < 12 || end > moov.size || start >= end) continue
-            return moov.copyOfRange(start, end)
+            return moov.copyOfRange(start, end.toInt())
         }
         return null
     }
 
     // reads the top-level boxes one after another, handing each to the block
     private fun walk(spans: List<File>, onBox: (type: String, size: Long, body: DataInputStream) -> Step) {
-        val streams = spans.map { it.inputStream().buffered(256 * 1024) }
-        DataInputStream(SequenceInputStream(Collections.enumeration(streams))).use { input ->
+        val streams = object : java.util.Enumeration<InputStream> {
+            private val iterator = spans.iterator()
+            override fun hasMoreElements(): Boolean = iterator.hasNext()
+            override fun nextElement(): InputStream = iterator.next().inputStream().buffered(256 * 1024)
+        }
+        DataInputStream(SequenceInputStream(streams)).use { input ->
             while (true) {
                 val small = try {
                     input.readInt().toLong() and 0xFFFFFFFFL
@@ -78,6 +82,7 @@ internal object Mp4FlacRemux {
                     0L -> Long.MAX_VALUE
                     else -> small
                 }
+                if (size < headerBytes) return
                 val body = if (size == Long.MAX_VALUE) Long.MAX_VALUE else size - headerBytes
                 if (body < 0) return
                 when (onBox(type, body, input)) {
@@ -98,7 +103,7 @@ internal object Mp4FlacRemux {
         var read = 0
         while (read < count) {
             val got = read(bytes, read, count - read)
-            if (got < 0) throw EOFException()
+            if (got <= 0) throw EOFException()
             read += got
         }
         return bytes
@@ -127,6 +132,7 @@ internal object Mp4FlacRemux {
                 if (count == Long.MAX_VALUE) return
                 throw EOFException()
             }
+            if (got == 0) throw EOFException("No progress reading box")
             out.write(buffer, 0, got)
             left -= got
         }

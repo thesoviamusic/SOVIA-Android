@@ -12,6 +12,8 @@ import android.provider.MediaStore
 import androidx.compose.runtime.Immutable
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 
@@ -75,6 +77,7 @@ object DeviceMusicScanner {
         val songs = ArrayList<DeviceSong>()
         val seenUris = HashSet<String>(alreadyImported)
         for ((collection, isCardVolume) in collections) {
+            ensureActive()
             try {
                 context.contentResolver.query(
                     collection,
@@ -96,6 +99,7 @@ object DeviceMusicScanner {
                         MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
                     }
                     while (cursor.moveToNext()) {
+                        ensureActive()
                         // wma, aiff and the like would come in and never play, so they aren't offered
                         if (!LocalFileNames.canPlay(cursor.getString(nameColumn).orEmpty(), cursor.getString(mimeColumn))) continue
                         val id = cursor.getLong(idColumn)
@@ -108,12 +112,14 @@ object DeviceMusicScanner {
                             title = cursor.getString(titleColumn)?.takeIf { it.isNotBlank() } ?: "Unknown song",
                             // android writes "<unknown>" when a file has no artist tag
                             artist = cursor.getString(artistColumn)?.takeIf { it.isNotBlank() && it != MediaStore.UNKNOWN_STRING },
-                            durationMs = cursor.getLong(durationColumn),
-                            artworkUri = ContentUris.withAppendedId(AlbumArtUri, cursor.getLong(albumColumn)).toString(),
+                            durationMs = cursor.getLong(durationColumn).coerceAtLeast(0L),
+                            artworkUri = cursor.getLong(albumColumn).takeIf { it > 0L }?.let { ContentUris.withAppendedId(AlbumArtUri, it).toString() },
                             onSdCard = isCardVolume,
                         )
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 // a storage provider or unmounted card that refuses the query shouldn't take the library down with it
                 Timber.w(e, "Scanning $collection for music failed")

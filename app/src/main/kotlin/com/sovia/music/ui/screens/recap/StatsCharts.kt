@@ -331,7 +331,7 @@ internal class RankRow(
 
 private fun DrawScope.drawAxisText(measurer: TextMeasurer, text: String, at: Offset, center: Boolean = false) {
     val layout = measurer.measure(text, AxisStyle, softWrap = false, maxLines = 1)
-    val x = if (center) (at.x - layout.size.width / 2f).coerceIn(0f, size.width - layout.size.width) else at.x
+    val x = if (center) (at.x - layout.size.width / 2f).coerceIn(0f, (size.width - layout.size.width).coerceAtLeast(0f)) else at.x
     drawText(layout, topLeft = Offset(x, at.y))
 }
 
@@ -341,19 +341,19 @@ private fun DrawScope.drawTooltip(measurer: TextMeasurer, text: String, anchor: 
     val padV = 4.dp.toPx()
     val w = layout.size.width + padH * 2
     val h = layout.size.height + padV * 2
-    val x = (anchor.x - w / 2f).coerceIn(0f, size.width - w)
+    val x = (anchor.x - w / 2f).coerceIn(0f, (size.width - w).coerceAtLeast(0f))
     val y = (anchor.y - h - 8.dp.toPx()).coerceAtLeast(0f)
     drawRoundRect(TooltipBg, Offset(x, y), Size(w, h), CornerRadius(h / 2f))
     drawText(layout, topLeft = Offset(x + padH, y + padV))
 }
 
 /** Press-and-drag to pick the nearest point (or bar); lifting the finger lets go of it. */
-private fun Modifier.scrub(count: Int, discrete: Boolean = false, onIndex: (Int) -> Unit): Modifier = pointerInput(count) {
-    if (count == 0) return@pointerInput
+private fun Modifier.scrub(count: Int, discrete: Boolean = false, onIndex: (Int) -> Unit): Modifier = pointerInput(count, discrete) {
+    if (count <= 0) return@pointerInput
     fun indexAt(x: Float): Int = if (discrete) {
-        (x / (size.width.toFloat() / count)).toInt().coerceIn(0, count - 1)
+        (x / (size.width.coerceAtLeast(1).toFloat() / count)).toInt().coerceIn(0, count - 1)
     } else {
-        (x / (size.width.toFloat() / max(1, count - 1))).roundToInt().coerceIn(0, count - 1)
+        (x / (size.width.coerceAtLeast(1).toFloat() / max(1, count - 1))).roundToInt().coerceIn(0, count - 1)
     }
     awaitEachGesture {
         val down = awaitFirstDown()

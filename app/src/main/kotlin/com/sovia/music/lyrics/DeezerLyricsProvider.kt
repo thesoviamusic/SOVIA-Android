@@ -18,5 +18,5 @@ object DeezerLyricsProvider : LyricsProvider {
         artist: String,
         duration: Int,
         album: String?,
-    ): Result<String> = Deezer.getLyrics(title, artist, duration)
+    ): Result<String> = Deezer.getLyrics(title, artist, duration).checkedLyrics()
 }

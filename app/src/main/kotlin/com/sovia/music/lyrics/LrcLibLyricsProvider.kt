@@ -19,7 +19,7 @@ object LrcLibLyricsProvider : LyricsProvider {
         artist: String,
         duration: Int,
         album: String?,
-    ): Result<String> = LrcLib.getLyrics(title, artist, duration, album)
+    ): Result<String> = LrcLib.getLyrics(title, artist, duration, album).checkedLyrics()
 
     override suspend fun getAllLyrics(
         id: String,
@@ -29,6 +29,6 @@ object LrcLibLyricsProvider : LyricsProvider {
         album: String?,
         callback: (String) -> Unit,
     ) {
-        LrcLib.getAllLyrics(title, artist, duration, album, callback)
+        LrcLib.getAllLyrics(title, artist, duration, album) { if (it.isNotBlank()) callback(it) }
     }
 }

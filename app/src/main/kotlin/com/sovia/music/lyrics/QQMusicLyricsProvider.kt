@@ -18,5 +18,5 @@ object QQMusicLyricsProvider : LyricsProvider {
         artist: String,
         duration: Int,
         album: String?,
-    ): Result<String> = QQMusic.getLyrics(title, artist, duration)
+    ): Result<String> = QQMusic.getLyrics(title, artist, duration).checkedLyrics()
 }

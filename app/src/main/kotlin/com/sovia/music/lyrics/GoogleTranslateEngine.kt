@@ -139,7 +139,7 @@ object GoogleTranslateEngine {
             }
             if (response.status.value != 200) return null
             response.bodyAsText()
-        }.getOrNull() ?: return null
+        }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull() ?: return null
 
         // Shape: [[["translated","original",...], ...], ...] — the pieces of the translation are
         // split arbitrarily, so they are concatenated back together before being re-split on the

@@ -61,7 +61,7 @@ object YouLyPlus {
         album: String? = null,
         id: String? = null,
         isrc: String? = null,
-    ): Result<String> = runCatching {
+    ): Result<String> = lyricsResult {
         val scope = CoroutineScope(Dispatchers.IO)
         val jobs = servers.map { server ->
             server to scope.async {
@@ -87,7 +87,7 @@ object YouLyPlus {
                 }
                 if (!lrc.isNullOrBlank()) {
                     lastWorkingServer.set(winServer)
-                    return@runCatching lrc
+                    return@lyricsResult lrc
                 }
             }
             throw IllegalStateException("No lyrics found from any YouLyPlus server")
@@ -108,7 +108,7 @@ object YouLyPlus {
         val scope = CoroutineScope(Dispatchers.IO)
         val jobs = servers.map { server ->
             scope.async {
-                runCatching {
+                lyricsResult {
                     val response = fetchFromServer(server, title, artist, duration, album, id, isrc)
                     if (response != null) {
                         response.syncedLyrics?.takeIf { it.isNotBlank() }
@@ -185,7 +185,7 @@ object YouLyPlus {
         album: String? = null,
         id: String? = null,
         isrc: String? = null,
-    ): LyricsResponse? = runCatching {
+    ): LyricsResponse? = lyricsResult {
         client.get(baseUrl.let { if (it.endsWith("/")) it else "$it/" } + "v2/lyrics/get") {
             parameter("title", title)
             parameter("artist", artist)
@@ -195,4 +195,12 @@ object YouLyPlus {
             if (isrc != null) parameter("isrc", isrc)
         }.body<LyricsResponse>()
     }.getOrNull()
+}
+
+private inline fun <T> lyricsResult(block: () -> T): Result<T> = try {
+    Result.success(block())
+} catch (e: kotlin.coroutines.cancellation.CancellationException) {
+    throw e
+} catch (e: Exception) {
+    Result.failure(e)
 }

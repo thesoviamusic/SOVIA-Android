@@ -17,7 +17,7 @@ val MediaItem.metadata: MediaMetadata?
 
 fun Song.toMediaItem() = MediaItem.Builder()
     .setMediaId(song.id)
-    .setUri(if (song.isLocal && song.localUri != null) song.localUri else song.id)
+    .setUri(if (song.isLocal && !song.localUri.isNullOrBlank()) song.localUri else song.id)
     .setCustomCacheKey(song.id)
     .setTag(toMediaMetadata())
     .setMediaMetadata(
@@ -48,7 +48,7 @@ fun MediaMetadata.toMediaItem(): MediaItem = SongEdits.applyTo(this).buildMediaI
 
 private fun MediaMetadata.buildMediaItem() = MediaItem.Builder()
     .setMediaId(id)
-    .setUri(localUri ?: id)
+    .setUri(localUri?.takeIf { it.isNotBlank() } ?: id)
     .setCustomCacheKey(id)
     .setTag(this)
     .setMediaMetadata(

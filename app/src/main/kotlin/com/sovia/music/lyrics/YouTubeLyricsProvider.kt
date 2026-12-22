@@ -27,5 +27,5 @@ object YouTubeLyricsProvider : LyricsProvider {
                     endpoint = nextResult.lyricsEndpoint
                         ?: throw IllegalStateException("Lyrics endpoint not found"),
                 ).getOrThrow() ?: throw IllegalStateException("Lyrics unavailable")
-        }
+        }.checkedLyrics()
 }
