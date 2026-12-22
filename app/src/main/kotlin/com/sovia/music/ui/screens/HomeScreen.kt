@@ -246,6 +246,9 @@ private fun <T> HomeCardRow(
     key: (T) -> Any,
     content: @Composable (T) -> Unit,
 ) {
+    val stableKeys = remember(items, key) {
+        com.sovia.music.ui.component.HomeItemIdentity.unique(items.map(key))
+    }
     LazyRow(
         state = rememberCardRowState(),
         contentPadding = PaddingValues(horizontal = HomeContentInset),
@@ -253,12 +256,12 @@ private fun <T> HomeCardRow(
     ) {
         itemsIndexed(
             items = items,
-            key = { _, item -> key(item) },
+            key = { index, _ -> stableKeys[index] },
             contentType = { _, _ -> rowKey },
         ) { index, item ->
             Box(
                 modifier = Modifier.revealOnAppear(
-                    key = "$rowKey/${key(item)}",
+                    key = "$rowKey/${stableKeys[index]}",
                     seenState = revealSeen,
                     delayMillis = min(index, 4) * 60,
                 )
@@ -280,7 +283,11 @@ private fun <T> HomeTrackGrid(
     key: (Int, T) -> Any,
     content: @Composable (index: Int, item: T) -> Unit,
 ) {
+    if (items.isEmpty()) return
     val rows = min(3, items.size)
+    val stableKeys = remember(items, key) {
+        com.sovia.music.ui.component.HomeItemIdentity.unique(items.mapIndexed(key))
+    }
     val snapLayoutInfoProvider = remember(state) {
         SnapLayoutInfoProvider(lazyGridState = state, positionInLayout = { _, _ -> 0f })
     }
@@ -297,7 +304,7 @@ private fun <T> HomeTrackGrid(
     ) {
         itemsIndexed(
             items = items,
-            key = key,
+            key = { index, _ -> stableKeys[index] },
             contentType = { _, _ -> "home_track_grid" },
         ) { index, item ->
             Box(modifier = Modifier.width(columnWidth)) {

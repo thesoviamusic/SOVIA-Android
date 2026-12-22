@@ -35,13 +35,10 @@ import coil3.toBitmap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.math.roundToInt
 
-private const val GlowPeakAlpha = 0.9f
-// how far each corner's glow reaches sideways, so the two meet and blend across the middle
-private const val GlowReachFraction = 0.95f
-private const val GlowStopCount = 12
-private val GlowStopPositions = FloatArray(GlowStopCount + 1) { it / GlowStopCount.toFloat() }
+private val GlowStopPositions = FloatArray(HomeGlowMath.StopCount + 1) {
+    it.toFloat() / HomeGlowMath.StopCount
+}
 
 // the soft wash at the top of the listen now and hop in homes: the first cover tints the left corner, the second the right
 @Composable
@@ -93,21 +90,15 @@ fun HomeTopGlow(
 // an oval glow hanging from the top edge, eased out to nothing by the bottom so there's no line where it ends
 private fun cornerGlow(color: Color, centerX: Float, width: Float, height: Float): Shader {
     val rgb = color.copy(alpha = 1f).toArgb()
-    val stops = IntArray(GlowStopCount + 1) { i ->
-        val remaining = 1f - GlowStopPositions[i]
-        val falloff = remaining * remaining * (3f - 2f * remaining)
-        ColorUtils.setAlphaComponent(rgb, (color.alpha * GlowPeakAlpha * falloff * 255f).roundToInt())
-    }
+    val alpha = HomeGlowMath.alphaStops(color.alpha)
+    val stops = IntArray(alpha.size) { ColorUtils.setAlphaComponent(rgb, alpha[it]) }
     return RadialGradient(centerX, 0f, height, stops, GlowStopPositions, Shader.TileMode.CLAMP).apply {
-        setLocalMatrix(Matrix().apply { setScale(width * GlowReachFraction / height, 1f, centerX, 0f) })
+        setLocalMatrix(Matrix().apply { setScale(width * HomeGlowMath.ReachFraction / height, 1f, centerX, 0f) })
     }
 }
 
-private fun glowPair(left: Color?, right: Color?): Pair<Color, Color>? = when {
-    left != null -> left to (right ?: left)
-    right != null -> right to right
-    else -> null
-}
+private fun glowPair(left: Color?, right: Color?): Pair<Color, Color>? =
+    HomeGlowMath.pair(left, right)
 
 private fun cachedGlowPair(urls: List<String>): Pair<Color, Color>? =
     glowPair(urls.getOrNull(0)?.let(HomeGlowColor::cached), urls.getOrNull(1)?.let(HomeGlowColor::cached))
@@ -146,14 +137,10 @@ private object HomeGlowColor {
     // the biggest patch of real colour on the cover (its main grey if it has none), kept dim so white text stays easy to read on it
     private fun glowTone(bitmap: Bitmap): Int? {
         val swatches = Palette.from(bitmap).maximumColorCount(12).generate().swatches
-        val dominant = swatches.maxByOrNull { it.population } ?: return null
-        val pick = swatches
-            .filter { it.hsl[1] >= 0.2f && it.hsl[2] in 0.08f..0.9f && it.population >= dominant.population / 6 }
-            .maxByOrNull { it.population }
-            ?: dominant
-        val hsl = pick.hsl.copyOf()
-        hsl[1] = hsl[1].coerceAtMost(0.6f)
-        hsl[2] = hsl[2].coerceIn(0.2f, 0.32f)
-        return ColorUtils.HSLToColor(hsl)
+        val tone = HomeGlowMath.tone(swatches.map { swatch ->
+            val hsl = swatch.hsl
+            HomeGlowMath.Swatch(swatch.population, hsl[0], hsl[1], hsl[2])
+        }) ?: return null
+        return ColorUtils.HSLToColor(floatArrayOf(tone.hue, tone.saturation, tone.lightness))
     }
 }
