@@ -27,7 +27,7 @@ import com.sovia.music.ui.component.sheetHandleRoom
 @Composable
 internal fun videoSizeName(shortSide: Int): String =
     if (shortSide >= 2160) stringResource(R.string.video_quality_4k)
-    else stringResource(R.string.video_quality_size, shortSide)
+    else stringResource(R.string.video_quality_size, shortSide.coerceAtLeast(0))
 
 // how a quality reads in settings: "Auto", or the size itself
 @Composable
@@ -38,10 +38,14 @@ internal fun videoQualityName(quality: VideoQuality): String =
 // picks how sharp youtube videos play, everywhere they show
 fun PopupSheetState.showVideoQualitySheet(selected: VideoQuality, onSelect: (VideoQuality) -> Unit) {
     var sheet: PopupSheetHandle? = null
+    var committed = false
     sheet = showWithHandle {
         VideoQualityPicker(selected) { picked ->
-            onSelect(picked)
-            sheet?.dismiss()
+            if (!committed) {
+                committed = true
+                if (picked != selected) onSelect(picked)
+                sheet?.dismiss()
+            }
         }
     }
 }

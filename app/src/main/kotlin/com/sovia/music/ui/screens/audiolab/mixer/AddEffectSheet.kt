@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,13 +43,20 @@ class AddEffectActions(
 // picking anything closes the sheet, so the new effect's card is right there
 internal fun PopupSheetState.showAddEffectSheet(kinds: List<FxKind>, actions: AddEffectActions) {
     var sheet: PopupSheetHandle? = null
+    var chosen = false
+    fun select(action: () -> Unit) {
+        if (chosen) return
+        chosen = true
+        action()
+        sheet?.dismiss()
+    }
     sheet = showWithHandle {
         AddEffectPicker(
             kinds,
             AddEffectActions(
-                onPick = { actions.onPick(it); sheet?.dismiss() },
-                onNewScript = { actions.onNewScript(); sheet?.dismiss() },
-                onOpenScript = { actions.onOpenScript(); sheet?.dismiss() },
+                onPick = { kind -> select { actions.onPick(kind) } },
+                onNewScript = { select(actions.onNewScript) },
+                onOpenScript = { select(actions.onOpenScript) },
             ),
         )
     }
@@ -57,8 +65,8 @@ internal fun PopupSheetState.showAddEffectSheet(kinds: List<FxKind>, actions: Ad
 @Composable
 private fun AddEffectPicker(kinds: List<FxKind>, actions: AddEffectActions) {
     val navBottom = WindowInsets.stableSystemBars.asPaddingValues().calculateBottomPadding()
-    val builtIn = kinds.filter { it.origin == KindOrigin.BuiltIn }.groupBy { it.category }
-    val fromModules = kinds.filter { it.origin is KindOrigin.Module }.groupBy { (it.origin as KindOrigin.Module).moduleName }
+    val builtIn = remember(kinds) { kinds.distinctBy { it.key }.filter { it.origin == KindOrigin.BuiltIn }.groupBy { it.category } }
+    val fromModules = remember(kinds) { kinds.distinctBy { it.key }.filter { it.origin is KindOrigin.Module }.groupBy { (it.origin as KindOrigin.Module).moduleName } }
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier

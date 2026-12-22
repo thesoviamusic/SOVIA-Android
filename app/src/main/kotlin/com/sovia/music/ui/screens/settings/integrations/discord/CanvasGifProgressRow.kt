@@ -33,7 +33,8 @@ fun CanvasGifProgressRow() {
                 lineHeight = 16.sp,
             )
         } else {
-            val pct = (s.fraction * 100).roundToInt()
+            val fraction = s.fraction.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
+            val pct = (fraction * 100).roundToInt()
             val head = when {
                 s.failed -> stringResource(R.string.discord_canvas_failed, s.title)
                 s.finished -> stringResource(R.string.discord_canvas_ready, s.title)
@@ -42,12 +43,12 @@ fun CanvasGifProgressRow() {
             Text(text = head, color = DiscordColors.Primary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             if (!s.failed) {
                 LinearProgressIndicator(
-                    progress = { s.fraction },
+                    progress = { fraction },
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
             }
             // rough time left, only there once the guess is worth anything
-            val eta = s.etaSec?.let {
+            val eta = s.etaSec?.takeIf { it >= 0 }?.let {
                 if (it < 60) stringResource(R.string.discord_canvas_eta_seconds, it)
                 else stringResource(R.string.discord_canvas_eta_minutes, (it + 30) / 60)
             }

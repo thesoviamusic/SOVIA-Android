@@ -34,21 +34,27 @@ internal class Projected(val point: Offset, val depth: Float, val scale: Float)
 /** one frame's view of the room: the box fitted to the canvas, seen from the camera's angle; positions go in as the settings keep them (x, z -1..1, y 0..1) */
 internal class StageView(size: Size, box: StageBox, yawDegrees: Float, pitchDegrees: Float) {
     // the room scaled so its longest half side is 1, centred on the origin
-    private val unit = 1f / max(box.width, max(box.depth, box.height)) * 2f
-    val halfX = box.width / 2 * unit
-    val halfY = box.height / 2 * unit
-    val halfZ = box.depth / 2 * unit
+    private fun dimension(value: Float) = value.takeIf { it.isFinite() && it > 0f } ?: 1f
+    private val w = dimension(box.width)
+    private val h = dimension(box.height)
+    private val d = dimension(box.depth)
+    private val longest = max(w, max(d, h))
+    val halfX = (w / longest).coerceAtLeast(0.0001f)
+    val halfY = (h / longest).coerceAtLeast(0.0001f)
+    val halfZ = (d / longest).coerceAtLeast(0.0001f)
 
-    private val yawCos = cos(Math.toRadians(yawDegrees.toDouble())).toFloat()
-    private val yawSin = sin(Math.toRadians(yawDegrees.toDouble())).toFloat()
-    private val pitchCos = cos(Math.toRadians(pitchDegrees.toDouble())).toFloat()
-    private val pitchSin = sin(Math.toRadians(pitchDegrees.toDouble())).toFloat()
-    private val center = Offset(size.width / 2, size.height / 2)
+    private val yawCos = cos(Math.toRadians((yawDegrees.takeIf { it.isFinite() } ?: DefaultCameraYaw).toDouble())).toFloat()
+    private val yawSin = sin(Math.toRadians((yawDegrees.takeIf { it.isFinite() } ?: DefaultCameraYaw).toDouble())).toFloat()
+    private val pitchCos = cos(Math.toRadians((pitchDegrees.takeIf { it.isFinite() } ?: DefaultCameraPitch).toDouble())).toFloat()
+    private val pitchSin = sin(Math.toRadians((pitchDegrees.takeIf { it.isFinite() } ?: DefaultCameraPitch).toDouble())).toFloat()
+    private val screenWidth = size.width.takeIf { it.isFinite() && it > 0f } ?: 0f
+    private val screenHeight = size.height.takeIf { it.isFinite() && it > 0f } ?: 0f
+    private val center = Offset(screenWidth / 2, screenHeight / 2)
 
     // fitted to the box's bounding sphere, so it never grows or shrinks as the room turns
     private val focal: Float = run {
         val radius = sqrt(halfX * halfX + halfY * halfY + halfZ * halfZ)
-        min(size.width, size.height) / 2 * 1.08f * sqrt(CameraDistance * CameraDistance - radius * radius) / radius
+        min(screenWidth, screenHeight) / 2 * 1.08f * sqrt(CameraDistance * CameraDistance - radius * radius) / radius
     }
 
     /** how flat the floor looks from up here, 0 edge-on .. 1 straight down */
@@ -69,20 +75,21 @@ internal class StageView(size: Size, box: StageBox, yawDegrees: Float, pitchDegr
         val z1 = -wx * yawSin + wz * yawCos
         val y2 = wy * pitchCos + z1 * pitchSin
         val z2 = -wy * pitchSin + z1 * pitchCos
-        val depth = z2 + CameraDistance
+        val depth = (z2 + CameraDistance).coerceAtLeast(0.001f)
         val k = focal / depth
         return Projected(Offset(center.x + x1 * k, center.y - y2 * k), depth, CameraDistance / depth)
     }
 
     /** where a finger at a screen point meets the level y (settings terms), as settings x and z; null when it looks past it */
     fun onLevel(point: Offset, y: Float): Pair<Float, Float>? {
+        if (focal <= 0f || !point.x.isFinite() || !point.y.isFinite() || !y.isFinite()) return null
         val planeY = worldY(y)
         // the eye and the ray through the point, turned back from the camera's view into the room's
         val eye = toWorld(0f, 0f, -CameraDistance)
         val dir = toWorld((point.x - center.x) / focal, -(point.y - center.y) / focal, 1f)
         if (abs(dir[1]) < 1e-4f) return null
         val t = (planeY - eye[1]) / dir[1]
-        if (t <= 0f) return null
+        if (!t.isFinite() || t <= 0f) return null
         return (eye[0] + dir[0] * t) / halfX to (eye[2] + dir[2] * t) / halfZ
     }
 

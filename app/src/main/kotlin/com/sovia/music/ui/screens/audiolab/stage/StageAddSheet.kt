@@ -39,17 +39,21 @@ import com.sovia.music.ui.component.sheetHandleRoom
 // picking a part adds it and closes the sheet, so the new dot is right there to drag
 internal fun PopupSheetState.showStageAddSheet(stage: State<StageSettings>, onAdd: (StageSource) -> Unit) {
     var sheet: PopupSheetHandle? = null
+    var picked = false
     sheet = showWithHandle {
         StageAddPicker(stage) { source ->
-            onAdd(source)
-            sheet?.dismiss()
+            if (!picked && stage.value.objects.count { it.source == source } < StageNative.Copies) {
+                picked = true
+                onAdd(source)
+                sheet?.dismiss()
+            }
         }
     }
 }
 
 @Composable
 private fun StageAddPicker(stage: State<StageSettings>, onPick: (StageSource) -> Unit) {
-    val counts by remember { derivedStateOf { StageSource.entries.associateWith { s -> stage.value.objects.count { it.source == s } } } }
+    val counts by remember(stage) { derivedStateOf { stage.value.objects.groupingBy { it.source }.eachCount() } }
     // the list reaches the screen's bottom edge, so its last row clears the gesture bar
     val navBottom = WindowInsets.stableSystemBars.asPaddingValues().calculateBottomPadding()
     Column(

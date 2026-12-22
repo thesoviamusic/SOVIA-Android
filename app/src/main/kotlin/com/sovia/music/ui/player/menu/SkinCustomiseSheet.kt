@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -35,7 +36,10 @@ fun SkinCustomiseSheet(onDismiss: () -> Unit) {
     val entries by viewModel.entries.collectAsState()
     val entry = skin?.let { s -> entries.firstOrNull { it.id == s.moduleId } }
     // the settings in the order the player listed them, leaving out any key the module doesn't have
-    val fields = customise?.keys.orEmpty().mapNotNull { key -> entry?.fields?.firstOrNull { it.id == key } }
+    val fields = remember(entry, customise) {
+        val byId = entry?.fields.orEmpty().associateBy { it.id }
+        customise?.keys.orEmpty().distinct().mapNotNull { byId[it] }
+    }
     val name = style?.title ?: skin?.moduleName.orEmpty()
 
     MenuSheetSurface(onDismiss = onDismiss, wrapHeight = true) { _ ->

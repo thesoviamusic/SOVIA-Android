@@ -1,0 +1,1 @@
+R41B changes 12 previously untouched production source files. Single-action sheet selection, finite audio meter input, camera projection bounds, preset indexing, quality settings and genre grouping. Targeted implementation changes, not full file rewrites. Existing IDs, data schema, provider configuration and notices preserved. Build and device behavior remain unverified.

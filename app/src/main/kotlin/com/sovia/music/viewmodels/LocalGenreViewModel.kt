@@ -18,6 +18,7 @@ import com.sovia.music.importer.GenreSeparator
 import com.sovia.music.utils.ArtistGenres
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -46,11 +47,11 @@ private fun Song.genres(artistGenres: Map<String, String>): List<String> =
 private fun groupByGenre(songs: List<Song>, artistGenres: Map<String, String>): List<LocalGenre> {
     val groups = LinkedHashMap<String, Pair<String, MutableList<Song>>>()
     songs.forEach { song ->
-        song.genres(artistGenres).forEach { genre ->
-            groups.getOrPut(genre.lowercase()) { genre to mutableListOf() }.second += song
+        song.genres(artistGenres).distinctBy { it.lowercase(java.util.Locale.ROOT) }.forEach { genre ->
+            groups.getOrPut(genre.lowercase(java.util.Locale.ROOT)) { genre to mutableListOf() }.second += song
         }
     }
-    return groups.values.map { (name, list) -> LocalGenre(name, list) }.sortedBy { it.name.lowercase() }
+    return groups.values.map { (name, list) -> LocalGenre(name, list) }.sortedBy { it.name.lowercase(java.util.Locale.ROOT) }
 }
 
 // the artists behind untagged songs that nobody has asked itunes about yet, the ones with the most songs first
@@ -85,7 +86,11 @@ class LocalGenresViewModel @Inject constructor(
             val known = ArtistGenres.load(context)
             val songs = database.songsForGenres().first()
             val missing = unknownArtists(songs, known)
-            if (missing.isNotEmpty()) runCatching { ArtistGenres.lookUp(context, missing) }
+            if (missing.isNotEmpty()) {
+                try { ArtistGenres.lookUp(context, missing) }
+                catch (e: CancellationException) { throw e }
+                catch (_: Exception) { }
+            }
         }
     }
 }

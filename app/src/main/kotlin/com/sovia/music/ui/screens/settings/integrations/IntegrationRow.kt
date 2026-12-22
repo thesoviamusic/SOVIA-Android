@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -60,7 +61,7 @@ internal fun IntegrationRow(
             .heightIn(min = 64.dp)
             .clip(CardShape)
             .background(CardColor)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Image(
@@ -71,9 +72,9 @@ internal fun IntegrationRow(
                 .size(34.dp)
                 .clip(IconShape)
                 .background(iconBackground)
-                .padding(iconPadding),
+                .padding(if (iconPadding.value.isFinite()) iconPadding.coerceIn(0.dp, 17.dp) else 0.dp),
         )
-        Column(Modifier.padding(start = 12.dp)) {
+        Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Text(
                 text = name,
                 color = Color.White,

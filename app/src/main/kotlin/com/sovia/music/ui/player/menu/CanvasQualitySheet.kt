@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -33,6 +37,13 @@ internal fun CanvasQualitySheet(onDismiss: () -> Unit) {
     val (best, setBest) = rememberPreference(CanvasBestQualityKey, defaultValue = true)
     MenuSheetSurface(onDismiss = onDismiss, wrapHeight = true) { _ ->
         val close = LocalMenuSheetClose.current
+        var committed by remember { mutableStateOf(false) }
+        fun choose(value: Boolean) {
+            if (committed) return
+            committed = true
+            if (best != value) setBest(value)
+            close()
+        }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -52,8 +63,7 @@ internal fun CanvasQualitySheet(onDismiss: () -> Unit) {
                 description = stringResource(R.string.canvas_quality_best_desc),
                 selected = best,
                 onClick = {
-                    setBest(true)
-                    close()
+                    choose(true)
                 },
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -62,8 +72,7 @@ internal fun CanvasQualitySheet(onDismiss: () -> Unit) {
                 description = stringResource(R.string.canvas_quality_light_desc),
                 selected = !best,
                 onClick = {
-                    setBest(false)
-                    close()
+                    choose(false)
                 },
             )
         }

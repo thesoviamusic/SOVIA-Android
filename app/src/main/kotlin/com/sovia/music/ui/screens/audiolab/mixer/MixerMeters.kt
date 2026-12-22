@@ -40,22 +40,25 @@ class MixerMeterState {
     private var sinceHistory = 0f
 
     fun step(seconds: Float) {
+        val elapsed = seconds.takeIf { it.isFinite() }?.coerceIn(0f, 0.1f) ?: 0f
+        raw.fill(0f)
         MixerNative.peaks(raw)
         for (bus in 0 until Buses) {
-            levelL[bus] = fall(levelL[bus], toDb(raw[bus * 2]), seconds)
-            levelR[bus] = fall(levelR[bus], toDb(raw[bus * 2 + 1]), seconds)
-            holdL[bus] = hold(holdL, holdLeftL, bus, levelL[bus], seconds)
-            holdR[bus] = hold(holdR, holdLeftR, bus, levelR[bus], seconds)
+            levelL[bus] = fall(levelL[bus], toDb(raw[bus * 2]), elapsed)
+            levelR[bus] = fall(levelR[bus], toDb(raw[bus * 2 + 1]), elapsed)
+            holdL[bus] = hold(holdL, holdLeftL, bus, levelL[bus], elapsed)
+            holdR[bus] = hold(holdR, holdLeftR, bus, levelR[bus], elapsed)
         }
         if (raw[Buses * 2] > 0.5f) clipped = true
-        sinceLoudness += seconds
+        sinceLoudness += elapsed
         if (sinceLoudness >= 0.1f) {
-            sinceLoudness = 0f
+            sinceLoudness %= 0.1f
             MixerNative.loudness(loudness)
+            for (i in loudness.indices) if (!loudness[i].isFinite()) loudness[i] = None
         }
-        sinceHistory += seconds
+        sinceHistory += elapsed
         if (sinceHistory >= HistoryStep) {
-            sinceHistory = 0f
+            sinceHistory %= HistoryStep
             System.arraycopy(history, 1, history, 0, HistoryLength - 1)
             history[HistoryLength - 1] = loudness[1]
         }
@@ -64,12 +67,16 @@ class MixerMeterState {
 
     fun clearClip() {
         clipped = false
+        tick.longValue++
     }
 
     fun resetLoudness() {
         MixerNative.resetLoudness()
         loudness.fill(None)
         history.fill(None)
+        sinceLoudness = 0f
+        sinceHistory = 0f
+        tick.longValue++
     }
 
     private fun fall(shown: Float, peak: Float, seconds: Float) = max(peak, max(Floor, shown - FallDbPerSecond * seconds))
@@ -83,7 +90,7 @@ class MixerMeterState {
         return if (left[bus] > 0f) holds[bus] else max(level, holds[bus] - FallDbPerSecond * seconds)
     }
 
-    private fun toDb(linear: Float) = if (linear > 1e-6f) max(Floor, 20f * log10(linear)) else Floor
+    private fun toDb(linear: Float) = if (linear.isFinite() && linear > 1e-6f) max(Floor, 20f * log10(linear)) else Floor
 
     companion object {
         const val Buses = MixerNative.MaxBuses + 1

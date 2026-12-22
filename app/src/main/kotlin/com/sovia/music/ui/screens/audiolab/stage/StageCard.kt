@@ -57,7 +57,8 @@ private fun StagePicture(settings: StageSettings) {
         // a slow sway rather than a spin, so it still reads as the same room
         val yaw = DefaultCameraYaw + sin(t * 0.35f) * 22f * (0.4f + 0.6f * on)
         val view = StageView(size, settings.box, yaw, DefaultCameraPitch + 6f)
-        val level = min(1f, clock.level.level * 2.2f) * on
+        val measured = clock.level.level.takeIf { it.isFinite() } ?: 0f
+        val level = (measured * 2.2f).coerceIn(0f, 1f) * on
         val soloing = settings.objects.any { it.solo && !it.muted }
         val box = settings.box
         val marks = settings.objects.map { o ->
@@ -70,7 +71,10 @@ private fun StagePicture(settings: StageSettings) {
                 label = null,
                 level = level,
                 quiet = o.muted || (soloing && !o.solo),
-                spread = if (o.source == StageSource.Ambience) o.width * min(3f, box.width * 0.35f) / (box.width / 2) else 0f,
+                spread = if (o.source == StageSource.Ambience) o.width.takeIf { it.isFinite() }?.coerceAtLeast(0f)?.let { width ->
+                    val room = box.width.takeIf { it.isFinite() && it > 0f } ?: 1f
+                    width * min(3f, room * 0.35f) / (room / 2)
+                } ?: 0f else 0f,
             )
         }
         drawStage(view, marks, settings.listener, selected = null, on = on, compact = true)

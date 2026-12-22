@@ -40,13 +40,16 @@ internal fun FxPresetsSection(viewModel: AudioLabViewModel) {
     val presets by viewModel.fxPresets.collectAsState()
     val pickedId by viewModel.fxPresetId.collectAsState()
     val sheets = LocalZoomOutOverlayState.current
+    val byId = remember(presets) { presets.associateBy { it.id } }
+    val names = remember(presets) { presets.map { it.name } }
+    val chips = remember(presets) { presets.distinctBy { it.id }.map { LabChip(it.id, it.name) } }
 
     fun edit(id: String) {
-        val preset = presets.firstOrNull { it.id == id } ?: return
+        val preset = byId[id] ?: return
         sheets.showEditPresetSheet(
             place = FxPresetPlace,
             name = preset.name,
-            takenNames = presets.map { it.name },
+            takenNames = names,
             onRename = { viewModel.renameFxPreset(id, it) },
             onDelete = { viewModel.deleteFxPreset(id) },
         )
@@ -66,14 +69,14 @@ internal fun FxPresetsSection(viewModel: AudioLabViewModel) {
     }
     Spacer(Modifier.height(10.dp))
     LabChips(
-        chips = presets.map { LabChip(it.id, it.name) },
+        chips = chips,
         selectedKey = pickedId,
         // tapping the picked one again lets go of it, so you can try things without changing it
-        onSelect = { id -> if (id == pickedId) viewModel.releaseFxPreset() else viewModel.applyFxPreset(id) },
+        onSelect = { id -> if (id == pickedId) viewModel.releaseFxPreset() else if (id in byId) viewModel.applyFxPreset(id) },
         onLongPress = ::edit,
         leading = {
             AddPresetButton {
-                sheets.showNewPresetSheet(FxPresetPlace, presets.map { it.name }, viewModel::saveFxPreset)
+                sheets.showNewPresetSheet(FxPresetPlace, names, viewModel::saveFxPreset)
             }
         },
     )
