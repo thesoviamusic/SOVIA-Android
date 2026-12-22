@@ -38,6 +38,7 @@ internal fun TransferSection(viewModel: TransferViewModel = hiltViewModel()) {
     val menuState = LocalMenuState.current
     val scope = rememberCoroutineScope()
     var checkError by remember { mutableStateOf<String?>(null) }
+    var checking by remember { mutableStateOf(false) }
     var waitingForPermission by remember { mutableStateOf<Uri?>(null) }
 
     val exportPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
@@ -45,13 +46,16 @@ internal fun TransferSection(viewModel: TransferViewModel = hiltViewModel()) {
     }
     // local songs come back through the phone's music library, a no still imports everything else
     val audioPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        waitingForPermission?.let(viewModel::importFrom)
+        val source = waitingForPermission
         waitingForPermission = null
+        source?.let(viewModel::importFrom)
     }
     val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
+        if (uri == null || checking) return@rememberLauncherForActivityResult
         checkError = null
+        checking = true
         scope.launch {
+            try {
             viewModel.check(uri)
                 .onSuccess { manifest ->
                     if (viewModel.wantsAudioPermission(manifest)) {
@@ -62,6 +66,7 @@ internal fun TransferSection(viewModel: TransferViewModel = hiltViewModel()) {
                     }
                 }
                 .onFailure { checkError = it.message }
+            } finally { checking = false }
         }
     }
 
@@ -78,26 +83,26 @@ internal fun TransferSection(viewModel: TransferViewModel = hiltViewModel()) {
             label = stringResource(R.string.storage_export_user_data),
             // quiet until it's running, then it says how far along it is
             detail = when (val step = export) {
-                is TransferStep.Working -> step.progress?.let { stringResource(R.string.storage_transfer_exporting_percent, (it * 100).toInt()) }
+                is TransferStep.Working -> step.progress?.takeIf { it.isFinite() }?.coerceIn(0f, 1f)?.let { stringResource(R.string.storage_transfer_exporting_percent, (it * 100).toInt()) }
                     ?: stringResource(R.string.storage_transfer_exporting)
                 TransferStep.Done -> stringResource(R.string.storage_transfer_exported)
                 is TransferStep.Failed -> step.message
                 TransferStep.Idle -> null
             },
-            enabled = export !is TransferStep.Working && import !is TransferStep.Working,
+            enabled = !checking && waitingForPermission == null && export !is TransferStep.Working && import !is TransferStep.Working,
             onClick = { exportPicker.launch(viewModel.exportFileName()) },
         )
         StorageActionButton(
             label = stringResource(R.string.storage_import_user_data),
             detail = when (val step = import) {
-                is TransferStep.Working -> step.progress?.let { stringResource(R.string.storage_transfer_importing_percent, (it * 100).toInt()) }
+                is TransferStep.Working -> step.progress?.takeIf { it.isFinite() }?.coerceIn(0f, 1f)?.let { stringResource(R.string.storage_transfer_importing_percent, (it * 100).toInt()) }
                     ?: stringResource(R.string.storage_transfer_importing)
                 TransferStep.Done -> stringResource(R.string.storage_transfer_restarting)
                 is TransferStep.Failed -> step.message
                 TransferStep.Idle -> checkError
             },
             danger = true,
-            enabled = export !is TransferStep.Working && import !is TransferStep.Working && import !is TransferStep.Done,
+            enabled = !checking && waitingForPermission == null && export !is TransferStep.Working && import !is TransferStep.Working && import !is TransferStep.Done,
             onClick = {
                 menuState.showConfirm(title = importTitle, message = importMessage, action = importAction) {
                     viewModel.clearImport()

@@ -13,6 +13,7 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import timber.log.Timber
+import kotlinx.coroutines.CancellationException
 import io.ktor.client.plugins.ResponseException
 
 object Wikipedia {
@@ -37,8 +38,10 @@ object Wikipedia {
     private suspend fun fetchPageSummary(title: String): String? = runCatching {
         client.get("page/summary/${title.replace(" ", "_").encodeURLQueryComponent()}")
             .body<WikiSummary>()
-            .extract
+            .takeUnless { it.type == "disambiguation" }
+            ?.extract?.takeUnless { it.isBlank() }
     }.onFailure {
+        if (it is CancellationException) throw it
         if (it is ResponseException && it.response.status == HttpStatusCode.NotFound) {
             Timber.d("No Wikipedia summary found for: $title")
         } else {
@@ -48,7 +51,7 @@ object Wikipedia {
 
     suspend fun fetchAlbumInfo(albumTitle: String, artistName: String?): String? {
 
-        if (artistName != null) {
+        if (!artistName.isNullOrBlank()) {
             val preciseQueries = listOf(
                 "$albumTitle ($artistName album)",
                 "$albumTitle ($artistName)"
@@ -70,7 +73,7 @@ object Wikipedia {
             val summary = fetchPageSummary(query)
             if (summary != null && !summary.contains("may refer to", ignoreCase = true)) {
 
-                if (artistName != null) {
+                if (!artistName.isNullOrBlank()) {
                     if (summary.contains(artistName, ignoreCase = true)) {
                         return summary
                     }

@@ -23,6 +23,7 @@ private val Edge = Color.White.copy(alpha = 0.55f)
 @Composable
 internal fun LinkPicture(modifier: Modifier, scale: Float = 1f, centered: Boolean = true) {
     Canvas(modifier) {
+        if (!scale.isFinite() || scale <= 0f || size.width <= 0f || size.height <= 0f) return@Canvas
         val phone = Size(20.dp.toPx() * scale, 34.dp.toPx() * scale)
         val tv = Size(38.dp.toPx() * scale, 26.dp.toPx() * scale)
         val gap = 34.dp.toPx() * scale
@@ -80,6 +81,7 @@ private fun DrawScope.drawTv(topLeft: Offset, screen: Size) {
 }
 
 private fun DrawScope.drawArrow(from: Offset, to: Offset, width: Float, dash: Float) {
+    if (!width.isFinite() || !dash.isFinite() || width <= 0f || dash <= 0f || to.x <= from.x) return
     val color = Color.White.copy(alpha = 0.8f)
     val head = width * 4f
     drawLine(color, from, Offset(to.x - width, to.y), width, StrokeCap.Round, PathEffect.dashPathEffect(floatArrayOf(dash, dash * 0.8f)))

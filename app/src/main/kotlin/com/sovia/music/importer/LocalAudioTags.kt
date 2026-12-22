@@ -53,11 +53,11 @@ internal fun extractAudioMetadata(context: Context, uri: Uri): LocalAudioMetadat
                 ?: nameArtist
                 ?: UnknownLocalArtist,
             album = tag(MediaMetadataRetriever.METADATA_KEY_ALBUM),
-            durationSeconds = (durationMs / 1000).toInt(),
+            durationSeconds = (durationMs / 1000).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt(),
             mimeType = tag(MediaMetadataRetriever.METADATA_KEY_MIMETYPE) ?: context.contentResolver.getType(uri),
-            bitrate = tag(MediaMetadataRetriever.METADATA_KEY_BITRATE)?.toIntOrNull(),
-            sampleRate = sampleRate,
-            embeddedArtwork = runCatching { retriever.embeddedPicture }.getOrNull(),
+            bitrate = tag(MediaMetadataRetriever.METADATA_KEY_BITRATE)?.toIntOrNull()?.takeIf { it > 0 },
+            sampleRate = sampleRate?.takeIf { it > 0 },
+            embeddedArtwork = runCatching { retriever.embeddedPicture }.getOrNull()?.takeIf { it.size <= 20 * 1024 * 1024 },
             albumArtist = tag(MediaMetadataRetriever.METADATA_KEY_ALBUMARTIST),
             trackNumber = number(MediaMetadataRetriever.METADATA_KEY_CD_TRACK_NUMBER),
             discNumber = number(MediaMetadataRetriever.METADATA_KEY_DISC_NUMBER),
@@ -77,7 +77,7 @@ internal fun extractAudioMetadata(context: Context, uri: Uri): LocalAudioMetadat
             embeddedArtwork = null,
         )
     } finally {
-        retriever.release()
+        runCatching { retriever.release() }
     }
 }
 
@@ -90,7 +90,7 @@ internal fun readGenreTag(context: Context, uri: Uri): String? {
     } catch (_: Exception) {
         null
     } finally {
-        retriever.release()
+        runCatching { retriever.release() }
     }
 }
 
@@ -100,7 +100,7 @@ internal fun cleanGenre(raw: String?): String? {
         .split(';', '\u0000')
         .map { it.trim().replace(Id3GenreCode, "").trim() }
         .filter { it.isNotEmpty() && it != "<unknown>" && !it.all(Char::isDigit) }
-        .distinctBy { it.lowercase() }
+        .distinctBy { it.lowercase(java.util.Locale.ROOT) }
     return genres.takeIf { it.isNotEmpty() }?.joinToString(GenreSeparator)
 }
 

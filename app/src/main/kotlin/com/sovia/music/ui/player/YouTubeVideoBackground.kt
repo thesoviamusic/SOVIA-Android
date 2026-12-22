@@ -36,7 +36,7 @@ fun YouTubeVideoBackground(
     // 0 zooms the video to fill, 1 shows all of it with room round it
     fit: () -> Float = { 0f },
 ) {
-    if (video == null) return
+    if (video == null || video.videoId.isBlank()) return
     // a decoder for every song skipped past ran memory past a gigabyte and got the app killed, so the video waits for the song to stay
     val settledId = rememberSettled(video.videoId, VideoSettleMs) ?: return
     if (settledId != video.videoId) return
@@ -47,6 +47,7 @@ fun YouTubeVideoBackground(
     }
     androidx.compose.runtime.DisposableEffect(session) { onDispose { currentOnShowing?.invoke(false) } }
     val playing by rememberUpdatedState(isPlaying)
+    val currentFit by rememberUpdatedState(fit)
     DriveYouTubeVideo(session, video, isPlaying, autoCap = BackgroundAutoCap)
     Box(modifier = modifier) {
         YouTubeVideoSurface(
@@ -55,7 +56,7 @@ fun YouTubeVideoBackground(
             glassState = glassState,
             glassActive = { playing },
             onFrameColors = onFrameColors,
-            fit = fit,
+            fit = { currentFit().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f },
             modifier = Modifier.fillMaxSize(),
         )
         // the cover shows until the first picture, so only a picture that froze mid-song gets a loader

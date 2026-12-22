@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -39,11 +40,13 @@ fun EmptyPlaceholder(
             modifier = Modifier.size(64.dp),
         )
 
+        if (text.isNotBlank()) {
         Spacer(Modifier.height(12.dp))
-
         Text(
             text = text,
             style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
         )
+        }
     }
 }

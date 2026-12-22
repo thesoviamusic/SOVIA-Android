@@ -65,20 +65,20 @@ internal fun LabCardFace(
     bars: @Composable (Modifier) -> Unit,
 ) {
     Column(modifier.fillMaxSize().padding(12.dp)) {
-        if (topStart != null || topEnd != null) {
+        if (!topStart.isNullOrBlank() || !topEnd.isNullOrBlank()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 topStart?.let { Text(it, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = LabCardInk, maxLines = 1) }
                 Spacer(Modifier.weight(1f))
                 topEnd?.let { Text(it, fontFamily = FontFamily.Monospace, fontSize = 9.sp, color = LabCardInk, maxLines = 1) }
             }
         }
-        if (label != null) {
+        if (!label.isNullOrBlank()) {
             Text(
-                label.uppercase(),
+                label.uppercase(java.util.Locale.ROOT),
                 fontFamily = InterFontFamily,
                 fontWeight = FontWeight.Medium,
                 // a long name gets smaller rather than cut, loudness still fits
-                fontSize = (20f * (7f / label.length).coerceAtMost(1f)).coerceAtLeast(13f).sp,
+                fontSize = (20f * (7f / label.length.coerceAtLeast(1)).coerceAtMost(1f)).coerceAtLeast(13f).sp,
                 letterSpacing = (-0.01).em,
                 color = Color(0xFFA2A2A8),
                 maxLines = 1,

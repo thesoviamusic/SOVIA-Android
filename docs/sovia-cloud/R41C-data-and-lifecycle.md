@@ -1,0 +1,1 @@
+R41C changes 11 previously untouched production paths, including bounded profile-photo copy, atomic artist-genre cache, tag validation, transfer ownership and smaller UI lifecycle guards. Some changes are targeted fixes. No formal independent rewrite, licensing clearance, APK publication or OTA. Existing database schema and identity preserved. Build and device testing pending.

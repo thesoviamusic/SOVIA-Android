@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 
 // what every screen of one car session shares
@@ -36,6 +38,8 @@ class CarApp(
     private val screens: ScreenManager get() = carContext.getCarService(ScreenManager::class.java)
 
     private val _tokenReady = MutableStateFlow(false)
+    private var registeredToken: android.support.v4.media.session.MediaSessionCompat.Token? = null
+    private var openingPlayer: Job? = null
 
     // android auto's player only works once it has our media session, so nothing opens it before then
     val tokenReady: StateFlow<Boolean> = _tokenReady.asStateFlow()
@@ -45,10 +49,11 @@ class CarApp(
     val gridLimit: Int by lazy { limit(ConstraintManager.CONTENT_LIMIT_TYPE_GRID, DefaultGridLimit) }
 
     fun registerSession() {
-        if (_tokenReady.value) return
         val token = playback.sessionToken() ?: return
+        if (_tokenReady.value && registeredToken == token) return
+        _tokenReady.value = false
         runCatching { carContext.getCarService(MediaPlaybackManager::class.java).registerMediaPlaybackToken(token) }
-            .onSuccess { _tokenReady.value = true }
+            .onSuccess { registeredToken = token; _tokenReady.value = true }
             .onFailure { Timber.tag("Car").w(it, "android auto didn't take the media session") }
     }
 
@@ -59,8 +64,10 @@ class CarApp(
     }
 
     fun showNowPlaying() {
-        scope.launch {
-            tokenReady.first { it }
+        if (openingPlayer?.isActive == true) return
+        openingPlayer = scope.launch {
+            val ready = withTimeoutOrNull(15_000L) { tokenReady.first { it } } ?: return@launch
+            if (!ready || playback.sessionToken() == null) return@launch
             val top = screens.top
             if (top is CarNowPlayingScreen || top is CarLyricsScreen) return@launch
             // the player and its lyrics take two more places, and android auto stops at five deep
