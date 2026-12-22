@@ -69,13 +69,14 @@ fun CoverFrost(
     // how far the controls (and with them the cover's bottom) were moved, px down; read while placing only
     offsetProvider: () -> Float = { 0f },
 ) {
-    val drawn by remember { derivedStateOf { progressProvider() > 0.5f && fadeProvider() > 0f } }
-    if (!drawn || !rememberCoverBlurAvailable()) return
+    val currentProgress by rememberUpdatedState(progressProvider)
+    val currentFade by rememberUpdatedState(fadeProvider)
+    val currentOffset by rememberUpdatedState(offsetProvider)
+    val drawn by remember { derivedStateOf { currentProgress().let { it.isFinite() && it > 0.5f } && currentFade().let { it.isFinite() && it > 0f } } }
+    if (!drawn || !maxHeight.value.isFinite() || maxHeight.value <= 0f || !rememberCoverBlurAvailable()) return
     val smooth = Build.VERSION.SDK_INT >= 33 && LocalBlurQuality.current == BlurQuality.HIGH
     val radiusPx = with(LocalDensity.current) { FrostRadius.toPx() }
     val top = if (smooth) FrostTop else FlatTop
-    val currentProgress by rememberUpdatedState(progressProvider)
-    val currentFade by rememberUpdatedState(fadeProvider)
     GlassPillBackground(
         state = glassState,
         blurRadius = { radiusPx },
@@ -86,10 +87,10 @@ fun CoverFrost(
         modifier = Modifier
             .fillMaxWidth()
             .height(maxHeight * (FrostBottom - top))
-            .offset { IntOffset(0, (maxHeight.toPx() * top + offsetProvider()).roundToInt()) }
+            .offset { IntOffset(0, (maxHeight.toPx() * top + (currentOffset().takeIf { it.isFinite() } ?: 0f)).roundToInt()) }
             // the blur is one draw, so its fade-in is laid on that draw instead of a second offscreen pass
             .graphicsLayer {
-                alpha = ((currentProgress() - 0.5f) / 0.45f).coerceIn(0f, 1f) * currentFade().coerceIn(0f, 1f)
+                alpha = ((currentProgress().takeIf { it.isFinite() } ?: 0f) - 0.5f).div(0.45f).coerceIn(0f, 1f) * (currentFade().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                 compositingStrategy = CompositingStrategy.ModulateAlpha
             },
     )

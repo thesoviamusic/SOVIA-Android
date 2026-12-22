@@ -31,7 +31,7 @@ fun rememberCoverPainter(url: String?, sizePx: Int): Painter {
     val request = remember(url, sizePx) {
         ImageRequest.Builder(context)
             .data(url)
-            .size(CoilSize(sizePx, sizePx))
+            .size(CoilSize(sizePx.coerceIn(1, 4096), sizePx.coerceIn(1, 4096)))
             .placeholderMemoryCacheKey(lastKey)
             .crossfade(CoverCrossfadeMs)
             .build()
@@ -47,6 +47,7 @@ fun rememberCoverPainter(url: String?, sizePx: Int): Painter {
 
 // the painter cropped to fill a square, the way ContentScale.Crop would
 fun DrawScope.drawCoverSquare(painter: Painter, side: Float, blank: Color) {
+    if (!side.isFinite() || side <= 0f) return
     drawRect(blank, size = Size(side, side))
     val intrinsic = painter.intrinsicSize
     if (intrinsic.isUnspecifiedOrEmpty()) {
@@ -73,13 +74,14 @@ fun DrawScope.drawCoverQuad(
     reflect: Float,
     matrix: android.graphics.Matrix,
 ) {
+    if (!side.isFinite() || side <= 0f || corners.size < 8 || corners.take(8).any { !it.isFinite() }) return
     val canvas = drawContext.canvas.nativeCanvas
-    matrix.setPolyToPoly(floatArrayOf(0f, 0f, side, 0f, side, side, 0f, side), 0, corners, 0, 4)
+    if (!matrix.setPolyToPoly(floatArrayOf(0f, 0f, side, 0f, side, side, 0f, side), 0, corners, 0, 4)) return
     canvas.save()
     canvas.concat(matrix)
     drawCoverSquare(painter, side, blank)
     canvas.restore()
-    if (reflect <= 0f) return
+    if (!reflect.isFinite() || reflect <= 0f) return
     // the mirror: the cover's bottom edge stays put and its top folds down under it
     val mirrored = floatArrayOf(
         corners[6] + (corners[6] - corners[0]), corners[7] + (corners[7] - corners[1]),
@@ -87,7 +89,7 @@ fun DrawScope.drawCoverQuad(
         corners[4], corners[5],
         corners[6], corners[7],
     )
-    matrix.setPolyToPoly(floatArrayOf(0f, 0f, side, 0f, side, side, 0f, side), 0, mirrored, 0, 4)
+    if (!matrix.setPolyToPoly(floatArrayOf(0f, 0f, side, 0f, side, side, 0f, side), 0, mirrored, 0, 4)) return
     canvas.save()
     canvas.concat(matrix)
     drawCoverSquare(painter, side, blank)
@@ -106,7 +108,7 @@ fun DrawScope.drawCoverQuad(
 }
 
 private fun Size.isUnspecifiedOrEmpty(): Boolean =
-    this == Size.Unspecified || width <= 0f || height <= 0f || width.isInfinite() || height.isInfinite()
+    this == Size.Unspecified || width <= 0f || height <= 0f || !width.isFinite() || !height.isFinite()
 
 private const val CoverCrossfadeMs = 220
 // how much of the background still covers the reflection right under the cover

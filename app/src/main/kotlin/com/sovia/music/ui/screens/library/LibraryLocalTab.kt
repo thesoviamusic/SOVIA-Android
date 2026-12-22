@@ -86,7 +86,7 @@ private fun LocalImportCard(count: Int, onClick: () -> Unit, modifier: Modifier 
         Spacer(modifier = Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
-                text = count.toString(),
+                text = count.coerceAtLeast(0).toString(),
                 color = SearchColors.Secondary,
                 style = TextStyle(
                     fontFamily = InterFontFamily,
@@ -101,7 +101,7 @@ private fun LocalImportCard(count: Int, onClick: () -> Unit, modifier: Modifier 
                 color = SearchColors.Secondary,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
-                modifier = Modifier.padding(bottom = 7.dp),
+                modifier = Modifier.weight(1f, fill = false).padding(bottom = 7.dp),
             )
         }
     }

@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -40,6 +42,7 @@ class EQProfileRepository @Inject constructor(
         prettyPrint = true
     }
 
+    private val writeLock = Mutex()
     private val _profiles = MutableStateFlow<List<SavedEQProfile>>(emptyList())
     val profiles: StateFlow<List<SavedEQProfile>> = _profiles.asStateFlow()
 
@@ -72,7 +75,7 @@ class EQProfileRepository @Inject constructor(
         }
     }
 
-    suspend fun saveProfile(profile: SavedEQProfile) = withContext(Dispatchers.IO) {
+    suspend fun saveProfile(profile: SavedEQProfile): Unit = withContext(Dispatchers.IO) { writeLock.withLock {
         val currentProfiles = _profiles.value.toMutableList()
 
         val existingIndex = currentProfiles.indexOfFirst { it.id == profile.id }
@@ -88,25 +91,25 @@ class EQProfileRepository @Inject constructor(
         val profilesJson = json.encodeToString<List<SavedEQProfile>>(currentProfiles)
         prefs.edit { putString(KEY_PROFILES, profilesJson) }
 
-        _profiles.value = currentProfiles
-    }
+        _profiles.value = currentProfiles.toList()
+        if (_activeProfile.value?.id == profile.id) _activeProfile.value = profile
+    } }
 
-    suspend fun deleteProfile(profileId: String) = withContext(Dispatchers.IO) {
+    suspend fun deleteProfile(profileId: String): Unit = withContext(Dispatchers.IO) { writeLock.withLock {
         val currentProfiles = _profiles.value.toMutableList()
         currentProfiles.removeAll { it.id == profileId }
 
         val profilesJson = json.encodeToString<List<SavedEQProfile>>(currentProfiles)
-        prefs.edit { putString(KEY_PROFILES, profilesJson) }
-
-        if (_activeProfile.value?.id == profileId) {
-            _activeProfile.value = null
-            prefs.edit { remove(KEY_ACTIVE_PROFILE_ID) }
+        val wasActive = _activeProfile.value?.id == profileId
+        prefs.edit {
+            putString(KEY_PROFILES, profilesJson)
+            if (wasActive) remove(KEY_ACTIVE_PROFILE_ID)
         }
+        if (wasActive) _activeProfile.value = null
+        _profiles.value = currentProfiles.toList()
+    } }
 
-        _profiles.value = currentProfiles
-    }
-
-    suspend fun setActiveProfile(profileId: String?) = withContext(Dispatchers.IO) {
+    suspend fun setActiveProfile(profileId: String?): Unit = withContext(Dispatchers.IO) { writeLock.withLock {
         val currentProfiles = _profiles.value
 
         if (profileId == null) {
@@ -116,9 +119,9 @@ class EQProfileRepository @Inject constructor(
         } else {
             val profile = currentProfiles.find { it.id == profileId }
             _activeProfile.value = profile
-            prefs.edit { putString(KEY_ACTIVE_PROFILE_ID, profileId) }
+            prefs.edit { if (profile == null) remove(KEY_ACTIVE_PROFILE_ID) else putString(KEY_ACTIVE_PROFILE_ID, profileId) }
         }
-    }
+    } }
 
     fun getAllProfiles(): List<SavedEQProfile> {
         return _profiles.value

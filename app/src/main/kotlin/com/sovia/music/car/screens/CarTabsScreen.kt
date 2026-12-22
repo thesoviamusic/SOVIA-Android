@@ -23,6 +23,7 @@ class CarTabsScreen(private val app: CarApp) : Screen(app.carContext) {
 
     // set when a deeper screen covered this one, so coming back is a moment the tabs may take their newer data
     private var covered = false
+    private var started = false
 
     private val callback = object : TabTemplate.TabCallback {
         override fun onTabSelected(tabContentId: String) = select(tabContentId)
@@ -32,16 +33,18 @@ class CarTabsScreen(private val app: CarApp) : Screen(app.carContext) {
         lifecycle.addObserver(
             object : DefaultLifecycleObserver {
                 override fun onStart(owner: LifecycleOwner) {
+                    started = true
                     if (covered) tabs.forEach { it.catchUp() }
                     covered = false
                     // every tab loads up front, so picking one shows it at once instead of changing under the driver's eyes
-                    tabs.forEach { tab -> tab.reload { if (tab === active) invalidate() } }
+                    tabs.forEach { tab -> tab.reload { if (started && tab === active) invalidate() } }
                     active.onSelected()
                     // pairing opens again with a fresh code, and a tab may have caught up after a deeper screen closed
                     invalidate()
                 }
 
                 override fun onStop(owner: LifecycleOwner) {
+                    started = false
                     covered = screenManager.top !== this@CarTabsScreen
                     active.onLeft()
                 }
@@ -70,12 +73,12 @@ class CarTabsScreen(private val app: CarApp) : Screen(app.carContext) {
 
     private fun select(id: String) {
         val next = tabs.firstOrNull { it.id == id } ?: return
-        if (next === active) return
+        if (!started || next === active) return
         active.onLeft()
         active = next
         next.catchUp()
         next.onSelected()
-        next.reload { invalidate() }
+        next.reload { if (started && next === active) invalidate() }
         invalidate()
     }
 }

@@ -31,8 +31,9 @@ data class RemoteNow(
 ) {
     // where the song is now, carried on from the last answer while it plays
     fun positionAt(now: Long): Long {
-        if (!playing) return position
-        val moved = position + (now - readAt)
+        val base = position.coerceAtLeast(0L)
+        val elapsed = if (playing && now > readAt && readAt >= 0L) now - readAt else 0L
+        val moved = base + elapsed.coerceAtMost(Long.MAX_VALUE - base)
         return if (duration > 0) moved.coerceAtMost(duration) else moved
     }
 
@@ -48,10 +49,11 @@ data class RemoteNow(
                 upNext = (0 until (queue?.length() ?: 0)).mapNotNull { i ->
                     val item = queue?.optJSONObject(i) ?: return@mapNotNull null
                     val song = item.optJSONObject("song")?.let(LinkSongs::fromJson) ?: return@mapNotNull null
-                    RemoteQueueItem(item.optInt("index"), song)
+                    val index = item.optInt("index", -1)
+                    if (index < 0) null else RemoteQueueItem(index, song)
                 },
                 readAt = readAt,
-                volume = if (json.has("volume")) json.optDouble("volume").toFloat().coerceIn(0f, 1f) else null,
+                volume = json.optDouble("volume").toFloat().takeIf { it.isFinite() }?.coerceIn(0f, 1f),
             )
         }
     }
@@ -84,9 +86,13 @@ data class RemoteSetting(
                     // a newer device may have kinds this phone can't draw yet
                     else -> return@mapNotNull null
                 }
+                val key = item.optString("key").takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                val min = item.optDouble("min", 0.0).toFloat().takeIf { it.isFinite() } ?: 0f
+                val max = item.optDouble("max", 1.0).toFloat().takeIf { it.isFinite() && it >= min } ?: min
+                val step = item.optDouble("step", 1.0).toFloat().takeIf { it.isFinite() && it > 0f } ?: 1f
                 val options = item.optJSONArray("options")
                 RemoteSetting(
-                    key = item.optString("key"),
+                    key = key,
                     section = item.optString("section"),
                     title = item.optString("title"),
                     type = type,
@@ -94,9 +100,9 @@ data class RemoteSetting(
                     options = (0 until (options?.length() ?: 0)).mapNotNull { o ->
                         options?.optJSONObject(o)?.let { it.optString("value") to it.optString("label") }
                     },
-                    min = item.optDouble("min", 0.0).toFloat(),
-                    max = item.optDouble("max", 1.0).toFloat(),
-                    step = item.optDouble("step", 1.0).toFloat(),
+                    min = min,
+                    max = max,
+                    step = step,
                 )
             }
         }

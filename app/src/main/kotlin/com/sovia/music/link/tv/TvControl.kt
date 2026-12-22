@@ -59,7 +59,7 @@ object TvControl {
         _allowed.value = context.getSharedPreferences(Prefs, Context.MODE_PRIVATE).getBoolean(AllowedKey, true)
         if (routes == null) {
             routes = LinkControlRoutes(
-                context,
+                context.applicationContext,
                 onOpenPlayer = { _openPlayer.tryEmit(Unit) },
                 onSync = { onSyncRequest?.invoke() },
             )
@@ -75,7 +75,10 @@ object TvControl {
 
     fun setAllowed(on: Boolean) {
         _allowed.value = on
-        if (!on) _controller.value = null
+        if (!on) {
+            main.removeCallbacks(forgetController)
+            _controller.value = null
+        }
         appContext?.getSharedPreferences(Prefs, Context.MODE_PRIVATE)?.edit { putBoolean(AllowedKey, on) }
     }
 
@@ -92,8 +95,11 @@ object TvControl {
     }
 
     private fun noteController(name: String) {
-        if (_controller.value != name) _controller.value = name
-        main.removeCallbacks(forgetController)
-        main.postDelayed(forgetController, ControllerQuietMs)
+        main.post {
+            if (!_allowed.value || !server.isRunning) return@post
+            if (_controller.value != name) _controller.value = name
+            main.removeCallbacks(forgetController)
+            main.postDelayed(forgetController, ControllerQuietMs)
+        }
     }
 }

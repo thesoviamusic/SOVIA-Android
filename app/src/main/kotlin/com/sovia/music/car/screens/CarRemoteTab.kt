@@ -61,10 +61,10 @@ internal class CarRemoteTab(
 
     // the phone only waits for a code while someone is looking at it, the same as the add device sheet
     override fun onSelected() {
+        if (watching?.isActive == true) return
         app.pairing.open()
         // the code is ready the moment pairing opens, so the first look already has it
         shown = snapshot()
-        if (watching?.isActive == true) return
         watching = app.scope.launch {
             combine(app.pairing.code, app.link.live, app.link.devices, ticks()) { _, _, _, _ -> snapshot() }.collect { next ->
                 if (next == shown) return@collect
@@ -83,7 +83,7 @@ internal class CarRemoteTab(
     // paired phones allowed to steer this one that said hello lately
     private fun snapshot(): Shown {
         val steering = app.link.devices.value.filter { !it.kind.isTv && it.remoteControl }.map { it.id }.toSet()
-        val phones = app.link.liveDevices().filter { it.id in steering }.map { it.name }.sorted()
+        val phones = app.link.liveDevices().filter { it.id in steering }.map { it.name.trim() }.filter { it.isNotEmpty() }.sorted()
         return Shown(app.pairing.code.value?.code, phones)
     }
 

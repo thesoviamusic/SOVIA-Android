@@ -47,7 +47,7 @@ internal class ScrobbleQueue(file: File) {
     suspend fun load() = edit { }
 
     suspend fun add(play: PendingScrobble) = edit { plays ->
-        plays += play
+        if (play.sites.isNotEmpty()) plays += play
         // weeks offline with music on all day stays well under this; it only stops a runaway file
         while (plays.size > MAX_PLAYS) plays.removeAt(0)
     }
@@ -60,7 +60,7 @@ internal class ScrobbleQueue(file: File) {
             plays.replaceAll { if (site in it.sites && it.startedAt < oldest) it.copy(sites = it.sites - site) else it }
             plays.removeAll { it.sites.isEmpty() }
         }
-        plays.filter { site in it.sites }.take(max)
+        plays.filter { site in it.sites }.take(max.coerceAtLeast(0))
     }
 
     /** [sent] reached [site]. A play no other service is waiting for is done with. */
@@ -78,16 +78,17 @@ internal class ScrobbleQueue(file: File) {
     }
 
     private suspend fun <T> edit(change: (MutableList<PendingScrobble>) -> T): T = mutex.withLock {
-        val plays = this.plays ?: read().also { this.plays = it }
-        val before = plays.toList()
-        val result = change(plays)
-        if (plays != before) write(plays)
-        _size.value = plays.size
+        val before = this.plays ?: read().also { this.plays = it }
+        val next = before.toMutableList()
+        val result = change(next)
+        if (next != before) write(next)
+        this.plays = next
+        _size.value = next.size
         result
     }
 
     private fun read(): MutableList<PendingScrobble> = try {
-        if (!file.baseFile.exists()) mutableListOf() else json.decodeFromString(serializer, String(file.readFully())).toMutableList()
+        if (!file.baseFile.exists()) mutableListOf() else json.decodeFromString(serializer, file.readFully().toString(Charsets.UTF_8)).filter { it.sites.isNotEmpty() }.takeLast(MAX_PLAYS).toMutableList()
     } catch (e: Exception) {
         // a file cut short when the phone died mid-write: better to start empty than never scrobble again
         Timber.tag(LOG_TAG).w(e, "Couldn't read the scrobble queue, starting it again")
@@ -102,7 +103,7 @@ internal class ScrobbleQueue(file: File) {
             return
         }
         try {
-            stream.write(json.encodeToString(serializer, plays).toByteArray())
+            stream.write(json.encodeToString(serializer, plays).toByteArray(Charsets.UTF_8))
             file.finishWrite(stream)
         } catch (e: Exception) {
             file.failWrite(stream)

@@ -5,7 +5,7 @@ package com.sovia.music.ui.mixit
 import androidx.compose.ui.graphics.Color
 import com.sovia.music.constants.CrossmixMode
 import com.sovia.music.mixit.MixItFallbackMode
-import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 
 /**
  * Studio palette & lightweight formatting helpers for Mix It.
@@ -48,10 +48,11 @@ internal fun formatMixClock(ms: Long): String {
 }
 
 internal fun formatMixDuration(durationMs: Long, beatMs: Double?): String {
-    val sec = durationMs / 1_000.0
-    val secLabel = if (kotlin.math.abs(sec - sec.roundToInt()) < 0.12) "${sec.roundToInt()}s" else "%.1fs".format(sec)
+    val duration = durationMs.coerceAtLeast(0L)
+    val sec = duration / 1_000.0
+    val secLabel = if (kotlin.math.abs(sec - sec.roundToLong()) < 0.12) "${sec.roundToLong()}s" else "%.1fs".format(sec)
     if (beatMs != null && beatMs in 250.0..1_200.0) {
-        val beats = (durationMs / beatMs).roundToInt().coerceAtLeast(1)
+        val beats = (duration / beatMs).roundToLong().coerceAtLeast(1L)
         return "$beats beats · $secLabel"
     }
     return secLabel

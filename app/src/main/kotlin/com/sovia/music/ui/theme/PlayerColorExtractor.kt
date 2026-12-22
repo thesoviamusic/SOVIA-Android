@@ -55,7 +55,7 @@ object PlayerColorExtractor {
             lightMuted
         ).map { it.softenedForPlayerBackground() }
 
-        (base + ranked)
+        (base + ranked).distinctBy { it.toArgb() }
             .ifEmpty { listOf(Color(fallbackColor)) }
             .let { colors ->
                 val expanded = if (colors.size >= 6) colors else List(6) { index -> colors[index % colors.size] }
@@ -83,6 +83,9 @@ object PlayerColorExtractor {
         luminanceThreshold: Float = 0.45f,
         darkenAmount: Float = 0.35f,
     ): Color {
+        if (color == Color.Unspecified) return if (isDarkTheme) Color.Black else Color.White
+        val threshold = luminanceThreshold.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0.45f
+        val amount = darkenAmount.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0.35f
         val hsv = FloatArray(3)
         android.graphics.Color.RGBToHSV(
             (color.red * 255f).roundToInt().coerceIn(0, 255),
@@ -95,8 +98,8 @@ object PlayerColorExtractor {
 
         if (isDarkTheme) {
 
-            if (hsv[2] > luminanceThreshold) {
-                hsv[2] = (hsv[2] * (1f - darkenAmount)).coerceAtLeast(0.12f)
+            if (hsv[2] > threshold) {
+                hsv[2] = (hsv[2] * (1f - amount)).coerceAtLeast(0.12f)
             }
         } else {
 

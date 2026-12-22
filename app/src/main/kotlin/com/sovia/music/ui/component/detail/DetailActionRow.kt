@@ -85,7 +85,7 @@ fun DetailActionRow(
             is DetailSecondaryAction.DownloadAction -> when (secondaryAction.state) {
                 Download.STATE_COMPLETED -> DetailCircleButton(
                     icon = R.drawable.offline,
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.pc_on_this_device),
                     onClick = secondaryAction.onClick,
                 )
                 Download.STATE_QUEUED, Download.STATE_DOWNLOADING -> Surface(
@@ -100,7 +100,7 @@ fun DetailActionRow(
                 }
                 else -> DetailCircleButton(
                     icon = R.drawable.download,
-                    contentDescription = null,
+                    contentDescription = stringResource(R.string.action_download),
                     onClick = secondaryAction.onClick,
                 )
             }

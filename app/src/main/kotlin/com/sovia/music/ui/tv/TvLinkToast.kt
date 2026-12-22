@@ -23,7 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,11 +46,11 @@ private enum class TvLinkNews { Connected, Synced }
 @Composable
 internal fun TvLinkToast(modifier: Modifier = Modifier) {
     val link = LocalTvLink.current
-    val state by link.sync.state.collectAsState()
-    var news by remember { mutableStateOf<TvLinkNews?>(null) }
-    var previous by remember { mutableStateOf(state.phase) }
+    val state by link.sync.state.collectAsStateWithLifecycle()
+    var news by remember(link) { mutableStateOf<TvLinkNews?>(null) }
+    var previous by remember(link) { mutableStateOf(state.phase) }
 
-    LaunchedEffect(state.phase) {
+    LaunchedEffect(link, state.phase) {
         val before = previous
         previous = state.phase
         val talking = state.phase == PhoneSyncState.Phase.Syncing || state.phase == PhoneSyncState.Phase.Synced
@@ -64,7 +64,7 @@ internal fun TvLinkToast(modifier: Modifier = Modifier) {
     }
 
     // its own timer, so a phase change while the card is up can't cancel the hiding and leave it on screen for good
-    LaunchedEffect(news) {
+    LaunchedEffect(link, news) {
         if (news == null) return@LaunchedEffect
         delay(ShownMs)
         news = null

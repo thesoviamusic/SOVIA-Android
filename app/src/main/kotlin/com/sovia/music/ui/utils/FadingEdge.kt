@@ -25,7 +25,7 @@ fun Modifier.fadingEdge(
 ) = graphicsLayer(alpha = 0.99f)
     .drawWithContent {
         drawContent()
-        if (top != null) {
+        if (top != null && top.value.isFinite() && top.value > 0f) {
             drawRect(
                 brush =
                 Brush.verticalGradient(
@@ -40,7 +40,7 @@ fun Modifier.fadingEdge(
                 blendMode = BlendMode.DstIn,
             )
         }
-        if (bottom != null) {
+        if (bottom != null && bottom.value.isFinite() && bottom.value > 0f) {
             drawRect(
                 brush =
                 Brush.verticalGradient(
@@ -55,14 +55,14 @@ fun Modifier.fadingEdge(
                 blendMode = BlendMode.DstIn,
             )
         }
-        if (left != null) {
+        if (left != null && left.value.isFinite() && left.value > 0f) {
             drawRect(
                 brush =
                 Brush.horizontalGradient(
                     colors =
                     listOf(
-                        Color.Black,
                         Color.Transparent,
+                        Color.Black,
                     ),
                     startX = 0f,
                     endX = left.toPx(),
@@ -70,14 +70,14 @@ fun Modifier.fadingEdge(
                 blendMode = BlendMode.DstIn,
             )
         }
-        if (right != null) {
+        if (right != null && right.value.isFinite() && right.value > 0f) {
             drawRect(
                 brush =
                 Brush.horizontalGradient(
                     colors =
                     listOf(
-                        Color.Transparent,
                         Color.Black,
+                        Color.Transparent,
                     ),
                     startX = size.width - right.toPx(),
                     endX = size.width,
@@ -103,8 +103,9 @@ fun Modifier.scrollEdgeFade(width: Dp, left: () -> Float, right: () -> Float) = 
 }.drawWithContent {
     drawContent()
     val edge = width.toPx().coerceAtMost(size.width / 2f)
-    val l = left()
-    val r = right()
+    if (!edge.isFinite() || edge <= 0f) return@drawWithContent
+    val l = left().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
+    val r = right().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
     if (l > 0f) {
         drawRect(
             brush = Brush.horizontalGradient(0f to Color.Black.copy(alpha = 1f - l), 1f to Color.Black, startX = 0f, endX = edge),

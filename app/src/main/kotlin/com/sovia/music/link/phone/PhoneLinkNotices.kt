@@ -33,12 +33,13 @@ internal object PhoneLinkNotices {
         tell(context, context.getString(R.string.tv_link_notice_synced, tvName), context.getString(R.string.tv_link_notice_synced_detail))
 
     private fun tell(context: Context, title: String, detail: String) {
+        val app = context.applicationContext
         main.post {
             val visible = ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
             if (visible) {
                 TopToaster.show(title, iconRes = R.drawable.cast_connected)
             } else {
-                notify(context, title, detail)
+                runCatching { notify(app, title, detail) }
             }
         }
     }
@@ -50,6 +51,7 @@ internal object PhoneLinkNotices {
             return
         }
         val manager = NotificationManagerCompat.from(context)
+        if (!manager.areNotificationsEnabled()) return
         manager.createNotificationChannel(
             NotificationChannelCompat.Builder(ChannelId, NotificationManagerCompat.IMPORTANCE_LOW)
                 .setName(context.getString(R.string.tv_link_events_channel))

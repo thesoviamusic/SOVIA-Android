@@ -45,11 +45,11 @@ enum class PlayerMenuAction(val label: String, @param:StringRes val labelRes: In
         val DefaultSide = LIKE
 
         fun parseSlots(stored: String): List<PlayerMenuAction> {
-            val parsed = stored.split(',').mapNotNull { name -> entries.firstOrNull { it.name == name } }
-            return if (parsed.size == DefaultSlots.size) parsed else DefaultSlots
+            val parsed = stored.split(',').mapNotNull { name -> entries.firstOrNull { it.name == name.trim() } }
+            return if (parsed.size == DefaultSlots.size && parsed.distinct().size == parsed.size) parsed else DefaultSlots
         }
 
-        fun parseSide(stored: String): PlayerMenuAction = entries.firstOrNull { it.name == stored } ?: DefaultSide
+        fun parseSide(stored: String): PlayerMenuAction = entries.firstOrNull { it.name == stored.trim() } ?: DefaultSide
     }
 }
 
@@ -66,7 +66,7 @@ class PlayerMenuLayout(
      */
     fun assign(slot: Int, action: PlayerMenuAction) {
         val all = slots + side
-        val previous = all[slot]
+        val previous = all.getOrNull(slot) ?: return
         if (previous == action) return
         val elsewhere = all.indexOf(action)
         val next = all.toMutableList()
@@ -88,6 +88,10 @@ fun rememberPlayerMenuLayout(): PlayerMenuLayout {
     val (slotsStored, onSlots) = rememberPreference(PlayerMenuSlotsKey, defaultValue = "")
     val (sideStored, onSide) = rememberPreference(PlayerSideButtonKey, defaultValue = "")
     val slots = remember(slotsStored) { PlayerMenuAction.parseSlots(slotsStored) }
-    val side = remember(sideStored) { PlayerMenuAction.parseSide(sideStored) }
+    val side = remember(sideStored, slots) {
+        PlayerMenuAction.parseSide(sideStored).takeUnless { it in slots }
+            ?: PlayerMenuAction.DefaultSide.takeUnless { it in slots }
+            ?: PlayerMenuAction.entries.first { it !in slots && it != PlayerMenuAction.ROTATE }
+    }
     return remember(slots, side, onSlots, onSide) { PlayerMenuLayout(slots, side, onSlots, onSide) }
 }

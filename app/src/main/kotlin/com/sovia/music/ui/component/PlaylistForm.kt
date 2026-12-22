@@ -81,7 +81,7 @@ internal fun PlaylistFormContent(
             startPage = startPage,
             existingImage = existingImage,
             keepAllowed = keepAllowed,
-            onChoice = { form.choice = it },
+            onChoice = { if (!form.busy) form.choice = it },
             modifier = Modifier.bleedHorizontally(SheetSidePadding),
         )
 
@@ -91,7 +91,7 @@ internal fun PlaylistFormContent(
         Spacer(Modifier.height(8.dp))
         SheetTextField(
             value = form.name,
-            onValueChange = { form.name = it.take(MaxNameLength) },
+            onValueChange = { if (!form.busy) form.name = it.take(MaxNameLength) },
             placeholder = stringResource(R.string.pc_playlist_name_hint),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,
@@ -105,7 +105,7 @@ internal fun PlaylistFormContent(
         Spacer(Modifier.height(8.dp))
         SheetTextField(
             value = form.description,
-            onValueChange = { form.description = it.take(MaxDescriptionLength) },
+            onValueChange = { if (!form.busy) form.description = it.take(MaxDescriptionLength) },
             placeholder = stringResource(R.string.pc_playlist_desc_hint),
             singleLine = false,
             maxLines = 4,

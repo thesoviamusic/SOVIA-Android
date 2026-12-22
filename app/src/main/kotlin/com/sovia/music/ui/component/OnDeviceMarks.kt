@@ -16,7 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -35,6 +35,7 @@ import com.sovia.music.R
 import com.sovia.music.playback.StreamFacts
 import com.sovia.music.ui.player.StreamFormatBadge
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 /** Imported files have ids of their own; everything else is a YouTube video id. */
 fun isImportedFile(songId: String): Boolean = songId.startsWith("LOCAL_")
@@ -45,12 +46,12 @@ fun isImportedFile(songId: String): Boolean = songId.startsWith("LOCAL_")
  */
 @Composable
 fun rememberOnDevice(songId: String?): Boolean {
-    if (songId == null) return false
+    if (songId.isNullOrBlank()) return false
     if (isImportedFile(songId)) return true
     val downloadUtil = LocalDownloadUtil.current
-    val downloaded by remember(songId) {
-        downloadUtil.downloads.map { it[songId]?.state == Download.STATE_COMPLETED }
-    }.collectAsState(initial = downloadUtil.downloads.value[songId]?.state == Download.STATE_COMPLETED)
+    val downloaded by remember(songId, downloadUtil) {
+        downloadUtil.downloads.map { it[songId]?.state == Download.STATE_COMPLETED }.distinctUntilChanged()
+    }.collectAsStateWithLifecycle(initialValue = downloadUtil.downloads.value[songId]?.state == Download.STATE_COMPLETED)
     return downloaded
 }
 
@@ -58,9 +59,9 @@ fun rememberOnDevice(songId: String?): Boolean {
 @Composable
 private fun rememberFileFormat(songId: String): String? {
     val database = LocalDatabase.current
-    val format by remember(songId) {
+    val format by remember(songId, database) {
         database.format(songId).map { it?.let { f -> StreamFacts.codecOf(f.mimeType, f.codecs) } }
-    }.collectAsState(initial = null)
+    }.collectAsStateWithLifecycle(initialValue = null)
     return format
 }
 

@@ -8,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -22,8 +21,6 @@ import com.sovia.music.extensions.metadata
 import com.sovia.music.ui.menu.AddToPlaylistDialog
 import com.sovia.music.utils.rememberEnumPreference
 import com.music.innertube.YouTube
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 
 // what sliding a song row can do, picked per side in Settings > Customisation
 enum class SongSwipeAction(
@@ -54,10 +51,9 @@ fun SongSwipeBox(
 ) {
     var playlistTarget by remember { mutableStateOf<MediaItem?>(null) }
 
-    if (playlistTarget != null) {
-        val target = playlistTarget!!
+    val target = playlistTarget
+    if (target != null && target.mediaId.isNotBlank()) {
         val database = LocalDatabase.current
-        val scope = rememberCoroutineScope()
         AddToPlaylistDialog(
             isVisible = true,
             onGetSong = {
@@ -82,7 +78,7 @@ fun SongSwipeBox(
                 default = DefaultSwipeRight,
                 library = library,
                 queue = queue,
-                onOpenPlaylistDialog = { playlistTarget = it },
+                onOpenPlaylistDialog = { if (enabled && it.mediaId.isNotBlank()) playlistTarget = it },
             )
         },
         end = {
@@ -91,7 +87,7 @@ fun SongSwipeBox(
                 default = DefaultSwipeLeft,
                 library = library,
                 queue = queue,
-                onOpenPlaylistDialog = { playlistTarget = it },
+                onOpenPlaylistDialog = { if (enabled && it.mediaId.isNotBlank()) playlistTarget = it },
             )
         },
         content = content,

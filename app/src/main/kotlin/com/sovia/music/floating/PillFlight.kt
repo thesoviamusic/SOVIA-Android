@@ -8,8 +8,9 @@ import kotlin.math.min
 import kotlin.math.sqrt
 
 // how stiff and how bouncy a flight is; under 1 it overshoots a little and settles back
-internal class FlightSpring(val stiffness: Float, dampingRatio: Float) {
-    val damping = 2f * dampingRatio * sqrt(stiffness)
+internal class FlightSpring(stiffness: Float, dampingRatio: Float) {
+    val stiffness = stiffness.takeIf { it.isFinite() }?.coerceIn(1f, 2000f) ?: 500f
+    val damping = 2f * (dampingRatio.takeIf { it.isFinite() }?.coerceIn(0.05f, 3f) ?: 1f) * sqrt(this.stiffness)
 }
 
 // a little spring that carries the cover across the screen frame by frame, picking up a fling's speed so a throw keeps going smoothly
@@ -46,11 +47,12 @@ internal class PillFlight(private val onMove: (x: Float, y: Float) -> Unit) : Ch
         onHit: (() -> Unit)? = null,
         onLanded: (() -> Unit)? = null,
     ) {
+        if (!toX.isFinite() || !toY.isFinite()) return
         if (!running) {
-            x = fromX
-            y = fromY
-            vx = velocityX
-            vy = velocityY
+            x = fromX.takeIf { it.isFinite() } ?: toX
+            y = fromY.takeIf { it.isFinite() } ?: toY
+            vx = velocityX.takeIf { it.isFinite() } ?: 0f
+            vy = velocityY.takeIf { it.isFinite() } ?: 0f
             lastFrame = 0L
             running = true
             choreographer.postFrameCallback(this)
@@ -61,11 +63,12 @@ internal class PillFlight(private val onMove: (x: Float, y: Float) -> Unit) : Ch
         this.onLanded = onLanded
         this.onHit = onHit
         // only a cover coming from inside the screen bumps the edge; one starting past it just slides in
-        wallSide = if (wallX.isNaN()) 0f else Math.signum(wallX - toX)
+        wallSide = if (!wallX.isFinite()) 0f else Math.signum(wallX - toX)
         wall = if (wallSide != 0f && (x - toX) * wallSide < 0f) wallX else Float.NaN
     }
 
     fun retarget(toX: Float, toY: Float) {
+        if (!toX.isFinite() || !toY.isFinite()) return
         goalX = toX
         goalY = toY
     }

@@ -44,8 +44,9 @@ fun ExpandableText(
     modifier: Modifier = Modifier,
     collapsedMaxLines: Int = 3,
 ) {
-    var isExpanded by rememberSaveable { mutableStateOf(false) }
-    var hasOverflow by rememberSaveable { mutableStateOf(false) }
+    var isExpanded by rememberSaveable(text, runs, collapsedMaxLines) { mutableStateOf(false) }
+    var hasOverflow by remember(text, runs, collapsedMaxLines) { mutableStateOf(false) }
+    val lineLimit = collapsedMaxLines.coerceAtLeast(1)
     val uriHandler = LocalUriHandler.current
     val linkColor = MaterialTheme.colorScheme.primary
     val bodyColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -56,7 +57,7 @@ fun ExpandableText(
         } else {
             buildAnnotatedString {
                 runs.forEach { segment ->
-                    if (segment.url != null) {
+                    if (segment.url != null && isWebLink(segment.url)) {
                         pushStringAnnotation(tag = "URL", annotation = segment.url)
                         withStyle(SpanStyle(color = linkColor)) {
                             append(segment.text)
@@ -77,15 +78,15 @@ fun ExpandableText(
         ClickableText(
             text = annotatedText,
             style = MaterialTheme.typography.bodyMedium.copy(color = bodyColor),
-            maxLines = if (isExpanded) Int.MAX_VALUE else collapsedMaxLines,
+            maxLines = if (isExpanded) Int.MAX_VALUE else lineLimit,
             overflow = TextOverflow.Ellipsis,
             onTextLayout = { textLayoutResult ->
-                hasOverflow = textLayoutResult.hasVisualOverflow || textLayoutResult.lineCount > collapsedMaxLines
+                hasOverflow = textLayoutResult.hasVisualOverflow || textLayoutResult.lineCount > lineLimit
             },
             onClick = { offset ->
                 annotatedText.getStringAnnotations(tag = "URL", start = offset, end = offset)
                     .firstOrNull()?.let { annotation ->
-                        uriHandler.openUri(annotation.item)
+                        runCatching { uriHandler.openUri(annotation.item) }
                         return@ClickableText
                     }
                 if (hasOverflow) {
@@ -113,3 +114,9 @@ fun ExpandableText(
         }
     }
 }
+
+private fun isWebLink(url: String): Boolean = runCatching {
+    val uri = java.net.URI(url)
+    (uri.scheme.equals("https", true) || uri.scheme.equals("http", true)) &&
+        !uri.host.isNullOrBlank() && uri.userInfo == null
+}.getOrDefault(false)

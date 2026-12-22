@@ -45,7 +45,7 @@ object PresenceImages {
 
     fun statusUrl(status: PresencePicture.Status): String {
         val state = if (status.playing) "playing" else "paused"
-        return "$AssetsBase/status_${state}_${status.step.toString().padStart(2, '0')}.png"
+        return "$AssetsBase/status_${state}_${status.step.coerceIn(0, StatusSteps).toString().padStart(2, '0')}.png"
     }
 
     /** What [source] shows for [track]; artwork that's missing falls back to the next best thing. */
@@ -59,16 +59,16 @@ object PresenceImages {
             PresenceImage.ARTIST -> still(artistArtwork ?: artwork) ?: PresencePicture.Logo
             PresenceImage.APP_LOGO -> PresencePicture.Logo
             PresenceImage.PLAYBACK_STATUS -> PresencePicture.Status(
-                step = (track.progressAt(nowMs) * StatusSteps).roundToInt().coerceIn(0, StatusSteps),
+                step = ((track.progressAt(nowMs).takeIf { it.isFinite() } ?: 0f) * StatusSteps).roundToInt().coerceIn(0, StatusSteps),
                 playing = track.isPlaying,
             )
             PresenceImage.SPINNING_ARTWORK -> artwork?.let { PresencePicture.Spinning(it, spin) } ?: PresencePicture.Logo
             PresenceImage.SPINNING_ARTIST ->
                 (artistArtwork ?: artwork)?.let { PresencePicture.Spinning(it, spin) } ?: PresencePicture.Logo
             PresenceImage.CUSTOM -> still(custom.takeIf { it.isNotBlank() }) ?: PresencePicture.Logo
-            PresenceImage.SPOTIFY_CANVAS -> PresencePicture.Canvas(track.title, track.artist, (track.durationMs / 1000).toInt().takeIf { it > 0 }, artwork, PresencePicture.CanvasSource.SPOTIFY, canvasFps, canvasSize)
-            PresenceImage.APPLE_COVER -> PresencePicture.Canvas(track.title, track.artist, (track.durationMs / 1000).toInt().takeIf { it > 0 }, artwork, PresencePicture.CanvasSource.APPLE, canvasFps, canvasSize)
-            PresenceImage.CANVAS_OR_APPLE -> PresencePicture.Canvas(track.title, track.artist, (track.durationMs / 1000).toInt().takeIf { it > 0 }, artwork, PresencePicture.CanvasSource.EITHER, canvasFps, canvasSize)
+            PresenceImage.SPOTIFY_CANVAS -> PresencePicture.Canvas(track.title, track.artist, (track.durationMs / 1000).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt().takeIf { it > 0 }, artwork, PresencePicture.CanvasSource.SPOTIFY, canvasFps, canvasSize)
+            PresenceImage.APPLE_COVER -> PresencePicture.Canvas(track.title, track.artist, (track.durationMs / 1000).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt().takeIf { it > 0 }, artwork, PresencePicture.CanvasSource.APPLE, canvasFps, canvasSize)
+            PresenceImage.CANVAS_OR_APPLE -> PresencePicture.Canvas(track.title, track.artist, (track.durationMs / 1000).coerceIn(0L, Int.MAX_VALUE.toLong()).toInt().takeIf { it > 0 }, artwork, PresencePicture.CanvasSource.EITHER, canvasFps, canvasSize)
         }
     }
 

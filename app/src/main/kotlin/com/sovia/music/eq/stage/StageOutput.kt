@@ -36,7 +36,7 @@ data class StageOutput(
         )
 
         fun of(context: Context, device: AudioDeviceInfo?): StageOutput {
-            if (device == null) return PhoneSpeaker
+            if (device == null || !device.isSink) return PhoneSpeaker
             val kind = AudioOutputs.kindOf(device.type) ?: return PhoneSpeaker
             if (kind == AudioOutputs.Kind.PHONE) return PhoneSpeaker
             val name = if (kind == AudioOutputs.Kind.WIRED) "" else device.productName?.toString()?.trim().orEmpty()
@@ -45,7 +45,7 @@ data class StageOutput(
                 device.type == AudioDeviceInfo.TYPE_BLE_SPEAKER -> true
                 device.type == AudioDeviceInfo.TYPE_LINE_ANALOG || device.type == AudioDeviceInfo.TYPE_LINE_DIGITAL ||
                     device.type == AudioDeviceInfo.TYPE_AUX_LINE -> true
-                kind == AudioOutputs.Kind.BLUETOOTH -> bluetoothSpeaker(context, device.address)
+                kind == AudioOutputs.Kind.BLUETOOTH -> bluetoothSpeaker(context, if (Build.VERSION.SDK_INT >= 28) device.address else null)
                 else -> false
             }
             return StageOutput("${kind.name}:${device.type}:$name", name, kind, speaker)

@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -26,9 +26,9 @@ const val DevPlaygroundRoute = "developer_playground"
 
 @Composable
 fun DevPlaygroundScreen(navController: NavController) {
-    val stats by DevSpaceRepository.current.collectAsState()
-    val loading by DevSpaceRepository.loading.collectAsState()
-    val error by DevSpaceRepository.error.collectAsState()
+    val stats by DevSpaceRepository.current.collectAsStateWithLifecycle()
+    val loading by DevSpaceRepository.loading.collectAsStateWithLifecycle()
+    val error by DevSpaceRepository.error.collectAsStateWithLifecycle()
     var reload by remember { mutableIntStateOf(0) }
     LaunchedEffect(reload) { DevSpaceRepository.refresh(BuildConfig.BUILD_TIME_MILLIS, force = reload > 0) }
     val settled = stats != null || !loading
@@ -60,12 +60,12 @@ fun DevPlaygroundScreen(navController: NavController) {
                     ),
                 settled = settled,
             )
-            RepoIssuesSection(stats = stats, loading = loading, error = error, onRetry = { reload++ })
+            RepoIssuesSection(stats = stats, loading = loading, error = error, onRetry = { if (!loading) reload++ })
             Spacer(Modifier.height(6.dp))
             CategoryBubble(
                 title = stringResource(R.string.dev_experimental_settings_bubble),
                 iconRes = R.drawable.biotech,
-                onClick = { navController.navigate("experimental_settings") },
+                onClick = { navController.navigate("experimental_settings") { launchSingleTop = true } },
             )
         }
     }

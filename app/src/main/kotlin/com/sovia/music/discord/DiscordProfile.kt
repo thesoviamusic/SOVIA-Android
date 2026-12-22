@@ -3,6 +3,8 @@
 package com.sovia.music.discord
 
 import kotlinx.serialization.Serializable
+import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.int
@@ -59,11 +61,16 @@ data class DiscordProfile(
         }
 
         /** the profile part (bio, pronouns, banner): best effort, since Discord may say no */
-        private suspend fun fetchExtras(id: String, token: String): JsonObject? = runCatching {
-            val reply = DiscordHttp.get("/users/$id/profile", token)
-            if (!reply.ok) return@runCatching null
-            json.parseToJsonElement(reply.body).jsonObject["user_profile"]?.jsonObject
-        }.getOrNull()
+        private suspend fun fetchExtras(id: String, token: String): JsonObject? {
+            return try {
+                val reply = DiscordHttp.get("/users/$id/profile", token)
+                if (!reply.ok) null else json.parseToJsonElement(reply.body).jsonObject["user_profile"] as? JsonObject
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+        }
 
         /** Discord's picture, or the coloured default it gives accounts without one */
         private fun avatarUrl(id: String, hash: String?): String {
@@ -73,9 +80,9 @@ data class DiscordProfile(
         }
 
         private fun JsonObject.text(key: String): String? =
-            this[key]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
+            (this[key] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }
 
-        private fun JsonObject.number(key: String): Int? = this[key]?.jsonPrimitive?.intOrNull
+        private fun JsonObject.number(key: String): Int? = (this[key] as? JsonPrimitive)?.intOrNull
 
         /** a theme's first colour beats the plain accent: it's what the profile actually shows */
         private fun JsonObject.color(): Int? =

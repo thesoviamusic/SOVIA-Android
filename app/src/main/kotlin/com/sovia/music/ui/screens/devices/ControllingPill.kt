@@ -25,7 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,13 +54,13 @@ private val PillSurface = Color(0xFF1C1C1F)
 @Composable
 fun ControllingPill(modifier: Modifier = Modifier) {
     val link = rememberDevicesLink()
-    val target by link.remote.target.collectAsState()
-    val reachable by link.remote.reachable.collectAsState()
+    val target by link.remote.target.collectAsStateWithLifecycle()
+    val reachable by link.remote.reachable.collectAsStateWithLifecycle()
     // only the play state matters here, so the pill doesn't recompose on every position the device reports
-    val playing by remember { link.remote.now.map { it?.playing == true }.distinctUntilChanged() }.collectAsState(initial = false)
+    val playing by remember(link) { link.remote.now.map { it?.playing == true }.distinctUntilChanged() }.collectAsStateWithLifecycle(initialValue = false)
     val menu = LocalMenuState.current
     // the name stays put while the pill slides away
-    var shown by remember { mutableStateOf<RemoteTarget?>(null) }
+    var shown by remember(link) { mutableStateOf<RemoteTarget?>(target) }
     LaunchedEffect(target) { target?.let { shown = it } }
 
     AnimatedVisibility(

@@ -10,6 +10,8 @@ import com.sovia.music.car.CarLyricsSource
 import com.sovia.music.lyrics.LyricsUtils
 import com.mochyy.mochymusic.models.MediaMetadata
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -30,6 +32,7 @@ class WidgetLyricTracker(
     private var answered = false
     private var loadJob: Job? = null
     private var retryAt = 0L
+    private var generation = 0L
 
     // how long until the line changes again, as of the last cue; the service sleeps until then
     var wakeInMs: Long = Long.MAX_VALUE
@@ -76,10 +79,18 @@ class WidgetLyricTracker(
 
     private fun load(metadata: MediaMetadata) {
         val id = metadata.id
+        val requestGeneration = generation
         loadJob = scope().launch {
-            val result = runCatching { source.load(metadata) }.getOrNull()
+            val result = try {
+                source.load(metadata)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            ensureActive()
             // the song may have changed while the lyrics were on their way; then they belong to nobody here
-            if (songId != id) return@launch
+            if (songId != id || generation != requestGeneration) return@launch
             val firstAnswer = !answered
             lines = result
             answered = true
@@ -90,6 +101,7 @@ class WidgetLyricTracker(
     }
 
     private fun reset(newId: String?) {
+        generation++
         loadJob?.cancel()
         loadJob = null
         songId = newId

@@ -14,7 +14,7 @@ internal class PlaylistSourceRecord(private val database: MusicDatabase) {
 
     /** the copy an earlier import made of this playlist: same place on source, or else one with its name (old imports, mochy backups), a copy tied to a different playlist is never it */
     suspend fun existingCopy(source: ImportSource, name: String, origin: PlaylistOrigin?): PlaylistEntity? {
-        origin?.remoteId
+        origin?.remoteId?.takeIf { it.isNotBlank() }
             ?.let { database.importedPlaylistByRemoteId(source.key, it) }
             ?.let { database.playlist(it.playlistId).first()?.playlist }
             ?.let { return it }
@@ -73,14 +73,14 @@ internal class PlaylistSourceRecord(private val database: MusicDatabase) {
                     lastSyncedAt = now,
                 ),
             )
-            insertImportedPlaylistTracks(songIds.distinct().map { ImportedPlaylistTrack(playlistId, youTubeKey(it)) })
+            insertImportedPlaylistTracks(songIds.filter { it.isNotBlank() }.distinct().map { ImportedPlaylistTrack(playlistId, youTubeKey(it)) })
         }
     }
 }
 
 /** what re-sync knows a service's song by: exact for youtube songs, else cleaned title and first artist, which match whether read through a link or an account */
 internal fun ImportedTrack.trackKey(): String {
-    (videoId ?: ytItem?.id)?.let { return youTubeKey(it) }
+    (videoId?.takeIf { it.isNotBlank() } ?: ytItem?.id?.takeIf { it.isNotBlank() })?.let { return youTubeKey(it) }
     val firstArtist = TrackMatcher.splitArtists(artist).firstOrNull().orEmpty()
     return "${TrackMatcher.normalizeTitle(title)}|${TrackMatcher.normalizeText(firstArtist)}"
 }

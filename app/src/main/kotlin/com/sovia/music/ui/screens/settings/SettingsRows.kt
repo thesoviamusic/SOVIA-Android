@@ -31,8 +31,9 @@ import com.sovia.music.ui.theme.InterFontFamily
 // a section's title (if it has one) and its grouped rows, left out whole when the search hides every row
 @Composable
 internal fun SettingsSection(title: String?, items: List<SettingsItem>) {
-    if (items.isEmpty()) return
-    if (title != null) {
+    val visibleItems = items.filter { it.isVisible }
+    if (visibleItems.isEmpty()) return
+    if (!title.isNullOrBlank()) {
         Text(
             text = title,
             fontFamily = InterFontFamily,
@@ -42,17 +43,18 @@ internal fun SettingsSection(title: String?, items: List<SettingsItem>) {
             modifier = Modifier.padding(bottom = 10.dp, start = 4.dp),
         )
     }
-    SettingsGroup(style = SettingsGroupStyle.Grouped, items = items)
+    SettingsGroup(style = SettingsGroupStyle.Grouped, items = visibleItems)
     Spacer(Modifier.height(18.dp))
 }
 
 internal fun List<SettingsItem>.matching(query: String): List<SettingsItem> {
-    if (query.isBlank()) return this
+    val clean = query.trim()
+    if (clean.isEmpty()) return this
     return filter {
-        it.highlightKey?.contains(query, ignoreCase = true) == true ||
-            it.searchText?.contains(query, ignoreCase = true) == true ||
-            it.descriptionText?.contains(query, ignoreCase = true) == true ||
-            it.detail?.contains(query, ignoreCase = true) == true
+        it.highlightKey?.contains(clean, ignoreCase = true) == true ||
+            it.searchText?.contains(clean, ignoreCase = true) == true ||
+            it.descriptionText?.contains(clean, ignoreCase = true) == true ||
+            it.detail?.contains(clean, ignoreCase = true) == true
     }
 }
 
@@ -96,7 +98,7 @@ internal fun switchItem(
     iconShape = CircleShape,
     isVisible = visible && subOptionOf != false,
     isSubOption = subOptionOf != null,
-    onClick = { onCheckedChange(!checked) },
+    onClick = { if (visible && subOptionOf != false) onCheckedChange(!checked) },
     trailingContent = {
         AppSwitch(checked = checked, onCheckedChange = onCheckedChange, enabled = subOptionOf != false)
     },

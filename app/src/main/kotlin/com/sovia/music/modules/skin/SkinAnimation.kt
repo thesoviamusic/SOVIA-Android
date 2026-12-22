@@ -17,14 +17,16 @@ enum class PoseProp(val neutral: Float) {
 @Immutable
 class SkinTrack(val prop: PoseProp, val at: FloatArray, val values: FloatArray, val easings: List<Easing?>) {
     fun valueAt(t: Float, fallback: Easing): Float {
+        if (at.isEmpty() || values.size != at.size) return prop.neutral
+        if (!t.isFinite()) return values.first().takeIf { it.isFinite() } ?: prop.neutral
         if (t <= at[0]) return values[0]
         val last = at.size - 1
         if (t >= at[last]) return values[last]
         var i = 0
         while (i < last - 1 && t >= at[i + 1]) i++
         val span = (at[i + 1] - at[i]).coerceAtLeast(0.0001f)
-        val local = (easings[i] ?: fallback).transform(((t - at[i]) / span).coerceIn(0f, 1f))
-        return values[i] + (values[i + 1] - values[i]) * local
+        val local = (easings.getOrNull(i) ?: fallback).transform(((t - at[i]) / span).coerceIn(0f, 1f))
+        return (values[i] + (values[i + 1] - values[i]) * local).takeIf { it.isFinite() } ?: prop.neutral
     }
 }
 
@@ -51,12 +53,13 @@ data class SkinTimeline(
 ) {
     /** where a time animation is, 0..1, [elapsedMs] after it started; before its delay it rests on its first frame */
     fun position(elapsedMs: Float): Float {
+        if (!elapsedMs.isFinite()) return 0f
         val run = elapsedMs - delayMs
         if (run <= 0f) return 0f
         val cycles = run / durationMs.coerceAtLeast(1)
         return when (repeat) {
             SkinRepeat.Once -> cycles.coerceAtMost(1f)
-            SkinRepeat.Loop -> cycles - cycles.toInt()
+            SkinRepeat.Loop -> cycles % 1f
             SkinRepeat.PingPong -> (cycles % 2f).let { if (it > 1f) 2f - it else it }
         }
     }

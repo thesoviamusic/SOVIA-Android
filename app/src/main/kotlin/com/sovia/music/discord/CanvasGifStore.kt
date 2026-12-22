@@ -3,6 +3,7 @@
 package com.sovia.music.discord
 
 import android.content.Context
+import android.util.AtomicFile
 import java.io.File
 import java.security.MessageDigest
 
@@ -20,15 +21,29 @@ internal object CanvasGifStore {
 
     private fun folder(context: Context) = File(context.cacheDir, Folder).apply { mkdirs() }
 
+    @Synchronized
     fun read(context: Context, key: String): ByteArray? {
         val file = File(folder(context), hashName(key, ".gif")).takeIf { it.isFile } ?: return null
         // touching it keeps the songs you play a lot from being trimmed
+        if (file.length() !in 1L..MaxBytes) return null
         file.setLastModified(System.currentTimeMillis())
-        return runCatching { file.readBytes() }.getOrNull()
+        return runCatching { AtomicFile(file).readFully() }.getOrNull()
     }
 
+    @Synchronized
     fun write(context: Context, key: String, bytes: ByteArray) {
-        runCatching { File(folder(context), hashName(key, ".gif")).writeBytes(bytes) }
+        if (bytes.isEmpty() || bytes.size.toLong() > MaxBytes) return
+        runCatching {
+            val file = AtomicFile(File(folder(context), hashName(key, ".gif")))
+            val stream = file.startWrite()
+            try {
+                stream.write(bytes)
+                file.finishWrite(stream)
+            } catch (error: Exception) {
+                file.failWrite(stream)
+                throw error
+            }
+        }
         trim(context)
     }
 
@@ -48,8 +63,8 @@ internal object CanvasGifStore {
         var total = files.sumOf { it.length() }
         while (total > MaxBytes && files.isNotEmpty()) {
             val oldest = files.removeAt(0)
-            total -= oldest.length()
-            oldest.delete()
+            val length = oldest.length()
+            if (oldest.delete()) total -= length
         }
     }
 }
@@ -74,8 +89,8 @@ internal object CanvasVideoCache {
         var total = files.sumOf { it.length() }
         while (total > MaxBytes && files.isNotEmpty()) {
             val oldest = files.removeAt(0)
-            total -= oldest.length()
-            oldest.delete()
+            val length = oldest.length()
+            if (oldest.delete()) total -= length
         }
     }
 }

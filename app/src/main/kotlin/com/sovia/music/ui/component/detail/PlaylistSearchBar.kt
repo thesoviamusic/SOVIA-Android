@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -65,7 +66,7 @@ fun PlaylistSearchBar(
 ) {
     val focusManager = LocalFocusManager.current
     // the keyboard comes up with the bar, so typing can start straight away
-    LaunchedEffect(Unit) { runCatching { focusRequester.requestFocus() } }
+    LaunchedEffect(focusRequester) { runCatching { focusRequester.requestFocus() } }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -113,7 +114,8 @@ fun PlaylistSearchBar(
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = RemoteFocus,
-                    onClick = onClose,
+                    role = Role.Button,
+                    onClick = { focusManager.clearFocus(); onClose() },
                 ),
         ) {
             Icon(

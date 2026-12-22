@@ -20,7 +20,7 @@ internal enum class RoleWeight {
     AUTO, LIGHT, NORMAL, BOLD;
 
     companion object {
-        fun fromStored(value: String?): RoleWeight = entries.firstOrNull { it.name == value } ?: AUTO
+        fun fromStored(value: String?): RoleWeight = entries.firstOrNull { it.name == value?.trim() } ?: AUTO
     }
 }
 
@@ -31,7 +31,7 @@ internal data class FontCapabilities(
     val supportsItalic: Boolean = false,
     val supportsLight: Boolean = false,
 ) {
-    val hasAnyStyle: Boolean get() = supportsBold || supportsItalic || supportsLight
+    val hasAnyStyle: Boolean get() = supportsBold || supportsExtraBold || supportsItalic || supportsLight
 }
 
 @Immutable
@@ -91,7 +91,8 @@ internal data class ResolvedRoleFont(
         }
 
         val resolvedWeight = when (chosenWeight) {
-            RoleWeight.AUTO, RoleWeight.NORMAL -> base.fontWeight
+            RoleWeight.AUTO -> base.fontWeight
+            RoleWeight.NORMAL -> FontWeight.Normal
             RoleWeight.LIGHT -> FontWeight.Light
             RoleWeight.BOLD -> {
                 val baseWeight = base.fontWeight
@@ -136,6 +137,6 @@ internal enum class AppFontMode {
         }
 
     companion object {
-        fun fromStoredValue(value: String?) = entries.firstOrNull { it.name == value } ?: DEFAULT
+        fun fromStoredValue(value: String?) = entries.firstOrNull { it.name == value?.trim() } ?: DEFAULT
     }
 }

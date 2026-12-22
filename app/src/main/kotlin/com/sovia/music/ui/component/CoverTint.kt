@@ -52,12 +52,13 @@ fun Modifier.coverTintBackground(
     darkening: FloatArray = CardTintDarkening,
 ): Modifier {
     val context = LocalContext.current
-    var tint by remember(thumbnails) { mutableStateOf(readTints[thumbnails].orEmpty()) }
-    LaunchedEffect(thumbnails) {
-        if (tint.isNotEmpty() || thumbnails.isEmpty()) return@LaunchedEffect
-        val read = withContext(Dispatchers.IO) { readCoverTint(context, thumbnails) }
+    val covers = thumbnails.filter { it.isNotBlank() }.distinct().take(8)
+    var tint by remember(covers) { mutableStateOf(readTints[covers].orEmpty()) }
+    LaunchedEffect(covers) {
+        if (tint.isNotEmpty() || covers.isEmpty()) return@LaunchedEffect
+        val read = withContext(Dispatchers.IO) { readCoverTint(context.applicationContext, covers) }
         if (read.isNotEmpty()) {
-            readTints.put(thumbnails, read)
+            readTints.put(covers, read)
             tint = read
         }
     }
@@ -75,7 +76,7 @@ fun Modifier.coverTintBackground(
 
 private fun tintStop(tint: List<Color>, fallback: List<Color>, darkening: FloatArray, index: Int): Color =
     tint.getOrNull(index)
-        ?.let { Color(ColorUtils.blendARGB(it.toArgb(), android.graphics.Color.BLACK, darkening[index])) }
+        ?.let { Color(ColorUtils.blendARGB(it.toArgb(), android.graphics.Color.BLACK, (darkening.getOrNull(index)?.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: CardTintDarkening[index]))) }
         ?: fallback[index]
 
 // up to two colours from each cover, read from a small software copy of it

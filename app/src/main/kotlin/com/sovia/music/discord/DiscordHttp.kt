@@ -23,6 +23,7 @@ internal object DiscordHttp {
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
             .writeTimeout(20, TimeUnit.SECONDS)
+            .callTimeout(45, TimeUnit.SECONDS)
             .build()
     }
 
@@ -52,7 +53,7 @@ internal object DiscordHttp {
         Reply(
             code = response.code,
             body = response.body?.string().orEmpty(),
-            retryAfterSeconds = response.header("Retry-After")?.toDoubleOrNull(),
+            retryAfterSeconds = response.header("Retry-After")?.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0.0 },
         )
     }
 }

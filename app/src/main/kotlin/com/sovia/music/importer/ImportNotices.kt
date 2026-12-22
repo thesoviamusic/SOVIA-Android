@@ -17,6 +17,8 @@ internal object ImportNotices {
 
     fun importFinished(context: Context, matched: Int, total: Int) {
         val channelId = "music_import"
+        val totalCount = total.coerceAtLeast(0)
+        val matchedCount = matched.coerceIn(0, totalCount)
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
             ?: return
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
@@ -33,7 +35,7 @@ internal object ImportNotices {
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.mochy_notification)
             .setContentTitle(context.getString(R.string.import_notice_finished))
-            .setContentText(context.getString(R.string.import_notice_matched, matched, total))
+            .setContentText(context.getString(R.string.import_notice_matched, matchedCount, totalCount))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .build()
@@ -62,7 +64,7 @@ internal object ImportNotices {
     }
 
     private fun manyResynced(context: Context, done: ImportProgress, resync: ResyncSummary): String {
-        val read = resync.playlists - resync.failed.size
+        val read = (resync.playlists - resync.failed.size).coerceAtLeast(0)
         val result = when {
             resync.added > 0 -> context.getString(R.string.import_notice_many_added, resync.added, resync.playlistsChanged)
             done.unmatched.isNotEmpty() -> context.resources.getQuantityString(R.plurals.import_notice_missing, done.unmatched.size, done.unmatched.size)
@@ -77,7 +79,9 @@ internal object ImportNotices {
 
     /** shown over whatever the user is on now: re-sync carries on after its menu has closed */
     fun toast(context: Context, text: String) {
-        Handler(Looper.getMainLooper()).post { Toast.makeText(context, text, Toast.LENGTH_LONG).show() }
+        if (text.isBlank()) return
+        val app = context.applicationContext
+        Handler(Looper.getMainLooper()).post { Toast.makeText(app, text, Toast.LENGTH_LONG).show() }
     }
 
 }

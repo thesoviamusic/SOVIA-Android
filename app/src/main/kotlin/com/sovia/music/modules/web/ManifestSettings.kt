@@ -9,7 +9,8 @@ import java.io.File
 
 internal class ManifestSettings(manifest: WebModuleManifest, skip: Set<String> = emptySet()) {
 
-    private val settings = manifest.settings.filter { it.key.isNotBlank() && it.key.lowercase() !in skip }
+    private val skipped = skip.mapTo(HashSet()) { it.lowercase() }
+    private val settings = manifest.settings.filter { it.key.isNotBlank() && it.key.lowercase() !in skipped }.distinctBy { it.key }
 
     val fields: List<ModuleField> = settings.map { it.toField() }
 
@@ -20,7 +21,10 @@ internal class ManifestSettings(manifest: WebModuleManifest, skip: Set<String> =
     var values: Map<String, String> = emptyMap()
 
     /** what each setting is right now, its default until someone changes it */
-    fun current(): Map<String, String> = fields.associate { field -> field.id to (values[field.id] ?: field.default) }
+    fun current(): Map<String, String> {
+        val snapshot = values
+        return fields.associate { field -> field.id to (snapshot[field.id] ?: field.default) }
+    }
 
     /** the looks the picked options and switched-on toggles bring, laid over [base] in the manifest's order */
     fun look(base: Map<String, String>): Map<String, String> {

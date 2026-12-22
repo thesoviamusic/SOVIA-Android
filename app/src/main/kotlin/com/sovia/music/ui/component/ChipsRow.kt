@@ -38,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -74,7 +75,8 @@ fun <E> ChipsRow(
     ) {
         Spacer(Modifier.width(12.dp))
 
-        chips.forEach { (value, label) ->
+        chips.distinctBy { it.first }.forEach { (value, label) ->
+            key(value) {
             val isSelected = currentValue == value
 
             val cornerRadius by animateDpAsState(
@@ -92,7 +94,7 @@ fun <E> ChipsRow(
                 colors = FilterChipDefaults.filterChipColors(
                     containerColor = containerColor,
                 ),
-                onClick = { onValueUpdate(value) },
+                onClick = { if (!isSelected) onValueUpdate(value) },
                 leadingIcon = if (isSelected) {
                     {
                         Icon(
@@ -115,6 +117,7 @@ fun <E> ChipsRow(
             )
 
             Spacer(Modifier.width(8.dp))
+            }
         }
     }
 }

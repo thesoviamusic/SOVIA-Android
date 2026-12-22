@@ -48,9 +48,9 @@ internal val ShareRowTextStyle: TextStyle get() = ShareRowTextStyleCache.current
 
 /** A picked line's fill: the cover's two strongest colours, side to side across [width]. */
 internal fun pickedBrush(palette: List<Color>, width: Float = Float.POSITIVE_INFINITY): Brush {
-    val a = palette.getOrNull(0) ?: Color(0xFF5A5A5E)
-    val b = palette.getOrNull(1) ?: a.copy(alpha = 0.7f)
-    return Brush.horizontalGradient(listOf(a, b), startX = 0f, endX = width)
+    val a = palette.getOrNull(0)?.takeIf { it != Color.Unspecified } ?: Color(0xFF5A5A5E)
+    val b = palette.getOrNull(1)?.takeIf { it != Color.Unspecified } ?: a.copy(alpha = 0.7f)
+    return Brush.horizontalGradient(listOf(a, b), startX = 0f, endX = width.takeIf { it > 0f } ?: 1f)
 }
 
 /**
@@ -65,18 +65,20 @@ internal fun DrawScope.drawShareRowLook(
     size: Size = this.size,
     alpha: Float = 1f,
 ) {
-    val radius = CornerRadius(corner)
+    if (!size.width.isFinite() || !size.height.isFinite() || size.width <= 0f || size.height <= 0f || !alpha.isFinite() || alpha <= 0f) return
+    val safeCorner = corner.takeIf { it.isFinite() }?.coerceIn(0f, minOf(size.width, size.height) / 2f) ?: 0f
+    val radius = CornerRadius(safeCorner)
     drawRoundRect(MenuRowSurface, size = size, cornerRadius = radius, alpha = alpha)
     val brush = pickedBrush(palette, size.width)
     if (fill > 0f) drawRoundRect(brush, size = size, cornerRadius = radius, alpha = fill * alpha)
     if (outline > 0f) {
-        val line = 2.dp.toPx()
+        val line = minOf(2.dp.toPx(), size.width / 2f, size.height / 2f)
         drawRoundRect(brush, size = size, cornerRadius = radius, alpha = 0.2f * outline * alpha)
         drawRoundRect(
             brush,
             topLeft = Offset(line / 2f, line / 2f),
             size = Size(size.width - line, size.height - line),
-            cornerRadius = CornerRadius(corner - line / 2f),
+            cornerRadius = CornerRadius((safeCorner - line / 2f).coerceAtLeast(0f)),
             style = Stroke(line),
             alpha = outline * alpha,
         )

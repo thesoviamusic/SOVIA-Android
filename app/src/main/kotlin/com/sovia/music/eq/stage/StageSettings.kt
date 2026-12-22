@@ -58,8 +58,9 @@ data class StageSettings(
 ) {
     val box: StageBox
         get() {
-            val width = 3.5f * (22f / 3.5f).pow(roomSize)
-            return StageBox(width, width * 1.3f, 2.6f + 6.4f * roomSize.pow(1.5f))
+            val size = roomSize.bounded(0f, 1f, StagePresets.Default.roomSize)
+            val width = 3.5f * (22f / 3.5f).pow(size)
+            return StageBox(width, width * 1.3f, 2.6f + 6.4f * size.pow(1.5f))
         }
 
     /** whether the room plays at all on this output */
@@ -77,22 +78,22 @@ data class StageSettings(
         values[StageNative.RoomHeight] = box.height
         values[StageNative.Absorption] = walls.absorption
         values[StageNative.Damping] = walls.damping
-        values[StageNative.RoomAmount] = roomAmount
-        values[StageNative.ListenerX] = listener.x * box.width / 2
-        values[StageNative.ListenerY] = listener.y * box.height
-        values[StageNative.ListenerZ] = listener.z * box.depth / 2
-        values[StageNative.ListenerYaw] = listener.yaw
+        values[StageNative.RoomAmount] = roomAmount.bounded(0f, 1f, 0f)
+        values[StageNative.ListenerX] = listener.x.bounded(-1f, 1f, 0f) * box.width / 2
+        values[StageNative.ListenerY] = listener.y.bounded(0f, 1f, 0.4f) * box.height
+        values[StageNative.ListenerZ] = listener.z.bounded(-1f, 1f, 0f) * box.depth / 2
+        values[StageNative.ListenerYaw] = listener.yaw.takeIf { it.isFinite() }?.rem(360f) ?: 0f
         values[StageNative.Master] = dbToGain(levelDb)
 
         val soloing = objects.any { it.solo && !it.muted }
         fun gainOf(o: StageObject) = if (o.muted || (soloing && !o.solo)) 0f else dbToGain(o.levelDb)
         fun put(slot: Int, o: StageObject, gain: Float) {
             val at = StageNative.Objects + slot * StageNative.ObjectStride
-            values[at] = o.x * box.width / 2
-            values[at + 1] = o.y * box.height
-            values[at + 2] = o.z * box.depth / 2
+            values[at] = o.x.bounded(-1f, 1f, 0f) * box.width / 2
+            values[at + 1] = o.y.bounded(0f, 1f, 0f) * box.height
+            values[at + 2] = o.z.bounded(-1f, 1f, 0f) * box.depth / 2
             values[at + 3] = gain
-            values[at + 4] = o.width
+            values[at + 4] = o.width.bounded(0f, 1f, 0.6f)
         }
         // every copy of a part plays the same sound, so together they stay as loud as one
         StageSource.entries.forEach { source ->
@@ -110,4 +111,7 @@ class StageParams(val enabled: Boolean, val values: FloatArray) {
     }
 }
 
-internal fun dbToGain(db: Float): Float = 10f.pow(db / 20f)
+internal fun dbToGain(db: Float): Float = 10f.pow(db.bounded(-120f, 24f, 0f) / 20f)
+
+private fun Float.bounded(min: Float, max: Float, fallback: Float): Float =
+    takeIf { it.isFinite() }?.coerceIn(min, max) ?: fallback

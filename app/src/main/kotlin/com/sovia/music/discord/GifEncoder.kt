@@ -15,8 +15,10 @@ internal class GifEncoder(
     palette: IntArray,
 ) {
     private val out = ByteArrayOutputStream()
+    private var finished = false
 
     init {
+        require(width in 1..65535 && height in 1..65535 && width.toLong() * height <= Int.MAX_VALUE) { "Invalid GIF dimensions" }
         require(palette.size <= Transparent) { "a GIF palette holds 255 colours plus see-through" }
         out.write("GIF89a".toByteArray(Charsets.US_ASCII))
         writeShort(width)
@@ -39,10 +41,11 @@ internal class GifEncoder(
 
     /** One full frame of palette indexes, row by row, shown for [delayCentis] hundredths of a second. */
     fun addFrame(indexes: ByteArray, delayCentis: Int) {
+        check(!finished) { "GIF already finished" }
         require(indexes.size == width * height)
         // graphic control: clear to see-through before the next frame, slot 255 is see-through
         out.write(byteArrayOf(0x21, 0xF9.toByte(), 0x04, 0x09))
-        writeShort(delayCentis)
+        writeShort(delayCentis.coerceIn(0, 65535))
         out.write(Transparent)
         out.write(0)
         // image descriptor covering the whole picture, no palette of its own
@@ -57,7 +60,10 @@ internal class GifEncoder(
     }
 
     fun finish(): ByteArray {
-        out.write(0x3B)
+        if (!finished) {
+            finished = true
+            out.write(0x3B)
+        }
         return out.toByteArray()
     }
 

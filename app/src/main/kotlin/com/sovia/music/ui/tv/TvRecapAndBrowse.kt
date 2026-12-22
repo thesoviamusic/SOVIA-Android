@@ -12,7 +12,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -27,6 +27,7 @@ import com.sovia.music.ui.screens.recap.RecapAvailability
 import com.sovia.music.ui.screens.recap.RecapRepository
 import com.sovia.music.viewmodels.GenreViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
@@ -35,13 +36,20 @@ import java.time.LocalDate
 internal fun TvRecapScreen() {
     val database = LocalDatabase.current
     val actions = LocalTvActions.current
-    val loaded by produceState<Pair<RecapAvailability.Ready, List<Song>>?>(null, database) {
-        val ready = runCatching { RecapRepository.recapFor(database, LocalDate.now()) as? RecapAvailability.Ready }.getOrNull() ?: return@produceState
-        val songs = withContext(Dispatchers.IO) { ready.stats.topSongs.mapNotNull { database.getSongByIdBlocking(it.id) } }
-        value = ready to songs
+    val loaded by produceState<RecapResult>(RecapResult(false), database) {
+        value = RecapResult(false)
+        try {
+            val ready = RecapRepository.recapFor(database, LocalDate.now()) as? RecapAvailability.Ready
+            val songs = withContext(Dispatchers.IO) { ready?.stats?.topSongs.orEmpty().mapNotNull { database.getSongByIdBlocking(it.id) } }
+            value = RecapResult(true, ready, songs)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            value = RecapResult(true)
+        }
     }
-    val stats = loaded?.first?.stats
-    val songs = loaded?.second.orEmpty()
+    val stats = loaded.ready?.stats
+    val songs = loaded.songs
     val tracks = remember(songs) {
         songs.map { TvTrack(it.id, it.song.title, it.artists.joinToString { a -> a.name }, it.song.thumbnailUrl, it.song.duration, it.tvRef()) }
     }
@@ -50,7 +58,7 @@ internal fun TvRecapScreen() {
         subtitle = stats?.let { stringResource(R.string.tv_recap_stats, (it.totalMs / 60_000L).toInt(), it.plays) }.orEmpty(),
         coverUrl = stats?.topArtists?.firstOrNull()?.thumbnailUrl,
         tracks = tracks,
-        loading = loaded == null,
+        loading = !loaded.finished,
         onPlay = { index, shuffled -> actions.playSongs(songs, index, stats?.range?.label, shuffled) },
     )
 }
@@ -59,7 +67,7 @@ internal fun TvRecapScreen() {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun TvBrowseScreen(viewModel: GenreViewModel = hiltViewModel()) {
-    val result by viewModel.result.collectAsState()
+    val result by viewModel.result.collectAsStateWithLifecycle()
     CompositionLocalProvider(LocalBringIntoViewSpec provides TvColumnPivot) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = TvSpace.Top, bottom = 48.dp)) {
             item(key = "title") {
@@ -75,3 +83,5 @@ internal fun TvBrowseScreen(viewModel: GenreViewModel = hiltViewModel()) {
         }
     }
 }
+
+private data class RecapResult(val finished: Boolean, val ready: RecapAvailability.Ready? = null, val songs: List<Song> = emptyList())

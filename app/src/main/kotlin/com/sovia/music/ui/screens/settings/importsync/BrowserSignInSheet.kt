@@ -77,8 +77,8 @@ private fun BrowserSignInContent(
     page: SignInPage,
 ) {
     // tall enough for a whole sign-in, short enough to stay a sheet
-    val pageHeight = (LocalConfiguration.current.screenHeightDp * 0.78f).dp
-    var url by remember { mutableStateOf(startUrl) }
+    val pageHeight = (LocalConfiguration.current.screenHeightDp.coerceAtLeast(1) * 0.78f).dp
+    var url by remember(startUrl) { mutableStateOf(startUrl) }
     Column(Modifier.fillMaxWidth()) {
         BrowserSheetBar(icon = icon, title = title, url = url, onClose = close)
         Spacer(Modifier.height(12.dp))

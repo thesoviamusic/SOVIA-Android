@@ -4,7 +4,7 @@ import android.graphics.Shader
 import android.os.Build
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.asComposeRenderEffect
-import java.util.concurrent.ConcurrentHashMap
+import java.util.LinkedHashMap
 import kotlin.math.roundToInt
 
 /**
@@ -22,8 +22,12 @@ import kotlin.math.roundToInt
  * 3. Returns null for radius <= 0.5f to immediately free offscreen layer overhead.
  */
 object BlurEffectCache {
-    private val composeCache = ConcurrentHashMap<Int, RenderEffect>()
-    private val nativeCache = ConcurrentHashMap<Int, android.graphics.RenderEffect>()
+    private val composeCache = BoundedCache<RenderEffect>()
+    private val nativeCache = BoundedCache<android.graphics.RenderEffect>()
+
+    private class BoundedCache<T> : LinkedHashMap<Int, T>(128, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Int, T>?): Boolean = size > 128
+    }
 
     /**
      * Retrieves or creates a cached Compose RenderEffect.
@@ -36,14 +40,14 @@ object BlurEffectCache {
         tileMode: Shader.TileMode = Shader.TileMode.CLAMP,
         allowLargeRadius: Boolean = false,
     ): RenderEffect? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || radius <= 0.5f) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !radius.isFinite() || radius <= 0.5f) {
             return null
         }
 
         val effectiveRadius = if (Build.VERSION.SDK_INT <= 34 && !allowLargeRadius) {
             radius.coerceAtMost(54f)
         } else {
-            radius
+            radius.coerceAtMost(512f)
         }
 
         val quant = when {
@@ -55,11 +59,12 @@ object BlurEffectCache {
         val step = (effectiveRadius / quant).roundToInt().coerceAtLeast(1)
         val key = (step * 100) + (quant * 10).toInt() + tileMode.ordinal
 
-        return composeCache.getOrPut(key) {
+        return synchronized(composeCache) {
+            composeCache.get(key)?.let { return@synchronized it }
             val r = step * quant
             android.graphics.RenderEffect
                 .createBlurEffect(r, r, tileMode)
-                .asComposeRenderEffect()
+                .asComposeRenderEffect().also { composeCache.put(key, it) }
         }
     }
 
@@ -71,17 +76,19 @@ object BlurEffectCache {
 
     /** The radius [get] actually blurs by: clamped on API <= 34 unless [allowLargeRadius]. */
     fun effectiveRadius(radius: Float, allowLargeRadius: Boolean = false): Float =
-        if (Build.VERSION.SDK_INT <= 34 && !allowLargeRadius) radius.coerceAtMost(54f) else radius
+        if (!radius.isFinite() || radius <= 0f) 0f else if (Build.VERSION.SDK_INT <= 34 && !allowLargeRadius) radius.coerceAtMost(54f) else radius.coerceAtMost(512f)
 
     /** [radius] rounded to the step [get] caches by, so a cache keyed on it matches [get]'s. */
     fun quantize(radius: Float): Float {
+        if (!radius.isFinite() || radius <= 0f) return 0f
+        val bounded = radius.coerceAtMost(512f)
         val quant = when {
-            radius <= 16f -> 0.5f
-            radius <= 32f -> 1.0f
-            radius <= 64f -> 2.0f
+            bounded <= 16f -> 0.5f
+            bounded <= 32f -> 1.0f
+            bounded <= 64f -> 2.0f
             else -> 4.0f
         }
-        return (radius / quant).roundToInt().coerceAtLeast(1) * quant
+        return (bounded / quant).roundToInt().coerceAtLeast(1) * quant
     }
 
     /**
@@ -91,14 +98,14 @@ object BlurEffectCache {
         radius: Float,
         tileMode: Shader.TileMode = Shader.TileMode.CLAMP
     ): android.graphics.RenderEffect? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || radius <= 0.5f) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !radius.isFinite() || radius <= 0.5f) {
             return null
         }
 
         val effectiveRadius = if (Build.VERSION.SDK_INT <= 34) {
             radius.coerceAtMost(54f)
         } else {
-            radius
+            radius.coerceAtMost(512f)
         }
 
         val quant = when {
@@ -110,15 +117,16 @@ object BlurEffectCache {
         val step = (effectiveRadius / quant).roundToInt().coerceAtLeast(1)
         val key = (step * 100) + (quant * 10).toInt() + tileMode.ordinal
 
-        return nativeCache.getOrPut(key) {
+        return synchronized(nativeCache) {
+            nativeCache.get(key)?.let { return@synchronized it }
             val r = step * quant
-            android.graphics.RenderEffect.createBlurEffect(r, r, tileMode)
+            android.graphics.RenderEffect.createBlurEffect(r, r, tileMode).also { nativeCache.put(key, it) }
         }
     }
 
     // drops cached native render effects when the ui hides so skia filters aren't pinned in ram
     fun clear() {
-        composeCache.clear()
-        nativeCache.clear()
+        synchronized(composeCache) { composeCache.clear() }
+        synchronized(nativeCache) { nativeCache.clear() }
     }
 }

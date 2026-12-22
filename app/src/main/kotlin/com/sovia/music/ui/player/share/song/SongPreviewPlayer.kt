@@ -48,6 +48,7 @@ internal class SongPreviewPlayer(context: Context, dataSourceFactory: DataSource
 
     private val report = object : Runnable {
         override fun run() {
+            if (released) return
             val p = player ?: return
             val position = p.currentPosition
             val previous = reportedMs
@@ -62,6 +63,7 @@ internal class SongPreviewPlayer(context: Context, dataSourceFactory: DataSource
     init {
         val appContext = context.applicationContext
         handler.post {
+            if (released) return@post
             val loadControl = androidx.media3.exoplayer.DefaultLoadControl.Builder()
                 .setBufferDurationsMs(4_000, 10_000, 500, 1_000)
                 .setTargetBufferBytes(2 * 1024 * 1024)
@@ -85,10 +87,12 @@ internal class SongPreviewPlayer(context: Context, dataSourceFactory: DataSource
 
     // plays the song from startMs for lengthMs, over and over
     fun load(song: MediaItem, startMs: Long, lengthMs: Long, play: Boolean) {
+        if (released || lengthMs <= 0L || startMs < 0L || lengthMs > Long.MAX_VALUE - startMs) return
         clipStartMs = startMs
         clipLengthMs = lengthMs
         reportedMs = -1L
         handler.post {
+            if (released) return@post
             player?.apply {
                 val clipped = song.buildUpon()
                     .setClippingConfiguration(
@@ -105,12 +109,13 @@ internal class SongPreviewPlayer(context: Context, dataSourceFactory: DataSource
         }
     }
 
-    fun setPlaying(play: Boolean) = handler.post { player?.playWhenReady = play }
+    fun setPlaying(play: Boolean) = handler.post { if (!released) player?.playWhenReady = play }
 
-    fun restart() = handler.post { player?.seekTo(0L) }
+    fun restart() = handler.post { if (!released) player?.seekTo(0L) }
 
     // the song position for a frame at nowMs (uptime), moved on from the last report; null before any sound
     fun positionMs(nowMs: Long): Long? {
+        if (released) return null
         val reported = reportedMs
         if (reported < 0L) return null
         val moved = if (playing) (nowMs - reportedAt).coerceIn(0L, ReportEveryMs * 3) else 0L
@@ -118,6 +123,7 @@ internal class SongPreviewPlayer(context: Context, dataSourceFactory: DataSource
     }
 
     fun release() {
+        if (released) return
         released = true
         handler.post {
             handler.removeCallbacks(report)

@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,7 +52,7 @@ fun NavigationTitle(
             .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
             .padding(horizontal = 4.dp, vertical = 4.dp)
             .clip(RoundedCornerShape(16.dp))
-            .clickable(enabled = onClick != null) {
+            .clickable(enabled = onClick != null, role = Role.Button) {
                 onClick?.invoke()
             }
             .padding(horizontal = 8.dp, vertical = 8.dp)
@@ -68,7 +69,7 @@ fun NavigationTitle(
                 verticalArrangement = Arrangement.Center,
                 modifier = Modifier.weight(1f, fill = false)
             ) {
-                label?.let { label ->
+                label?.takeIf { it.isNotBlank() }?.let { label ->
                     Text(
                         text = label,
                         style = MaterialTheme.typography.labelLarge,
