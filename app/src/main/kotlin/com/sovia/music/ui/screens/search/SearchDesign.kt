@@ -123,64 +123,46 @@ const val SearchCollapseDurationMs = 900
  * after the user's finger lifts and scrolling stops, instead of being pinned 1:1 to scroll offset.
  */
 @Composable
+private fun animateSearchCollapse(
+    owner: Any,
+    enter: Float,
+    exit: Float,
+    label: String,
+    offset: () -> Float,
+    passedFirst: () -> Boolean = { false },
+): State<Float> {
+    val currentOffset by androidx.compose.runtime.rememberUpdatedState(offset)
+    val currentPassedFirst by androidx.compose.runtime.rememberUpdatedState(passedFirst)
+    var collapsed by remember(owner) { mutableStateOf(false) }
+    LaunchedEffect(owner,enter,exit) {
+        snapshotFlow { currentPassedFirst() to currentOffset() }.collect { (pastFirst,position) ->
+            collapsed = SearchCollapsePolicy.next(collapsed,position,enter,exit,pastFirst)
+        }
+    }
+    return animateFloatAsState(
+        targetValue = if(collapsed) 1f else 0f,
+        animationSpec = tween(SearchCollapseDurationMs,easing=SearchCollapseEasing),
+        label = label,
+    )
+}
+
+@Composable
 fun rememberScrollCollapseProgress(
     scrollState: androidx.compose.foundation.ScrollState,
     enterDp: Dp = 24.dp,
     exitDp: Dp = 6.dp,
 ): State<Float> {
     val density = LocalDensity.current
-    val enterPx = with(density) { enterDp.toPx() }
-    val exitPx = with(density) { exitDp.toPx() }
-    val latch = remember(scrollState) { booleanArrayOf(false) }
-    val collapsed by remember(scrollState, enterPx, exitPx) {
-        derivedStateOf {
-            val offset = scrollState.value.toFloat()
-            val next = when {
-                offset > enterPx -> true
-                offset < exitPx -> false
-                else -> latch[0]
-            }
-            latch[0] = next
-            next
-        }
-    }
-    return animateFloatAsState(
-        targetValue = if (collapsed) 1f else 0f,
-        animationSpec = tween(
-            durationMillis = SearchCollapseDurationMs,
-            easing = SearchCollapseEasing,
-        ),
-        label = "scrollCollapse",
-    )
+    return animateSearchCollapse(scrollState,with(density){enterDp.toPx()},with(density){exitDp.toPx()},
+        "scrollCollapse",offset={scrollState.value.toFloat()})
 }
 
 @Composable
 fun rememberCollapseProgress(listState: LazyListState): State<Float> {
     val density = LocalDensity.current
-    val enterPx = with(density) { 24.dp.toPx() }
-    val exitPx = with(density) { 6.dp.toPx() }
-    val latch = remember(listState) { booleanArrayOf(false) }
-    val collapsed by remember(listState, enterPx, exitPx) {
-        derivedStateOf {
-            val offset = listState.firstVisibleItemScrollOffset.toFloat()
-            val next = when {
-                listState.firstVisibleItemIndex > 0 -> true
-                offset > enterPx -> true
-                offset < exitPx -> false
-                else -> latch[0]
-            }
-            latch[0] = next
-            next
-        }
-    }
-    return animateFloatAsState(
-        targetValue = if (collapsed) 1f else 0f,
-        animationSpec = tween(
-            durationMillis = SearchCollapseDurationMs,
-            easing = SearchCollapseEasing,
-        ),
-        label = "searchCollapse",
-    )
+    return animateSearchCollapse(listState,with(density){24.dp.toPx()},with(density){6.dp.toPx()},
+        "searchCollapse",offset={listState.firstVisibleItemScrollOffset.toFloat()},
+        passedFirst={listState.firstVisibleItemIndex>0})
 }
 
 @Composable

@@ -95,12 +95,12 @@ fun SearchSidePane(
             focusManager.clearFocus()
             // offline the library matches under the field are the whole search
             if (!offlineMode) {
-                when (val parsed = YouTubeUrlParser.parse(text)) {
-                    is YouTubeUrlParser.ParsedUrl.Video ->
+                when (val parsed = searchDestination(text)) {
+                    is SearchDestination.Video ->
                         playerConnection?.playQueue(YouTubeQueue.radio(parsed.id))
-                    is YouTubeUrlParser.ParsedUrl.Artist ->
+                    is SearchDestination.Artist ->
                         navController.navigate("artist/${parsed.id}")
-                    null -> navController.navigate(searchRoute(text)) {
+                    is SearchDestination.Results -> navController.navigate(parsed.route) {
                         popUpTo(Screens.Search.route)
                         launchSingleTop = true
                     }

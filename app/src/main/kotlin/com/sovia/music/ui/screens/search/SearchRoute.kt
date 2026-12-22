@@ -1,8 +1,19 @@
-// SearchRoute.kt
-
 package com.sovia.music.ui.screens.search
 
 import android.net.Uri
+import com.music.innertube.utils.YouTubeUrlParser
 
-// navigation decodes the query once on its own, so it must not be decoded again; urlencoder's + for a space made a typed + turn into a space
-fun searchRoute(query: String): String = "search/${Uri.encode(query)}"
+fun searchRoute(query: String): String = "search/"+Uri.encode(query)
+
+internal sealed interface SearchDestination {
+    data class Video(val id: String): SearchDestination
+    data class Artist(val id: String): SearchDestination
+    data class Results(val route: String): SearchDestination
+}
+
+internal fun searchDestination(text: String): SearchDestination =
+    when(val link=YouTubeUrlParser.parse(text)) {
+        is YouTubeUrlParser.ParsedUrl.Video -> SearchDestination.Video(link.id)
+        is YouTubeUrlParser.ParsedUrl.Artist -> SearchDestination.Artist(link.id)
+        null -> SearchDestination.Results(searchRoute(text))
+    }

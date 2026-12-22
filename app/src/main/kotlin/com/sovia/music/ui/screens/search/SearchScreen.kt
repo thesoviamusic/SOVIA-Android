@@ -167,7 +167,7 @@ fun SearchScreen(
         { maxOf(collapse.value, activeProgress.value) }
     }
 
-    val commit: (String) -> Unit = remember(navController, pauseSearchHistory, offlineMode) {
+    val commit: (String) -> Unit = remember(navController, pauseSearchHistory, offlineMode, playerConnection, focusManager, database, coroutineScope) {
         { raw ->
             val text = raw.trim()
             if (offlineMode && text.isNotEmpty()) {
@@ -176,15 +176,15 @@ fun SearchScreen(
             } else if (text.isNotEmpty()) {
                 focusManager.clearFocus()
                 active = false
-                when (val parsed = YouTubeUrlParser.parse(text)) {
-                    is YouTubeUrlParser.ParsedUrl.Video ->
+                when (val parsed = searchDestination(text)) {
+                    is SearchDestination.Video ->
                         playerConnection?.playQueue(YouTubeQueue.radio(parsed.id))
 
-                    is YouTubeUrlParser.ParsedUrl.Artist ->
+                    is SearchDestination.Artist ->
                         navController.navigate("artist/${parsed.id}")
 
-                    null ->
-                        navController.navigate(searchRoute(text))
+                    is SearchDestination.Results ->
+                        navController.navigate(parsed.route)
                 }
                 if (!pauseSearchHistory) {
                     coroutineScope.launch(Dispatchers.IO) {

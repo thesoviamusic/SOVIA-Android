@@ -1,205 +1,130 @@
-// SuggestionsViewModel.kt
-
 package com.sovia.music.ui.screens.search.suggestions
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.joinAll
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import javax.inject.Inject
+import androidx.navigation.NavController
 import com.music.innertube.YouTube
 import com.music.innertube.models.SongItem
+import com.music.innertube.models.AlbumItem
 import com.music.innertube.models.ArtistItem
-import com.music.innertube.models.WatchEndpoint
 import com.sovia.music.playback.PlayerConnection
 import com.sovia.music.playback.queues.YouTubeQueue
-import androidx.navigation.NavController
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import java.util.Locale
+import javax.inject.Inject
 
 @HiltViewModel
 class SuggestionsViewModel @Inject constructor() : ViewModel() {
-    private var currentLoadedRegion: String? = null
-
-    private val _suggestionTracks = MutableStateFlow<List<SuggestionTrack>?>(null)
-    val suggestionTracks: StateFlow<List<SuggestionTrack>?> = _suggestionTracks
-
-    private val _suggestionArtists = MutableStateFlow<List<SuggestionArtist>?>(null)
-    val suggestionArtists: StateFlow<List<SuggestionArtist>?> = _suggestionArtists
-
-    private val _suggestionAlbums = MutableStateFlow<List<SuggestionAlbum>?>(null)
-    val suggestionAlbums: StateFlow<List<SuggestionAlbum>?> = _suggestionAlbums
-
-    private val _suggestionVideos = MutableStateFlow<List<SuggestionTrack>?>(null)
-    val suggestionVideos: StateFlow<List<SuggestionTrack>?> = _suggestionVideos
-
-    private val _isLoading = MutableStateFlow(false)
-    val isLoading: StateFlow<Boolean> = _isLoading
-
-    private val _isManualLoading = MutableStateFlow(false)
-    val isManualLoading: StateFlow<Boolean> = _isManualLoading
+    private val tracks = MutableStateFlow<List<SuggestionTrack>?>(null)
+    private val artists = MutableStateFlow<List<SuggestionArtist>?>(null)
+    private val albums = MutableStateFlow<List<SuggestionAlbum>?>(null)
+    private val videos = MutableStateFlow<List<SuggestionTrack>?>(null)
+    private val loading = MutableStateFlow(false)
+    private val manual = MutableStateFlow(false)
+    val suggestionTracks: StateFlow<List<SuggestionTrack>?> = tracks.asStateFlow()
+    val suggestionArtists: StateFlow<List<SuggestionArtist>?> = artists.asStateFlow()
+    val suggestionAlbums: StateFlow<List<SuggestionAlbum>?> = albums.asStateFlow()
+    val suggestionVideos: StateFlow<List<SuggestionTrack>?> = videos.asStateFlow()
+    val isLoading: StateFlow<Boolean> = loading.asStateFlow()
+    val isManualLoading: StateFlow<Boolean> = manual.asStateFlow()
+    private var request: Job? = null
+    private var region: String? = null
+    private var generation = 0L
 
     fun refresh(countryCode: String = "system", force: Boolean = false) {
-        val resolvedCode = if (countryCode == "system") {
-            java.util.Locale.getDefault().country.lowercase()
-        } else {
-            countryCode.lowercase()
+        val code = (if(countryCode == "system") Locale.getDefault().country else countryCode)
+            .lowercase(Locale.ROOT).ifBlank { "us" }
+        if (!force && request?.isActive == true && region == code) return
+        val ticket = ++generation
+        request?.cancel()
+        if (region != code || force) {
+            tracks.value = null
+            artists.value = null
+            albums.value = null
+            videos.value = null
         }
-
-        if (_isLoading.value && !force && currentLoadedRegion == resolvedCode) return
-
-        viewModelScope.launch(Dispatchers.IO) {
-            _isLoading.value = true
-            if (force) _isManualLoading.value = true
-
-            if (currentLoadedRegion != resolvedCode || force) {
-                _suggestionTracks.value = null
-                _suggestionArtists.value = null
-                _suggestionAlbums.value = null
-                _suggestionVideos.value = null
-            }
-
+        region = code
+        loading.value = true
+        manual.value = force
+        request = viewModelScope.launch {
             try {
-                coroutineScope {
-
+                supervisorScope {
                     launch {
-                        try {
-                            val tracks = AppleMusicScraper.fetchTopSongs(resolvedCode)
-                            if (tracks.isNotEmpty()) {
-                                _suggestionTracks.value = tracks
-                                _suggestionArtists.value = AppleMusicScraper.getTrendingArtists(tracks)
-                            }
-                        } catch (e: Exception) {
-                            Log.e("SuggestionsViewModel", "Failed to fetch songs", e)
+                        val result = safeChart { AppleMusicScraper.fetchTopSongs(code) }
+                        if (generation == ticket && result.isNotEmpty()) {
+                            tracks.value = result
+                            artists.value = AppleMusicScraper.getTrendingArtists(result)
                         }
                     }
-
                     launch {
-                        try {
-                            val albums = AppleMusicScraper.fetchTopAlbums(resolvedCode)
-                            if (albums.isNotEmpty()) {
-                                _suggestionAlbums.value = albums
-                            }
-                        } catch (e: Exception) {
-                            Log.e("SuggestionsViewModel", "Failed to fetch albums", e)
-                        }
+                        val result = safeChart { AppleMusicScraper.fetchTopAlbums(code) }
+                        if (generation == ticket && result.isNotEmpty()) albums.value = result
                     }
-
                     launch {
-                        try {
-                            val videos = AppleMusicScraper.fetchTopVideos(resolvedCode)
-                            if (videos.isNotEmpty()) {
-                                _suggestionVideos.value = videos
-                            }
-                        } catch (e: Exception) {
-                            Log.e("SuggestionsViewModel", "Failed to fetch videos", e)
-                        }
+                        val result = safeChart { AppleMusicScraper.fetchTopVideos(code) }
+                        if (generation == ticket && result.isNotEmpty()) videos.value = result
                     }
                 }
-
-                currentLoadedRegion = resolvedCode
-            } catch (e: Exception) {
-                Log.e("SuggestionsViewModel", "Failed to fetch suggestions", e)
             } finally {
-                _isLoading.value = false
-                _isManualLoading.value = false
-            }
-        }
-    }
-
-    fun playTrack(track: SuggestionTrack, playerConnection: PlayerConnection?) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val query = "${track.title} ${track.artist}"
-            YouTube.search(query, YouTube.SearchFilter.FILTER_SONG).onSuccess { searchResult ->
-                val songs = searchResult.items.filterIsInstance<SongItem>()
-
-                val bestMatch = songs.firstOrNull { s ->
-                    s.title.equals(track.title, ignoreCase = true) &&
-                    s.artists.any { a -> track.artist.contains(a.name, ignoreCase = true) }
-                } ?:
-
-                songs.firstOrNull { s ->
-                    s.title.contains(track.title, ignoreCase = true) &&
-                    s.artists.any { a -> track.artist.contains(a.name, ignoreCase = true) }
-                } ?:
-
-                songs.firstOrNull { s ->
-                    s.artists.any { a -> track.artist.contains(a.name, ignoreCase = true) }
-                } ?:
-
-                songs.firstOrNull()
-
-                if (bestMatch != null) {
-                    withContext(Dispatchers.Main) {
-                        playerConnection?.playQueue(YouTubeQueue.radio(bestMatch.id))
-                    }
+                if (generation == ticket) {
+                    loading.value = false
+                    manual.value = false
                 }
             }
         }
     }
 
-    fun navigateToArtist(artist: SuggestionArtist, navController: NavController) {
-        viewModelScope.launch(Dispatchers.IO) {
-            YouTube.search(artist.name, YouTube.SearchFilter.FILTER_ARTIST)
-                .onSuccess { searchResult ->
-                    val firstArtist =
-                        searchResult.items.filterIsInstance<ArtistItem>().firstOrNull()
-                    if (firstArtist != null) {
-                        withContext(Dispatchers.Main) {
-                            navController.navigate("artist/${firstArtist.id}")
-                        }
-                    }
-                }
-        }
-    }
-    fun navigateToAlbum(album: SuggestionAlbum, navController: NavController) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val query = "${album.title} ${album.artist}"
-            YouTube.search(query, YouTube.SearchFilter.FILTER_ALBUM)
-                .onSuccess { searchResult ->
-                    val firstAlbum =
-                        searchResult.items.filterIsInstance<com.music.innertube.models.AlbumItem>().firstOrNull()
-                    if (firstAlbum != null) {
-                        withContext(Dispatchers.Main) {
-                            navController.navigate("album/${firstAlbum.id}")
-                        }
-                    }
-                }
-        }
+    private suspend fun <T> safeChart(block: () -> List<T>): List<T> = try {
+        withContext(Dispatchers.IO) { block() }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w("SoviaSuggestions","Unable to load chart",e)
+        emptyList()
     }
 
-    fun playVideo(video: SuggestionTrack, playerConnection: PlayerConnection?) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val query = "${video.title} ${video.artist}"
-            YouTube.search(query, YouTube.SearchFilter.FILTER_SONG)
-                .onSuccess { searchResult ->
-                    val songs = searchResult.items.filterIsInstance<SongItem>()
+    fun playTrack(track: SuggestionTrack, playerConnection: PlayerConnection?) = play(track,playerConnection)
+    fun playVideo(video: SuggestionTrack, playerConnection: PlayerConnection?) = play(video,playerConnection)
 
-                    val bestMatch = songs.firstOrNull { s ->
-                        s.title.equals(video.title, ignoreCase = true) &&
-                        s.artists.any { a -> video.artist.contains(a.name, ignoreCase = true) }
-                    } ?:
-                    songs.firstOrNull { s ->
-                        s.title.contains(video.title, ignoreCase = true) &&
-                        s.artists.any { a -> video.artist.contains(a.name, ignoreCase = true) }
-                    } ?:
-                    songs.firstOrNull { s ->
-                        s.artists.any { a -> video.artist.contains(a.name, ignoreCase = true) }
-                    } ?:
-                    songs.firstOrNull()
-
-                    if (bestMatch != null) {
-                        withContext(Dispatchers.Main) {
-                            playerConnection?.playQueue(YouTubeQueue.radio(bestMatch.id))
-                        }
-                    }
+    private fun play(track: SuggestionTrack, player: PlayerConnection?) {
+        if (player == null) return
+        viewModelScope.launch {
+            try {
+                val songs = withContext(Dispatchers.IO) {
+                    YouTube.search(track.title+" "+track.artist,YouTube.SearchFilter.FILTER_SONG)
+                        .getOrThrow().items.filterIsInstance<SongItem>()
                 }
+                val match = SearchTrackMatching.best(songs,track.title,track.artist,
+                    title={it.title}, artists={it.artists.map { a -> a.name }})
+                if (match != null) player.playQueue(YouTubeQueue.radio(match.id))
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) { Log.w("SoviaSuggestions","Unable to resolve track",e) }
+        }
+    }
+
+    fun navigateToArtist(artist: SuggestionArtist, navController: NavController) =
+        navigate(navController,artist.name,YouTube.SearchFilter.FILTER_ARTIST) { items ->
+            items.filterIsInstance<ArtistItem>().firstOrNull()?.id?.let { "artist/"+it }
+        }
+
+    fun navigateToAlbum(album: SuggestionAlbum, navController: NavController) =
+        navigate(navController,album.title+" "+album.artist,YouTube.SearchFilter.FILTER_ALBUM) { items ->
+            items.filterIsInstance<AlbumItem>().firstOrNull()?.id?.let { "album/"+it }
+        }
+
+    private fun navigate(controller: NavController,text: String,filter: YouTube.SearchFilter,
+        route: (List<com.music.innertube.models.YTItem>) -> String?) {
+        viewModelScope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) { YouTube.search(text,filter).getOrThrow() }
+                route(result.items)?.let { controller.navigate(it) }
+            } catch (e: CancellationException) { throw e }
+            catch (e: Exception) { Log.w("SoviaSuggestions","Unable to resolve selection",e) }
         }
     }
 }

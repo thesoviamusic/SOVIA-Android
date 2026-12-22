@@ -1,0 +1,7 @@
+# R33 — Section 02 Search
+
+Baseline R32: 7a74ba1713ff439bfe1253d7d12adb10409296e6, CI 50938985911 success. Scope restricted to Search. Existing Home and other sections are untouched.
+
+Full source-level replacements in this batch: LocalSearchViewModel, OnlineSearchViewModel, AppleMusicScraper (public chart metadata), SuggestionsViewModel and SearchRoute (with a separate typed destination). The recent-search persistence implementation is replaced, retaining its row rendering and stored JSON keys. SearchDesign collapse state now uses a shared hysteresis policy and snapshot-flow observation, retaining thresholds and animation timing. SearchScreen and SearchSidePane use the shared route dispatch; their complete UI implementations remain inherited. OnlineSearchSuggestionViewModel from R32 is retained. New pure matching and collapse helpers and regression tests added.
+
+Remaining: SearchBar, GenreDescriptions, GenreScreen, LocalSearchScreen, OnlineSearchResult, OnlineSearchScreen, SuggestionModels and SuggestionRegionSheet are not rewritten in this batch. Large UI portions of SearchScreen, SearchSidePane, RecentSearches and SearchDesign remain. The source inventory is a path grouping, not a proof of copyright provenance. Existing resources, dependency licenses, provider APIs, app identifiers, signing, database and OTA are unchanged. No manual APK build, no publication. R33 compilation and physical-device parity are unverified. No full independence or license clearance is claimed.

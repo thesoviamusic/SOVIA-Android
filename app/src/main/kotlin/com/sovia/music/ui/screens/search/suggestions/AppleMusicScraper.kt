@@ -1,148 +1,83 @@
-// AppleMusicScraper.kt
-
 package com.sovia.music.ui.screens.search.suggestions
 
 import android.util.Log
+import com.sovia.music.utils.AppProxy
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
-import java.lang.Exception
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 
+/** Reads public chart metadata only; never requests audio streams or user credentials. */
 object AppleMusicScraper {
-    private const val TAG = "AppleMusicScraper"
-
     private val client by lazy {
-        OkHttpClient.Builder()
-            .dispatcher(com.sovia.music.utils.AppProxy.dispatcher)
-            .connectionPool(com.sovia.music.utils.AppProxy.connectionPool)
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(15, TimeUnit.SECONDS)
-            .build()
+        OkHttpClient.Builder().dispatcher(AppProxy.dispatcher).connectionPool(AppProxy.connectionPool)
+            .connectTimeout(15,TimeUnit.SECONDS).readTimeout(15,TimeUnit.SECONDS)
+            .callTimeout(25,TimeUnit.SECONDS).build()
     }
+    private val countryPattern = Regex("[a-z]{2}")
+    private val dimensions = Regex("\\d+x\\d+")
+    private const val maxBodyBytes = 2L * 1024 * 1024
 
-    private fun executeGet(url: String): String? {
+    private data class Entry(
+        val rank: Int,val id: String,val title: String,val artist: String,
+        val artwork: String?,val url: String?,
+    )
+
+    private fun fetch(country: String, endpoint: String, limit: Int, resolution: String): List<Entry> {
+        val code = country.lowercase(Locale.ROOT)
+        if (!countryPattern.matches(code)) return emptyList()
+        val url = "https://rss.applemarketingtools.com/api/v2/$code/music/most-played/$limit/$endpoint.json"
         return try {
-            val request = Request.Builder()
-                .url(url)
-                .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
-                .build()
-
+            val request = Request.Builder().url(url).header("Accept","application/json")
+                .header("User-Agent","SOVIA/4.0").build()
             client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) return null
-                response.body?.string()
+                val body = response.body ?: return emptyList()
+                if (!response.isSuccessful || body.contentLength() > maxBodyBytes) return emptyList()
+                val source = body.source()
+                if (source.request(maxBodyBytes + 1)) return emptyList()
+                val results = JSONObject(source.readUtf8()).optJSONObject("feed")?.optJSONArray("results")
+                    ?: return emptyList()
+                buildList {
+                    for (i in 0 until minOf(results.length(),limit)) {
+                        val item = results.optJSONObject(i) ?: continue
+                        val title = item.optString("name").trim()
+                        val artist = item.optString("artistName").trim()
+                        if (title.isEmpty() || artist.isEmpty()) continue
+                        add(Entry(i+1,item.optString("id"),title,artist,
+                            item.optString("artworkUrl100").takeIf { it.startsWith("https://") }?.replace(dimensions,resolution),
+                            item.optString("url").takeIf { it.startsWith("https://") }))
+                    }
+                }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Error executing GET request for $url", e)
-            null
+            Log.w("SoviaChartMetadata","Chart request failed for $code/$endpoint",e)
+            emptyList()
         }
     }
 
-    fun fetchTopSongs(countryCode: String = "us"): List<SuggestionTrack> {
-        val tracks = mutableListOf<SuggestionTrack>()
-        try {
-            val url = "https://rss.applemarketingtools.com/api/v2/$countryCode/music/most-played/100/songs.json"
-            val response = executeGet(url) ?: return tracks
+    fun fetchTopSongs(countryCode: String = "us"): List<SuggestionTrack> =
+        fetch(countryCode,"songs",100,"1400x1400").map { SuggestionTrack(it.rank,it.title,it.artist,it.artwork,it.url) }
 
-            val json = JSONObject(response)
-            val results = json.getJSONObject("feed").getJSONArray("results")
+    fun fetchTopAlbums(countryCode: String = "us"): List<SuggestionAlbum> =
+        fetch(countryCode,"albums",20,"1400x1400").map { SuggestionAlbum(it.rank,it.title,it.artist,it.artwork,it.url) }
 
-            for (i in 0 until results.length()) {
-                val item = results.getJSONObject(i)
-                val rank = i + 1
-                val title = item.getString("name")
-                val artist = item.getString("artistName")
-                val artwork = item.getString("artworkUrl100")
-                    .replace(Regex("(\\d+)x(\\d+)"), "1400x1400")
-                val appleUrl = item.getString("url")
-
-                tracks.add(SuggestionTrack(rank, title, artist, artwork, appleUrl))
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error fetching Apple Music Top Songs for $countryCode", e)
-        }
-        return tracks
-    }
-
-    fun fetchTopAlbums(countryCode: String = "us"): List<SuggestionAlbum> {
-        val albums = mutableListOf<SuggestionAlbum>()
-        try {
-            val url = "https://rss.applemarketingtools.com/api/v2/$countryCode/music/most-played/20/albums.json"
-            val response = executeGet(url) ?: return albums
-
-            val json = JSONObject(response)
-            val results = json.getJSONObject("feed").getJSONArray("results")
-
-            for (i in 0 until results.length()) {
-                val item = results.getJSONObject(i)
-                val rank = i + 1
-                val title = item.getString("name")
-                val artist = item.getString("artistName")
-                val artwork = item.getString("artworkUrl100")
-                    .replace(Regex("(\\d+)x(\\d+)"), "1400x1400")
-                val appleUrl = item.getString("url")
-
-                albums.add(SuggestionAlbum(rank, title, artist, artwork, appleUrl))
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Error fetching Apple Music Top Albums for $countryCode", e)
-        }
-        return albums
-    }
-
-    fun fetchTopVideos(countryCode: String = "us"): List<SuggestionTrack> {
-        val videos = mutableListOf<SuggestionTrack>()
-        try {
-            val url = "https://rss.applemarketingtools.com/api/v2/$countryCode/music/most-played/20/music-videos.json"
-            val response = executeGet(url) ?: return videos
-
-            val json = JSONObject(response)
-            val results = json.getJSONObject("feed").getJSONArray("results")
-
-            val ids = mutableListOf<String>()
-            val videoMap = mutableMapOf<String, SuggestionTrack>()
-
-            for (i in 0 until results.length()) {
-                val item = results.getJSONObject(i)
-                val id = item.getString("id")
-                val rank = i + 1
-                val title = item.getString("name")
-                val artist = item.getString("artistName")
-                val artwork = item.getString("artworkUrl100")
-                    .replace(Regex("(\\d+)x(\\d+)"), "1920x1080")
-                val appleUrl = item.getString("url")
-
-                ids.add(id)
-                videoMap[id] = SuggestionTrack(rank, title, artist, artwork, appleUrl)
-            }
-
-            videos.addAll(videoMap.values.sortedBy { it.rank })
-        } catch (e: Exception) {
-            Log.e(TAG, "Error fetching Apple Music Top Videos for $countryCode", e)
-        }
-        return videos
-    }
+    fun fetchTopVideos(countryCode: String = "us"): List<SuggestionTrack> =
+        fetch(countryCode,"music-videos",20,"1920x1080")
+            .distinctBy { it.id.ifBlank { it.title + "\u0000" + it.artist } }
+            .map { SuggestionTrack(it.rank,it.title,it.artist,it.artwork,it.url) }
 
     fun getTrendingArtists(tracks: List<SuggestionTrack>): List<SuggestionArtist> {
-
-        val artistCounts = mutableMapOf<String, Int>()
-        val artistImages = mutableMapOf<String, String?>()
-
-        tracks.forEach { track ->
-
-            val mainArtist = track.artist.split(",", "&", "feat.", "ft.").first().trim()
-            artistCounts[mainArtist] = (artistCounts[mainArtist] ?: 0) + 1
-            if (artistImages[mainArtist] == null) {
-
-                artistImages[mainArtist] = track.thumbnailUrl?.replace("1920x1080", "500x500")
-            }
+        val count = LinkedHashMap<String,Int>()
+        val image = HashMap<String,String?>()
+        for (track in tracks) {
+            val name = track.artist.split(",","&","feat.","ft.").first().trim()
+            if (name.isEmpty()) continue
+            count[name] = (count[name] ?: 0) + 1
+            if (image[name] == null) image[name] = track.thumbnailUrl?.replace("1920x1080","500x500")
         }
-
-        return artistCounts.toList()
-            .sortedByDescending { it.second }
-            .take(15)
-            .mapIndexed { index, pair ->
-                SuggestionArtist(index + 1, pair.first, artistImages[pair.first])
-            }
+        return count.entries.sortedByDescending { it.value }.take(15).mapIndexed { index,entry ->
+            SuggestionArtist(index+1,entry.key,image[entry.key])
+        }
     }
 }

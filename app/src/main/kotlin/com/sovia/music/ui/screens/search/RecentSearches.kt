@@ -66,54 +66,71 @@ object RecentSearches {
     private const val Prefs = "recent_searches"
     private const val ListKey = "items"
     private const val MaxKept = 30
+    private val state = MutableStateFlow<List<RecentSearch>?>(null)
+    private val publicState = state.asStateFlow()
 
-    private val _items = MutableStateFlow<List<RecentSearch>?>(null)
-
+    @Synchronized
     fun items(context: Context): StateFlow<List<RecentSearch>?> {
-        if (_items.value == null) _items.value = read(context)
-        return _items.asStateFlow()
+        if (state.value == null) state.value = read(context)
+        return publicState
     }
 
+    @Synchronized
     fun add(context: Context, item: YTItem) {
-        val entry = when (item) {
-            is SongItem -> RecentSearch(item.id, RecentSearch.Kind.Song, item.title, item.artists.joinToString { it.name }, item.thumbnail)
-            is AlbumItem -> RecentSearch(item.id, RecentSearch.Kind.Album, item.title, item.artists?.joinToString { it.name }, item.thumbnail)
-            is ArtistItem -> RecentSearch(item.id, RecentSearch.Kind.Artist, item.title, null, item.thumbnail)
-            is PlaylistItem -> RecentSearch(item.id, RecentSearch.Kind.Playlist, item.title, item.author?.name, item.thumbnail)
+        val row = when(item) {
+            is SongItem -> RecentSearch(item.id,RecentSearch.Kind.Song,item.title,item.artists.joinToString { it.name },item.thumbnail)
+            is AlbumItem -> RecentSearch(item.id,RecentSearch.Kind.Album,item.title,item.artists?.joinToString { it.name },item.thumbnail)
+            is ArtistItem -> RecentSearch(item.id,RecentSearch.Kind.Artist,item.title,null,item.thumbnail)
+            is PlaylistItem -> RecentSearch(item.id,RecentSearch.Kind.Playlist,item.title,item.author?.name,item.thumbnail)
         }
-        save(context, (listOf(entry) + current(context).filterNot { it.id == entry.id }).take(MaxKept))
+        if (row.id.isBlank()) return
+        val list = ArrayList<RecentSearch>(MaxKept)
+        list.add(row)
+        for (old in current(context)) {
+            if (list.size == MaxKept) break
+            if (old.id != row.id) list.add(old)
+        }
+        save(context,list)
     }
 
-    fun remove(context: Context, id: String) = save(context, current(context).filterNot { it.id == id })
+    @Synchronized
+    fun remove(context: Context,id: String) = save(context,current(context).filter { it.id != id })
 
-    fun clear(context: Context) = save(context, emptyList())
+    @Synchronized
+    fun clear(context: Context) = save(context,emptyList())
 
-    private fun current(context: Context): List<RecentSearch> = _items.value ?: read(context)
+    private fun prefs(context: Context) =
+        context.applicationContext.getSharedPreferences(Prefs,Context.MODE_PRIVATE)
 
-    private fun save(context: Context, list: List<RecentSearch>) {
-        _items.value = list
-        val array = JSONArray(
-            list.map {
-                JSONObject().put("id", it.id).put("kind", it.kind.name).put("title", it.title)
-                    .put("byline", it.byline.orEmpty()).put("thumb", it.thumbnailUrl.orEmpty())
-            },
-        )
-        context.applicationContext.getSharedPreferences(Prefs, Context.MODE_PRIVATE).edit { putString(ListKey, array.toString()) }
+    private fun current(context: Context) = state.value ?: read(context)
+
+    private fun save(context: Context,list: List<RecentSearch>) {
+        val snapshot = list.toList()
+        val array = JSONArray()
+        snapshot.forEach { row ->
+            array.put(JSONObject().put("id",row.id).put("kind",row.kind.name)
+                .put("title",row.title).put("byline",row.byline.orEmpty()).put("thumb",row.thumbnailUrl.orEmpty()))
+        }
+        prefs(context).edit { putString(ListKey,array.toString()) }
+        state.value = snapshot
     }
 
     private fun read(context: Context): List<RecentSearch> {
-        val text = context.applicationContext.getSharedPreferences(Prefs, Context.MODE_PRIVATE).getString(ListKey, null) ?: return emptyList()
-        val array = runCatching { JSONArray(text) }.getOrNull() ?: return emptyList()
-        return (0 until array.length()).mapNotNull { index ->
-            val json = array.optJSONObject(index) ?: return@mapNotNull null
-            RecentSearch(
-                id = json.optString("id").ifBlank { return@mapNotNull null },
-                kind = runCatching { RecentSearch.Kind.valueOf(json.optString("kind")) }.getOrNull() ?: return@mapNotNull null,
-                title = json.optString("title"),
-                byline = json.optString("byline").takeIf { it.isNotBlank() },
-                thumbnailUrl = json.optString("thumb").takeIf { it.isNotBlank() },
-            )
+        val array = try { JSONArray(prefs(context).getString(ListKey,null) ?: return emptyList()) }
+            catch (_: Exception) { return emptyList() }
+        val seen = HashSet<String>()
+        val result = ArrayList<RecentSearch>(MaxKept)
+        for (i in 0 until array.length()) {
+            if (result.size == MaxKept) break
+            val obj = array.optJSONObject(i) ?: continue
+            val id = obj.optString("id")
+            val kind = RecentSearch.Kind.entries.firstOrNull { it.name == obj.optString("kind") } ?: continue
+            if (id.isBlank() || !seen.add(id)) continue
+            result.add(RecentSearch(id,kind,obj.optString("title"),
+                obj.optString("byline").takeUnless(String::isBlank),
+                obj.optString("thumb").takeUnless(String::isBlank)))
         }
+        return result
     }
 }
 
