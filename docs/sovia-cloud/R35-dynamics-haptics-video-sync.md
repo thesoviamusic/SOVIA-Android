@@ -1,0 +1,9 @@
+# R35 — Audio dynamics, haptics and video alignment lifecycle
+
+Baseline R34 82dc4937ccc45fdb373bf109683a8a287650dbf8; Android unit tests completed successfully in run 50942993236 before this batch; signed APK step was still running at inspection. R35 replaces LoudnessAudioProcessor, HapticAudioProcessor, VideoAudioSync. New pure stateful LoudnessKernel and HapticEnvelope own the signal processing; Media3 adapters own PCM buffers and format lifecycle. Native stage, existing FFT, limiter, queue and prior replacements are unchanged.
+
+Loudness preserves the linked mono/stereo compressor, 32-frame gain updates, normalization boost, 150 ms wet transition, and meter. Peak recovery is now bounded by the current frame's ceiling; dry bypass resets limiting, nonfinite settings are sanitized. During partial wet/dry crossfade, unprocessed dry normalization can still exceed the wet ceiling and is soft-shaped as before. Gain/envelope differences may be audible; physical A/B listening and format-change validation remain required.
+
+Haptics uses a read-only PCM view, monotonic time, resettable filter/energy state and bounded pulse timing. The existing sample-wise focus filter coefficients and sensitivity levels remain; focus changes reset filter state and highlights can be delivered at the next eligible interval. No direct device vibration testing.
+
+Video alignment uses structured pair keys, a dedicated serial worker, cancellation on release, and clears both caches. Existing decoding/fingerprinting and matching algorithms are retained. No stream authorization behavior changed. Race between worker shutdown and a caller starting a request may surface as cancellation. Five regression tests added. R35 Android compilation and tests have not yet been run or verified in this turn. No independent-origin, visual parity, or copyright clearance claim; all existing third-party libraries and notices remain. No manual APK or OTA publish.

@@ -1,93 +1,119 @@
-// VideoAudioSync.kt
-
 package com.sovia.music.lyrics
 
 import android.net.Uri
 import android.os.SystemClock
 import android.util.LruCache
+import android.util.Log
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import com.sovia.music.playback.audio.StreamPcmDecoder
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.job
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.Executors
 
-// listens to a song and its music video side by side and works out where the song sits in the video; lives in the music service, whose data source can read either
+/** Serializes fingerprint decoding, caches successful alignments, and owns its worker lifecycle. */
 @UnstableApi
 class VideoAudioSync(
-    private val dataSourceFactory: () -> DataSource.Factory,
-    // streams opened only to be listened to, so the service doesn't report their failures as the user's playback failing
+    private val dataSourceFactory: ()->DataSource.Factory,
     private val listeningOnly: MutableSet<String>,
 ) {
-    // a recording to read: listeningOnly when it isn't the one playing
-    class Source(val uri: Uri, val key: String, val listeningOnly: Boolean)
-
-    private class Found(val map: SongVideoMap?, val atMs: Long)
-
-    // its own quiet thread: listening must never compete with decoding the song that's playing
-    private val dispatcher = Executors.newSingleThreadExecutor { runnable ->
-        Thread(runnable, "video-audio-sync").apply { priority = Thread.NORM_PRIORITY - 2; isDaemon = true }
+    class Source(val uri: Uri,val key: String,val listeningOnly: Boolean)
+    private data class PairKey(val song: String,val video: String)
+    private data class Cached(val map: SongVideoMap?,val at: Long)
+    private val worker=Executors.newSingleThreadExecutor { task ->
+        Thread(task,"sovia-video-sync").apply {
+            priority=Thread.NORM_PRIORITY-2
+            isDaemon=true
+        }
     }.asCoroutineDispatcher()
-    private val prints = LruCache<String, AudioPrints>(6)
-    private val found = LruCache<String, Found>(24)
-    // one recording at a time, so two requests for the same pair share the work instead of doubling it
-    private val listening = Mutex()
+    private val gate=Mutex()
+    private val lifecycle=Any()
+    private val active=HashSet<Job>()
+    private val fingerprints=LruCache<String,AudioPrints>(6)
+    private val matches=LruCache<PairKey,Cached>(24)
+    @Volatile private var closed=false
 
     fun release() {
-        dispatcher.close()
-        prints.evictAll()
+        val jobs=synchronized(lifecycle) {
+            if(closed) return
+            closed=true
+            val snapshot=active.toList()
+            active.clear()
+            fingerprints.evictAll()
+            matches.evictAll()
+            snapshot
+        }
+        jobs.forEach { it.cancel() }
+        worker.close()
     }
 
-    // null when the two don't share a recording (a live version, a cover) or one of them couldn't be read
-    suspend fun match(song: Source, video: Source): SongVideoMap? {
-        val key = "${song.key}>${video.key}"
-        known(key)?.let { return it.map }
-        return withContext(dispatcher) {
-            listening.withLock {
-                known(key)?.let { return@withLock it.map }
-                val songPrints = printsOf(song) ?: return@withLock null
-                val videoPrints = printsOf(video) ?: return@withLock null
-                val map = AudioMatcher.match(songPrints, videoPrints)
-                android.util.Log.i("VideoAudioSync", "${song.key} in ${video.key}: ${map ?: "no match"}")
-                found.put(key, Found(map, SystemClock.elapsedRealtime()))
-                map
+    suspend fun match(song: Source,video: Source): SongVideoMap? {
+        if(closed) return null
+        val key=PairKey(song.key,video.key)
+        cached(key)?.let { return it.map }
+        return withContext(worker) {
+            val job=currentCoroutineContext().job
+            synchronized(lifecycle) {
+                if(closed) return@withContext null
+                active.add(job)
+            }
+            try {
+                gate.withLock {
+                    if(closed) return@withLock null
+                    cached(key)?.let { return@withLock it.map }
+                    val a=decode(song) ?: return@withLock null
+                    val b=decode(video) ?: return@withLock null
+                    val result=AudioMatcher.match(a,b)
+                    synchronized(lifecycle) {
+                        if(!closed) matches.put(key,Cached(result,SystemClock.elapsedRealtime()))
+                    }
+                    if(closed) null else result
+                }
+            } finally {
+                synchronized(lifecycle) { active.remove(job) }
             }
         }
     }
 
-    // a match is kept for good; no match is asked again after a while, in case the song's lyrics or video changed
-    private fun known(key: String): Found? =
-        found.get(key)?.takeIf { it.map != null || SystemClock.elapsedRealtime() - it.atMs < MissRetryMs }
+    private fun cached(key: PairKey): Cached? =
+        matches.get(key)?.takeIf { it.map!=null || SystemClock.elapsedRealtime()-it.at<MISS_TTL }
 
-    private suspend fun printsOf(source: Source): AudioPrints? {
-        prints.get(source.key)?.let { return it }
-        if (source.listeningOnly) listeningOnly += source.key
+    private suspend fun decode(source: Source): AudioPrints? {
+        fingerprints.get(source.key)?.let { return it }
+        if(closed) return null
+        if(source.listeningOnly) listeningOnly.add(source.key)
         return try {
-            val printer = AudioPrinter()
-            withTimeoutOrNull(ListenTimeoutMs) {
-                StreamPcmDecoder.decode(dataSourceFactory(), source.uri, source.key, MaxRecordingUs) { pcm, channels, sampleRate, presentationUs ->
-                    printer.feed(pcm, channels, sampleRate, presentationUs)
+            val printer=AudioPrinter()
+            withTimeoutOrNull(TIMEOUT) {
+                StreamPcmDecoder.decode(dataSourceFactory(),source.uri,source.key,MAX_US) { pcm,channels,rate,time ->
+                    printer.feed(pcm,channels,rate,time)
                 }
             } ?: return null
-            printer.finish()?.also { prints.put(source.key, it) }
-        } catch (e: CancellationException) {
+            val result=printer.finish() ?: return null
+            synchronized(lifecycle) {
+                if(!closed) fingerprints.put(source.key,result)
+            }
+            if(closed) null else result
+        } catch(e: CancellationException) {
             throw e
-        } catch (e: Exception) {
-            android.util.Log.w("VideoAudioSync", "Couldn't listen to ${source.key}", e)
+        } catch(e: Exception) {
+            Log.w("SoviaVideoSync","Fingerprint decoding failed",e)
             null
         } finally {
-            if (source.listeningOnly) listeningOnly -= source.key
+            if(source.listeningOnly) listeningOnly.remove(source.key)
         }
     }
 
     private companion object {
-        // the first 90 seconds is enough to line up any intro or cut without downloading two whole 20-minute streams
-        const val MaxRecordingUs = 90 * 1_000_000L
-        const val ListenTimeoutMs = 60_000L
-        const val MissRetryMs = 10 * 60_000L
+        const val MAX_US=90_000_000L
+        const val TIMEOUT=60_000L
+        const val MISS_TTL=600_000L
     }
 }
