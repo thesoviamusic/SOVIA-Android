@@ -34,7 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -93,7 +93,7 @@ fun PopupSheetState.showAddLocalMusicSheet(viewModel: LibraryImportViewModel, on
     var sheet: PopupSheetHandle? = null
     sheet = showWithHandle(
         buttonBar = {
-            val scan by viewModel.scan.collectAsState()
+            val scan by viewModel.scan.collectAsStateWithLifecycle()
             val count = selection.keys.size
             val stillRunning = stringResource(R.string.lib_import_still_running)
             SheetPillButton(
@@ -115,7 +115,7 @@ fun PopupSheetState.showAddLocalMusicSheet(viewModel: LibraryImportViewModel, on
             )
         },
     ) {
-        val scan by viewModel.scan.collectAsState()
+        val scan by viewModel.scan.collectAsStateWithLifecycle()
         val cardLabel = stringResource(R.string.storage_place_card)
         val songs = remember(scan, cardLabel) {
             (scan as? DeviceScan.Found)?.songs?.map { song ->

@@ -63,6 +63,7 @@ internal class VocalActivityAnalyzer {
 
     /** [pcm] is interleaved 16-bit audio starting [presentationUs] into the song. */
     fun feed(pcm: ShortBuffer, channels: Int, inputRate: Int, presentationUs: Long) {
+        if (channels <= 0 || inputRate <= 0 || !pcm.hasRemaining()) return
         if (originUs == null) originUs = presentationUs
         val current = resampler?.takeIf { it.inputRate == inputRate }
             ?: StereoResampler(inputRate).also { resampler = it }

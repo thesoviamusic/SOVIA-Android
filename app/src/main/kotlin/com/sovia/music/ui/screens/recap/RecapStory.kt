@@ -652,7 +652,7 @@ private fun RecapStory(
             val gap = geo.dp(18f)
             val top = topInsetPx + gap
             val room = (sheetTop - gap - top).coerceAtLeast(h * 0.3f)
-            zoomTarget[0] = (room / h).coerceIn(0.36f, 0.7f)
+            zoomTarget[0] = (room / h.coerceAtLeast(1f)).coerceIn(0.36f, 0.7f)
             zoomTarget[1] = top + room / 2f
         }
 
@@ -720,7 +720,7 @@ private fun RecapStory(
                         modifier = Modifier
                             .fillMaxSize()
                             .graphicsLayer {
-                                val z = shareZoom().coerceIn(0f, 1f)
+                                val z = (shareZoom().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                                 val squeeze = holdSqueeze.value * (1f - z)
                                 shareTarget()
                                 val scale = lerpF(1f, zoomTarget[0], z) * (1f - 0.035f * squeeze)

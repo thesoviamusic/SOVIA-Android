@@ -595,10 +595,10 @@ internal fun DiscordStepSlider(
         val lastIndex = values.lastIndex.coerceAtLeast(1)
 
         fun valueAt(x: Float): Int {
-            val fraction = (x / widthPx).coerceIn(0f, 1f)
+            val fraction = (((x.takeIf { it.isFinite() } ?: 0f) / widthPx.coerceAtLeast(1f))).coerceIn(0f, 1f)
             return values[(fraction * lastIndex).roundToInt().coerceIn(0, values.lastIndex)]
         }
-        val fraction = values.indexOf(value).coerceAtLeast(0).toFloat() / lastIndex
+        val fraction = values.indexOf(value).coerceAtLeast(0).toFloat() / lastIndex.coerceAtLeast(1)
         val mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 12.sp, color = DiscordColors.Secondary)
 
         Box(

@@ -25,7 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -92,7 +92,7 @@ private fun PageCover(block: PageBlock.Cover, cover: String?) {
 @Composable
 private fun PageSongs(block: PageBlock.Songs, subject: PageSubject) {
     val connection = LocalPlayerConnection.current
-    val playing by (connection?.mediaMetadata ?: NoSong).collectAsState()
+    val playing by (connection?.mediaMetadata ?: NoSong).collectAsStateWithLifecycle()
     val songs = subject.songs.take(block.limit)
     var shown by rememberSaveable { mutableIntStateOf(FirstRows) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

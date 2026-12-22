@@ -427,7 +427,8 @@ private fun ToggleRowChrome(
 private fun SafeSliderRow(spec: SafeAppSettings.Slider, corner: Dp, glass: GlassState?, glassRadius: Float?) {
     var value by rememberPreference(spec.key, spec.default)
     val accent = MaterialTheme.colorScheme.primary
-    val formatted = if ((spec.step ?: 1f) >= 1f) "${value.roundToInt()}${spec.unit}" else "${"%.1f".format(value)}${spec.unit}"
+    val safeValue = (value.takeIf { it.isFinite() } ?: spec.default).coerceIn(spec.min, spec.max)
+    val formatted = if ((spec.step ?: 1f) >= 1f) "${safeValue.roundToInt()}${spec.unit}" else "${"%.1f".format(safeValue)}${spec.unit}"
     SettingsBlockSurface(
         corner = corner,
         glass = glass,
@@ -445,7 +446,7 @@ private fun SafeSliderRow(spec: SafeAppSettings.Slider, corner: Dp, glass: Glass
             }
             Spacer(Modifier.height(4.dp))
             Slider(
-                value = value.coerceIn(spec.min, spec.max),
+                value = safeValue,
                 onValueChange = { raw ->
                     val stepped = spec.step?.takeIf { it > 0f }?.let { step -> ((raw / step).roundToInt() * step) } ?: raw
                     value = stepped.coerceIn(spec.min, spec.max)

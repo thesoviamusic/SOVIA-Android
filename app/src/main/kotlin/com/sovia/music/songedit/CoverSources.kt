@@ -62,7 +62,7 @@ object CoverSources {
     }.flowOn(Dispatchers.IO)
 
     private suspend fun youTubeMusic(title: String, artist: String, match: Match): List<CoverOption> {
-        val songs = YouTube.search("$title $artist".trim(), YouTube.SearchFilter.FILTER_SONG).getOrNull()
+        val songs = YouTube.search("$title $artist".trim(), YouTube.SearchFilter.FILTER_SONG).onFailure { if (it is CancellationException) throw it }.getOrNull()
             ?.items.orEmpty()
             .filterIsInstance<SongItem>()
             .filterNot { it.isVideoSong }

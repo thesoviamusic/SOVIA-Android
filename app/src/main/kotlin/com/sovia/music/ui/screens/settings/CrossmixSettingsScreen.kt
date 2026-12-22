@@ -88,7 +88,7 @@ fun CrossmixSettingsScreen(navController: NavController) {
     }
 
     val crossmixTools = crossmixTestItems(isVisible = testTools && selectedMode == CrossmixMode.CROSSMIX)
-    val manualSeconds = crossfadeDuration.coerceIn(ManualMinSeconds, ManualMaxSeconds)
+    val manualSeconds = (crossfadeDuration.takeIf { it.isFinite() } ?: ManualMinSeconds).coerceIn(ManualMinSeconds, ManualMaxSeconds)
 
     // the crossmix picture glows with the music
     ListenToAudio()

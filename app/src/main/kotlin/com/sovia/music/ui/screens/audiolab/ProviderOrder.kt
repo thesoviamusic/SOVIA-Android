@@ -162,7 +162,7 @@ fun ProviderOrder(
                                             dragOffset += amount.y
                                             val list = currentItems
                                             val from = list.indexOf(id)
-                                            val to = (from + (dragOffset / slotPx).roundToInt()).coerceIn(0, list.size - 1)
+                                            val to = if (from >= 0 && slotPx > 0f && dragOffset.isFinite()) (from.toLong() + (dragOffset / slotPx).roundToInt()).coerceIn(0L, (list.size - 1).toLong()).toInt() else from
                                             if (to != from) {
                                                 items = list.toMutableList().apply { add(to, removeAt(from)) }
                                                 dragOffset -= (to - from) * slotPx

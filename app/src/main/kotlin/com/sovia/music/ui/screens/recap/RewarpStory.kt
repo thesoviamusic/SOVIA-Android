@@ -409,7 +409,7 @@ private fun RewarpStory(
             val gap = with(density) { 18.dp.toPx() }
             val top = topInsetPx + gap
             val room = (sheetTop - gap - top).coerceAtLeast(h * 0.3f)
-            zoomTarget[0] = (room / h).coerceIn(0.36f, 0.7f)
+            zoomTarget[0] = (room / h.coerceAtLeast(1f)).coerceIn(0.36f, 0.7f)
             zoomTarget[1] = top + room / 2f
         }
 
@@ -445,7 +445,7 @@ private fun RewarpStory(
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
-                            val z = shareZoom().coerceIn(0f, 1f)
+                            val z = (shareZoom().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                             val squeeze = holdSqueeze.value * (1f - z)
                             shareTarget()
                             val scale = lerpF(1f, zoomTarget[0], z) * (1f - 0.035f * squeeze)
@@ -521,6 +521,7 @@ private fun RewarpStory(
 private fun RewarpChaptersHost(timeline: RewarpTimeline, bundle: RewarpBundle, mock: Mock) {
     val range by remember(timeline) { derivedStateOf { timeline.mountedRange() } }
     val chapters = timeline.chapters
+    if (chapters.isEmpty()) return
     val first = (range / 32).coerceIn(0, chapters.lastIndex)
     val last = (range % 32).coerceIn(first, chapters.lastIndex)
     for (index in first..last) {

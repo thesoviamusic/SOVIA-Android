@@ -28,7 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -109,7 +109,7 @@ fun SongInfoRow(
     onSidePositioned: (androidx.compose.ui.geometry.Rect) -> Unit = {},
 ) {
     val playerConnection = LocalPlayerConnection.current ?: return
-    val trackInfo by playerConnection.uiState.trackInfo.collectAsState()
+    val trackInfo by playerConnection.uiState.trackInfo.collectAsStateWithLifecycle()
     // the player's row of songs: the title rides it with the cover
     val carousel = LocalSongCarousel.current
 
@@ -365,7 +365,7 @@ private fun SongLines(
         // each song keeps its own badge through the slide
         val facts by remember(mediaId) {
             playerConnection.streamFacts(mediaId)
-        }.collectAsState(initial = null)
+        }.collectAsStateWithLifecycle(initialValue = null)
         val larp = rememberLarpMode()
         val badge = when {
             larp != null -> larpBadgeText(larp)

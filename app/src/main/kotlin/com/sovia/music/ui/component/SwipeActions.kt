@@ -36,7 +36,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -344,7 +344,7 @@ fun SwipeActionsBox(
                             animate(
                                 initialValue = offset,
                                 targetValue = 0f,
-                                initialVelocity = velocity.coerceIn(-3000f, 3000f) * 0.35f,
+                                initialVelocity = (velocity.takeIf { it.isFinite() } ?: 0f).coerceIn(-3000f, 3000f) * 0.35f,
                                 animationSpec = spring(dampingRatio = 0.62f, stiffness = 380f),
                             ) { value, _ ->
                                 offset = value
@@ -547,7 +547,7 @@ fun downloadSwipeAction(mediaItem: (() -> MediaItem)?): SwipeAction {
     val item = remember(mediaItem) { mediaItem?.invoke() }
     val download by remember(downloadUtil, item?.mediaId) {
         if (item != null) downloadUtil.getDownload(item.mediaId) else kotlinx.coroutines.flow.flowOf(null)
-    }.collectAsState(initial = null)
+    }.collectAsStateWithLifecycle(initialValue = null)
     val isDownloaded = download?.state == Download.STATE_COMPLETED || download?.state == Download.STATE_DOWNLOADING
     return SwipeAction(
         icon = if (isDownloaded) R.drawable.offline else SongSwipeAction.Download.icon,
@@ -690,7 +690,7 @@ fun librarySwipeAction(song: SongItem): SwipeAction {
     val database = LocalDatabase.current
     val inLibrary by remember(song.id) {
         database.song(song.id).map { it?.song?.inLibrary != null }.distinctUntilChanged()
-    }.collectAsState(initial = false)
+    }.collectAsStateWithLifecycle(initialValue = false)
     return SwipeAction(
         icon = if (inLibrary) R.drawable.library_add_check else R.drawable.library_add,
         color = SwipeSaveColor,

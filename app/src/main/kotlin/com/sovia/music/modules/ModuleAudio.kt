@@ -49,7 +49,7 @@ internal class ModuleAudio(
         val presets = (o["presets"] as? JsonArray).orEmpty().mapNotNull { p ->
             val preset = p as? JsonObject ?: return@mapNotNull null
             val name = preset.text("name") ?: return@mapNotNull null
-            val values = (preset["values"] as? JsonObject).orEmpty().mapNotNull { (knob, v) -> (v as? JsonPrimitive)?.floatOrNull?.let { knob to it } }.toMap()
+            val values = (preset["values"] as? JsonObject).orEmpty().mapNotNull { (knob, v) -> (v as? JsonPrimitive)?.floatOrNull?.takeIf { it.isFinite() }?.let { knob to it } }.toMap()
             name to values
         }
         return listOf(ModuleProcessors.scriptKind(moduleId, moduleName, id, o.text("name") ?: id, o.text("category"), o.text("description"), script, presets))
@@ -62,7 +62,19 @@ internal class ModuleAudio(
         if (parts.any { it.isEmpty() || it == "." || it == ".." }) return null
         val file = ModuleSanitizer.safeChild(folder, *parts.toTypedArray()) ?: return null
         if (!file.isFile || file.length() > MaxScriptBytes) return null
-        return runCatching { file.readText() }.getOrNull()
+        return runCatching {
+            file.inputStream().use { input ->
+                val out = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(8192)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    if (count == 0 || out.size().toLong() + count > MaxScriptBytes) return@use null
+                    out.write(buffer, 0, count)
+                }
+                out.toString(Charsets.UTF_8.name())
+            }
+        }.getOrNull()
     }
 
     // only a module with its own code has a native folder, and that code is signed with mochy's key

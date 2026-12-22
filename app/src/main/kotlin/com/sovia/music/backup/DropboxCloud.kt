@@ -34,11 +34,12 @@ internal class DropboxCloud(private val session: OAuthSession) : BackupCloud {
 
     override suspend fun list(): List<CloudBackupFile> {
         val found = mutableListOf<CloudBackupFile>()
+        val seenCursors = HashSet<String>()
         var page = JSONObject(rpc("files/list_folder", JSONObject().put("path", "")))
         while (true) {
             val entries = page.optJSONArray("entries")
             for (i in 0 until (entries?.length() ?: 0)) {
-                val entry = entries!!.getJSONObject(i)
+                val entry = entries?.optJSONObject(i) ?: continue
                 if (entry.optString(".tag") != "file" || !BackupNames.isBackup(entry.optString("name"))) continue
                 found += CloudBackupFile(
                     id = entry.getString("id"),
@@ -48,7 +49,7 @@ internal class DropboxCloud(private val session: OAuthSession) : BackupCloud {
                 )
             }
             if (!page.optBoolean("has_more")) break
-            page = JSONObject(rpc("files/list_folder/continue", JSONObject().put("cursor", page.getString("cursor"))))
+            page = JSONObject(rpc("files/list_folder/continue", JSONObject().put("cursor", page.getString("cursor").also { if (!seenCursors.add(it)) throw java.io.IOException("Repeated backup listing cursor") })))
         }
         return found
     }

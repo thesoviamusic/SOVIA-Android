@@ -22,7 +22,7 @@ suspend fun Result<PlaylistPage>.completed(): Result<PlaylistPage> = runCatching
         seenContinuations.add(continuation)
         requestCount++
 
-        val continuationPage = YouTube.playlistContinuation(continuation).getOrNull() ?: break
+        val continuationPage = YouTube.playlistContinuation(continuation).onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }.getOrNull() ?: break
         // an empty page never carries a next token, and youtube only hands out a token when more songs follow
         if (continuationPage.songs.isEmpty()) break
 
@@ -35,7 +35,7 @@ suspend fun Result<PlaylistPage>.completed(): Result<PlaylistPage> = runCatching
         songsContinuation = continuation,
         continuation = page.continuation
     )
-}
+}.onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }
 
 // when paging stops early, continuation keeps the token it stopped on, so a sync knows the list is short
 @JvmName("completedPlaylist")
@@ -55,7 +55,7 @@ suspend fun Result<LibraryPage>.completed(): Result<LibraryPage> = runCatching {
         seenContinuations.add(continuation)
         requestCount++
 
-        val continuationPage = YouTube.libraryContinuation(continuation).getOrNull() ?: break
+        val continuationPage = YouTube.libraryContinuation(continuation).onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }.getOrNull() ?: break
 
         if (continuationPage.items.isEmpty()) {
             consecutiveEmptyResponses++
@@ -71,7 +71,7 @@ suspend fun Result<LibraryPage>.completed(): Result<LibraryPage> = runCatching {
         items = items,
         continuation = continuation
     )
-}
+}.onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }
 
 fun ByteArray.toHex(): String = joinToString(separator = "") { eachByte -> "%02x".format(eachByte) }
 
@@ -92,11 +92,11 @@ private val DURATION_REGEX = Regex("^(?:(\\p{Nd}+)[:.])?(\\p{Nd}+)[:.](\\p{Nd}{2
 
 fun String.parseTime(): Int? {
     val (hours, minutes, seconds) = DURATION_REGEX.matchEntire(trim())?.destructured ?: return null
-    return try {
-        (hours.toIntOrNull() ?: 0) * 3600 + minutes.toInt() * 60 + seconds.toInt()
-    } catch (e: NumberFormatException) {
-        null
-    }
+    val h = if (hours.isEmpty()) 0L else hours.toLongOrNull() ?: return null
+    val m = minutes.toLongOrNull() ?: return null
+    val s = seconds.toLongOrNull() ?: return null
+    if (s >= 60 || (hours.isNotEmpty() && m >= 60) || h > Int.MAX_VALUE / 3600L || m > Int.MAX_VALUE / 60L) return null
+    return (h * 3600L + m * 60L + s).takeIf { it <= Int.MAX_VALUE }?.toInt()
 }
 
 fun isPrivateId(browseId: String): Boolean {

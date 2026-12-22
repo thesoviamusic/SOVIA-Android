@@ -177,7 +177,7 @@ internal fun TvShell(
                             .focusRestorer()
                             .focusGroup()
                             .graphicsLayer {
-                                val open = (sheet.value / sheet.expandedBound).coerceIn(0f, 1f)
+                                val open = ((sheet.value / sheet.expandedBound).takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                                 alpha = 1f - open
                                 // one cached layer while the player slides over, nothing at all once it's covered
                                 if (open > 0.001f && open < 0.999f) compositingStrategy = CompositingStrategy.Offscreen
@@ -326,8 +326,8 @@ private const val PillGrowFadeShare = 0.35f
 // whole screen as [progress] goes from 0 to 1 - the same pill the remote just pressed, not a generic slide-up
 private fun Modifier.growFromPill(progress: () -> Float, pill: () -> Rect?): Modifier = graphicsLayer {
     val source = pill() ?: return@graphicsLayer
-    val t = progress().coerceIn(0f, 1f)
-    if (t >= 0.999f) return@graphicsLayer
+    val t = (progress().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
+    if (t >= 0.999f || size.width <= 0f || size.height <= 0f) return@graphicsLayer
     val screenCenter = Offset(size.width / 2f, size.height / 2f)
     val pillCenter = source.center
     scaleX = lerp(source.width / size.width, 1f, t)

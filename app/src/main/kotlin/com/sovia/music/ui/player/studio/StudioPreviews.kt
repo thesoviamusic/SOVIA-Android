@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -153,9 +153,9 @@ internal fun FlagshipPreview(
     flagship: Boolean = false,
 ) {
     val connection = LocalPlayerConnection.current ?: return
-    val track by connection.uiState.trackInfo.collectAsState()
-    val transport by connection.uiState.transportState.collectAsState()
-    val queue by connection.uiState.queueState.collectAsState()
+    val track by connection.uiState.trackInfo.collectAsStateWithLifecycle()
+    val transport by connection.uiState.transportState.collectAsStateWithLifecycle()
+    val queue by connection.uiState.queueState.collectAsStateWithLifecycle()
     val flagshipCover by rememberEnumPreference(PlayerCoverStyleKey, DefaultPlayerCoverStyle)
     val coverStyle = if (turntable) PlayerCoverStyle.TURNTABLE else flagshipCover
     val backgroundStyle by rememberEnumPreference(

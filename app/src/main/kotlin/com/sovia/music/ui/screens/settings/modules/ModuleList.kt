@@ -124,8 +124,8 @@ internal fun ModuleList(
                     dragOffset += amount
                     val list = currentOrder
                     val from = list.indexOf(id)
-                    val to = (from + (dragOffset / slotPx).roundToInt()).coerceIn(0, list.size - 1)
-                    if (to != from) {
+                    val to = if (from >= 0 && slotPx > 0f && dragOffset.isFinite()) (from.toLong() + (dragOffset / slotPx).roundToInt()).coerceIn(0L, (list.size - 1).toLong()).toInt() else from
+                    if (from >= 0 && to != from) {
                         order = list.toMutableList().apply { add(to, removeAt(from)) }
                         dragOffset -= (to - from) * slotPx
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -210,7 +210,7 @@ internal fun ModuleList(
 private fun Modifier.revealWidth(full: Dp, progress: () -> Float) = layout { measurable, constraints ->
     val fullPx = full.roundToPx()
     val placeable = measurable.measure(constraints.copy(minWidth = fullPx, maxWidth = fullPx))
-    layout((fullPx * progress()).roundToInt(), placeable.height) { placeable.place(0, 0) }
+    layout((fullPx * (progress().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)).roundToInt(), placeable.height) { placeable.place(0, 0) }
 }
 
 /** one module as the mock draws it: its icon, its name, how it's doing, and what it adds with its version in the corner */

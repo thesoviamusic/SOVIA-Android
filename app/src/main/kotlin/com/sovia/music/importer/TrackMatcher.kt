@@ -88,6 +88,7 @@ class TrackMatcher(
     }
 
     private suspend fun search(query: String, filter: YouTube.SearchFilter): List<SongItem> {
+        if (query.isBlank()) return emptyList()
         repeat(2) { attempt ->
             try {
                 val result = YouTube.search(query, filter).getOrThrow()

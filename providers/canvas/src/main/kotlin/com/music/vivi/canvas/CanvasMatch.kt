@@ -33,7 +33,9 @@ object CanvasMatch {
 
     /** true when either length is unknown, there's nothing to tell them apart by */
     fun closeDuration(candidateSec: Double?, wantedSec: Int?): Boolean {
-        if (candidateSec == null || candidateSec <= 0 || wantedSec == null || wantedSec <= 0) return true
+        if (candidateSec == null || wantedSec == null || wantedSec <= 0) return true
+        if (!candidateSec.isFinite()) return false
+        if (candidateSec <= 0) return true
         return abs(candidateSec - wantedSec) <= DURATION_TOLERANCE_SEC
     }
 

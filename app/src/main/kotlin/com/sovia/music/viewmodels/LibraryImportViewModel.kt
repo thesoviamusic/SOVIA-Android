@@ -104,7 +104,7 @@ class LibraryImportViewModel @Inject constructor(
      */
     suspend fun addFolder(tree: Uri): Boolean {
         val scanned = withContext(Dispatchers.IO) {
-            runCatching { LocalFolders.add(context, tree) }.getOrNull() ?: return@withContext null
+            runCatching { LocalFolders.add(context, tree) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull() ?: return@withContext null
             LocalFolders.scan(context, tree)
         }
         if (scanned == null) {

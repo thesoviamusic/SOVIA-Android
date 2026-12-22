@@ -90,7 +90,7 @@ private fun formatCard(c: Context, input: StatsInput): StatCard {
             containerName(d.containerMime)?.let { c.t(R.string.pc_stat_container) to it },
             c.t(R.string.pc_stat_media_id) to input.mediaId,
             input.from?.matchedId?.let { c.t(R.string.pc_stat_matched_as) to "${input.from.name} #$it" },
-            c.t(R.string.pc_stat_volume) to "${(input.playerVolume * 100).roundToInt()}%",
+            c.t(R.string.pc_stat_volume) to "${((input.playerVolume.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f) * 100).roundToInt()}%",
             input.youtubeFormat?.loudnessDb?.let { c.t(R.string.pc_stat_loudness) to String.format(Locale.US, "%+.1f dB", it) },
             fileSize?.let { c.t(R.string.pc_stat_file_size) to megabytes(it) },
         ),

@@ -76,7 +76,7 @@ internal fun TransitionModeGrid(
         val gap = CardGap.roundToPx()
         val rowStep = (SmallCardHeight + CardGap).toPx()
         val placeables = measurables.mapIndexed { i, measurable ->
-            val width = (motions[i].width.value * (total + gap) - gap).roundToInt().coerceIn(1, total)
+            val width = (motions[i].width.value * (total + gap) - gap).roundToInt().coerceIn(minOf(1, total), total)
             measurable.measure(Constraints.fixedWidth(width))
         }
         val tops = motions.map { (it.row.value * rowStep).roundToInt() }

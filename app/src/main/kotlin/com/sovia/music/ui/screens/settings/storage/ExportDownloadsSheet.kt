@@ -26,7 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,7 +72,7 @@ fun PopupSheetState.showExportDownloadsSheet(viewModel: StorageViewModel) {
     viewModel.clearExport()
     show(
         buttonBar = {
-            val step by viewModel.exportStep.collectAsState()
+            val step by viewModel.exportStep.collectAsStateWithLifecycle()
             val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
                 if (tree != null) viewModel.export(tree, options.choice())
             }
@@ -103,7 +103,7 @@ fun PopupSheetState.showExportDownloadsSheet(viewModel: StorageViewModel) {
 @Composable
 private fun ExportSheetContent(viewModel: StorageViewModel, options: ExportOptions) {
     LaunchedEffect(Unit) { options.sdCards = viewModel.sdCards() }
-    val step by viewModel.exportStep.collectAsState()
+    val step by viewModel.exportStep.collectAsStateWithLifecycle()
     val locked = step is ExportStep.Working
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 8.dp)) {
         SheetLabel(stringResource(R.string.storage_export_sheet_title))

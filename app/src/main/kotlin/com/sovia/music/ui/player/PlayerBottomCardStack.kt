@@ -24,7 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -161,16 +161,16 @@ internal fun PlayerBottomCardStack(
     val scope = rememberCoroutineScope()
 
     val lyricsViewModel: LyricsScreenViewModel = hiltViewModel()
-    val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+    val mediaMetadata by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
     LaunchedEffect(mediaMetadata?.id) {
         mediaMetadata?.let(lyricsViewModel::ensureLyricsLoaded)
     }
 
-    val lyricsEntity by playerConnection.currentLyrics.collectAsState(initial = null)
+    val lyricsEntity by playerConnection.currentLyrics.collectAsStateWithLifecycle(initialValue = null)
     // The queue in play order, with the current song's place in that order. The song's index in
     // the player is a different number once shuffled, and reading the list with it showed a
     // "next song" that wasn't the one about to play.
-    val queue by playerConnection.queueSnapshot.collectAsState()
+    val queue by playerConnection.queueSnapshot.collectAsStateWithLifecycle()
 
     val lines = remember(lyricsEntity?.lyrics) {
         val raw = lyricsEntity?.lyrics

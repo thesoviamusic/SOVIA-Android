@@ -163,13 +163,13 @@ private fun ToggleField(field: ModuleField, on: Boolean, onChange: (Boolean) -> 
 @OptIn(FlowPreview::class)
 @Composable
 private fun SliderField(field: ModuleField, saved: String, range: FieldRange, onSave: (String) -> Unit) {
-    var value by remember(field.id) { mutableFloatStateOf(saved.toFloatOrNull()?.coerceIn(range.start, range.end) ?: range.start) }
+    var value by remember(field.id) { mutableFloatStateOf(saved.toFloatOrNull()?.takeIf { it.isFinite() }?.coerceIn(range.start, range.end) ?: range.start) }
     val save by rememberUpdatedState(onSave)
     LaunchedEffect(field.id) {
         snapshotFlow { value }.drop(1).debounce(120).collect { save(formatNumber(it)) }
     }
     // a notch every step, the slider's own steps counting the ones between the ends
-    val steps = range.step?.let { (((range.end - range.start) / it).roundToInt() - 1).coerceIn(0, 200) } ?: 0
+    val steps = range.step?.takeIf { it.isFinite() && it > 0f }?.let { (((range.end - range.start) / it).coerceIn(1f, 201f).roundToInt() - 1) } ?: 0
     PageCard(padding = 14) {
         LabSlider(
             label = field.label,

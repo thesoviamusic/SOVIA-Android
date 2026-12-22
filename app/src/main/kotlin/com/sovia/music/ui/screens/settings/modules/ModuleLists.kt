@@ -18,7 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -46,7 +46,7 @@ import com.sovia.music.viewmodels.ModulesViewModel
 /** the servers the module plays from, the ones people added first, and adding another */
 @Composable
 internal fun ModuleServers(id: String, viewModel: ModulesViewModel) {
-    val servers by viewModel.servers.collectAsState()
+    val servers by viewModel.servers.collectAsStateWithLifecycle()
     val overlay = LocalZoomOutOverlayState.current
     LaunchedEffect(id) { viewModel.loadServers(id) }
 
@@ -78,7 +78,7 @@ private fun ServerRow(server: ModuleServer, onRemove: () -> Unit) {
 /** what people added to the module (scripts, links), each with whether it worked last time, swiped away to remove */
 @Composable
 internal fun ModuleItems(id: String, module: ItemListModule, viewModel: ModulesViewModel) {
-    val items by viewModel.items.collectAsState()
+    val items by viewModel.items.collectAsStateWithLifecycle()
     val overlay = LocalZoomOutOverlayState.current
     LaunchedEffect(id) { viewModel.loadItems(id) }
 

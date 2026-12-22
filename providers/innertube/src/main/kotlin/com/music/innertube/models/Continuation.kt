@@ -17,4 +17,4 @@ data class Continuation(
 }
 
 fun List<Continuation>.getContinuation() =
-    firstOrNull()?.nextContinuationData?.continuation
+    firstNotNullOfOrNull { it.nextContinuationData?.continuation?.takeIf(String::isNotBlank) }

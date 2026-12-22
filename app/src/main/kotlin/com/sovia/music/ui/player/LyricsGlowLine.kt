@@ -117,7 +117,7 @@ private val BlurEffectCache: Array<androidx.compose.ui.graphics.RenderEffect?> =
 
 // a lyric line's or a note's own blur, so it goes with element blur switched off
 internal fun blurEffectForRadius(radius: Float): androidx.compose.ui.graphics.RenderEffect? {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || radius <= 0.05f) return null
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !radius.isFinite() || radius <= 0.05f) return null
     if (!com.sovia.music.ui.utils.AppMotion.elementBlur) return null
     val step = (radius / BlurQuantStepPx).roundToInt().coerceIn(1, BlurEffectCache.lastIndex)
     BlurEffectCache[step]?.let { return it }
@@ -1519,7 +1519,7 @@ private fun rememberBackingExpand(
                 // and fold away once done. Taking the larger of this and the main line's state kept
                 // them open for the whole line and they never hid. Untimed ones still follow the line.
                 val next = if (firstStart == null || lastEnd == null) {
-                    lineAmplitudeProvider().coerceIn(0f, 1f)
+                    (lineAmplitudeProvider().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                 } else {
                     own
                 }
@@ -1583,7 +1583,7 @@ internal fun rememberBloomModifier(
 
     return Modifier.graphicsLayer {
         val layout = layoutHolder[0]
-        val amp = amplitudeProvider().coerceIn(0f, 1f)
+        val amp = (amplitudeProvider().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
         val glow = head.glow.floatValue
         val bloom = BloomStrength * glow * amp
         if (layout == null || textLength == 0 || bloom <= BloomCutoff) {
@@ -1722,7 +1722,7 @@ internal fun rememberLegacyWaveModifier(
     return Modifier.graphicsLayer {
         val layout = layoutHolder[0]
         val h = head.offset.floatValue
-        val amp = amplitudeProvider().coerceIn(0f, 1f)
+        val amp = (amplitudeProvider().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
 
         if (layout == null || textLength == 0 || h <= 0f || amp <= WaveCutoff) {
 

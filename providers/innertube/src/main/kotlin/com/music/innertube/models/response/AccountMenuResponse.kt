@@ -41,9 +41,9 @@ data class AccountMenuResponse(
                         ) {
                             fun toAccountInfo(isPremium: Boolean? = null) =
                                 AccountInfo(
-                                    name = accountName.runs!!.first().text,
-                                    email = email?.runs?.first()?.text,
-                                    channelHandle = channelHandle?.runs?.first()?.text,
+                                    name = accountName.runs?.firstOrNull()?.text.orEmpty(),
+                                    email = email?.runs?.firstOrNull()?.text,
+                                    channelHandle = channelHandle?.runs?.firstOrNull()?.text,
                                     thumbnailUrl = accountPhoto.thumbnails.lastOrNull()?.url?.let {
                                         if (it.startsWith("//")) "https:$it" else it
                                     },

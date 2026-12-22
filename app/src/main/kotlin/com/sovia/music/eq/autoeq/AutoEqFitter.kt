@@ -74,7 +74,7 @@ object AutoEqFitter {
         maxHz: Double,
     ): ParametricEQ {
         val n = frequencies.size
-        if (n < 8) return ParametricEQ(0.0, emptyList())
+        if (n < 8 || raw.size != n || target.size != n || !maxHz.isFinite() || maxHz < 20.0 || bands <= 0 || frequencies.any { !it.isFinite() || it <= 0.0 } || raw.any { !it.isFinite() } || target.any { !it.isFinite() } || (1 until n).any { frequencies[it] <= frequencies[it - 1] }) return ParametricEQ(0.0, emptyList())
         val octave = DoubleArray(n) { log2(frequencies[it]) }
         val cos1 = DoubleArray(n) { cos(2.0 * PI * frequencies[it] / SampleRate) }
         val cos2 = DoubleArray(n) { cos(4.0 * PI * frequencies[it] / SampleRate) }

@@ -69,7 +69,7 @@ internal class FileSliceBody(
             var sent = 0L
             while (sent < length) {
                 val read = input.read(buffer, 0, minOf(buffer.size.toLong(), length - sent).toInt())
-                if (read < 0) break
+                if (read <= 0) throw java.io.EOFException("Backup file ended during upload")
                 sink.write(buffer, 0, read)
                 sent += read
                 onSent(offset + sent)
@@ -88,6 +88,7 @@ internal fun Response.saveTo(into: File, expected: Long, onProgress: (Float) -> 
             while (true) {
                 val read = input.read(buffer)
                 if (read < 0) break
+                if (read == 0) throw java.io.IOException("No progress reading backup")
                 output.write(buffer, 0, read)
                 copied += read
                 if (total > 0) onProgress((copied.toDouble() / total).toFloat().coerceIn(0f, 1f))

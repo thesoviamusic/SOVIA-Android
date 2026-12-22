@@ -172,7 +172,7 @@ internal fun TransferRing(state: TransferState, progress: Float, modifier: Modif
     }
     val sweep = animateFloatAsState(
         targetValue = when (state) {
-            TransferState.Running -> if (spinning) 0.28f else progress.coerceIn(0.06f, 1f)
+            TransferState.Running -> if (spinning) 0.28f else (progress.takeIf { it.isFinite() } ?: 0f).coerceIn(0.06f, 1f)
             TransferState.Done -> 1f
             else -> 0f
         },

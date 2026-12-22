@@ -4,7 +4,7 @@ package com.sovia.music.ui.screens.settings.modules
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -124,8 +124,8 @@ internal fun rememberPageSubject(name: String, entry: NavBackStackEntry): PageSu
 @Composable
 private fun localPlaylist(args: Map<String, String>): PageSubject {
     val viewModel: LocalPlaylistViewModel = hiltViewModel()
-    val playlist by viewModel.playlist.collectAsState()
-    val rows by viewModel.playlistSongs.collectAsState()
+    val playlist by viewModel.playlist.collectAsStateWithLifecycle()
+    val rows by viewModel.playlistSongs.collectAsStateWithLifecycle()
     val songs = rememberMetadata(rows) { list -> list.map { it.song.toMediaMetadata() } }
     val count = playlist?.songCount ?: rows.size
     val subtitle = pluralStringResource(R.plurals.n_song, count, count)
@@ -144,7 +144,7 @@ private fun localPlaylist(args: Map<String, String>): PageSubject {
 @Composable
 private fun album(args: Map<String, String>): PageSubject {
     val viewModel: AlbumViewModel = hiltViewModel()
-    val album by viewModel.albumWithSongs.collectAsState()
+    val album by viewModel.albumWithSongs.collectAsStateWithLifecycle()
     val songs = rememberMetadata(album?.songs.orEmpty()) { list -> list.map { it.toMediaMetadata() } }
     return remember(album, songs, args) {
         val artists = album?.artists?.joinToString(", ") { it.name }.orEmpty()
@@ -164,8 +164,8 @@ private fun album(args: Map<String, String>): PageSubject {
 @Composable
 private fun onlinePlaylist(args: Map<String, String>): PageSubject {
     val viewModel: OnlinePlaylistViewModel = hiltViewModel()
-    val playlist by viewModel.playlist.collectAsState()
-    val items by viewModel.playlistSongs.collectAsState()
+    val playlist by viewModel.playlist.collectAsStateWithLifecycle()
+    val items by viewModel.playlistSongs.collectAsStateWithLifecycle()
     val songs = rememberMetadata(items) { list -> list.map(SongItem::toMediaMetadata) }
     return remember(playlist, songs, args) {
         val subtitle = listOfNotNull(playlist?.author?.name, playlist?.songCountText).joinToString(" · ")
@@ -176,10 +176,10 @@ private fun onlinePlaylist(args: Map<String, String>): PageSubject {
 @Composable
 private fun artist(args: Map<String, String>): PageSubject {
     val viewModel: ArtistViewModel = hiltViewModel()
-    val page by viewModel.page.collectAsState()
-    val header by viewModel.header.collectAsState()
-    val libraryArtist by viewModel.libraryArtist.collectAsState()
-    val subscribed by viewModel.subscribed.collectAsState()
+    val page by viewModel.page.collectAsStateWithLifecycle()
+    val header by viewModel.header.collectAsStateWithLifecycle()
+    val libraryArtist by viewModel.libraryArtist.collectAsStateWithLifecycle()
+    val subscribed by viewModel.subscribed.collectAsStateWithLifecycle()
     val top = remember(page) {
         page?.sections?.firstOrNull { section -> section.items.any { it is SongItem } }?.items?.filterIsInstance<SongItem>().orEmpty()
     }
@@ -225,7 +225,7 @@ private fun artist(args: Map<String, String>): PageSubject {
 @Composable
 private fun autoPlaylist(args: Map<String, String>): PageSubject {
     val viewModel: AutoPlaylistViewModel = hiltViewModel()
-    val content by viewModel.content.collectAsState()
+    val content by viewModel.content.collectAsStateWithLifecycle()
     val rows = content?.songs.orEmpty()
     val songs = rememberMetadata(rows) { list -> list.map { it.toMediaMetadata() } }
     val title = when (viewModel.playlist) {
@@ -243,7 +243,7 @@ private fun autoPlaylist(args: Map<String, String>): PageSubject {
 @Composable
 private fun topPlaylist(args: Map<String, String>): PageSubject {
     val viewModel: TopPlaylistViewModel = hiltViewModel()
-    val rows by viewModel.topSongs.collectAsState()
+    val rows by viewModel.topSongs.collectAsStateWithLifecycle()
     val songs = rememberMetadata(rows) { list -> list.map { it.toMediaMetadata() } }
     val title = stringResource(R.string.module_page_auto_top)
     val subtitle = pluralStringResource(R.plurals.n_song, songs.size, songs.size)
@@ -255,7 +255,7 @@ private fun topPlaylist(args: Map<String, String>): PageSubject {
 @Composable
 private fun cachePlaylist(args: Map<String, String>): PageSubject {
     val viewModel: CachePlaylistViewModel = hiltViewModel()
-    val rows by viewModel.cachedSongs.collectAsState()
+    val rows by viewModel.cachedSongs.collectAsStateWithLifecycle()
     val songs = rememberMetadata(rows) { list -> list.map { it.toMediaMetadata() } }
     val title = stringResource(R.string.module_page_auto_cached)
     val subtitle = pluralStringResource(R.plurals.n_song, songs.size, songs.size)
@@ -267,7 +267,7 @@ private fun cachePlaylist(args: Map<String, String>): PageSubject {
 @Composable
 private fun historySubject(args: Map<String, String>): PageSubject {
     val viewModel: HistoryViewModel = hiltViewModel()
-    val events by viewModel.events.collectAsState()
+    val events by viewModel.events.collectAsStateWithLifecycle()
     val flat = remember(events) { events?.values?.flatten().orEmpty().map { it.song }.distinctBy { it.id } }
     val songs = rememberMetadata(flat) { list -> list.map { it.toMediaMetadata() } }
     val title = stringResource(R.string.history)
@@ -280,7 +280,7 @@ private fun historySubject(args: Map<String, String>): PageSubject {
 @Composable
 private fun librarySubject(args: Map<String, String>): PageSubject {
     val database = LocalDatabase.current
-    val rows by remember(database) { database.songs(SongSortType.CREATE_DATE, true) }.collectAsState(initial = emptyList())
+    val rows by remember(database) { database.songs(SongSortType.CREATE_DATE, true) }.collectAsStateWithLifecycle(initialValue = emptyList())
     val songs = rememberMetadata(rows) { list -> list.map { it.toMediaMetadata() } }
     val title = stringResource(R.string.filter_library)
     val subtitle = pluralStringResource(R.plurals.n_song, songs.size, songs.size)

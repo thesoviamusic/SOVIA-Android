@@ -17,7 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -272,7 +272,7 @@ private fun IpodPageContent(
 @Composable
 private fun rememberArtwork(): String? {
     val connection = LocalPlayerConnection.current ?: return null
-    val track by connection.uiState.trackInfo.collectAsState()
+    val track by connection.uiState.trackInfo.collectAsStateWithLifecycle()
     return track.thumbnailUrl
 }
 

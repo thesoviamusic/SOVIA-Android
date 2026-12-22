@@ -160,7 +160,7 @@ class AutoEqRepository @Inject constructor(
 
         internal fun parseMeasurement(entry: AutoEqEntry, csv: String, txt: String): AutoEqMeasurement {
             val lines = csv.lineSequence().filter { it.isNotBlank() }.toList()
-            val header = lines.first().split(',').map { it.trim().lowercase() }
+            val header = (lines.firstOrNull() ?: throw IOException("Empty AutoEq measurement")).split(',').map { it.trim().lowercase() }
             val fi = header.indexOf("frequency")
             val ri = header.indexOf("raw")
             val ti = header.indexOf("target")
@@ -170,8 +170,9 @@ class AutoEqRepository @Inject constructor(
                 val f = cells.getOrNull(fi)?.toDoubleOrNull() ?: return@mapNotNull null
                 val r = cells.getOrNull(ri)?.toDoubleOrNull() ?: return@mapNotNull null
                 val t = if (ti >= 0) cells.getOrNull(ti)?.toDoubleOrNull() ?: 0.0 else 0.0
+                if (!f.isFinite() || f <= 0.0 || !r.isFinite() || !t.isFinite()) return@mapNotNull null
                 Triple(f, r, t)
-            }
+            }.distinctBy { it.first }.sortedBy { it.first }
             return AutoEqMeasurement(
                 entry = entry,
                 frequencies = DoubleArray(rows.size) { rows[it].first },

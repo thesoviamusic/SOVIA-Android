@@ -23,7 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -208,7 +208,7 @@ fun StudioSheets(
             StudioSheet.DISC_LABEL -> {
                 var content by rememberEnumPreference(DiscLabelContentKey, DiscLabelContent.CUSTOM)
                 val connection = LocalPlayerConnection.current
-                val track = connection?.uiState?.trackInfo?.collectAsState()?.value
+                val track = connection?.uiState?.trackInfo?.collectAsStateWithLifecycle()?.value
                 OptionSheet(stringResource(R.string.ps_studio_disc_label)) {
                     OptionRow(selected = content == DiscLabelContent.CUSTOM, onClick = { content = DiscLabelContent.CUSTOM }) {
                         Column {

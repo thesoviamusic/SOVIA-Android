@@ -76,7 +76,7 @@ fun TransportFadeSection() {
     val (blendSkips, onBlendSkipsChange) = rememberPreference(SkipBlendKey, defaultValue = false)
     val (blendAhead, onBlendAheadChange) = rememberPreference(SkipBlendAheadKey, defaultValue = 1)
     val dataSaving = rememberDataSaverActive()
-    val seconds = storedSeconds.coerceIn(TransportFadeMinSeconds, TransportFadeMaxSeconds)
+    val seconds = (storedSeconds.takeIf { it.isFinite() } ?: TransportFadeMinSeconds).coerceIn(TransportFadeMinSeconds, TransportFadeMaxSeconds)
 
     TransitionHeading(stringResource(R.string.transition_transport_heading), Modifier.padding(top = 28.dp))
 

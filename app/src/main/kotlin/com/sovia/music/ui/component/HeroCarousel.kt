@@ -59,7 +59,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -672,8 +672,8 @@ private fun HeroPager(
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
-    val isPlaying by playerConnection.isPlaying.collectAsState()
-    val nowPlaying by playerConnection.mediaMetadata.collectAsState()
+    val isPlaying by playerConnection.isPlaying.collectAsStateWithLifecycle()
+    val nowPlaying by playerConnection.mediaMetadata.collectAsStateWithLifecycle()
 
     // with one card an infinite pager wraps onto itself and auto-advances against nothing,
     // so a single card is just a static hero

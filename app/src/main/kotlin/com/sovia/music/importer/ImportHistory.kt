@@ -119,13 +119,15 @@ class ImportHistory @Inject constructor(
         val stillInLibrary = database.localUris().toHashSet()
         val held = runCatching { context.contentResolver.persistedUriPermissions.mapTo(HashSet()) { it.uri } }.getOrDefault(emptySet())
         for (song in songs) {
-            runCatching { LocalArtwork.deleteIfUnused(context, database, song.thumbnailUrl) }
+            runCatching { LocalArtwork.deleteIfUnused(context, database, song.thumbnailUrl) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
             val uri = song.localUri?.let(Uri::parse) ?: continue
             if (song.localUri in stillInLibrary) continue
             runCatching {
                 uri.takeIf { it.scheme == "file" }?.path?.let { File(it) }
-                    ?.takeIf { it.startsWith(sharedRoot) }
-                    ?.parentFile?.deleteRecursively()
+                    ?.canonicalFile
+                    ?.parentFile
+                    ?.takeIf { parent -> parent.path.startsWith(sharedRoot.canonicalPath + File.separator) }
+                    ?.deleteRecursively()
                 // android only keeps around 500 single-file grants and drops the oldest past that, so a removed song gives its back
                 if (uri in held) context.contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }

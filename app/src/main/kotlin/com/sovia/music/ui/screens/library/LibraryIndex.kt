@@ -368,7 +368,7 @@ fun LibraryIndexRail(
         slots.forEach { slot ->
             total += if (slot is RailSlot.Group) 1f + (slot.children.size - 1).coerceAtLeast(0) * (expansions[slot.script]?.value ?: 0f) else 1f
         }
-        val t = (y / railHeight).coerceIn(0f, 0.9999f) * total
+        val t = (((y.takeIf { it.isFinite() } ?: 0f) / railHeight.coerceAtLeast(1f))).coerceIn(0f, 0.9999f) * total
         var cursor = 0f
         for (slot in slots) {
             when (slot) {

@@ -57,7 +57,7 @@ class ReverbAudioProcessor(private val service: AudioFxService) : AudioProcessor
     private var roomEmpty = true
 
     override fun configure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
-        if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT || inputAudioFormat.channelCount !in 1..2) {
+        if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT || inputAudioFormat.channelCount !in 1..2 || inputAudioFormat.sampleRate <= 0) {
             pendingFormat = AudioProcessor.AudioFormat.NOT_SET
             return AudioProcessor.AudioFormat.NOT_SET
         }
@@ -99,20 +99,20 @@ class ReverbAudioProcessor(private val service: AudioFxService) : AudioProcessor
         inputBuffer.position(inputBuffer.position() + count * 2)
 
         // room size and damping set the combs once per buffer; they don't zip
-        val feedback = params.roomSize.coerceIn(0f, 1f) * ScaleRoom + OffsetRoom
-        val damp = params.damping.coerceIn(0f, 1f) * ScaleDamp
+        val feedback = (params.roomSize.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f) * ScaleRoom + OffsetRoom
+        val damp = (params.damping.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f) * ScaleDamp
         for (c in combsL) c.set(feedback, damp)
         for (c in combsR) c.set(feedback, damp)
-        val delayFrames = (params.preDelayMs.coerceIn(0f, MaxPreDelayMs) / 1000f * sampleRate).roundToInt()
+        val delayFrames = ((params.preDelayMs.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, MaxPreDelayMs) / 1000f * sampleRate).roundToInt()
             .coerceIn(0, preDelay.size - 1)
-        val lowCut = exp(-2.0 * PI * params.lowCutHz.coerceIn(10f, 2000f) / sampleRate).toFloat()
+        val lowCut = exp(-2.0 * PI * (params.lowCutHz.takeIf { it.isFinite() } ?: 10f).coerceIn(10f, 2000f) / sampleRate).toFloat()
 
-        val width = params.width.coerceIn(0f, 1f)
-        val wetLevel = params.wet.coerceIn(0f, 1f) * ScaleWet
+        val width = (params.width.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
+        val wetLevel = (params.wet.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f) * ScaleWet
         val targetWet1 = wetLevel * (width / 2f + 0.5f)
         val targetWet2 = wetLevel * ((1f - width) / 2f)
-        val targetDry = params.dry.coerceIn(0f, 1f)
-        val targetMix = params.mix.coerceIn(0f, 1f)
+        val targetDry = (params.dry.takeIf { it.isFinite() } ?: 1f).coerceIn(0f, 1f)
+        val targetMix = (params.mix.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
 
         val step = 1f / frames
         val toggleStep = 1f / (sampleRate * ToggleSeconds)
@@ -238,12 +238,12 @@ class ReverbAudioProcessor(private val service: AudioFxService) : AudioProcessor
         // after a seek or a new track, start where the settings are rather than fading in
         val params = service.reverb
         amount = if (params.enabled) 1f else 0f
-        val width = params.width.coerceIn(0f, 1f)
-        val wetLevel = params.wet.coerceIn(0f, 1f) * ScaleWet
+        val width = (params.width.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
+        val wetLevel = (params.wet.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f) * ScaleWet
         wet1 = wetLevel * (width / 2f + 0.5f)
         wet2 = wetLevel * ((1f - width) / 2f)
-        dryGain = params.dry.coerceIn(0f, 1f)
-        mix = params.mix.coerceIn(0f, 1f)
+        dryGain = (params.dry.takeIf { it.isFinite() } ?: 1f).coerceIn(0f, 1f)
+        mix = (params.mix.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
     }
 
     override fun reset() {

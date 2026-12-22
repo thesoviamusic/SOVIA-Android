@@ -77,7 +77,7 @@ object SongVersions {
 
         val found = coroutineScope {
             listOf(YouTube.SearchFilter.FILTER_SONG, YouTube.SearchFilter.FILTER_VIDEO).map { filter ->
-                async { YouTube.search("$name $artist", filter).getOrNull()?.items.orEmpty() }
+                async { YouTube.search("$name $artist", filter).onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.items.orEmpty() }
             }.awaitAll().flatten()
         }
         val wantsOtherTake = OtherTake.containsMatchIn(title)
@@ -102,7 +102,7 @@ object SongVersions {
         val title = normalizeCanvasSongTitle(stripArtistPrefix(videoTitle, artist))
         if (title.length < 2 || artist.length < 2) return null
 
-        val songs = YouTube.search("$title $artist", YouTube.SearchFilter.FILTER_SONG).getOrNull()
+        val songs = YouTube.search("$title $artist", YouTube.SearchFilter.FILTER_SONG).onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()
             ?.items.orEmpty()
             .filterIsInstance<SongItem>()
             .filterNot { it.isVideoSong }

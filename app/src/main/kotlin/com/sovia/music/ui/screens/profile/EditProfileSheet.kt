@@ -25,7 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,8 +78,8 @@ fun PopupSheetState.showEditProfileSheet(currentName: String, currentPhoto: Any?
 private fun EditProfileContent(currentName: String, currentPhoto: Any?, profileId: String?, popup: PopupSheetState, onSaved: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val profiles by Profiles.profiles.collectAsState()
-    val activeId by Profiles.activeId.collectAsState()
+    val profiles by Profiles.profiles.collectAsStateWithLifecycle()
+    val activeId by Profiles.activeId.collectAsStateWithLifecycle()
     val profile = profiles.firstOrNull { it.id == (profileId ?: activeId) }
     var name by rememberSaveable { mutableStateOf(currentName) }
     // a picked picture goes through the cropper first; only the cropped copy is kept

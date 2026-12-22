@@ -696,14 +696,14 @@ private fun SkinProgress(block: SkinBlock.Progress, context: SkinContext, modifi
                         .pointerInput(duration) {
                             whileStyleInteractive(interactive) {
                                 detectTapGestures { offset ->
-                                    connection?.player?.seekTo((offset.x / size.width * duration).toLong().coerceIn(0L, duration))
+                                    connection?.player?.seekTo(((offset.x / size.width.coerceAtLeast(1)).takeIf { it.isFinite() }?.coerceIn(0f, 1f)?.times(duration)?.toLong() ?: 0L).coerceIn(0L, duration))
                                 }
                             }
                         }
                         .pointerInput(duration) {
                             whileStyleInteractive(interactive) {
                                 detectHorizontalDragGestures(
-                                    onDragStart = { held.floatValue = (it.x / size.width).coerceIn(0f, 1f) },
+                                    onDragStart = { held.floatValue = ((it.x / size.width.coerceAtLeast(1)).takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f) },
                                     onDragEnd = {
                                         connection?.player?.seekTo((held.floatValue * duration).toLong())
                                         held.floatValue = -1f
@@ -711,7 +711,7 @@ private fun SkinProgress(block: SkinBlock.Progress, context: SkinContext, modifi
                                     onDragCancel = { held.floatValue = -1f },
                                 ) { change, _ ->
                                     change.consume()
-                                    held.floatValue = (change.position.x / size.width).coerceIn(0f, 1f)
+                                    held.floatValue = ((change.position.x / size.width.coerceAtLeast(1)).takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                                 }
                             }
                         }

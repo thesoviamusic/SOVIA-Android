@@ -224,7 +224,7 @@ private fun RowScope.BarTabView(
                 scaleX = pose.scaleX
                 scaleY = pose.scaleY
                 rotationZ = pose.rotate
-                alpha = pose.alpha.coerceIn(0f, 1f)
+                alpha = (pose.alpha.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                 transformOrigin = TransformOrigin.Center
             },
         ) {
@@ -286,7 +286,7 @@ private fun TabPicture(slot: BarSlot, bar: SkinBar, active: ActiveBar, lit: () -
 
 // see-through set in the layer, one draw each, so the fade never needs an offscreen pass
 private fun Modifier.fading(alpha: () -> Float): Modifier = graphicsLayer {
-    this.alpha = alpha().coerceIn(0f, 1f)
+    this.alpha = (alpha().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
     compositingStrategy = CompositingStrategy.ModulateAlpha
 }
 

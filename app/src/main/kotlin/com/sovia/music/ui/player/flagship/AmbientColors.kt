@@ -197,9 +197,10 @@ suspend fun pictureTones(context: Context, url: String): List<Color>? {
 
 // four tones and the glare from a frame's pixels, inside any black bars ([insetX] and [insetY] are the share cut off each side)
 internal fun ambientTones(pixels: IntArray, width: Int, height: Int, insetX: Float = 0f, insetY: Float = 0f): List<Color> {
-    val left = (insetX * width).toInt().coerceIn(0, width / 2 - 1)
+    if (width <= 0 || height <= 0 || width.toLong() * height > pixels.size) return List(5 + GridSide * GridSide) { Color.Black }
+    val left = (insetX * width).toInt().coerceIn(0, (width / 2 - 1).coerceAtLeast(0))
     val right = width - left
-    val top = (insetY * height).toInt().coerceIn(0, height / 2 - 1)
+    val top = (insetY * height).toInt().coerceIn(0, (height / 2 - 1).coerceAtLeast(0))
     val bottom = height - top
     val span = bottom - top
     val midX = (left + right) / 2
@@ -214,10 +215,10 @@ internal fun ambientTones(pixels: IntArray, width: Int, height: Int, insetX: Flo
         var b = 0L
         var n = 0
         var y = y0
-        while (y < y1) {
+        while (y < minOf(y1, height)) {
             val row = y * width
             var x = x0
-            while (x < x1) {
+            while (x < minOf(x1, width)) {
                 val c = pixels[row + x]
                 r += (c shr 16) and 0xFF
                 g += (c shr 8) and 0xFF
@@ -236,10 +237,10 @@ internal fun ambientTones(pixels: IntArray, width: Int, height: Int, insetX: Flo
         var bright = 0
         var n = 0
         var y = y0
-        while (y < y1) {
+        while (y < minOf(y1, height)) {
             val row = y * width
             var x = x0
-            while (x < x1) {
+            while (x < minOf(x1, width)) {
                 val c = pixels[row + x]
                 val luma = (54 * ((c shr 16) and 0xFF) + 183 * ((c shr 8) and 0xFF) + 19 * (c and 0xFF)) shr 8
                 if (luma >= GlareLuma) bright++

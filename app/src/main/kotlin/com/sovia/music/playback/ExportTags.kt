@@ -80,7 +80,7 @@ internal object ExportTagWriter {
             val type = header[at].toInt() and 0x7F
             val last = header[at].toInt() and 0x80 != 0
             val length = (header[at + 1].toInt() and 0xFF shl 16) or (header[at + 2].toInt() and 0xFF shl 8) or (header[at + 3].toInt() and 0xFF)
-            if (at + 4 + length > header.size) return null
+            if (length > header.size - at - 4) return null
             if (type != FlacCommentBlock && type != FlacPictureBlock) kept += type to header.copyOfRange(at + 4, at + 4 + length)
             at += 4 + length
             if (last) break
@@ -242,7 +242,7 @@ internal object ExportTagWriter {
         var read = 0
         while (read < bytes.size) {
             val got = read(bytes, read, bytes.size - read)
-            if (got < 0) {
+            if (got <= 0) {
                 seen.write(bytes, 0, read)
                 return false
             }

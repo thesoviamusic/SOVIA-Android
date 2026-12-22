@@ -410,7 +410,7 @@ private fun StemSliderRow(
     value: Float,
     onValueChange: (Float) -> Unit,
 ) {
-    val pct = (value * 100f).roundToInt().coerceIn(0, 100)
+    val pct = ((value.takeIf { it.isFinite() } ?: 1f).coerceIn(0f, 1f) * 100f).roundToInt()
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -896,9 +896,9 @@ private fun VisualBeatMatchStage(
 
     val song1Adapts = summary.direction == TempoSyncDirection.SONG1_TO_SONG2
     val song2Adapts = summary.direction == TempoSyncDirection.SONG2_TO_SONG1
-    val outBpmText = summary.outBpm?.let { "${it.roundToInt()} BPM" } ?: "-- BPM"
-    val inBpmText = summary.inBpm?.let { "${it.roundToInt()} BPM" } ?: "-- BPM"
-    val syncedText = summary.syncedBpm?.let { "${it.roundToInt()} BPM" }
+    val outBpmText = summary.outBpm?.takeIf { it.isFinite() }?.let { "${it.roundToInt()} BPM" } ?: "-- BPM"
+    val inBpmText = summary.inBpm?.takeIf { it.isFinite() }?.let { "${it.roundToInt()} BPM" } ?: "-- BPM"
+    val syncedText = summary.syncedBpm?.takeIf { it.isFinite() }?.let { "${it.roundToInt()} BPM" }
 
     Column(
         modifier = Modifier

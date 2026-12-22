@@ -595,7 +595,7 @@ private fun BoxWithConstraintsScope.PopupSheetFrame(
     val sheetFocus = remember(frame) { FocusRequester() }
     var holdsFocus by remember(frame) { mutableStateOf(false) }
 
-    fun travelPx(): Float = currentMetrics.travel(frame.heightPx).coerceAtLeast(1f)
+    fun travelPx(): Float = (currentMetrics.travel(frame.heightPx).takeIf { it.isFinite() } ?: 1f).coerceAtLeast(1f)
 
     fun close(velocity: Float = 0f) = motion.exit(velocity) { state.remove(frame) }
 
@@ -674,7 +674,7 @@ private fun BoxWithConstraintsScope.PopupSheetFrame(
 
     val dragHandle = Modifier.draggable(
         state = rememberDraggableState { delta ->
-            frame.offset = (frame.offset + delta / travelPx()).coerceIn(0f, 1f)
+            if (delta.isFinite()) frame.offset = (frame.offset + delta / travelPx()).coerceIn(0f, 1f)
             if (delta > 0f) pulling = true
         },
         orientation = Orientation.Vertical,

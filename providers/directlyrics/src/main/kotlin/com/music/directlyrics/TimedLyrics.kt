@@ -14,9 +14,10 @@ private val LrcLineRegex = Regex("""^\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?](.*)$
 internal fun parseLrc(lrc: String): List<TimedLine> = lrc.lineSequence().mapNotNull { raw ->
     val match = LrcLineRegex.matchEntire(raw.trim()) ?: return@mapNotNull null
     val (minutes, seconds, fraction, text) = match.destructured
+    if (seconds.toInt() >= 60) return@mapNotNull null
     val millis = fraction.padEnd(3, '0').take(3).toLong()
     TimedLine(minutes.toLong() * 60_000 + seconds.toLong() * 1000 + millis, text.trim())
-}.toList()
+}.sortedBy { it.startMs }.toList()
 
 // credit lines like "作词 : 方文山", "lyrics by：max martin" or "制作人 : 周杰伦": a short label, then a colon
 private val CreditRegex = Regex("""^[^:：]{1,24}[:：].+$""")
@@ -55,7 +56,7 @@ internal fun List<TimedLine>.toLrc(): String = buildString {
         append(stamp(line.startMs)).append(line.text).append('\n')
         val words = line.words
             .map { it.copy(text = it.text.trim().filterNot { char -> char in WordSeparators }) }
-            .filter { it.text.isNotEmpty() }
+            .filter { it.text.isNotEmpty() && it.startMs >= 0L && it.endMs >= it.startMs }
         if (words.isNotEmpty()) {
             words.joinTo(this, separator = "|", prefix = "<", postfix = ">\n") { word ->
                 "${word.text}:${word.startMs / 1000.0}:${word.endMs / 1000.0}"

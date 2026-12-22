@@ -50,8 +50,10 @@ internal class OneDriveCloud(private val session: OAuthSession) : BackupCloud {
             .addQueryParameter("\$top", "200")
             .build()
             .toString()
+        val seenPages = HashSet<String>()
         while (next != null) {
             val url = next
+            if (!seenPages.add(url)) throw java.io.IOException("Repeated backup listing page")
             val reply = session.text { token -> Request.Builder().url(url).header("Authorization", "Bearer $token").build() }
             // a brand new app folder only appears with the first upload, until then there's simply nothing in it
             if (reply.code == 404) return found
@@ -59,7 +61,7 @@ internal class OneDriveCloud(private val session: OAuthSession) : BackupCloud {
             val page = JSONObject(reply.body)
             val items = page.optJSONArray("value")
             for (i in 0 until (items?.length() ?: 0)) {
-                val item = items!!.getJSONObject(i)
+                val item = items?.optJSONObject(i) ?: continue
                 if (!item.has("file") || !BackupNames.isBackup(item.optString("name"))) continue
                 found += CloudBackupFile(
                     id = item.getString("id"),

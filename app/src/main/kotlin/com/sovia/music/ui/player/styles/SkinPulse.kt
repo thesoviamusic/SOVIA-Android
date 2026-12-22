@@ -9,7 +9,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -84,7 +84,7 @@ internal fun rememberSkinPulse(needed: Boolean, preview: Boolean, always: Boolea
     val connection = LocalPlayerConnection.current
     val showing = rememberStyleShowing()
     val obscured = LocalAppContentObscured.current
-    val playing = connection?.isPlaying?.collectAsState()?.value == true
+    val playing = connection?.isPlaying?.collectAsStateWithLifecycle()?.value == true
     LaunchedEffect(needed, preview, connection, playing, showing, always) {
         if (!needed || preview || connection == null) {
             pulse.settle()

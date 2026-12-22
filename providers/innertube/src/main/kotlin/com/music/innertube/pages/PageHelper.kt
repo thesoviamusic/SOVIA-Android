@@ -41,7 +41,7 @@ object PageHelper {
                     ?: run.navigationEndpoint?.browseEndpoint?.browseEndpointContextSupportedConfigs?.browseEndpointContextMusicConfig?.pageType
                     ?: continue
 
-                if (typeLike in typeStr) {
+                if (typeLike.isNotBlank() && typeLike in typeStr && run.text.isNotBlank()) {
                     filteredRuns.add(run)
                 }
             }
@@ -65,8 +65,8 @@ object PageHelper {
 
             if (!isLibraryIcon(iconType)) continue
 
-            val defaultToken = toggleRenderer.defaultServiceEndpoint.feedbackEndpoint?.feedbackToken
-            val toggledToken = toggleRenderer.toggledServiceEndpoint?.feedbackEndpoint?.feedbackToken
+            val defaultToken = toggleRenderer.defaultServiceEndpoint.feedbackEndpoint?.feedbackToken?.takeIf { it.isNotBlank() }
+            val toggledToken = toggleRenderer.toggledServiceEndpoint?.feedbackEndpoint?.feedbackToken?.takeIf { it.isNotBlank() }
 
             when {
                 isAddLibraryIcon(iconType) -> {
@@ -87,8 +87,8 @@ object PageHelper {
 
     fun extractFeedbackToken(menu: Menu.MenuRenderer.Item.ToggleMenuServiceRenderer?, type: String): String? {
         if (menu == null) return null
-        val defaultToken = menu.defaultServiceEndpoint.feedbackEndpoint?.feedbackToken
-        val toggledToken = menu.toggledServiceEndpoint?.feedbackEndpoint?.feedbackToken
+        val defaultToken = menu.defaultServiceEndpoint.feedbackEndpoint?.feedbackToken?.takeIf { it.isNotBlank() }
+        val toggledToken = menu.toggledServiceEndpoint?.feedbackEndpoint?.feedbackToken?.takeIf { it.isNotBlank() }
         val iconType = menu.defaultIcon.iconType
 
         val songNotInLibrary = iconType in LIBRARY_ADD_ICONS

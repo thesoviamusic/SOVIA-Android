@@ -460,7 +460,7 @@ fun BottomSheet(
                                         .changes.firstOrNull { it.changedToDownIgnoreConsumed() } ?: continue
                                     // in the wide bar the glass round it holds still, so the mini player alone doesn't tilt
                                     if (state.progress >= PillPressMaxProgress || currentPillFrame.merged) continue
-                                    if (size.width > 0 && size.height > 0) {
+                                    if (size.width > 0 && size.height > 0 && down.position.x.isFinite() && down.position.y.isFinite()) {
                                         pillPress.normalizedX = ((down.position.x / size.width) * 2f - 1f).coerceIn(-1f, 1f)
                                         pillPress.normalizedY = ((down.position.y / size.height) * 2f - 1f).coerceIn(-1f, 1f)
                                     }
@@ -579,7 +579,7 @@ fun BottomSheet(
                                             change.consume()
                                             return@detectSheetDrag
                                         }
-                                        val resistance = 1f - (kotlin.math.abs(state.horizontalOffset) / (size.width / 2f)).coerceIn(0f, 0.8f)
+                                        val resistance = 1f - (kotlin.math.abs(state.horizontalOffset) / (size.width / 2f).coerceAtLeast(1f)).coerceIn(0f, 0.8f)
                                         state.horizontalOffset += dragAmount.x * resistance
                                     } else {
                                         if ((dragAmount.y < -2f || pulledUp) && state.isCollapsed) {

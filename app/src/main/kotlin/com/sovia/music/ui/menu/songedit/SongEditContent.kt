@@ -21,7 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -162,7 +162,7 @@ private fun LyricsSection(state: SongEditState) {
 @Composable
 private fun LyricsSourceSelect(state: SongEditState) {
     val viewModel: LyricsMenuViewModel = hiltViewModel()
-    val sources by viewModel.sources.collectAsState()
+    val sources by viewModel.sources.collectAsStateWithLifecycle()
     LaunchedEffect(state.songId) { viewModel.checkSources(state.metadata) }
 
     val found = remember(sources) {
@@ -272,7 +272,7 @@ private fun RangeLabels(start: String, end: String) {
 // "set equalizer preset": the song's own curve while it plays, or the same as every other song
 @Composable
 private fun EqPresetSelect(state: SongEditState, audioLab: AudioLabStore) {
-    val saved by audioLab.presets.collectAsState()
+    val saved by audioLab.presets.collectAsStateWithLifecycle()
     val none = stringResource(R.string.song_edit_eq_none)
     val presets = remember(saved) {
         EqPresets.BuiltIn.map { it.id to it.name } + saved.map { it.id to it.name }
@@ -315,7 +315,7 @@ private fun MoreDetails(state: SongEditState) {
 // the song's video as it stands, tapping opens select video over the sheet
 @Composable
 private fun VideoRow(songId: String, onClick: () -> Unit) {
-    val edits by SongEdits.all.collectAsState()
+    val edits by SongEdits.all.collectAsStateWithLifecycle()
     val edit = edits[songId]
     val status = when {
         edit?.noVideo == true -> R.string.song_edit_video_none

@@ -5,10 +5,10 @@ package com.music.innertube
 import com.music.innertube.models.YouTubeClient
 import com.music.innertube.models.response.PlayerResponse.Captions.CaptionTrack
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import java.util.Locale
 
@@ -22,14 +22,14 @@ internal fun pickCaptionTrack(tracks: List<CaptionTrack>): CaptionTrack? {
 
 /** timed-text json (fmt=json3) as lrc, one line per caption, the empty line-break events drop out and sound labels like "[music]" and note signs are not words and go */
 internal fun timedTextToLrc(json: String): String {
-    val events = Json.parseToJsonElement(json).jsonObject["events"]?.jsonArray ?: return ""
+    val events = ((Json.parseToJsonElement(json) as? JsonObject)?.get("events") as? JsonArray) ?: return ""
     val lines = ArrayList<String>()
     var previous: String? = null
     for (event in events) {
-        val cue = event.jsonObject
-        val start = cue["tStartMs"]?.jsonPrimitive?.longOrNull ?: continue
-        val segs = cue["segs"]?.jsonArray ?: continue
-        val text = segs.joinToString("") { it.jsonObject["utf8"]?.jsonPrimitive?.contentOrNull.orEmpty() }
+        val cue = event as? JsonObject ?: continue
+        val start = (cue["tStartMs"] as? JsonPrimitive)?.longOrNull?.takeIf { it >= 0L } ?: continue
+        val segs = cue["segs"] as? JsonArray ?: continue
+        val text = segs.joinToString("") { ((it as? JsonObject)?.get("utf8") as? JsonPrimitive)?.contentOrNull.orEmpty() }
             .replace(SoundLabel, " ")
             .replace('♪', ' ')
             .replace(Whitespace, " ")
@@ -54,20 +54,20 @@ class VideoCaptions internal constructor(
 
 /** timed-text json (fmt=json3) as cues, split wherever youtube timed a piece on its own, so auto captions keep their word timing */
 internal fun timedTextToCues(json: String): List<CaptionCue> {
-    val events = Json.parseToJsonElement(json).jsonObject["events"]?.jsonArray ?: return emptyList()
+    val events = ((Json.parseToJsonElement(json) as? JsonObject)?.get("events") as? JsonArray) ?: return emptyList()
     val cues = ArrayList<CaptionCue>()
     for (event in events) {
-        val cue = event.jsonObject
-        val start = cue["tStartMs"]?.jsonPrimitive?.longOrNull ?: continue
-        val end = start + (cue["dDurationMs"]?.jsonPrimitive?.longOrNull ?: 0L)
-        val segs = cue["segs"]?.jsonArray ?: continue
+        val cue = event as? JsonObject ?: continue
+        val start = (cue["tStartMs"] as? JsonPrimitive)?.longOrNull?.takeIf { it >= 0L } ?: continue
+        val end = start + ((cue["dDurationMs"] as? JsonPrimitive)?.longOrNull ?: 0L).coerceIn(0L, Long.MAX_VALUE - start)
+        val segs = cue["segs"] as? JsonArray ?: continue
         // each piece as (start, text); a seg with no offset of its own belongs to the piece before it
         val pieces = ArrayList<Pair<Long, StringBuilder>>()
         for (seg in segs) {
-            val segObject = seg.jsonObject
-            val text = segObject["utf8"]?.jsonPrimitive?.contentOrNull.orEmpty()
-            val offset = segObject["tOffsetMs"]?.jsonPrimitive?.longOrNull
-            if (offset != null || pieces.isEmpty()) pieces += (start + (offset ?: 0L)) to StringBuilder(text)
+            val segObject = seg as? JsonObject ?: continue
+            val text = (segObject["utf8"] as? JsonPrimitive)?.contentOrNull.orEmpty()
+            val offset = (segObject["tOffsetMs"] as? JsonPrimitive)?.longOrNull
+            if (offset != null || pieces.isEmpty()) pieces += (start + (offset ?: 0L).coerceIn(0L, Long.MAX_VALUE - start)) to StringBuilder(text)
             else pieces.last().second.append(text)
         }
         pieces.forEachIndexed { index, (pieceStart, raw) ->

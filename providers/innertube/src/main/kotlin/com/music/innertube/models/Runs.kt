@@ -17,7 +17,7 @@ fun List<Run>.splitBySeparator(): List<List<Run>> {
     val res = mutableListOf<List<Run>>()
     var tmp = mutableListOf<Run>()
     forEach { run ->
-        if (run.text == " • ") {
+        if (run.navigationEndpoint == null && run.text.trim() == "•") {
             res.add(tmp)
             tmp = mutableListOf()
         } else {

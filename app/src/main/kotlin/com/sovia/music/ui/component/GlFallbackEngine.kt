@@ -292,7 +292,7 @@ internal object GlFallbackEngine {
         if (passes <= 0) return chain.tex[0]
         // smooth offset scales the filter continuously between discrete pyramid levels
         val scaleBase = (1 shl passes).toFloat()
-        val offset = (blurPx / (scaleBase * 3.2f)).coerceIn(0.6f, 3.0f)
+        val offset = ((blurPx.takeIf { it.isFinite() } ?: 0f) / (scaleBase * 3.2f)).coerceIn(0.6f, 3.0f)
 
         GLES30.glDisable(GLES30.GL_BLEND)
         // downsample: 0 -> 1 -> ... -> passes

@@ -33,7 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -137,8 +137,8 @@ internal fun PageArtistBannerBlock(block: PageBlock.ArtistBanner, page: PageCont
     val connection = LocalPlayerConnection.current
     val obscured = LocalAppContentObscured.current
     val disableBlur by rememberPreference(DisableBlurKey, false)
-    val isPlaying by (connection?.isPlaying ?: FalseFlow).collectAsState()
-    val playingMeta by (connection?.mediaMetadata ?: NullMetaFlow).collectAsState()
+    val isPlaying by (connection?.isPlaying ?: FalseFlow).collectAsStateWithLifecycle()
+    val playingMeta by (connection?.mediaMetadata ?: NullMetaFlow).collectAsStateWithLifecycle()
 
     val subjectArtist = page.subject.artist
     val explicitId = block.artistId?.takeIf { it.isNotBlank() }
@@ -325,32 +325,32 @@ internal fun PageSongsBlock(block: PageBlock.Songs, page: PageContext, glass: Gl
     val database = LocalDatabase.current
     val menuState = LocalMenuState.current
     val scope = rememberCoroutineScope()
-    val playing by (connection?.mediaMetadata ?: NullMetaFlow).collectAsState()
+    val playing by (connection?.mediaMetadata ?: NullMetaFlow).collectAsStateWithLifecycle()
 
     val sourceSongs: List<MediaMetadata> = when (block.source) {
         SongSource.Subject -> page.subject.songs
         SongSource.Library -> {
-            val rows by remember(database) { database.songs(SongSortType.CREATE_DATE, true) }.collectAsState(initial = emptyList())
+            val rows by remember(database) { database.songs(SongSortType.CREATE_DATE, true) }.collectAsStateWithLifecycle(initialValue = emptyList())
             remember(rows, block.limit) { rows.take(block.limit).map { it.toMediaMetadata() } }
         }
         SongSource.Liked -> {
-            val rows by remember(database) { database.likedSongs(SongSortType.CREATE_DATE, true) }.collectAsState(initial = emptyList())
+            val rows by remember(database) { database.likedSongs(SongSortType.CREATE_DATE, true) }.collectAsStateWithLifecycle(initialValue = emptyList())
             remember(rows, block.limit) { rows.take(block.limit).map { it.toMediaMetadata() } }
         }
         SongSource.Downloaded -> {
-            val rows by remember(database) { database.downloadedSongs(SongSortType.CREATE_DATE, true) }.collectAsState(initial = emptyList())
+            val rows by remember(database) { database.downloadedSongs(SongSortType.CREATE_DATE, true) }.collectAsStateWithLifecycle(initialValue = emptyList())
             remember(rows, block.limit) { rows.take(block.limit).map { it.toMediaMetadata() } }
         }
         SongSource.Recent -> {
-            val rows by remember(database, block.limit) { database.recentlyPlayedSongs(block.limit) }.collectAsState(initial = emptyList())
+            val rows by remember(database, block.limit) { database.recentlyPlayedSongs(block.limit) }.collectAsStateWithLifecycle(initialValue = emptyList())
             remember(rows) { rows.map { it.toMediaMetadata() } }
         }
         SongSource.Top -> {
-            val rows by remember(database, block.limit) { database.mostPlayedSongs(0L, block.limit) }.collectAsState(initial = emptyList())
+            val rows by remember(database, block.limit) { database.mostPlayedSongs(0L, block.limit) }.collectAsStateWithLifecycle(initialValue = emptyList())
             remember(rows) { rows.map { it.toMediaMetadata() } }
         }
         SongSource.Queue -> {
-            val windows by (connection?.queueWindows ?: EmptyQueueFlow).collectAsState()
+            val windows by (connection?.queueWindows ?: EmptyQueueFlow).collectAsStateWithLifecycle()
             remember(windows, block.limit) { windows.mapNotNull { it.mediaItem.metadata }.take(block.limit) }
         }
     }.take(block.limit)
@@ -624,7 +624,7 @@ internal fun PagePlaylistsBlock(block: PageBlock.Playlists, page: PageContext) {
     val menuState = LocalMenuState.current
     val scope = rememberCoroutineScope()
 
-    val localPlaylists by remember(database) { database.playlists(PlaylistSortType.CREATE_DATE, true) }.collectAsState(initial = emptyList())
+    val localPlaylists by remember(database) { database.playlists(PlaylistSortType.CREATE_DATE, true) }.collectAsStateWithLifecycle(initialValue = emptyList())
     val likedTitle = stringResource(R.string.module_page_auto_liked)
     val downloadedTitle = stringResource(R.string.module_page_auto_downloaded)
     val topTitle = stringResource(R.string.module_page_auto_top)
@@ -795,7 +795,7 @@ private data class PlaylistEntry(
 internal fun PageAlbumsBlock(block: PageBlock.Albums, page: PageContext) {
     val database = LocalDatabase.current
     val menuState = LocalMenuState.current
-    val libAlbums by remember(database) { database.albums(AlbumSortType.CREATE_DATE, true) }.collectAsState(initial = emptyList())
+    val libAlbums by remember(database) { database.albums(AlbumSortType.CREATE_DATE, true) }.collectAsStateWithLifecycle(initialValue = emptyList())
 
     val items: List<AlbumEntry> = remember(block.source, block.limit, page.subject.artist, libAlbums) {
         when (block.source) {
@@ -909,7 +909,7 @@ internal fun PageArtistsBlock(block: PageBlock.Artists, page: PageContext) {
     val database = LocalDatabase.current
     val menuState = LocalMenuState.current
     val scope = rememberCoroutineScope()
-    val libArtists by remember(database) { database.artists(ArtistSortType.CREATE_DATE, true) }.collectAsState(initial = emptyList())
+    val libArtists by remember(database) { database.artists(ArtistSortType.CREATE_DATE, true) }.collectAsStateWithLifecycle(initialValue = emptyList())
 
     val items: List<ArtistEntry> = remember(block.source, block.limit, page.subject.artist, libArtists) {
         when (block.source) {
@@ -1010,13 +1010,13 @@ internal fun PageNowPlayingBlock(block: PageBlock.NowPlaying, glass: GlassState?
     val connection = LocalPlayerConnection.current
     val playerSheet = LocalPlayerBottomSheetState.current
     val database = LocalDatabase.current
-    val song by (connection?.mediaMetadata ?: NullMetaFlow).collectAsState()
-    val playing by (connection?.isPlaying ?: FalseFlow).collectAsState()
-    val currentSong by (connection?.currentSong ?: NullDbSongFlow).collectAsState(initial = null)
+    val song by (connection?.mediaMetadata ?: NullMetaFlow).collectAsStateWithLifecycle()
+    val playing by (connection?.isPlaying ?: FalseFlow).collectAsStateWithLifecycle()
+    val currentSong by (connection?.currentSong ?: NullDbSongFlow).collectAsStateWithLifecycle(initialValue = null)
 
     val lyricsRow by remember(database, song?.id) {
         song?.id?.let { database.lyrics(it) } ?: flowOf(null)
-    }.collectAsState(initial = null)
+    }.collectAsStateWithLifecycle(initialValue = null)
     val parsedLyrics = remember(lyricsRow?.lyrics) {
         lyricsRow?.lyrics?.takeIf { it.isNotBlank() }?.let { runCatching { LyricsUtils.parseLyricsCached(it) }.getOrDefault(emptyList()) }.orEmpty()
     }
@@ -1101,10 +1101,10 @@ internal fun PageNowPlayingBlock(block: PageBlock.NowPlaying, glass: GlassState?
 internal fun PageLyricsBlock(block: PageBlock.Lyrics, page: PageContext) {
     val connection = LocalPlayerConnection.current
     val database = LocalDatabase.current
-    val song by (connection?.mediaMetadata ?: NullMetaFlow).collectAsState()
+    val song by (connection?.mediaMetadata ?: NullMetaFlow).collectAsStateWithLifecycle()
     val lyricsRow by remember(database, song?.id) {
         song?.id?.let { database.lyrics(it) } ?: flowOf(null)
-    }.collectAsState(initial = null)
+    }.collectAsStateWithLifecycle(initialValue = null)
     val lines = remember(lyricsRow?.lyrics) {
         lyricsRow?.lyrics?.takeIf { it.isNotBlank() }?.let { runCatching { LyricsUtils.parseLyricsCached(it) }.getOrDefault(emptyList()) }.orEmpty()
     }
@@ -1195,7 +1195,7 @@ internal fun PageSearchBarBlock(block: PageBlock.SearchBar, page: PageContext, g
 internal fun PageSpeedDialBlock(block: PageBlock.SpeedDial, page: PageContext) {
     val database = LocalDatabase.current
     val connection = LocalPlayerConnection.current
-    val items by remember(database) { database.speedDialDao.getAll() }.collectAsState(initial = emptyList())
+    val items by remember(database) { database.speedDialDao.getAll() }.collectAsStateWithLifecycle(initialValue = emptyList())
     val visible = remember(items, block.limit) { items.take(block.limit) }
     if (visible.isEmpty()) {
         Text(
@@ -1269,16 +1269,16 @@ internal fun PageSpeedDialBlock(block: PageBlock.SpeedDial, page: PageContext) {
 @Composable
 internal fun PageStatsBlock(block: PageBlock.Stats, glass: GlassState?) {
     val database = LocalDatabase.current
-    val plays by remember(database) { database.eventCount() }.collectAsState(initial = 0)
+    val plays by remember(database) { database.eventCount() }.collectAsStateWithLifecycle(initialValue = 0)
     val songCount by remember(database, block.showLibrary) {
         if (block.showLibrary) database.allSongCount() else ZeroIntFlow
-    }.collectAsState(initial = 0)
+    }.collectAsStateWithLifecycle(initialValue = 0)
     val likedCount by remember(database, block.showLibrary) {
         if (block.showLibrary) database.likedSongsCount() else ZeroIntFlow
-    }.collectAsState(initial = 0)
+    }.collectAsStateWithLifecycle(initialValue = 0)
     val playlistCount by remember(database, block.showLibrary) {
         if (block.showLibrary) database.playlistCount() else ZeroIntFlow
-    }.collectAsState(initial = 0)
+    }.collectAsStateWithLifecycle(initialValue = 0)
 
     val tiles = buildList {
         add(stringResource(R.string.module_page_stats_plays) to plays.toString())

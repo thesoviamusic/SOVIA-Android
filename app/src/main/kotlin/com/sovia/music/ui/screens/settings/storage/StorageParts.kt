@@ -204,7 +204,7 @@ internal fun StepSlider(
     val pillPx = with(density) { SliderHeight.toPx() }
 
     // where along the pill a finger is, with the grip's half-width kept clear at both ends
-    fun fractionAt(x: Float, width: Int): Float = ((x - pillPx / 2f) / (width - pillPx)).coerceIn(0f, 1f)
+    fun fractionAt(x: Float, width: Int): Float = (((x.takeIf { it.isFinite() } ?: 0f) - pillPx / 2f) / (width - pillPx).coerceAtLeast(1f)).coerceIn(0f, 1f)
 
     fun pick(fraction: Float) {
         val i = (fraction * last).roundToInt()

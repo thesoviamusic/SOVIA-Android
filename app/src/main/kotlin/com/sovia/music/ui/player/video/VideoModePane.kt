@@ -183,7 +183,7 @@ internal fun BoxScope.VideoPaneHandle(
             .align(Alignment.TopEnd)
             .padding(end = (frame.paneWidth - HandleWidth) / 2, top = HandleTop)
             .offset {
-                IntOffset(0, (travel * (1f - state.pane.value)).roundToInt())
+                IntOffset(0, (travel * (1f - state.pane.value)).takeIf { it.isFinite() }?.roundToInt() ?: 0)
             }
             .graphicsLayer {
                 // barely there at the bottom, a hint more on top of the open pane

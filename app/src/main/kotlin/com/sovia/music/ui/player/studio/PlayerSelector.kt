@@ -98,7 +98,7 @@ internal class CardGeometry(val e: Float, val w: Float, val h: Float, gapPx: Flo
 private val SelectorCornerShapes = android.util.SparseArray<RoundedCornerShape>()
 
 private fun cachedCornerShape(radiusPx: Float): RoundedCornerShape {
-    val key = (radiusPx.coerceAtLeast(0f) * 2f).roundToInt()
+    val key = ((radiusPx.takeIf { it.isFinite() } ?: 0f).coerceAtLeast(0f) * 2f).roundToInt()
     return SelectorCornerShapes.get(key) ?: RoundedCornerShape(key / 2f).also { SelectorCornerShapes.put(key, it) }
 }
 
@@ -292,7 +292,7 @@ fun PlayerSelectorOverlay(
                                     }
                                 }
                                 1 -> {
-                                    val flick = (-velocity.x / resting.stride).coerceIn(-3f, 3f)
+                                    val flick = ((-velocity.x / resting.stride.coerceAtLeast(1f)).takeIf { it.isFinite() } ?: 0f).coerceIn(-3f, 3f)
                                     val target = (studio.page.value + flick * 0.3f).roundToInt().coerceIn(0, lastColumn)
                                     studio.page.animateTo(target.toFloat(), velocity = flick)
                                 }

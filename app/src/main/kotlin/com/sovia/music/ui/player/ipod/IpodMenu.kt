@@ -123,7 +123,7 @@ class IpodEntry(val page: IpodPage, val id: Long) {
     fun move(steps: Int): Boolean {
         val count = list.rows.size
         if (count == 0) return false
-        val target = (selected + steps).coerceIn(0, count - 1)
+        val target = (selected.toLong() + steps).coerceIn(0L, (count - 1).toLong()).toInt()
         if (target == selected) return false
         selected = target
         clamp()

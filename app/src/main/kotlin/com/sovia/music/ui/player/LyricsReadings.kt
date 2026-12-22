@@ -2,6 +2,7 @@ package com.sovia.music.ui.player
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -314,10 +315,10 @@ class ShownLyric(
 @Composable
 fun rememberShownLyric(entry: LyricsEntry): ShownLyric {
     val (asMain) = rememberPreference(com.sovia.music.constants.LyricsRomanizeAsMainKey, defaultValue = false)
-    val romanized by entry.romanizedTextFlow.collectAsState()
-    val romanizedWords by entry.romanizedWordsFlow.collectAsState()
-    val ruby by entry.rubyFlow.collectAsState()
-    val translated by entry.translatedTextFlow.collectAsState()
+    val romanized by entry.romanizedTextFlow.collectAsStateWithLifecycle()
+    val romanizedWords by entry.romanizedWordsFlow.collectAsStateWithLifecycle()
+    val ruby by entry.rubyFlow.collectAsStateWithLifecycle()
+    val translated by entry.translatedTextFlow.collectAsStateWithLifecycle()
     val translation = translated?.takeIf { it.isNotBlank() }
     return remember(entry, asMain, romanized, romanizedWords, ruby, translation) {
         val reading = romanized?.takeIf { it.isNotBlank() }

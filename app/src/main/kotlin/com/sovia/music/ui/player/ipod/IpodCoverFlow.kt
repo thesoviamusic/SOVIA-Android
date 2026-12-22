@@ -77,7 +77,7 @@ class IpodCoverFlowState(private val scope: CoroutineScope) {
     // a notch slides one album along, and a spring carries the covers there however fast the notches come
     fun move(steps: Int): Boolean {
         if (flipped) return back.move(steps)
-        val target = (index + steps).coerceIn(0, (albums.size - 1).coerceAtLeast(0))
+        val target = (index.toLong() + steps).coerceIn(0L, (albums.size - 1).coerceAtLeast(0).toLong()).toInt()
         if (target == index) return false
         index = target
         scope.launch { position.animateTo(target.toFloat(), GlideSpring) }

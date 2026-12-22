@@ -32,7 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -80,7 +80,7 @@ fun PopupSheetState.showStoragePlaceSheet(viewModel: StorageViewModel, kind: Sto
     viewModel.clearMoveFailure()
     show(
         buttonBar = {
-            val step by viewModel.moveStep.collectAsState()
+            val step by viewModel.moveStep.collectAsStateWithLifecycle()
             val choice = pick.choice
             val target = pick.picked
             val moving = step as? MoveStep.Working
@@ -115,7 +115,7 @@ fun PopupSheetState.showStoragePlaceSheet(viewModel: StorageViewModel, kind: Sto
 @Composable
 private fun PlaceSheetContent(viewModel: StorageViewModel, kind: StoredKind, pick: PlacePick) {
     LaunchedEffect(kind) { if (pick.choice == null) pick.choice = viewModel.placeChoice(kind) }
-    val step by viewModel.moveStep.collectAsState()
+    val step by viewModel.moveStep.collectAsStateWithLifecycle()
     val choice = pick.choice
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

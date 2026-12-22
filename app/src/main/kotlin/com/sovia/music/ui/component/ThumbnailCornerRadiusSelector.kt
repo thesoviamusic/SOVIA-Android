@@ -35,15 +35,16 @@ fun ThumbnailCornerRadiusModal(
     onDismiss: () -> Unit,
     onRadiusSelected: (Float) -> Unit
 ) {
-    var thumbnailCornerRadius by remember { mutableFloatStateOf(initialRadius) }
+    val safeInitialRadius = initialRadius.takeIf { it.isFinite() }?.coerceIn(0f, 45f) ?: 16f
+    var thumbnailCornerRadius by remember { mutableFloatStateOf(safeInitialRadius) }
     val presetValues = listOf(0f, 8f, 16f, 24f, 32f, 40f)
     var customValue by remember { mutableStateOf("") }
     var isCustomSelected by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        isCustomSelected = !presetValues.contains(initialRadius)
+        isCustomSelected = !presetValues.contains(safeInitialRadius)
         if (isCustomSelected) {
-            customValue = initialRadius.roundToInt().toString()
+            customValue = safeInitialRadius.roundToInt().toString()
         }
     }
 

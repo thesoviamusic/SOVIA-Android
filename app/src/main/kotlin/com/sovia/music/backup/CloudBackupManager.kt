@@ -71,7 +71,7 @@ class CloudBackupManager @Inject constructor(
     suspend fun backups(): Result<List<CloudBackupFile>> = runCatching {
         val account = accounts.current() ?: throw CloudException(CloudProblem.SignedOut)
         cloudFor(account).list().sortedByDescending { it.modifiedAt }
-    }
+    }.onFailure { if (it is CancellationException) throw it }
 
     /** downloads and unpacks backup; once it's true the app has to restart to swap it in */
     suspend fun restore(backup: CloudBackupFile): Boolean {
@@ -195,8 +195,8 @@ class CloudBackupManager @Inject constructor(
                 .filter { BackupNames.isFrom(it.name, device) }
                 .sortedByDescending { it.name }
                 .drop(keep.coerceAtLeast(1))
-                .forEach { runCatching { cloud.delete(it) } }
-        }.onFailure { Timber.tag(Tag).w(it, "Couldn't trim old backups") }
+                .forEach { runCatching { cloud.delete(it) }.onFailure { if (it is CancellationException) throw it } }
+        }.onFailure { if (it is CancellationException) throw it else Timber.tag(Tag).w(it, "Couldn't trim old backups") }
     }
 
     // the newest change to anything a backup holds, cheap enough to check before every scheduled run

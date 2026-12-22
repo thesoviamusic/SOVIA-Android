@@ -356,7 +356,7 @@ fun PlaylistSelectTick(checked: Boolean, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .size(22.dp)
                 .drawBehind {
-                    val p = progress.coerceIn(0f, 1f)
+                    val p = (progress.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                     val ring = 1.5.dp.toPx()
                     drawCircle(
                         color = Color.White.copy(alpha = 0.55f * (1f - p)),

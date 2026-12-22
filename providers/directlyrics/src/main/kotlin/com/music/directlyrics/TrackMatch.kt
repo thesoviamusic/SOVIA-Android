@@ -19,7 +19,7 @@ internal fun <T> List<TrackCandidate<T>>.bestMatch(title: String, artist: String
     val wantedArtist = normalize(artist)
     if (wantedTitle.isEmpty()) return null
     return asSequence()
-        .filter { durationSec <= 0 || abs(it.durationSec - durationSec) <= DurationTolerance }
+        .filter { durationSec <= 0 || abs(it.durationSec.toLong() - durationSec) <= DurationTolerance }
         .map { it to titleScore(it, wantedTitle) }
         .filter { (_, score) -> score > 0 }
         .maxByOrNull { (candidate, score) -> score + artistScore(candidate, wantedArtist) }

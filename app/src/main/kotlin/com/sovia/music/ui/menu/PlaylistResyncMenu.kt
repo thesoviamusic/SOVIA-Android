@@ -14,7 +14,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -117,7 +117,7 @@ fun rememberPlaylistResync(
     val context = LocalContext.current
     val database = LocalDatabase.current
     val scope = rememberCoroutineScope()
-    val imported by remember(database, playlistId) { database.importedPlaylist(playlistId) }.collectAsState(initial = null)
+    val imported by remember(database, playlistId) { database.importedPlaylist(playlistId) }.collectAsStateWithLifecycle(initialValue = null)
     val state = remember(playlistId) {
         val resync = EntryPointAccessors.fromApplication(context.applicationContext, PlaylistResyncEntryPoint::class.java)
             .playlistResync()

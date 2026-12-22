@@ -16,7 +16,7 @@ import com.sovia.music.ui.utils.stableStatusBars
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -73,7 +73,7 @@ fun DiscCoverStack(
         DiscLabelContent.CUSTOM,
     )
     val connection = com.sovia.music.LocalPlayerConnection.current
-    val track = connection?.uiState?.trackInfo?.collectAsState()?.value
+    val track = connection?.uiState?.trackInfo?.collectAsStateWithLifecycle()?.value
 
     // what a record's label says, as chosen in the cover editor
     fun nameFor(slot: CarouselSong): String = when (labelContent) {
