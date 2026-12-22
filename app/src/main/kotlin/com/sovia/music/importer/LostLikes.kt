@@ -22,15 +22,17 @@ object LostLikes {
     suspend fun bringBack(context: Context, database: MusicDatabase): Int = withContext(Dispatchers.IO) {
         YouTubeLikesMemory.exclusive {
             val dates = wanted(context, database)
-            val songs = missing(database, dates)
-            if (songs.isNotEmpty()) {
-                val now = LocalDateTime.now()
-                database.withTransaction {
-                    songs.forEach { update(it.copy(liked = true, likedDate = dates[it.id] ?: now)) }
+            val restored = ArrayList<String>()
+            val now = LocalDateTime.now()
+            database.withTransaction {
+                // Re-read candidates inside the transaction so a concurrent edit is not overwritten.
+                for (song in missing(database, dates)) {
+                    update(song.copy(liked = true, likedDate = dates[song.id] ?: now))
+                    restored.add(song.id)
                 }
             }
-            YouTubeLikesMemory.forget(context, songs.map { it.id })
-            songs.size
+            YouTubeLikesMemory.forget(context, restored)
+            restored.size
         }
     }
 
@@ -45,5 +47,5 @@ object LostLikes {
     }
 
     private fun missing(database: MusicDatabase, wanted: Map<String, LocalDateTime?>): List<SongEntity> =
-        wanted.keys.chunked(Chunk).flatMap { database.unlikedSongEntities(it) }
+        wanted.keys.filter { it.isNotBlank() }.chunked(Chunk).flatMap { database.unlikedSongEntities(it) }.distinctBy { it.id }
 }

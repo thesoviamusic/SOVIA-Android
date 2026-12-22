@@ -10,6 +10,7 @@ import com.sovia.music.car.CarApp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 
 // one tab of the car's home screen as the tab bar sees it
@@ -64,7 +65,7 @@ internal abstract class CarDataTab<T : Any>(
         if (loading?.isActive == true) return
         loading = app.scope.launch {
             val fresh = try {
-                fetch()
+                withTimeoutOrNull(20_000L) { fetch() } ?: latest ?: empty()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

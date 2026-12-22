@@ -162,10 +162,12 @@ object LocalArtwork {
     /** a cover still in the cache folder, copied out before android clears it */
     private fun moveOutOfCache(context: Context, thumbnailUrl: String?): String? {
         val path = thumbnailUrl?.toUri()?.path ?: return null
-        val file = File(path)
-        if (!file.exists()) return null
+        val file = File(path).canonicalFile
+        val cache = context.cacheDir.canonicalFile
+        if (!file.path.startsWith(cache.path + File.separator) || !file.isFile) return null
+        if (file.length() !in 1L..20L * 1024 * 1024) return null
         val saved = save(context, file.readBytes()) ?: return null
-        file.delete()
+        if (saved != Uri.fromFile(file).toString()) file.delete()
         return saved
     }
 
@@ -180,7 +182,11 @@ object LocalArtwork {
         val uri = thumbnailUrl.toUri()
         if (uri.scheme != "file") return null
         val file = File(uri.path ?: return null)
-        return file.takeIf { it.startsWith(folder(context)) || it.startsWith(context.cacheDir) }
+        return runCatching {
+            val candidate = file.canonicalFile
+            val roots = listOf(folder(context).canonicalFile, context.cacheDir.canonicalFile)
+            candidate.takeIf { value -> roots.any { value.path.startsWith(it.path + File.separator) } && value.isFile }
+        }.getOrNull()
     }
 
     // the same picture under another song's name becomes a second name for one file, so every link to it keeps working; left as it is if that can't be done
@@ -229,12 +235,11 @@ object LocalArtwork {
 
     // write-then-rename, so a crash mid-write never leaves a broken picture behind; the temp name is unique since an import and the player can save the same cover at once
     private fun writeAtomically(file: File, bytes: ByteArray) {
-        val temp = File(file.parentFile, "${file.name}.${System.nanoTime()}.tmp")
-        temp.writeBytes(bytes)
-        if (!temp.renameTo(file)) {
-            file.writeBytes(bytes)
-            temp.delete()
-        }
+        val temp = File.createTempFile(".cover-", ".tmp", file.parentFile)
+        try {
+            temp.outputStream().use { out -> out.write(bytes); out.fd.sync() }
+            if (!temp.renameTo(file)) throw java.io.IOException("Could not replace artwork")
+        } finally { temp.delete() }
     }
 
     private fun folder(context: Context) = File(context.filesDir, FOLDER).apply { mkdirs() }

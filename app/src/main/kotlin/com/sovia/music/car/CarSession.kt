@@ -16,6 +16,7 @@ import com.sovia.music.link.phone.PhoneLinkHost
 import com.sovia.music.link.phone.PhonePairing
 import com.sovia.music.lyrics.LyricsHelper
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.Job
 
 // one run of mochy on the car screen: binds the music service while it lasts and starts on the tabs
 @UnstableApi
@@ -26,8 +27,14 @@ class CarSession(
     private val link: PhoneLinkHost,
 ) : Session() {
     private var app: CarApp? = null
+    private var registration: Job? = null
+    private var sessionShown = false
 
     override fun onCreateScreen(intent: Intent): Screen {
+        app?.let { existing ->
+            if (wantsPlayer(intent)) existing.showNowPlaying()
+            return CarTabsScreen(existing)
+        }
         val context = carContext
         val playback = CarPlayback(context.applicationContext, database, lifecycleScope)
         val car = CarApp(
@@ -44,18 +51,25 @@ class CarSession(
         lifecycle.addObserver(
             object : DefaultLifecycleObserver {
                 override fun onCreate(owner: LifecycleOwner) {
-                    playback.bind()
-                    link.carSessionShown()
+                    if (!sessionShown) {
+                        sessionShown = true
+                        playback.bind()
+                        link.carSessionShown()
+                    }
                 }
 
                 override fun onDestroy(owner: LifecycleOwner) {
-                    link.carSessionHidden()
+                    registration?.cancel()
+                    registration = null
+                    if (sessionShown) link.carSessionHidden()
+                    sessionShown = false
                     playback.unbind()
                     app = null
+                    owner.lifecycle.removeObserver(this)
                 }
             },
         )
-        lifecycleScope.launch { playback.service.collect { if (it != null) car.registerSession() } }
+        registration = lifecycleScope.launch { playback.service.collect { if (it != null) car.registerSession() } }
         if (wantsPlayer(intent)) car.showNowPlaying()
         return CarTabsScreen(car)
     }

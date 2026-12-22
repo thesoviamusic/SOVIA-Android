@@ -52,7 +52,12 @@ class LocalArtworkProvider : ContentProvider() {
 
     override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int = 0
 
-    private fun cover(uri: Uri) =
-        LocalArtwork.fileFor(context ?: throw FileNotFoundException(uri.toString()), uri.lastPathSegment)
-            ?: throw FileNotFoundException(uri.toString())
+    private fun cover(uri: Uri): java.io.File {
+        if (uri.scheme != "content" || uri.authority != LocalArtwork.Authority || uri.pathSegments.size != 1)
+            throw FileNotFoundException("Invalid artwork URI")
+        val app = context ?: throw FileNotFoundException("Artwork provider unavailable")
+        return LocalArtwork.fileFor(app, uri.pathSegments.single())
+            ?.takeIf { it.canRead() && it.length() > 0L }
+            ?: throw FileNotFoundException("Artwork unavailable")
+    }
 }
