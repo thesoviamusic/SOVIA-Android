@@ -2,321 +2,228 @@ package com.sovia.music.crossmix
 
 import android.content.Context
 import android.net.Uri
+import android.os.SystemClock
+import android.util.AtomicFile
+import android.util.LruCache
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import com.sovia.music.playback.audio.StreamPcmDecoder
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.asCoroutineDispatcher
-import kotlinx.coroutines.async
-import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.*
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
 import java.security.MessageDigest
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 
-/** analyses tracks for crossmix and keeps them on disk, a failed decode is never cached since an expired stream url may work next time */
+/** Service-owned analysis jobs and version-compatible, atomic disk cache. */
 @UnstableApi
-@OptIn(ExperimentalCoroutinesApi::class)
 class CrossmixAnalysisRepository(
-    private val context: Context,
+    context: Context,
     private val dataSourceFactory: () -> DataSource.Factory,
 ) {
-    // bounded memory cache because every analysis is already persisted on disk
-    private val memory = android.util.LruCache<String, TrackAnalysis>(16)
-    // lightweight BPM-only cache for large Mix It playlists so scrolling 1000+ songs never deserializes waveforms
-    private val bpmCache = android.util.LruCache<String, Int>(2048)
-    private val inFlight = ConcurrentHashMap<String, Deferred<TrackAnalysis?>>()
-    private val failures = ConcurrentHashMap<String, String>()
-    private val cacheDir = File(context.cacheDir, "crossmix-analysis-v2").also { it.mkdirs() }
-
-    // single linux background-priority worker so song starts stay on efficiency cores instead of starving ui
-    private val dispatcher = Executors.newSingleThreadExecutor { runnable ->
+    private val memory = LruCache<String, TrackAnalysis>(16)
+    private val bpmCache = LruCache<String, Int>(2048)
+    private val failures = LruCache<String, String>(128)
+    private val cacheDir = File(context.cacheDir, "crossmix-analysis-v2").apply { mkdirs() }
+    private val lock = Any()
+    private data class Request(val id: String, val full: Boolean)
+    private val jobs = HashMap<Request, Deferred<TrackAnalysis?>>()
+    private val dispatcher = Executors.newSingleThreadExecutor { task ->
         Thread({
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
-            runnable.run()
-        }, "crossmix-analysis").apply { isDaemon = true }
+            task.run()
+        }, "sovia-crossmix-analysis").apply { isDaemon = true }
     }.asCoroutineDispatcher()
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
+    @Volatile private var closed = false
 
-    // stops the background analysis thread when the service destroys
     fun release() {
-        scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
+        synchronized(lock) {
+            if (closed) return
+            closed = true
+            jobs.clear()
+            memory.evictAll()
+            bpmCache.evictAll()
+            failures.evictAll()
+        }
+        scope.cancel()
         dispatcher.close()
-        memory.evictAll()
-        bpmCache.evictAll()
     }
 
-    // keeps a few nearby track analyses hot in ram and drops older ones that are already saved on disk
     fun trimMemory() {
         memory.trimToSize(4)
         bpmCache.trimToSize(256)
-        failures.clear()
+        failures.evictAll()
     }
 
-    /** wholeTrack is the song that's playing, whose ending we mix out of; otherwise only the first HeadMs are read, the next song is entered early */
     suspend fun analyze(item: MediaItem, wholeTrack: Boolean): TrackAnalysis? {
-        val uri = item.localConfiguration?.uri ?: return null
-        val mediaId = item.mediaId.ifBlank { uri.toString() }
-        val cacheKey = item.localConfiguration?.customCacheKey?.takeIf { it.isNotBlank() } ?: mediaId
-        usable(memory.get(mediaId), wholeTrack)?.let { return it }
-
-        val key = "$mediaId|$wholeTrack"
-        // start only once it's in the map, so a quick finish can't remove itself first and leave a stale result for later callers
-        val job = inFlight.getOrPut(key) {
-            scope.async(start = CoroutineStart.LAZY) {
-                val progress = Progress()
-                val timeoutMs = if (wholeTrack) 60_000L else 40_000L
-                try {
-                    usable(read(mediaId), wholeTrack)?.also { memory.put(mediaId, it); failures.remove(mediaId) }
-                        ?: (
-                            withTimeoutOrNull(timeoutMs) { decodeAndAnalyze(uri, cacheKey, wholeTrack, progress) }
-                                ?: null.also {
-                                    failures[mediaId] = "timed out after ${timeoutMs / 1_000} s with " +
-                                        "${progress.decodedUs / 1_000_000} s of audio decoded"
-                                }
-                            )?.also { analysis ->
-                            failures.remove(mediaId)
-                            android.util.Log.i(
-                                "Crossmix",
-                                "analysed $mediaId: ${analysis.analyzedMs / 1_000} s of audio in " +
-                                    "${(System.currentTimeMillis() - progress.startedAt) / 1_000} s, " +
-                                    "bpm ${analysis.bpm}, ${analysis.beatsMs.size} beats, complete=${analysis.complete}",
-                            )
-                            // a whole-track result answers head requests too; never overwrite it with less
-                            if (memory.get(mediaId)?.complete != true || analysis.complete) {
-                                memory.put(mediaId, analysis)
-                                bpmCache.put(mediaId, reliableBpmOf(analysis) ?: NoBpm)
-                                write(mediaId, analysis)
-                            }
-                        }
-                } catch (error: Throwable) {
-                    failures[mediaId] = error.message ?: error.javaClass.simpleName
-                    null
-                } finally {
-                    inFlight.remove(key)
+        val config = item.localConfiguration ?: return null
+        val id = item.mediaId.ifBlank { config.uri.toString() }
+        val cacheKey = config.customCacheKey?.takeIf { it.isNotBlank() } ?: id
+        val request = Request(id, wholeTrack)
+        val task = synchronized(lock) {
+            if (closed) return null
+            usable(memory.get(id), wholeTrack)?.let { return it }
+            // A full analysis can also answer a head-only request.
+            jobs[Request(id,true)]?.let { return@synchronized it }
+            jobs[request]?.let { return@synchronized it }
+            val created = scope.async(start = CoroutineStart.LAZY) {
+                load(request, config.uri, cacheKey)
+            }
+            jobs[request] = created
+            created.invokeOnCompletion {
+                synchronized(lock) {
+                    if (jobs[request] === created) jobs.remove(request)
                 }
             }
+            created
         }
-        job.start()
-        return job.await()
+        task.start()
+        return task.await()
     }
 
-    /** what's already known in memory, without decoding or disk IO */
+    private suspend fun load(request: Request, uri: Uri, cacheKey: String): TrackAnalysis? {
+        val id = request.id
+        val progress = Progress()
+        return try {
+            usable(memory.get(id), request.full)?.let { return it }
+            usable(read(id), request.full)?.let { saved ->
+                remember(id, saved)
+                failures.remove(id)
+                return saved
+            }
+            val timeout = if (request.full) 60_000L else 40_000L
+            val result = withTimeoutOrNull(timeout) {
+                decode(uri, cacheKey, request.full, progress)
+            }
+            if (result == null) {
+                if (!closed) failures.put(id,
+                    "timed out after ${timeout/1000} s with ${progress.decodedUs/1_000_000} s of audio decoded")
+                return null
+            }
+            currentCoroutineContext().ensureActive()
+            if (remember(id, result)) write(id, result)
+            failures.remove(id)
+            android.util.Log.i("Crossmix", "Analyzed ${result.analyzedMs/1000} s in " +
+                "${(SystemClock.elapsedRealtime()-progress.started)/1000} s; complete=${result.complete}")
+            result
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (!closed) failures.put(id, e.message ?: e.javaClass.simpleName)
+            null
+        }
+    }
+
     fun cached(mediaId: String): TrackAnalysis? = memory.get(mediaId)
 
-    /** checks memory, then disk cache without triggering a new decode */
-    fun cachedFromDisk(mediaId: String): TrackAnalysis? =
-        memory.get(mediaId) ?: read(mediaId)?.also {
-            memory.put(mediaId, it)
-            bpmCache.put(mediaId, reliableBpmOf(it) ?: NoBpm)
-        }
+    fun cachedFromDisk(mediaId: String): TrackAnalysis? {
+        if (closed) return null
+        memory.get(mediaId)?.let { return it }
+        val value = read(mediaId) ?: return null
+        remember(mediaId,value)
+        return memory.get(mediaId)
+    }
 
-    /** lightweight BPM lookup for playlist rows: avoids deserializing waveform/energy arrays or thrashing the 16-entry analysis cache */
     fun cachedReliableBpm(mediaId: String): Int? {
-        memory.get(mediaId)?.let { analysis ->
-            val bpm = reliableBpmOf(analysis)
-            bpmCache.put(mediaId, bpm ?: NoBpm)
-            return bpm
+        if (closed) return null
+        memory.get(mediaId)?.let {
+            return reliableBpm(it).also { bpm -> bpmCache.put(mediaId,bpm ?: NO_BPM) }
         }
-        bpmCache.get(mediaId)?.let { return it.takeIf { v -> v > 0 } }
-        val bpm = readReliableBpmHeader(mediaId)
-        bpmCache.put(mediaId, bpm ?: NoBpm)
+        bpmCache.get(mediaId)?.let { return it.takeIf { bpm -> bpm>0 } }
+        val bpm = synchronized(diskLock) {
+            try {
+                AtomicFile(cacheFile(mediaId)).openRead().use { stream ->
+                    DataInputStream(BufferedInputStream(stream,64)).use(AnalysisCacheCodec::readBpm)
+                }
+            } catch (_: Exception) { null }
+        }
+        bpmCache.put(mediaId,bpm ?: NO_BPM)
         return bpm
     }
 
-    private fun reliableBpmOf(analysis: TrackAnalysis): Int? =
-        analysis.takeIf { it.isBeatReliable }?.bpm?.takeIf { it.isFinite() }?.roundToInt()
+    fun lastFailure(mediaId: String): String? = failures.get(mediaId)
 
-    private fun readReliableBpmHeader(mediaId: String): Int? = runCatching {
-        val file = cacheFile(mediaId)
-        if (!file.exists()) return null
-        DataInputStream(BufferedInputStream(file.inputStream(), 64)).use { input ->
-            if (input.readInt() != CacheVersion) return null
-            input.readLong() // analyzedMs
-            input.readBoolean() // complete
-            val bpm = input.readFloat().takeUnless { it.isNaN() } ?: return null
-            val bpmConfidence = input.readFloat()
-            val beatsCount = input.readInt()
-            if (bpm.isFinite() && bpmConfidence >= 0.35f && beatsCount >= 16) bpm.roundToInt() else null
-        }
-    }.getOrNull()
+    private fun reliableBpm(value: TrackAnalysis): Int? =
+        value.bpm?.takeIf { value.isBeatReliable && it.isFinite() && it>0 }?.roundToInt()
 
-    /** why the last analysis of mediaId came back empty, if it did */
-    fun lastFailure(mediaId: String): String? = failures[mediaId]
+    private fun usable(value: TrackAnalysis?, full: Boolean): TrackAnalysis? =
+        value?.takeIf { !full || it.complete }
+
+    private fun remember(id: String, value: TrackAnalysis): Boolean = synchronized(lock) {
+        if (closed) return@synchronized false
+        val previous = memory.get(id)
+        if (previous?.complete == true && !value.complete) return@synchronized false
+        memory.put(id,value)
+        bpmCache.put(id,reliableBpm(value) ?: NO_BPM)
+        true
+    }
 
     private class Progress {
-        val startedAt = System.currentTimeMillis()
-        @Volatile var decodedUs = 0L
+        val started = SystemClock.elapsedRealtime()
+        var decodedUs = 0L
     }
 
-    private fun usable(analysis: TrackAnalysis?, wholeTrack: Boolean): TrackAnalysis? =
-        analysis?.takeIf { !wholeTrack || it.complete }
-
-    private suspend fun decodeAndAnalyze(uri: Uri, mediaId: String, wholeTrack: Boolean, progress: Progress): TrackAnalysis {
+    private suspend fun decode(uri: Uri, cacheKey: String, full: Boolean, progress: Progress): TrackAnalysis {
         val analyzer = StreamingTrackAnalyzer()
-        val limitUs = if (wholeTrack) MaxTrackMs * 1_000L else HeadMs * 1_000L
-        val resampler = MonoResampler()
-        val outcome = StreamPcmDecoder.decode(dataSourceFactory(), uri, mediaId, limitUs) { pcm, channels, sampleRate, presentationUs ->
-            resampler.push(pcm, channels, sampleRate, analyzer)
-            progress.decodedUs = presentationUs
+        val mono = AnalysisMonoInput(StreamingTrackAnalyzer.SampleRate)
+        val limit = (if(full) MAX_TRACK_MS else HEAD_MS)*1000L
+        val result = StreamPcmDecoder.decode(dataSourceFactory(),uri,cacheKey,limit) { pcm,channels,rate,time ->
+            mono.push(pcm,channels,rate,analyzer::feed)
+            progress.decodedUs = time
         }
-        val lastPresentationUs = outcome.lastPresentationUs
-        val durationUs = outcome.durationUs
-        val wholeStream = outcome.reachedEnd && (durationUs <= 0L || lastPresentationUs >= durationUs - 3_000_000L)
-        val complete = wholeStream || lastPresentationUs >= MaxTrackMs * 1_000L
-        if (wholeTrack && !complete) {
-            error("stream ended at ${lastPresentationUs / 1_000_000} s of ${durationUs / 1_000_000} s")
-        }
-        return analyzer.finish(complete = wholeTrack && complete)
-            ?: error("only ${lastPresentationUs / 1_000_000} s of audio came through")
+        val end = result.lastPresentationUs
+        val complete = (result.reachedEnd &&
+            (result.durationUs<=0L || end>=result.durationUs-3_000_000L)) || end>=MAX_TRACK_MS*1000L
+        if(full && !complete) error("stream ended at ${end/1_000_000} s of ${result.durationUs/1_000_000} s")
+        return analyzer.finish(complete=full && complete)
+            ?: error("only ${end/1_000_000} s of audio came through")
     }
 
-    private fun read(mediaId: String): TrackAnalysis? = runCatching {
-        val file = cacheFile(mediaId)
-        if (!file.exists()) return null
-        DataInputStream(BufferedInputStream(file.inputStream())).use { input ->
-            if (input.readInt() != CacheVersion) return null
-            TrackAnalysis(
-                analyzedMs = input.readLong(),
-                complete = input.readBoolean(),
-                bpm = input.readFloat().takeUnless { it.isNaN() },
-                bpmConfidence = input.readFloat(),
-                beatsMs = input.readLongArray(),
-                barBeats = input.readIntArray(),
-                sectionBars = input.readIntArray(),
-                key = input.readUTF().ifBlank { null },
-                keyConfidence = input.readFloat(),
-                leadingSilenceEndMs = input.readLong(),
-                trailingSilenceStartMs = input.readLong(),
-                energy = input.readFloatArray(),
-                bass = input.readFloatArray(),
-                brightness = input.readFloatArray(),
-                vibe = Vibe(
-                    energy = input.readFloat(),
-                    danceability = input.readFloat(),
-                    brightness = input.readFloat(),
-                    bassWeight = input.readFloat(),
-                    minor = input.readBoolean(),
-                ),
-                vocal = input.readFloatArray(),
-                waveform = input.readFloatArray(),
-            ).takeIf { analysis -> analysis.barBeats.all { it in analysis.beatsMs.indices } }
+    // AtomicFile's recovery is serialized with writes and all other readers.
+    private val diskLock = Any()
+    private fun read(id: String): TrackAnalysis? = synchronized(diskLock) {
+        try {
+            AtomicFile(cacheFile(id)).openRead().use { raw ->
+                if(raw.channel.size() > AnalysisCacheCodec.MAX_BYTES) return@synchronized null
+                DataInputStream(BufferedInputStream(raw)).use(AnalysisCacheCodec::decode)
+            }
+        } catch (_: Exception) { null }
+    }
+
+    private fun write(id: String,value: TrackAnalysis) = synchronized(diskLock) {
+        if (closed) return@synchronized
+        val file = AtomicFile(cacheFile(id))
+        val stream = try { file.startWrite() } catch (_: Exception) { return@synchronized }
+        try {
+            val output = DataOutputStream(BufferedOutputStream(stream))
+            AnalysisCacheCodec.encode(output,value)
+            output.flush()
+            file.finishWrite(stream)
+        } catch (_: Exception) {
+            file.failWrite(stream)
         }
-    }.getOrNull()
+    }
 
-    private fun write(mediaId: String, analysis: TrackAnalysis) = runCatching {
-        val target = cacheFile(mediaId)
-        val temp = File(target.parentFile, target.name + ".tmp")
-        DataOutputStream(BufferedOutputStream(temp.outputStream())).use { out ->
-            out.writeInt(CacheVersion)
-            out.writeLong(analysis.analyzedMs)
-            out.writeBoolean(analysis.complete)
-            out.writeFloat(analysis.bpm ?: Float.NaN)
-            out.writeFloat(analysis.bpmConfidence)
-            out.writeLongArray(analysis.beatsMs)
-            out.writeIntArray(analysis.barBeats)
-            out.writeIntArray(analysis.sectionBars)
-            out.writeUTF(analysis.key.orEmpty())
-            out.writeFloat(analysis.keyConfidence)
-            out.writeLong(analysis.leadingSilenceEndMs)
-            out.writeLong(analysis.trailingSilenceStartMs)
-            out.writeFloatArray(analysis.energy)
-            out.writeFloatArray(analysis.bass)
-            out.writeFloatArray(analysis.brightness)
-            out.writeFloat(analysis.vibe.energy)
-            out.writeFloat(analysis.vibe.danceability)
-            out.writeFloat(analysis.vibe.brightness)
-            out.writeFloat(analysis.vibe.bassWeight)
-            out.writeBoolean(analysis.vibe.minor)
-            out.writeFloatArray(analysis.vocal)
-            out.writeFloatArray(analysis.waveform)
+    private fun cacheFile(id: String): File {
+        val hash = MessageDigest.getInstance("SHA-256").digest(id.toByteArray(Charsets.UTF_8))
+        val name = buildString(hash.size*2) {
+            for(b in hash) {
+                val n = b.toInt() and 255
+                append(HEX[n ushr 4]);append(HEX[n and 15])
+            }
         }
-        // written whole, then swapped in: a crash mid-write can't leave a half file to misread
-        temp.renameTo(target)
-    }
-
-    private fun cacheFile(mediaId: String): File {
-        val digest = MessageDigest.getInstance("SHA-256").digest(mediaId.toByteArray())
-        val hex = CharArray(digest.size * 2)
-        for (i in digest.indices) {
-            val b = digest[i].toInt() and 0xFF
-            hex[i * 2] = HexChars[b ushr 4]
-            hex[i * 2 + 1] = HexChars[b and 0x0F]
-        }
-        return File(cacheDir, String(hex))
-    }
-
-    private fun DataInputStream.readLongArray(): LongArray = LongArray(readInt().coerceIn(0, MaxCachedArray)) { readLong() }
-    private fun DataInputStream.readFloatArray(): FloatArray = FloatArray(readInt().coerceIn(0, MaxCachedArray)) { readFloat() }
-    private fun DataInputStream.readIntArray(): IntArray = IntArray(readInt().coerceIn(0, MaxCachedArray)) { readInt() }
-
-    private fun DataOutputStream.writeLongArray(values: LongArray) {
-        writeInt(values.size)
-        values.forEach(::writeLong)
-    }
-
-    private fun DataOutputStream.writeFloatArray(values: FloatArray) {
-        writeInt(values.size)
-        values.forEach(::writeFloat)
-    }
-
-    private fun DataOutputStream.writeIntArray(values: IntArray) {
-        writeInt(values.size)
-        values.forEach(::writeInt)
+        return File(cacheDir,name)
     }
 
     private companion object {
-        // 3: one-chunk streams. 4: voice curve. 5: bars & sections. 6: 8 Hz waveform. 7: 32 Hz high-contrast waveform for Mix It
-        const val CacheVersion = 7
-        const val MaxCachedArray = 200_000
-        const val NoBpm = -1
-        val HexChars = "0123456789abcdef".toCharArray()
-        /** the next song: two minutes of possible entry points plus room for the blend after one */
-        const val HeadMs = 150_000L
-        const val MaxTrackMs = 15 * 60_000L
-    }
-}
-
-/** downmixes pcm 16 to mono and resamples it to the analyser's rate, carrying phase between calls */
-private class MonoResampler {
-    private val out = FloatArray(8_192)
-    private var samples = ShortArray(0)
-    private var count = 0
-    private var position = 0.0
-    private var previous = 0f
-
-    fun push(pcm: java.nio.ShortBuffer, channels: Int, inputRate: Int, analyzer: StreamingTrackAnalyzer) {
-        val step = inputRate.toDouble() / StreamingTrackAnalyzer.SampleRate
-        val frames = pcm.remaining() / channels
-        val total = frames * channels
-        if (total <= 0) return
-        if (samples.size < total) samples = ShortArray(total)
-        pcm.get(samples, 0, total)
-        val invScale = 1f / (32_768f * channels)
-        var idx = 0
-        for (frame in 0 until frames) {
-            var sum = 0
-            for (c in 0 until channels) sum += samples[idx++]
-            val current = sum * invScale
-            // emit every output sample that falls between the previous input sample and this one
-            while (position <= 1.0) {
-                out[count++] = previous + (current - previous) * position.toFloat()
-                if (count == out.size) { analyzer.feed(out, count); count = 0 }
-                position += step
-            }
-            position -= 1.0
-            previous = current
-        }
-        if (count > 0) { analyzer.feed(out, count); count = 0 }
+        const val NO_BPM = -1
+        const val HEX = "0123456789abcdef"
+        const val HEAD_MS = 150_000L
+        const val MAX_TRACK_MS = 15*60_000L
     }
 }
