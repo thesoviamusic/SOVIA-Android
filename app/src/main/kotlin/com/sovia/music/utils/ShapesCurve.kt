@@ -1,5 +1,3 @@
-// ShapesCurve.kt
-
 package com.sovia.music.utils
 
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -10,34 +8,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
-private const val ConnectedCornerRadius = 4
-private const val EndCornerRadius = 16
-
-@Composable
-fun listItemColors(): ListItemColors {
-    return ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
-}
-
-fun leadingItemShape(): RoundedCornerShape = RoundedCornerShape(
-    topStart = EndCornerRadius.dp,
-    topEnd = EndCornerRadius.dp,
-    bottomStart = ConnectedCornerRadius.dp,
-    bottomEnd = ConnectedCornerRadius.dp
-)
-
-fun middleItemShape(): RoundedCornerShape = RoundedCornerShape(ConnectedCornerRadius.dp)
-
-fun endItemShape(): RoundedCornerShape = RoundedCornerShape(
-    topStart = ConnectedCornerRadius.dp,
-    topEnd = ConnectedCornerRadius.dp,
-    bottomStart = EndCornerRadius.dp,
-    bottomEnd = EndCornerRadius.dp
-)
-
-fun getGroupedShape(index: Int, count: Int): Shape {
-    return when {
-        index == 0 -> leadingItemShape()
-        index == count - 1 -> endItemShape()
-        else -> middleItemShape()
-    }
+private val Leading=RoundedCornerShape(topStart=16.dp,topEnd=16.dp,bottomStart=4.dp,bottomEnd=4.dp)
+private val Middle=RoundedCornerShape(4.dp)
+private val Ending=RoundedCornerShape(topStart=4.dp,topEnd=4.dp,bottomStart=16.dp,bottomEnd=16.dp)
+private val Single=RoundedCornerShape(16.dp)
+@Composable fun listItemColors():ListItemColors=ListItemDefaults.colors(containerColor=MaterialTheme.colorScheme.surfaceContainerHigh)
+fun leadingItemShape():RoundedCornerShape=Leading
+fun middleItemShape():RoundedCornerShape=Middle
+fun endItemShape():RoundedCornerShape=Ending
+fun getGroupedShape(index:Int,count:Int):Shape=when {
+    count<=0||index !in 0 until count->Middle
+    count==1->Single
+    index==0->Leading
+    index==count-1->Ending
+    else->Middle
 }

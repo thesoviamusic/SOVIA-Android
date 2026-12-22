@@ -1,11 +1,8 @@
-// ProviderLogo.kt
-
 package com.sovia.music.ui.player.info
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.Smartphone
@@ -27,35 +24,28 @@ import com.sovia.music.modules.SourceModules
 import com.sovia.music.playback.PlayingFrom
 import com.sovia.music.ui.screens.setup.onboarding.ProviderSquircle
 import com.sovia.music.ui.screens.setup.onboarding.SquircleShape
+import java.util.Locale
 
-/** a provider's own icon, the same squircle the onboarding uses; a letter for a module with none */
-@Composable
-internal fun ProviderLogo(providerId: String, name: String, size: Dp) {
-    when (providerId) {
-        SourceModules.YouTubeId -> ProviderSquircle(service = AccountService.YOUTUBE_MUSIC, size = size)
-        "applemusic" -> ProviderSquircle(service = AccountService.APPLE_MUSIC, size = size)
-        "monochrome" -> Image(
-            painter = painterResource(R.drawable.provider_monochrome),
-            contentDescription = name,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.size(size).clip(SquircleShape),
-        )
-        PlayingFrom.Device, PlayingFrom.Downloads -> Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.size(size).clip(SquircleShape).background(Color.White.copy(alpha = 0.9f)),
-        ) {
-            Icon(
-                imageVector = if (providerId == PlayingFrom.Device) Icons.Rounded.Smartphone else Icons.Rounded.DownloadDone,
-                contentDescription = name,
-                tint = Color.Black.copy(alpha = 0.75f),
-                modifier = Modifier.size(size * 0.5f),
-            )
+@Composable internal fun ProviderLogo(providerId:String,name:String,size:Dp) {
+    if(!size.value.isFinite()||size.value<=0f) return
+    val shape=Modifier.size(size).clip(SquircleShape)
+    val service=when(providerId) {
+        SourceModules.YouTubeId->AccountService.YOUTUBE_MUSIC
+        "applemusic"->AccountService.APPLE_MUSIC
+        else->null
+    }
+    if(service!=null) {ProviderSquircle(service=service,size=size);return}
+    when(providerId) {
+        "monochrome"->Image(painterResource(R.drawable.provider_monochrome),contentDescription=name,
+            contentScale=ContentScale.Crop,modifier=shape)
+        PlayingFrom.Device,PlayingFrom.Downloads->Box(shape.background(Color.White.copy(alpha=0.9f)),contentAlignment=Alignment.Center) {
+            Icon(if(providerId==PlayingFrom.Device) Icons.Rounded.Smartphone else Icons.Rounded.DownloadDone,
+                contentDescription=name,tint=Color.Black.copy(alpha=0.75f),modifier=Modifier.size(size*0.5f))
         }
-        else -> Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.size(size).clip(SquircleShape).background(Color.White.copy(alpha = 0.16f)),
-        ) {
-            Text(text = name.take(1).uppercase(), color = Color.White, fontSize = (size.value * 0.42f).sp, fontWeight = FontWeight.Bold)
+        else->Box(shape.background(Color.White.copy(alpha=0.16f)),contentAlignment=Alignment.Center) {
+            val text=name.trim().ifBlank{providerId}
+            val initial=if(text.isEmpty()) "?" else String(Character.toChars(text.codePointAt(0))).uppercase(Locale.ROOT)
+            Text(initial,color=Color.White,fontSize=(size.value*0.42f).sp,fontWeight=FontWeight.Bold)
         }
     }
 }

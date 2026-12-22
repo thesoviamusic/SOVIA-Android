@@ -1,5 +1,3 @@
-// NewReleaseViewModel.kt
-
 package com.sovia.music.viewmodels
 
 import android.content.Context
@@ -15,6 +13,7 @@ import com.sovia.music.utils.get
 import com.sovia.music.utils.reportException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -22,49 +21,18 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class NewReleaseViewModel
-@Inject
-constructor(
-    @ApplicationContext val context: Context,
-    database: MusicDatabase,
-) : ViewModel() {
-    private val _newReleaseAlbums = MutableStateFlow<List<AlbumItem>>(emptyList())
-    val newReleaseAlbums = _newReleaseAlbums.asStateFlow()
-
+class NewReleaseViewModel @Inject constructor(@ApplicationContext val context:Context,database:MusicDatabase):ViewModel() {
+    private val _newReleaseAlbums=MutableStateFlow<List<AlbumItem>>(emptyList())
+    val newReleaseAlbums=_newReleaseAlbums.asStateFlow()
     init {
         viewModelScope.launch {
-            YouTube
-                .newReleaseAlbums()
-                .onSuccess { albums ->
-                    val artists: MutableMap<Int, String> = mutableMapOf()
-                    val favouriteArtists: MutableMap<Int, String> = mutableMapOf()
-                    database.allArtistsByPlayTime().first().let { list ->
-                        var favIndex = 0
-                        for ((artistsIndex, artist) in list.withIndex()) {
-                            artists[artistsIndex] = artist.id
-                            if (artist.artist.bookmarkedAt != null) {
-                                favouriteArtists[favIndex] = artist.id
-                                favIndex++
-                            }
-                        }
-                    }
-                    _newReleaseAlbums.value =
-                        albums
-                            .sortedBy { album ->
-                                val artistIds = album.artists.orEmpty().mapNotNull { it.id }
-                                val firstArtistKey =
-                                    artistIds.firstNotNullOfOrNull { artistId ->
-                                        if (artistId in favouriteArtists.values) {
-                                            favouriteArtists.entries.firstOrNull { it.value == artistId }?.key
-                                        } else {
-                                            artists.entries.firstOrNull { it.value == artistId }?.key
-                                        }
-                                    } ?: Int.MAX_VALUE
-                                firstArtistKey
-                            }.filterExplicit(context.dataStore.get(HideExplicitKey, false))
-                }.onFailure {
-                    reportException(it)
-                }
+            try {
+                val albums=YouTube.newReleaseAlbums().getOrThrow()
+                val ranks=ReleaseArtistRanks(database.allArtistsByPlayTime().first().map{it.id to (it.artist.bookmarkedAt!=null)})
+                _newReleaseAlbums.value=albums.sortedBy{album->ranks.rank(album.artists.orEmpty().mapNotNull{it.id})}
+                    .filterExplicit(context.dataStore.get(HideExplicitKey,false))
+            } catch(e:CancellationException){throw e}
+            catch(e:Exception){reportException(e)}
         }
     }
 }

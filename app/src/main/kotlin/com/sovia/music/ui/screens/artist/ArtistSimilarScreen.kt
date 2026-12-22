@@ -1,35 +1,22 @@
-// ArtistSimilarScreen.kt
-
 package com.sovia.music.ui.screens.artist
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import com.sovia.music.ui.utils.resize
 import com.sovia.music.utils.ArtistPageCache
 import com.sovia.music.viewmodels.ArtistSimilarViewModel
 
-/** "similar to <artist>": the artists around them, the playlists they're on, those artists' songs */
 @Composable
-fun ArtistSimilarScreen(
-    navController: NavController,
-    viewModel: ArtistSimilarViewModel = hiltViewModel(),
-) {
-    val page by viewModel.page.collectAsState()
-    val groups by viewModel.groups.collectAsState()
-    val deepLoading by viewModel.deepLoading.collectAsState()
-    val header = ArtistPageCache.header(viewModel.artistId)
-
-    SimilarPage(
-        navController = navController,
-        bandImageUrl = header?.bannerUrl
-            ?: (page?.artist?.thumbnail ?: viewModel.picks?.artistThumbnailUrl)?.resize(544, 544),
-        smallLine = "similar to",
-        bigLine = header?.name ?: page?.artist?.title ?: viewModel.picks?.artistName.orEmpty(),
-        groups = groups,
-        deepLoading = deepLoading,
-        artistsTitle = "Similar Artist",
-    )
+fun ArtistSimilarScreen(navController:NavController,viewModel:ArtistSimilarViewModel=hiltViewModel()) {
+    val page by viewModel.page.collectAsStateWithLifecycle()
+    val groups by viewModel.groups.collectAsStateWithLifecycle()
+    val loading by viewModel.deepLoading.collectAsStateWithLifecycle()
+    val header=ArtistPageCache.header(viewModel.artistId)
+    val avatar=page?.artist?.thumbnail?:viewModel.picks?.artistThumbnailUrl
+    val image=remember(header?.bannerUrl,avatar){header?.bannerUrl?.takeUnless{it.isBlank()}?:avatar?.resize(544,544)}
+    SimilarPage(navController=navController,bandImageUrl=image,smallLine="similar to",
+        bigLine=header?.name?:page?.artist?.title?:viewModel.picks?.artistName.orEmpty(),
+        groups=groups,deepLoading=loading,artistsTitle="Similar Artist")
 }

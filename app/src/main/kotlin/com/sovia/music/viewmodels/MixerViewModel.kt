@@ -2,60 +2,56 @@ package com.sovia.music.viewmodels
 
 import android.content.Context
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.lifecycle.ViewModel
 import com.sovia.music.eq.mixer.MixerStore
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import javax.inject.Inject
 
-/** the mixer pages' way to the mixer, plus reading and writing script files */
 @HiltViewModel
-class MixerViewModel @Inject constructor(
-    val store: MixerStore,
-    @ApplicationContext private val context: Context,
-) : ViewModel() {
-
-    val state = store.state
-    val presets = store.presets
-
-    /** a script file's text and its name without the extension; null when it isn't readable text or is far too big for one */
-    suspend fun readScript(uri: Uri): Pair<String, String>? = withContext(Dispatchers.IO) {
-        runCatching {
-            val text = context.contentResolver.openInputStream(uri)?.use { input ->
-                val bytes = input.readNBytesCompat(MaxScriptBytes + 1)
-                if (bytes.size > MaxScriptBytes) return@runCatching null
-                bytes.decodeToString()
-            } ?: return@runCatching null
-            if (text.contains('\u0000')) return@runCatching null
-            text to (displayName(uri) ?: "Liveprog").substringBeforeLast('.')
-        }.getOrNull()
+class MixerViewModel @Inject constructor(val store:MixerStore,@ApplicationContext private val context:Context):ViewModel() {
+    val state=store.state
+    val presets=store.presets
+    suspend fun readScript(uri:Uri):Pair<String,String>? = withContext(Dispatchers.IO) {
+        try {
+            val data=context.contentResolver.openInputStream(uri)?.use { stream ->
+                val output=ByteArrayOutputStream()
+                val buffer=ByteArray(16384)
+                while(output.size()<=MaxScriptBytes) {
+                    val count=stream.read(buffer,0,minOf(buffer.size,MaxScriptBytes+1-output.size()))
+                    if(count<0) break
+                    if(count==0) {
+                        val next=stream.read()
+                        if(next<0) break
+                        output.write(next)
+                    } else output.write(buffer,0,count)
+                }
+                output.toByteArray()
+            } ?: return@withContext null
+            if(data.size>MaxScriptBytes) return@withContext null
+            val text=data.decodeToString(throwOnInvalidSequence=true)
+            if('\u0000' in text) return@withContext null
+            val filename=displayName(uri)?.substringBeforeLast('.')?.takeIf{it.isNotBlank()} ?: "Liveprog"
+            text to filename
+        } catch(e:CancellationException){throw e}
+        catch(_:Exception){null}
     }
-
-    suspend fun writeScript(uri: Uri, text: String): Boolean = withContext(Dispatchers.IO) {
-        runCatching { context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) } != null }.getOrDefault(false)
+    suspend fun writeScript(uri:Uri,text:String):Boolean=withContext(Dispatchers.IO) {
+        try {
+            val data=text.toByteArray(Charsets.UTF_8)
+            if(data.size>MaxScriptBytes || '\u0000' in text) return@withContext false
+            context.contentResolver.openOutputStream(uri,"wt")?.use{it.write(data)}!=null
+        } catch(e:CancellationException){throw e}
+        catch(_:Exception){false}
     }
-
-    private fun displayName(uri: Uri): String? = runCatching {
-        context.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
-            if (c.moveToFirst()) c.getString(0) else null
+    private fun displayName(uri:Uri):String? =
+        context.contentResolver.query(uri,arrayOf(OpenableColumns.DISPLAY_NAME),null,null,null)?.use {
+            if(it.moveToFirst()) it.getString(0) else null
         }
-    }.getOrNull()
-
-    private fun java.io.InputStream.readNBytesCompat(limit: Int): ByteArray {
-        val out = java.io.ByteArrayOutputStream()
-        val buffer = ByteArray(16 * 1024)
-        while (out.size() < limit) {
-            val read = read(buffer, 0, minOf(buffer.size, limit - out.size()))
-            if (read < 0) break
-            out.write(buffer, 0, read)
-        }
-        return out.toByteArray()
-    }
-
-    companion object {
-        // the biggest jamesdsp scripts are a few dozen kilobytes; anything past this is something else
-        private const val MaxScriptBytes = 512 * 1024
-    }
+    companion object {private const val MaxScriptBytes=512*1024}
 }

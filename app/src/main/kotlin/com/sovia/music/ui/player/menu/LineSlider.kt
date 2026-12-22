@@ -1,88 +1,32 @@
-// LineSlider.kt
-
 package com.sovia.music.ui.player.menu
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun LineSlider(
-    value: Float,
-    onValueChange: (Float) -> Unit,
-    modifier: Modifier = Modifier,
-    trackHeight: Dp = 6.dp,
-
-    touchHeight: Dp = 28.dp,
-    activeColor: Color = Color.White,
-    inactiveColor: Color = Color.White.copy(alpha = 0.22f),
-) {
-    val widthPx = remember { mutableFloatStateOf(0f) }
-    val latest by rememberUpdatedState(onValueChange)
-
-    fun report(x: Float) {
-        val w = widthPx.floatValue
-        if (w > 0f) latest((x / w).coerceIn(0f, 1f))
-    }
-
-    Box(
-        contentAlignment = Alignment.CenterStart,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(touchHeight)
-            .layout { measurable, constraints ->
-                widthPx.floatValue = constraints.maxWidth.toFloat()
-                val placeable = measurable.measure(constraints)
-                layout(placeable.width, placeable.height) { placeable.place(0, 0) }
-            }
-            .pointerInput(Unit) {
-                detectTapGestures { offset -> report(offset.x) }
-            }
-            .pointerInput(Unit) {
-
-                detectHorizontalDragGestures(
-                    onDragStart = { offset -> report(offset.x) },
-                    onHorizontalDrag = { change, _ -> report(change.position.x) },
-                )
-            }
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(trackHeight)
-                .clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
-                .background(inactiveColor)
-        )
-        Box(
-            modifier = Modifier
-                .height(trackHeight)
-                .layout { measurable, constraints ->
-                    val w = (constraints.maxWidth * value.coerceIn(0f, 1f)).toInt()
-                    val placeable = measurable.measure(
-                        Constraints.fixed(w.coerceAtLeast(0), constraints.maxHeight)
-                    )
-                    layout(constraints.maxWidth, placeable.height) { placeable.place(0, 0) }
-                }
-                .clip(androidx.compose.foundation.shape.RoundedCornerShape(50))
-                .background(activeColor)
-        )
+fun LineSlider(value:Float,onValueChange:(Float)->Unit,modifier:Modifier=Modifier,trackHeight:Dp=6.dp,
+    touchHeight:Dp=28.dp,activeColor:Color=Color.White,inactiveColor:Color=Color.White.copy(alpha=0.22f)) {
+    val report by rememberUpdatedState(onValueChange)
+    val fraction=if(value.isFinite()) value.coerceIn(0f,1f) else 0f
+    val shape=RoundedCornerShape(50)
+    Box(modifier.fillMaxWidth().height(touchHeight)
+        .pointerInput(Unit){detectTapGestures{if(size.width>0) report((it.x/size.width).coerceIn(0f,1f))}}
+        .pointerInput(Unit){
+            fun update(x:Float){if(size.width>0&&x.isFinite()) report((x/size.width).coerceIn(0f,1f))}
+            detectHorizontalDragGestures(onDragStart={update(it.x)},onHorizontalDrag={change,_->change.consume();update(change.position.x)})
+        },contentAlignment=Alignment.CenterStart) {
+        Box(Modifier.fillMaxWidth().height(trackHeight).clip(shape).background(inactiveColor))
+        Box(Modifier.fillMaxWidth(fraction).height(trackHeight).clip(shape).background(activeColor))
     }
 }

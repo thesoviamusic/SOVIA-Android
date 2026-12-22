@@ -1,37 +1,16 @@
-// KeyUtils.kt
-
 package com.sovia.music.ui.utils
 
 import java.util.concurrent.atomic.AtomicLong
 
 object KeyUtils {
-    private val counter = AtomicLong(0)
-
-    fun generateUniqueKey(baseId: String, prefix: String = ""): String {
-        val uniqueId = counter.incrementAndGet()
-        return if (prefix.isNotEmpty()) {
-            "${prefix}_${baseId}_$uniqueId"
-        } else {
-            "${baseId}_$uniqueId"
-        }
+    private val counter=AtomicLong()
+    private fun key(baseId:String,prefix:String,qualifier:String?):String=buildString {
+        if(prefix.isNotEmpty()){append(prefix);append('_')}
+        append(baseId)
+        if(qualifier!=null){append('_');append(qualifier)}
+        append('_');append(counter.incrementAndGet())
     }
-
-    fun generateIndexedKey(baseId: String, index: Int, prefix: String = ""): String {
-        val uniqueId = counter.incrementAndGet()
-        return if (prefix.isNotEmpty()) {
-            "${prefix}_${baseId}_${index}_$uniqueId"
-        } else {
-            "${baseId}_${index}_$uniqueId"
-        }
-    }
-
-    fun generateTimestampKey(baseId: String, prefix: String = ""): String {
-        val timestamp = System.currentTimeMillis()
-        val uniqueId = counter.incrementAndGet()
-        return if (prefix.isNotEmpty()) {
-            "${prefix}_${baseId}_${timestamp}_$uniqueId"
-        } else {
-            "${baseId}_${timestamp}_$uniqueId"
-        }
-    }
+    fun generateUniqueKey(baseId:String,prefix:String="")=key(baseId,prefix,null)
+    fun generateIndexedKey(baseId:String,index:Int,prefix:String="")=key(baseId,prefix,index.toString())
+    fun generateTimestampKey(baseId:String,prefix:String="")=key(baseId,prefix,System.currentTimeMillis().toString())
 }

@@ -6,44 +6,41 @@ import android.os.HandlerThread
 import android.view.PixelCopy
 import android.view.Surface
 import android.view.TextureView
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
 
-// reads a playing video's frame on its own thread: TextureView.getBitmap made the main thread wait on a gpu readback every few hundred ms
 internal object VideoFrameReader {
-    private val handler: Handler by lazy { Handler(HandlerThread("VideoFrames").apply { start() }.looper) }
-
-    // copies the decoder's latest frame into the bitmap, scaled to fit; false with no frame yet or the surface gone
-    suspend fun read(surface: Surface, into: Bitmap): Boolean = suspendCancellableCoroutine { done ->
-        handler.post {
-            val asked = runCatching {
-                PixelCopy.request(surface, into, { result -> done.resume(result == PixelCopy.SUCCESS) }, handler)
-            }.isSuccess
-            if (!asked) done.resume(false)
+    private val handler by lazy {Handler(HandlerThread("VideoFrames").apply{start()}.looper)}
+    suspend fun read(surface:Surface,into:Bitmap):Boolean=suspendCancellableCoroutine { done->
+        if(!surface.isValid||into.isRecycled) {done.resume(false);return@suspendCancellableCoroutine}
+        val task=Runnable {
+            if(!done.isActive) return@Runnable
+            try {
+                PixelCopy.request(surface,into,{result->if(done.isActive) done.resume(result==PixelCopy.SUCCESS)},handler)
+            }catch(_:Exception){if(done.isActive) done.resume(false)}
         }
+        done.invokeOnCancellation{handler.removeCallbacks(task)}
+        if(!handler.post(task)&&done.isActive) done.resume(false)
     }
 }
-
-// one video's sampler: straight from the decoder's surface, or the old main-thread way on a phone where that keeps failing
-internal class VideoFrameSampler(size: Int) {
-    val bitmap: Bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-    private var direct = true
-    private var misses = 0
-
-    suspend fun read(surface: Surface?, view: TextureView?): Boolean {
-        if (direct) {
-            if (surface == null) return false
-            if (VideoFrameReader.read(surface, bitmap)) {
-                misses = 0
-                return true
-            }
-            if (++misses < GiveUpAfter) return false
-            direct = false
+internal class VideoFrameSampler(size:Int) {
+    val bitmap=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888)
+    private val gate=Mutex()
+    private var misses=0
+    private var lastSurface:Surface?=null
+    suspend fun read(surface:Surface?,view:TextureView?):Boolean=gate.withLock {
+        if(surface!==lastSurface){lastSurface=surface;misses=0}
+        if(misses<4) {
+            if(surface==null) return@withLock false
+            if(VideoFrameReader.read(surface,bitmap)){misses=0;return@withLock true}
+            if(++misses<4) return@withLock false
         }
-        return view != null && view.isAvailable && runCatching { view.getBitmap(bitmap) }.isSuccess
-    }
-
-    private companion object {
-        const val GiveUpAfter = 4
+        withContext(Dispatchers.Main.immediate) {
+            view!=null&&view.isAvailable&&runCatching{view.getBitmap(bitmap)!=null}.getOrDefault(false)
+        }
     }
 }

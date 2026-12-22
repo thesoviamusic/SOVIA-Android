@@ -1,22 +1,14 @@
-// RandomizeGridItem.kt
-
 package com.sovia.music.ui.component
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -24,88 +16,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.sovia.music.constants.ThumbnailCornerRadius
 
+private val DiceDots=listOf(-1 to -1,1 to -1,0 to 0,-1 to 1,1 to 1)
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun RandomizeGridItem(
-    isLoading: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-
-    val dotOffsetMultiplier by animateFloatAsState(
-        targetValue = if (isLoading) 0f else 1f,
-        animationSpec = tween(durationMillis = 600),
-        label = "dotOffset"
-    )
-
-    val loadingAlpha by animateFloatAsState(
-        targetValue = if (isLoading) 1f else 0f,
-        animationSpec = tween(durationMillis = 400),
-        label = "loadingAlpha"
-    )
-
-    Box(
-        modifier = modifier
-            .aspectRatio(1f)
-            .clip(RoundedCornerShape(ThumbnailCornerRadius))
-            .background(MaterialTheme.colorScheme.secondaryContainer)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-
-        val dotColor = MaterialTheme.colorScheme.onSecondaryContainer
-        val dotSize = 14.dp
-        val padding = 24.dp
-
-        Box(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .offset(x = -padding * dotOffsetMultiplier, y = -padding * dotOffsetMultiplier)
-                .size(dotSize)
-                .clip(CircleShape)
-                .background(dotColor)
-        )
-
-        Box(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .offset(x = padding * dotOffsetMultiplier, y = -padding * dotOffsetMultiplier)
-                .size(dotSize)
-                .clip(CircleShape)
-                .background(dotColor)
-        )
-
-        Box(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .size(dotSize)
-                .clip(CircleShape)
-                .background(dotColor)
-        )
-
-        Box(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .offset(x = -padding * dotOffsetMultiplier, y = padding * dotOffsetMultiplier)
-                .size(dotSize)
-                .clip(CircleShape)
-                .background(dotColor)
-        )
-
-        Box(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .offset(x = padding * dotOffsetMultiplier, y = padding * dotOffsetMultiplier)
-                .size(dotSize)
-                .clip(CircleShape)
-                .background(dotColor)
-        )
-
-        Box(modifier = Modifier.alpha(loadingAlpha)) {
-            LoadingIndicator(
-                modifier = Modifier.size(48.dp),
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
+fun RandomizeGridItem(isLoading:Boolean,onClick:()->Unit,modifier:Modifier=Modifier) {
+    val spread by animateFloatAsState(if(isLoading) 0f else 1f,tween(600),label="dotOffset")
+    val loading by animateFloatAsState(if(isLoading) 1f else 0f,tween(400),label="loadingAlpha")
+    val palette=MaterialTheme.colorScheme
+    Box(modifier.aspectRatio(1f).clip(RoundedCornerShape(ThumbnailCornerRadius)).background(palette.secondaryContainer)
+        .clickable(enabled=!isLoading,onClick=onClick),contentAlignment=Alignment.Center) {
+        for((x,y) in DiceDots) {
+            Box(Modifier.align(Alignment.Center).offset(24.dp*(x*spread),24.dp*(y*spread))
+                .size(14.dp).clip(CircleShape).background(palette.onSecondaryContainer))
+        }
+        if(loading>0f) Box(Modifier.alpha(loading)) {
+            LoadingIndicator(modifier=Modifier.size(48.dp),color=palette.onSecondaryContainer)
         }
     }
 }

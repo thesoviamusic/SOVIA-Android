@@ -1,5 +1,3 @@
-// SmoothCornerShape.kt
-
 package com.sovia.music.ui.component
 
 import androidx.compose.runtime.Immutable
@@ -11,75 +9,34 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
-import kotlin.math.PI
-import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.pow
-import kotlin.math.sin
+import kotlin.math.*
 
-/**
- * A rectangle whose corners are quarters of a superellipse rather than of a circle: the "squircle"
- * of app icons. The curve meets each straight edge with no change of curvature, which is what lets
- * it read as one soft shape instead of a box with its corners sanded.
- *
- * [radius] is how far in from the edges each corner reaches, as for a rounded rectangle; a larger
- * [exponent] squares the corner up, 2 is a plain circle. Used for the covers and for the rows and
- * cards they sit in, so the two families share a curve - a row's radius is its cover's plus the
- * padding between them, and the corners stay concentric.
- */
 @Immutable
-data class SmoothCornerShape(
-    val radius: Dp,
-    val exponent: Float = 4f,
-) : Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
-        val r = with(density) { radius.toPx() }.coerceAtMost(minOf(size.width, size.height) / 2f)
-        if (r <= 0f) return Outline.Rectangle(Rect(0f, 0f, size.width, size.height))
-        return Outline.Generic(
-            Path().apply { addSmoothRoundedRect(size.width, size.height, r, exponent.toDouble()) }
-        )
+data class SmoothCornerShape(val radius:Dp,val exponent:Float=4f):Shape {
+    override fun createOutline(size:Size,layoutDirection:LayoutDirection,density:Density):Outline {
+        val w=size.width.coerceAtLeast(0f)
+        val h=size.height.coerceAtLeast(0f)
+        val r=with(density){radius.toPx()}.takeIf{it.isFinite()}?.coerceIn(0f,minOf(w,h)/2f)?:0f
+        if(r<=0f) return Outline.Rectangle(Rect(0f,0f,w,h))
+        val power=2.0/(exponent.takeIf{it.isFinite()&&it>0f}?:4f)
+        val a=FloatArray(13)
+        val b=FloatArray(13)
+        for(i in 0..12) {
+            val angle=PI*i/24.0
+            a[i]=(r*abs(cos(angle)).pow(power)).toFloat()
+            b[i]=(r*abs(sin(angle)).pow(power)).toFloat()
+        }
+        return Outline.Generic(Path().apply {
+            moveTo(r,0f)
+            lineTo(w-r,0f)
+            for(i in 1..12) lineTo(w-r+b[i],r-a[i])
+            lineTo(w,h-r)
+            for(i in 1..12) lineTo(w-r+a[i],h-r+b[i])
+            lineTo(r,h)
+            for(i in 1..12) lineTo(r-b[i],h-r+a[i])
+            lineTo(0f,r)
+            for(i in 1..12) lineTo(r-a[i],r-b[i])
+            close()
+        })
     }
-}
-
-/** Points per corner: plenty for an edge this smooth at any size a corner is drawn. */
-private const val CornerSteps = 12
-
-private fun Path.addSmoothRoundedRect(w: Float, h: Float, r: Float, exponent: Double) {
-    val power = 2.0 / exponent
-
-    // How far a point on the quarter-superellipse is from the corner's centre, along each axis,
-    // for the angle t of 0..90 degrees: r * |cos t|^(2/n) and r * |sin t|^(2/n).
-    fun along(t: Double): Float = (r * abs(cos(t)).pow(power)).toFloat()
-    fun across(t: Double): Float = (r * abs(sin(t)).pow(power)).toFloat()
-
-    moveTo(r, 0f)
-    lineTo(w - r, 0f)
-
-    // top right: from the top edge round to the right edge
-    for (i in 1..CornerSteps) {
-        val t = PI / 2 * i / CornerSteps
-        lineTo(w - r + across(t), r - along(t))
-    }
-    lineTo(w, h - r)
-
-    // bottom right
-    for (i in 1..CornerSteps) {
-        val t = PI / 2 * i / CornerSteps
-        lineTo(w - r + along(t), h - r + across(t))
-    }
-    lineTo(r, h)
-
-    // bottom left
-    for (i in 1..CornerSteps) {
-        val t = PI / 2 * i / CornerSteps
-        lineTo(r - across(t), h - r + along(t))
-    }
-    lineTo(0f, r)
-
-    // top left
-    for (i in 1..CornerSteps) {
-        val t = PI / 2 * i / CornerSteps
-        lineTo(r - along(t), r - across(t))
-    }
-    close()
 }

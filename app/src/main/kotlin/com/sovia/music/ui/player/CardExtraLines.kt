@@ -1,5 +1,3 @@
-// CardExtraLines.kt
-
 package com.sovia.music.ui.player
 
 import androidx.compose.foundation.layout.offset
@@ -16,70 +14,34 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/**
- * How far the extra lines tuck up under the card's own row: its line is centred in the row, so
- * without this a gap opens between the line and what goes with it. The same room is kept free at
- * the card's bottom, which is why a line shows fully exactly when the card has grown past its
- * bottom.
- */
-internal val ExtraLinesTuck = 10.dp
-
-/** A line fades in over this much of the card's growth. */
-private val ExtraLineFade = 14.dp
-
-/**
- * More lines under the lyric card's own row, for when the card is pulled taller in the player
- * editor: the line's reading and translation, then the lines after it. Each line fades in as the
- * card grows enough to show all of it, so none is ever cut in half. Put it right under the card's row.
- *
- * [growthProvider] (how much taller than usual the card is, px) is read only while drawing, and
- * so is [startProvider]: how far below the row these lines start (px), when other extra lines
- * sit above them.
- */
+internal val ExtraLinesTuck=10.dp
+private val ExtraLineFade=14.dp
 @Composable
-internal fun CardExtraLines(
-    growthProvider: () -> Float,
-    modifier: Modifier = Modifier,
-    startProvider: () -> Float = { 0f },
-    content: @Composable () -> Unit,
-) {
-    Layout(content = content, modifier = modifier.offset(y = -ExtraLinesTuck)) { measurables, constraints ->
-        val fadePx = ExtraLineFade.toPx()
-        val placeables = measurables.map {
-            it.measure(constraints.copy(minWidth = 0, minHeight = 0, maxHeight = Constraints.Infinity))
-        }
-        val height = placeables.sumOf { it.height }
-        layout(constraints.maxWidth, height.coerceAtMost(constraints.maxHeight)) {
-            var y = 0
-            placeables.forEach { placeable ->
-                val bottom = (y + placeable.height).toFloat()
-                placeable.placeWithLayer(0, y) {
-                    alpha = ((growthProvider() - startProvider() - bottom) / fadePx + 1f).coerceIn(0f, 1f)
+internal fun CardExtraLines(growthProvider:()->Float,modifier:Modifier=Modifier,startProvider:()->Float={0f},
+    content:@Composable ()->Unit) {
+    Layout(content=content,modifier=modifier.offset(y=-ExtraLinesTuck)){measurables,constraints->
+        val fade=ExtraLineFade.toPx().coerceAtLeast(1f)
+        val children=measurables.map{it.measure(constraints.copy(minWidth=0,minHeight=0,maxHeight=Constraints.Infinity))}
+        val height=children.sumOf{it.height.toLong()}.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        val width=if(constraints.hasBoundedWidth) constraints.maxWidth else children.maxOfOrNull{it.width}?:0
+        layout(width.coerceIn(constraints.minWidth,constraints.maxWidth),height.coerceIn(constraints.minHeight,constraints.maxHeight)) {
+            var y=0
+            for(child in children) {
+                val bottom=(y.toLong()+child.height).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+                child.placeWithLayer(0,y) {
+                    val progress=(growthProvider()-startProvider()-bottom)/fade+1f
+                    alpha=if(progress.isFinite()) progress.coerceIn(0f,1f) else 0f
                 }
-                y += placeable.height
+                y=bottom
             }
         }
     }
 }
-
-/** One of the extra lines: smaller than the card's own, single line, cut with an ellipsis. */
 @Composable
-internal fun CardExtraLine(
-    text: String,
-    alpha: Float,
-    bold: Boolean = false,
-    italic: Boolean = false,
-    modifier: Modifier = Modifier,
-) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 17.sp),
-        fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Medium,
-        fontStyle = if (italic) FontStyle.Italic else FontStyle.Normal,
-        color = Color.White.copy(alpha = alpha),
-        maxLines = 1,
-        softWrap = false,
-        overflow = TextOverflow.Ellipsis,
-        modifier = modifier,
-    )
+internal fun CardExtraLine(text:String,alpha:Float,bold:Boolean=false,italic:Boolean=false,modifier:Modifier=Modifier) {
+    Text(text=text,style=MaterialTheme.typography.bodyMedium.copy(fontSize=13.sp,lineHeight=17.sp),
+        fontWeight=if(bold) FontWeight.SemiBold else FontWeight.Medium,
+        fontStyle=if(italic) FontStyle.Italic else FontStyle.Normal,
+        color=Color.White.copy(alpha=if(alpha.isFinite()) alpha.coerceIn(0f,1f) else 0f),
+        maxLines=1,softWrap=false,overflow=TextOverflow.Ellipsis,modifier=modifier)
 }

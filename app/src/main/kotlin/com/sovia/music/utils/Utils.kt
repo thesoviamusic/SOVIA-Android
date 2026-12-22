@@ -1,37 +1,23 @@
-// Utils.kt
-
 package com.sovia.music.utils
 
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
-import androidx.compose.ui.graphics.Shape
-fun reportException(throwable: Throwable) {
-    throwable.printStackTrace()
-}
 
-fun listItemShape(index: Int, count: Int, radius: Dp = 24.dp): Shape {
-    val smoothness = 60
-    return when {
-        count == 1 -> AbsoluteSmoothCornerShape(
-            cornerRadiusTL = radius, smoothnessAsPercentTL = smoothness,
-            cornerRadiusTR = radius, smoothnessAsPercentTR = smoothness,
-            cornerRadiusBL = radius, smoothnessAsPercentBL = smoothness,
-            cornerRadiusBR = radius, smoothnessAsPercentBR = smoothness
-        )
-        index == 0 -> AbsoluteSmoothCornerShape(
-            cornerRadiusTL = radius, smoothnessAsPercentTL = smoothness,
-            cornerRadiusTR = radius, smoothnessAsPercentTR = smoothness,
-            cornerRadiusBL = 0.dp, smoothnessAsPercentBL = 0,
-            cornerRadiusBR = 0.dp, smoothnessAsPercentBR = 0
-        )
-        index == count - 1 -> AbsoluteSmoothCornerShape(
-            cornerRadiusTL = 0.dp, smoothnessAsPercentTL = 0,
-            cornerRadiusTR = 0.dp, smoothnessAsPercentTR = 0,
-            cornerRadiusBL = radius, smoothnessAsPercentBL = smoothness,
-            cornerRadiusBR = radius, smoothnessAsPercentBR = smoothness
-        )
-        else -> RectangleShape
-    }
+fun reportException(throwable:Throwable) {throwable.printStackTrace()}
+fun listItemShape(index:Int,count:Int,radius:Dp=24.dp):Shape {
+    if(count<=0||index !in 0 until count||!radius.value.isFinite()||radius.value<=0f) return RectangleShape
+    val top=index==0
+    val bottom=index==count-1
+    if(!top&&!bottom) return RectangleShape
+    val topRadius=if(top) radius else 0.dp
+    val bottomRadius=if(bottom) radius else 0.dp
+    val ts=if(top) 60 else 0
+    val bs=if(bottom) 60 else 0
+    return AbsoluteSmoothCornerShape(cornerRadiusTL=topRadius,smoothnessAsPercentTL=ts,
+        cornerRadiusTR=topRadius,smoothnessAsPercentTR=ts,
+        cornerRadiusBL=bottomRadius,smoothnessAsPercentBL=bs,
+        cornerRadiusBR=bottomRadius,smoothnessAsPercentBR=bs)
 }
