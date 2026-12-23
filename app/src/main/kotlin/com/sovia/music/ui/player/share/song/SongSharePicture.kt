@@ -166,7 +166,7 @@ internal fun SongShareCardOnly(
             .then(if (corner > 0.dp) Modifier.clip(shape) else Modifier.clipToBounds())
             .then(
                 if (onCardTap != null) {
-                    Modifier.clickable(remember { MutableInteractionSource() }, indication = RemoteFocus, onClick = onCardTap)
+                    Modifier.clickable(remember { MutableInteractionSource() }, indication = RemoteFocus, role = androidx.compose.ui.semantics.Role.Button, onClick = onCardTap)
                 } else {
                     Modifier
                 },
@@ -292,7 +292,7 @@ private fun BoxScope.CardSlot(
             .clip(shape)
             .then(
                 if (onCardTap != null) {
-                    Modifier.clickable(remember { MutableInteractionSource() }, indication = RemoteFocus, onClick = onCardTap)
+                    Modifier.clickable(remember { MutableInteractionSource() }, indication = RemoteFocus, role = androidx.compose.ui.semantics.Role.Button, onClick = onCardTap)
                 } else {
                     Modifier
                 },

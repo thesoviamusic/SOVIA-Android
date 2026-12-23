@@ -170,6 +170,7 @@ internal fun InfoPill(text: String, filled: Boolean, onClick: () -> Unit, enable
             .clip(shape)
             .then(if (filled) Modifier.background(Color.White.copy(alpha = if (enabled) 0.28f else 0.12f)) else Modifier.border(1.dp, Color.White.copy(alpha = 0.3f), shape))
             .clickable(
+                role = androidx.compose.ui.semantics.Role.Button,
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,

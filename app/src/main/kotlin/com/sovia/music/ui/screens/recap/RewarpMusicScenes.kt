@@ -58,6 +58,7 @@ private const val DriftSettle = 0.35f
 
 // how far a row has drifted left by local second [s]: steady, then easing to a stop as the deck zooms
 private fun deckDrift(pace: Float, s: Float): Float {
+    if (!pace.isFinite() || !s.isFinite()) return 0f
     val settle = if (s > ZoomAt) DriftSettle * (1f - exp(-(s - ZoomAt) / DriftSettle)) else 0f
     return pace * (s.coerceIn(0f, ZoomAt) + settle)
 }

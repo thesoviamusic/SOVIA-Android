@@ -68,7 +68,9 @@ private fun SkinBackgroundFill(background: SkinBackground, context: SkinContext,
         }
         is SkinBackground.Fill -> {
             val colors = background.colors.map(context::color)
-            val fillModifier = if (colors.size == 1) {
+            val fillModifier = if (colors.isEmpty()) {
+                Modifier
+            } else if (colors.size == 1) {
                 Modifier.background(colors.first())
             } else {
                 val gradient = remember(colors) { Brush.verticalGradient(colors) }

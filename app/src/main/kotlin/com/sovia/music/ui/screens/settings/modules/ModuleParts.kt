@@ -240,7 +240,7 @@ private fun DonePill(onClick: () -> Unit) {
         modifier = Modifier
             .clip(RoundedCornerShape(50))
             .background(Color.White)
-            .clickable(onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 6.dp),
     )
 }
@@ -263,7 +263,7 @@ internal fun DashedSlot(text: String, onClick: () -> Unit, compact: Boolean = fa
                     style = Stroke(width = 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(14.dp.toPx(), 10.dp.toPx()))),
                 )
             }
-            .clickable(onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(horizontal = 22.dp, vertical = if (compact) 16.dp else 22.dp),
     ) {
         if (compact) {

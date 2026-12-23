@@ -323,7 +323,7 @@ internal fun WhatToSyncPage(
             fontWeight = FontWeight.Bold,
             modifier = Modifier
                 .clip(CircleShape)
-                .clickable(onClick = if (allSelected) onSelectNone else onSelectAll)
+                .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = if (allSelected) onSelectNone else onSelectAll)
                 .padding(vertical = 6.dp),
         )
         Spacer(Modifier.height(10.dp))
@@ -354,7 +354,7 @@ private fun CoverTile(playlist: RemotePlaylist, selected: Boolean, onClick: () -
     Column(
         modifier = Modifier
             .clip(RoundedCornerShape(22.dp))
-            .clickable(onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(4.dp),
     ) {
         Box(

@@ -192,7 +192,7 @@ internal fun OnbButton(
             }
             .clip(CircleShape)
             .background(if (style == OnbButtonStyle.Primary) Onb.ButtonPrimary else Onb.ButtonSecondary)
-            .clickable(interactionSource = interaction, indication = RemoteFocus, enabled = enabled, onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, interactionSource = interaction, indication = RemoteFocus, enabled = enabled, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -267,7 +267,7 @@ internal fun OnbCard(
             .clip(shape)
             .background(if (pressed) Onb.CardPressed else Onb.Card)
             .then(
-                if (onClick != null) Modifier.clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
+                if (onClick != null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
                 else Modifier
             ),
     ) {

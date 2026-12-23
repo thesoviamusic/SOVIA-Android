@@ -19,7 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -96,7 +96,7 @@ private fun TakeoverPage(
     val context = LocalContext.current
     // the registry straight from hilt, since the modules screen's view model starts update checks this page has no need for
     val registry = remember(context) { EntryPointAccessors.fromApplication(context.applicationContext, ModulesEntryPoint::class.java).moduleRegistry() }
-    val entries by registry.entries.collectAsState()
+    val entries by registry.entries.collectAsStateWithLifecycle()
     val module = entries.firstOrNull { it.id == takeover.skin.moduleId }
     if (module == null) {
         original()
@@ -155,7 +155,7 @@ private fun SafetyChip(label: String, onClick: () -> Unit) {
             .clip(RoundedCornerShape(50))
             .background(Color.White.copy(alpha = 0.12f))
             .border(0.75.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(50))
-            .clickable(onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 5.dp),
     ) {
         Text(label, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = Color.White, maxLines = 1)

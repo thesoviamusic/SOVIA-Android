@@ -197,9 +197,9 @@ private fun WordMeter(session: LyricsShareSession) {
             .drawBehind {
                 val gap = 4.dp.toPx()
                 val card = ShareStyle.Card.maxWords.toFloat()
-                val cardWidth = (size.width - gap) * card / ShareWordLimit
+                val cardWidth = (size.width - gap).coerceAtLeast(0f) * card / ShareWordLimit
                 val restLeft = cardWidth + gap
-                val restWidth = size.width - restLeft
+                val restWidth = (size.width - restLeft).coerceAtLeast(0f)
                 val radius = CornerRadius(size.height / 2f)
                 val brush = pickedBrush(session.palette, size.width)
                 drawRoundRect(MenuRowSurface, size = Size(cardWidth, size.height), cornerRadius = radius)
@@ -258,7 +258,7 @@ private fun LineRow(session: LyricsShareSession, index: Int, text: String, modif
                 with(session.choreography) { applyRowArrival(index) }
             }
             .drawBehind { drawShareRowLook(fill.value, outline.value, session.palette, ShareRowCorner.toPx()) }
-            .clickable(interactionSource = interaction, indication = RemoteFocus) {
+            .clickable(interactionSource = interaction, indication = RemoteFocus, role = androidx.compose.ui.semantics.Role.Button) {
                 if (session.toggle(index)) {
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 } else {

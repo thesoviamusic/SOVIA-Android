@@ -151,6 +151,7 @@ private fun LibraryGridTile(entry: LibraryGridEntry, onClick: () -> Unit, modifi
     val shape = RoundedCornerShape(HomeCardCornerRadius)
     Column(
         modifier = modifier.clickable(
+            role = androidx.compose.ui.semantics.Role.Button, 
             interactionSource = null,
             indication = HomeCardHighlight,
             onClick = onClick,

@@ -66,7 +66,7 @@ private class GirlBitmaps(
 private suspend fun loadGirl(resources: Resources, scale: Float): GirlBitmaps = withContext(Dispatchers.IO) {
     fun load(layer: GirlLayer): Bitmap {
         var sample = 1
-        while (scale * sample * 2 <= 1f) sample *= 2
+        while (sample < 128 && scale * sample * 2 <= 1f) sample *= 2
         val raw = BitmapFactory.decodeResource(resources, layer.res, BitmapFactory.Options().apply { inSampleSize = sample })
         val width = (layer.w * scale).roundToInt().coerceAtLeast(1)
         val height = (layer.h * scale).roundToInt().coerceAtLeast(1)
@@ -103,7 +103,7 @@ internal fun WelcomeGirl(
         } else {
             0.5f
         }
-        val scale = rawScale.coerceAtLeast(0.05f)
+        val scale = (rawScale.takeIf { it.isFinite() } ?: 0.5f).coerceAtLeast(0.05f)
         // decoded in 5% steps and never above the art's own size, so a tiny resize doesn't decode again
         val bitmapScale = (ceil(scale * 20f) / 20f).coerceIn(0.05f, 1f)
         val resources = LocalContext.current.resources
@@ -269,7 +269,7 @@ private class GirlPainter {
     }
 
     private fun drawLayer(canvas: Canvas, bitmap: Bitmap, layer: GirlLayer, alpha: Float) {
-        if (alpha <= 0f) return
+        if (!alpha.isFinite() || alpha <= 0f || bitmap.isRecycled) return
         paint.alpha = (alpha.coerceAtMost(1f) * 255f).roundToInt()
         rect.set(layer.x, layer.y, layer.right, layer.bottom)
         canvas.drawBitmap(bitmap, null, rect, paint)

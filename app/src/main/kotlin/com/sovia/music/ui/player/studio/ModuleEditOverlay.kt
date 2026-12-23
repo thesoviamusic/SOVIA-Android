@@ -33,7 +33,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -74,7 +74,7 @@ fun ModuleEditOverlay(studio: PlayerStudioState, editor: ModuleEditorState, glas
     val context = LocalContext.current
     // the registry straight from hilt: the modules screen's view model would start update checks the editor has no need for
     val registry = remember(context) { EntryPointAccessors.fromApplication(context.applicationContext, ModulesEntryPoint::class.java).moduleRegistry() }
-    val entries by registry.entries.collectAsState()
+    val entries by registry.entries.collectAsStateWithLifecycle()
     val entry = entries.firstOrNull { it.id == moduleId }
     // a picked or dragged value stays shown until the module has it, then the module's own takes over
     LaunchedEffect(editor) {
@@ -191,7 +191,7 @@ private fun LooseParts(parts: List<SkinEditPart>, visible: Boolean, alpha: () ->
         Row(
             Modifier
                 .padding(bottom = navBottom + 18.dp, start = 16.dp, end = 16.dp)
-                .graphicsLayer { this.alpha = alpha().coerceIn(0f, 1f) }
+                .graphicsLayer { this.alpha = (alpha().takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f) }
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {

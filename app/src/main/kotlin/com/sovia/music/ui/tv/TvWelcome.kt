@@ -173,7 +173,7 @@ private fun TvMascot(leave: () -> Float, modifier: Modifier = Modifier) {
                 translationX = (1f - p) * 240.dp.toPx() + gone * 280.dp.toPx()
                 translationY = (1f - p) * 36.dp.toPx() + bob * 5.dp.toPx()
                 rotationZ = (1f - p) * 8f + sway * 1.3f
-                alpha = p.coerceIn(0f, 1f) * (1f - gone)
+                alpha = (p.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f) * (1f - gone)
             }
             // the screen she's holding up gives off a soft light, read while drawing so it never recomposes
             .drawBehind {
@@ -214,7 +214,7 @@ private fun TvGreeting(seen: MutableSet<Any>, leave: () -> Float, modifier: Modi
                     scaleX = scale
                     scaleY = scale
                     rotationZ = (1f - p) * -120f
-                    alpha = p.coerceIn(0f, 1f)
+                    alpha = (p.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                 },
         )
         Spacer(Modifier.height(48.dp))

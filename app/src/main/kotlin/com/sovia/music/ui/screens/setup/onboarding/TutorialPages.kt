@@ -198,7 +198,7 @@ private fun NextButton(enabled: Boolean, onClick: () -> Unit) {
             .graphicsLayer { alpha = if (enabled) 1f else 0.25f }
             .clip(CircleShape)
             .background(Onb.ButtonSecondary)
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus, enabled = enabled, onClick = onClick),
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus, enabled = enabled, onClick = onClick),
     ) {
         Icon(painterResource(R.drawable.navigate_next), contentDescription = stringResource(R.string.onb_next), tint = Color.White, modifier = Modifier.size(26.dp))
     }

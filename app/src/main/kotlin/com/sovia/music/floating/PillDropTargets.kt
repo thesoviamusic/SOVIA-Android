@@ -240,13 +240,13 @@ internal class PillDropTargets(private val context: Context, private val coverPx
         }
 
         private fun paint(k: Float) {
-            amount = k
-            val shade = k.coerceIn(0f, 1f)
+            val shade = (k.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
+            amount = shade
             fill.setColor(colors.evaluate(shade, RestFill, litFill) as Int)
             val ink = colors.evaluate(shade, Color.WHITE, litInk) as Int
             view.setTextColor(ink)
             icon?.setTint(ink)
-            val scale = 1f + 0.1f * k
+            val scale = 1f + 0.1f * shade
             view.scaleX = scale
             view.scaleY = scale
         }

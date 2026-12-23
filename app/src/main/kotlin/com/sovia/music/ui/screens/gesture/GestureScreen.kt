@@ -469,7 +469,7 @@ private fun ActionDropdown(action: SongSwipeAction, onClick: () -> Unit) {
             .height(48.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(LabColors.Row)
-            .clickable(onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp),
     ) {
         ActionOptionBadge(action = action)

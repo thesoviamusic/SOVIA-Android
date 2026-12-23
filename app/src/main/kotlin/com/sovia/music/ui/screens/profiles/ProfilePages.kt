@@ -157,6 +157,7 @@ internal fun CreateProfilePage(
                         }
                         .clip(CircleShape)
                         .clickable(
+                            role = androidx.compose.ui.semantics.Role.Button, 
                             interactionSource = photoInteraction,
                             indication = RemoteFocus,
                             enabled = !busy,

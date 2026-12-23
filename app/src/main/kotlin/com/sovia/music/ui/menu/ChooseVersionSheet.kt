@@ -199,8 +199,8 @@ private fun uploadKind(song: SongItem): String = when (song.musicVideoType) {
 /** How far a result's length is from the track's: a live or sped-up take shows up here at a glance. */
 @Composable
 private fun lengthHint(seconds: Int?, sourceSeconds: Double?): String? {
-    if (seconds == null || sourceSeconds == null) return null
-    val diff = (seconds - sourceSeconds).roundToInt()
+    if (seconds == null || seconds < 0 || sourceSeconds == null || !sourceSeconds.isFinite() || sourceSeconds < 0.0) return null
+    val diff = (seconds - sourceSeconds).coerceIn(-Int.MAX_VALUE.toDouble(), Int.MAX_VALUE.toDouble()).roundToInt()
     return when {
         abs(diff) <= TrackMatcher.CLOSE_SECONDS -> stringResource(R.string.pc_version_same_length)
         diff > 0 -> stringResource(R.string.pc_version_longer, diff)

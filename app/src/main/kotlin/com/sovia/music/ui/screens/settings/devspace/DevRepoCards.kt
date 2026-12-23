@@ -119,7 +119,7 @@ internal fun PlaygroundCard(
             modifier
                 .pressBounce(interaction, pressedScale = 0.97f)
                 .clip(RoundedCornerShape(DevCardCorner))
-                .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick),
+                .clickable(role = androidx.compose.ui.semantics.Role.Button, interactionSource = interaction, indication = RemoteFocus, onClick = onClick),
     )
 }
 
@@ -306,7 +306,7 @@ private fun IssueList(
                         .align(Alignment.CenterHorizontally)
                         .clip(CircleShape)
                         .background(DevPill)
-                        .clickable(onClick = onShowAll)
+                        .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onShowAll)
                         .padding(horizontal = 16.dp, vertical = 8.dp),
             )
         }
@@ -326,7 +326,7 @@ private fun IssueRow(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(18.dp))
                 .background(DevRow)
-                .clickable(onClick = onClick)
+                .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
                 .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
         Column(Modifier.weight(1f)) {
@@ -391,7 +391,7 @@ private fun RetryNote(
                 Modifier
                     .clip(CircleShape)
                     .background(Color.White)
-                    .clickable(onClick = onRetry)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onRetry)
                     .padding(horizontal = 14.dp, vertical = 7.dp),
         )
     }

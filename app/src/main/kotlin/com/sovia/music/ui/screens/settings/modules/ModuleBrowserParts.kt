@@ -216,7 +216,7 @@ private fun CardPill(action: BrowserAction, fetching: Boolean, getLabel: Boolean
     Box(
         Modifier
             .clip(RoundedCornerShape(14.dp))
-            .clickable(enabled = !fetching && action != BrowserAction.Added, onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, enabled = !fetching && action != BrowserAction.Added, onClick = onClick)
             .padding(vertical = 10.dp, horizontal = 4.dp),
     ) {
         Box(
@@ -241,7 +241,7 @@ internal fun UpdatesRow(pending: List<PendingUpdate>, onClick: () -> Unit, modif
             .height(65.dp)
             .clip(CardShape)
             .background(BrowserRaised)
-            .clickable(onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(start = 23.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -329,7 +329,7 @@ internal fun ActionPill(action: BrowserAction, fetching: Boolean, getLabel: Bool
             .height(40.dp)
             .clip(RoundedCornerShape(20.dp))
             .background(if (action.isBright) Color.White else BrowserPill)
-            .clickable(enabled = !fetching && action != BrowserAction.Added, onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, enabled = !fetching && action != BrowserAction.Added, onClick = onClick)
             .padding(horizontal = 18.dp),
         contentAlignment = Alignment.Center,
     ) {

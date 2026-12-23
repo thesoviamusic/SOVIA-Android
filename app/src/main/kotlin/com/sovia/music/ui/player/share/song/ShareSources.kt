@@ -72,7 +72,7 @@ internal suspend fun loadShareLyrics(session: SongShareSession, database: MusicD
     val id = session.song.id
     val stored = withContext(Dispatchers.IO) { database.lyrics(id).first() }
     val raw = stored?.lyrics ?: lyricsHelper?.let { helper ->
-        val fetched = runCatching { helper.getLyrics(session.song) }.getOrNull()
+        val fetched = runCatching { helper.getLyrics(session.song) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()
         if (fetched != null && fetched.provider != LyricsHelper.NoConnectionProvider) {
             withContext(Dispatchers.IO) {
                 database.query { upsert(LyricsEntity(id = id, lyrics = fetched.lyrics, provider = fetched.provider)) }
@@ -109,7 +109,7 @@ internal suspend fun loadAnimatedCover(context: android.content.Context, session
         return
     }
     val duration = song.duration.takeIf { it > 0 }
-    val found = runCatching { findCanvas(context, title, artist, durationSec = duration) }.getOrNull()
+    val found = runCatching { findCanvas(context, title, artist, durationSec = duration) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()
     if (found != null) CanvasArtworkPlaybackCache.put(song.id, found)
     session.animatedCover = found?.preferredAnimationUrl?.let { Fetched.Found(it) } ?: Fetched.Missing
 }
@@ -117,7 +117,7 @@ internal suspend fun loadAnimatedCover(context: android.content.Context, session
 // the song's music video, its own picture when the song is a video; lined up as-is until matchMusicVideo has listened to both
 internal suspend fun findMusicVideo(session: SongShareSession) {
     val song = session.song
-    val found = runCatching { lookUpVideo(song.id, song.title, session.share.artist, song.isVideoSong) }.getOrNull()
+    val found = runCatching { lookUpVideo(song.id, song.title, session.share.artist, song.isVideoSong) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()
     session.musicVideo = if (found == null) {
         Fetched.Missing
     } else {
@@ -129,7 +129,7 @@ internal suspend fun findMusicVideo(session: SongShareSession) {
 internal suspend fun matchMusicVideo(session: SongShareSession, service: MusicService?) {
     val found = snapshotFlow { session.musicVideo }.first { it !is Fetched.Looking }.found ?: return
     if (found.videoId == session.song.id || service == null) return
-    val map = withTimeoutOrNull(VideoMatchTimeoutMs) { runCatching { service.matchSongToVideo(session.song.id, found.videoId) }.getOrNull() }
+    val map = withTimeoutOrNull(VideoMatchTimeoutMs) { runCatching { service.matchSongToVideo(session.song.id, found.videoId) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull() }
         ?: return
     session.musicVideo = Fetched.Found(ShareMusicVideo(found.videoId, found.streams) { songMs -> map.videoMsAt(songMs) })
 }
@@ -146,7 +146,7 @@ internal suspend fun loadPickedYouTubeVideo(session: SongShareSession, videoId: 
 // aligns a picked YouTube video with the song if its audio matches; unrelated videos stay on their fallback position
 internal suspend fun matchPickedYouTubeVideo(session: SongShareSession, videoId: String, service: MusicService?) {
     if (videoId == session.song.id || service == null) return
-    val map = withTimeoutOrNull(VideoMatchTimeoutMs) { runCatching { service.matchSongToVideo(session.song.id, videoId) }.getOrNull() }
+    val map = withTimeoutOrNull(VideoMatchTimeoutMs) { runCatching { service.matchSongToVideo(session.song.id, videoId) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull() }
         ?: return
     val current = session.pickedYouTubeVideo.found?.takeIf { it.videoId == videoId } ?: return
     session.pickedYouTubeVideo = Fetched.Found(ShareMusicVideo(current.videoId, current.streams) { songMs -> map.videoMsAt(songMs) })

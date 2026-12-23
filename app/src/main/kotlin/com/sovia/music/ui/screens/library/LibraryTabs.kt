@@ -100,6 +100,7 @@ fun LibraryTabChips(
             }
         }
 
+        if (chips.isEmpty()) return@Layout layout(constraints.minWidth, constraints.minHeight) {}
         val rowHeights = rows.map { row -> row.maxOf { it.height } }
         val trackPlaceables = rows.mapIndexed { index, row ->
             val width = row.sumOf { it.width } + gap * (row.size - 1) + pad * 2

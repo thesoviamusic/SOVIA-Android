@@ -137,6 +137,7 @@ private class Media3MediaDataSource(
     private var ended = false
 
     override fun readAt(offset: Long, buffer: ByteArray, bufferOffset: Int, size: Int): Int {
+        require(offset >= 0L && bufferOffset >= 0 && size >= 0 && bufferOffset <= buffer.size - size)
         if (size == 0) return 0
         if (length != C.LENGTH_UNSET.toLong() && offset >= length) return -1
         if (source == null || offset != position) {
@@ -154,6 +155,7 @@ private class Media3MediaDataSource(
                 reopened = true
                 continue
             }
+            if (read <= 0) throw java.io.IOException("No progress reading PCM source")
             reopened = false
             total += read
             position += read
@@ -186,12 +188,15 @@ private class Media3MediaDataSource(
                 return false
             }
             throw error
+        } catch (error: Exception) {
+            runCatching { next.close() }
+            throw error
         }
         val headers = next.responseHeaders
         totalFromContentRange(headers)?.let { length = it }
         // nothing came from the network: the cache served it, and knows how much there is
         if (length == C.LENGTH_UNSET.toLong() && headers.isEmpty() && opened != C.LENGTH_UNSET.toLong()) {
-            length = offset + opened
+            if (opened >= 0L && opened <= Long.MAX_VALUE - offset) length = offset + opened
         }
         source = next
         position = offset

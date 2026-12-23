@@ -120,7 +120,7 @@ internal class ScratchState {
     }
 
     private fun mark(p: Offset, size: Size, brush: Float) {
-        if (size.width <= 0f || size.height <= 0f) return
+        if (!size.width.isFinite() || !size.height.isFinite() || !p.x.isFinite() || !p.y.isFinite() || !brush.isFinite() || brush <= 0f || size.width <= 0f || size.height <= 0f) return
         val cw = size.width / GridCols
         val ch = size.height / GridRows
         val r = brush / 2f

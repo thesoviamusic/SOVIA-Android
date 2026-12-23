@@ -47,7 +47,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -129,7 +129,7 @@ private val ToastTitle: TextStyle get() = ToastTitleCache.current()
 /** Draws the current toast over everything in its parent; touches elsewhere pass straight through. */
 @Composable
 fun TopToastHost(modifier: Modifier = Modifier) {
-    val toast by TopToaster.current.collectAsState()
+    val toast by TopToaster.current.collectAsStateWithLifecycle()
     val top = WindowInsets.stableSystemBars.asPaddingValues().calculateTopPadding()
     Box(modifier = modifier.fillMaxSize()) {
         AnimatedContent(

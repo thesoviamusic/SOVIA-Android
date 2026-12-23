@@ -198,8 +198,8 @@ private fun Modifier.searchPlacement(list: LazyListState, stick: State<Float>, s
     val screen = constraints.maxWidth.toFloat()
     // open, it covers the title row, or the bar from the back button to the edge once it's up there
     val wide = lerp(screen - pad * 2, screen - pad * 2 - button - StoreButtonGap.toPx(), p).coerceAtMost(StoreSearchMaxWidth.toPx())
-    val width = lerp(button, wide, shown.value).roundToInt()
-    val placeable = measurable.measure(Constraints.fixed(width, button.roundToInt()))
+    val width = lerp(button, wide, shown.value.coerceIn(0f, 1f)).roundToInt().coerceAtLeast(0)
+    val placeable = measurable.measure(Constraints.fixed(width, button.roundToInt().coerceAtLeast(0)))
     val barY = barTop.toPx()
     val title = list.topOf(CategoriesKey)?.let { it + (StoreTitleHeight.toPx() - button) / 2f } ?: barY
     val y = lerp(title.coerceAtLeast(barY), barY, p)
@@ -233,7 +233,7 @@ private fun StoreBlur(glass: GlassState, veil: State<Float>, height: Dp) {
 @Composable
 private fun BarButton(icon: Int, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
-        modifier = modifier.size(StoreButton).clip(CircleShape).background(BrowserCard).clickable(onClick = onClick),
+        modifier = modifier.size(StoreButton).clip(CircleShape).background(BrowserCard).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(painterResource(icon), description, tint = Color.White, modifier = Modifier.size(18.dp))
@@ -260,7 +260,7 @@ private fun StoreChip(label: String, on: Boolean, onClick: () -> Unit) {
             .height(StoreChipsHeight)
             .clip(RoundedCornerShape(StoreChipsHeight / 2))
             .background(if (on) BrowserChipOn else BrowserCard)
-            .clickable(onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(horizontal = 15.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -280,7 +280,7 @@ private fun StoreSearch(open: Boolean, query: String, onQuery: (String) -> Unit,
         modifier = modifier
             .clip(RoundedCornerShape(StoreButton / 2))
             .background(BrowserCard)
-            .clickable(enabled = !open, onClick = onOpen)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, enabled = !open, onClick = onOpen)
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -303,7 +303,7 @@ private fun StoreSearch(open: Boolean, query: String, onQuery: (String) -> Unit,
             Spacer(Modifier.width(6.dp))
             Icon(
                 painterResource(R.drawable.close), stringResource(R.string.module_store_close_search), tint = Color.White,
-                modifier = Modifier.size(22.dp).graphicsLayer { alpha = shown.value }.clip(CircleShape).clickable(onClick = onClose),
+                modifier = Modifier.size(22.dp).graphicsLayer { alpha = shown.value }.clip(CircleShape).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClose),
             )
         }
     }

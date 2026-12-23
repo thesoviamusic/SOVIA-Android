@@ -151,7 +151,7 @@ internal fun ProfilePill(text: String, onClick: () -> Unit, modifier: Modifier =
             }
             .clip(CircleShape)
             .background(ProfileLook.Pill)
-            .clickable(interactionSource = interaction, indication = RemoteFocus, enabled = enabled, onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, interactionSource = interaction, indication = RemoteFocus, enabled = enabled, onClick = onClick)
             .padding(horizontal = 24.dp, vertical = 11.dp),
     ) {
         Text(text, color = textColor, fontSize = 13.sp, fontWeight = FontWeight.Bold)
@@ -262,7 +262,7 @@ internal fun PasscodeEntry(
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
                     .clip(CircleShape)
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus, onClick = onForgot)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button, interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus, onClick = onForgot)
                     .padding(vertical = 6.dp),
             )
         }

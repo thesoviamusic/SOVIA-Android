@@ -118,7 +118,7 @@ internal fun Modifier.softShadow(corner: Dp, blur: Dp, offsetY: () -> Dp, alpha:
         val inset = blur.toPx() * 0.2f
         onDrawBehind {
             val strength = alpha()
-            if (strength <= 0f) return@onDrawBehind
+            if (!strength.isFinite() || strength <= 0f) return@onDrawBehind
             paint.color = android.graphics.Color.argb((strength.coerceIn(0f, 1f) * 255).roundToInt(), 0, 0, 0)
             val dy = offsetY().toPx()
             drawIntoCanvas { it.nativeCanvas.drawRoundRect(inset, dy, size.width - inset, size.height + dy, radius, radius, paint) }

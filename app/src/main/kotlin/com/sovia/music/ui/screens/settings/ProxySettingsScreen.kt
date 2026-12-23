@@ -3,6 +3,7 @@
 package com.sovia.music.ui.screens.settings
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -237,10 +238,10 @@ private fun TypeDialog(selected: Proxy.Type, onSelect: (Proxy.Type) -> Unit, onD
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(role = Role.RadioButton) { onSelect(option) }
+                    .selectable(selected = option == selected, role = Role.RadioButton, onClick = { onSelect(option) })
                     .padding(vertical = 4.dp),
             ) {
-                RadioButton(selected = option == selected, onClick = { onSelect(option) })
+                RadioButton(selected = option == selected, onClick = null)
                 Text(stringResource(option.labelRes()), style = MaterialTheme.typography.bodyLarge)
             }
         }

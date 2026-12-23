@@ -174,7 +174,7 @@ private fun ScriptWarningContent(
                 .fillMaxWidth()
                 .padding(top = 6.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .clickable(onClick = onCancel)
+                .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onCancel)
                 .padding(vertical = 10.dp),
             textAlign = TextAlign.Center,
         )

@@ -155,7 +155,7 @@ internal fun SheetPrimaryButton(text: String, onClick: () -> Unit) {
             .height(50.dp)
             .clip(CircleShape)
             .background(Color.White.copy(alpha = 0.26f))
-            .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick),
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, interactionSource = interaction, indication = RemoteFocus, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(text = text, fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp)
@@ -443,7 +443,7 @@ private fun StatusRow(
                     .clip(CircleShape)
                     .background(Color.White.copy(alpha = 0.2f))
                     .border(1.dp, Color.White.copy(alpha = 0.22f), CircleShape)
-                    .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onAction)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button, interactionSource = interaction, indication = RemoteFocus, onClick = onAction)
                     .padding(horizontal = 16.dp, vertical = 7.dp),
             )
         }
@@ -482,7 +482,7 @@ private fun ActionRow(
             .height(56.dp)
             .clip(RoundedCornerShape(20.dp))
             .background(MenuRowSurface.copy(alpha = if (enabled) 1f else 0.6f))
-            .clickable(enabled = enabled, interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, enabled = enabled, interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
             .padding(horizontal = 16.dp),
     ) {
         Box(
@@ -554,6 +554,7 @@ private fun ColumnScope.UpdateDetailContent(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(
+                role = androidx.compose.ui.semantics.Role.Button, 
                 enabled = !downloading,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
@@ -714,6 +715,7 @@ private fun ColumnScope.UpdateDetailContent(
             .clip(RoundedCornerShape(50))
             .background(MenuRowSurface)
             .clickable(
+                role = androidx.compose.ui.semantics.Role.Button, 
                 enabled = !downloading,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,

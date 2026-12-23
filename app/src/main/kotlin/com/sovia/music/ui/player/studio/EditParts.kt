@@ -44,7 +44,7 @@ import kotlin.math.roundToInt
 
 /** 0..1 eased in and out, for the stretches of a move that run off one spring */
 internal fun ease(t: Float): Float {
-    val x = t.coerceIn(0f, 1f)
+    val x = (t.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
     return x * x * (3f - 2f * x)
 }
 
@@ -295,10 +295,10 @@ private fun TileTarget(rect: () -> Rect, hold: TileHold? = null, onClick: () -> 
             .layout { measurable, constraints ->
                 val r = rect()
                 val placeable = measurable.measure(
-                    Constraints.fixed(r.width.roundToInt().coerceAtLeast(0), r.height.roundToInt().coerceAtLeast(0))
+                    Constraints.fixed((r.width.takeIf { it.isFinite() } ?: 0f).roundToInt().coerceAtLeast(0), (r.height.takeIf { it.isFinite() } ?: 0f).roundToInt().coerceAtLeast(0))
                 )
                 layout(constraints.maxWidth, constraints.maxHeight) {
-                    placeable.place(r.left.roundToInt(), r.top.roundToInt())
+                    placeable.place(r.left.takeIf { it.isFinite() }?.roundToInt() ?: 0, r.top.takeIf { it.isFinite() }?.roundToInt() ?: 0)
                 }
             }
             .pointerInput(hold) {

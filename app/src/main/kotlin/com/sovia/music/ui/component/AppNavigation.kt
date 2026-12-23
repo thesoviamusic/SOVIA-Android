@@ -355,6 +355,7 @@ internal fun RowScope.NavTab(
             .fillMaxHeight()
             .pressBounce(interactionSource, pressedScale = 0.85f)
             .clickable(
+                role = androidx.compose.ui.semantics.Role.Tab,
                 interactionSource = interactionSource,
                 indication = RemoteFocus,
                 onClick = {

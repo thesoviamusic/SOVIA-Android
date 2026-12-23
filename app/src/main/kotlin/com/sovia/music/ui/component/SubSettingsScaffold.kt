@@ -213,7 +213,7 @@ fun SubSettingsScaffold(
                     .size(BackButtonSize)
                     .clip(CircleShape)
                     .background(Color(0xFF2C2C2E))
-                    .clickable(onClick = onBack),
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onBack),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -237,7 +237,7 @@ fun SubSettingsScaffold(
                         .height(BackButtonSize)
                         .wrapContentHeight(Alignment.CenterVertically)
                         .graphicsLayer { alpha = (1f - collapseProgress * 2.5f).coerceIn(0f, 1f) }
-                        .clickable(onClick = onBack)
+                        .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onBack)
                 )
             }
 

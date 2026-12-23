@@ -230,15 +230,15 @@ private class WelcomeLayout(
 
 // tall windows get the phone design; wide ones (tablets, foldables, landscape) put the girl on the right
 private fun welcomeLayout(width: Dp, height: Dp): WelcomeLayout {
-    val w = width.value
-    val h = height.value
+    val w = width.value.takeIf { it.isFinite() }?.coerceAtLeast(0f) ?: 0f
+    val h = height.value.takeIf { it.isFinite() }?.coerceAtLeast(1f) ?: 1f
     val shape = GirlArt.FrameWidth / GirlArt.FrameHeight
     if (w / h < 0.9f) {
         val u = min(w / 393f, h / 820f).coerceIn(0.8f, 1.9f)
         val titleTop = max(64f, 76f * u)
         // big like a wallpaper: she spans the width and is cropped at the hips, under the title
         val girlTop = max(titleTop + 98f * u, h * 0.25f)
-        val girlHeight = min(w * 1.08f / shape, (h - girlTop) * 1.12f)
+        val girlHeight = min(w * 1.08f / shape, (h - girlTop).coerceAtLeast(0f) * 1.12f)
         val girlWidth = girlHeight * shape
         return WelcomeLayout(
             unit = u,

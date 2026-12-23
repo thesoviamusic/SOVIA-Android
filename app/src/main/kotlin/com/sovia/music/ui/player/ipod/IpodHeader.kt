@@ -15,7 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -106,14 +106,14 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBattery(level: 
     drawRect(
         brush = if (level < 0.2f) BatteryLow else BatteryFull,
         topLeft = Offset(left + inset, top + inset),
-        size = Size(innerW * level.coerceIn(0.06f, 1f), h - inset * 2f),
+        size = Size(innerW * (level.takeIf { it.isFinite() } ?: 0f).coerceIn(0.06f, 1f), h - inset * 2f),
     )
 }
 
 @Composable
 private fun rememberIsPlaying(): Boolean {
     val connection = LocalPlayerConnection.current ?: return false
-    val transport by connection.uiState.transportState.collectAsState()
+    val transport by connection.uiState.transportState.collectAsStateWithLifecycle()
     return transport.isPlaying
 }
 

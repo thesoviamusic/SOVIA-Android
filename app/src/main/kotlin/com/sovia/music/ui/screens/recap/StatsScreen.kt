@@ -233,7 +233,7 @@ fun StatsScreen(navController: NavController) {
                                 Modifier
                                     .padding(bottom = 6.dp)
                                     .clip(RoundedCornerShape(8.dp))
-                                    .clickable(onClick = ::openPicker),
+                                    .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = ::openPicker),
                         )
                     }
                 }
@@ -395,7 +395,7 @@ fun StatsScreen(navController: NavController) {
                             .graphicsLayer {
                                 alpha = morph
                                 renderEffect = BlurEffectCache.element((1f - morph) * 15f)
-                            }.clickable(enabled = morph > 0.5f, onClick = ::openPicker),
+                            }.clickable(enabled = morph > 0.5f, role = androidx.compose.ui.semantics.Role.Button, onClick = ::openPicker),
                 ) {
                     Text(stringResource(R.string.rc_stats_title), style = statsText(28f, tracking = -1f))
                     Spacer(Modifier.width(6.dp))
@@ -1054,7 +1054,7 @@ private fun ColumnScope.StatsPicker(
             val to = if (y == today.year) today.monthValue else 12
             (from..to).toList()
         }
-    if (m !in months) m = months.last()
+    if (m !in months) m = months.lastOrNull() ?: today.monthValue
 
     // two wheels and their titles are taller than a sheet gets on most phones, so the picker scrolls
     Column(

@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -114,7 +114,7 @@ internal fun PageBackgroundLayer(
         }
         is PageBackground.PlayingCover -> {
             val connection = LocalPlayerConnection.current
-            val playing by (connection?.mediaMetadata ?: EmptySongFlow).collectAsState()
+            val playing by (connection?.mediaMetadata ?: EmptySongFlow).collectAsStateWithLifecycle()
             val url = playing?.thumbnailUrl ?: subjectCover
             if (url != null) {
                 val wantBlur = !disableBlur && background.blur > 0.5f

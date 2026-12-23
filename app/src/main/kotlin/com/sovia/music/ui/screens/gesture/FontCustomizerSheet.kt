@@ -731,6 +731,7 @@ private fun FontOptionPickerRow(
             .clip(RoundedCornerShape(16.dp))
             .background(MenuRowSurface)
             .clickable(
+                role = androidx.compose.ui.semantics.Role.Button, 
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
                 onClick = onClick,

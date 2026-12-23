@@ -104,7 +104,7 @@ internal fun DevPersonPicker(
                 modifier = Modifier
                     .onPlaced { segments[i] = Rect(it.positionInParent(), it.size.toSize()) }
                     .clip(CircleShape)
-                    .clickable(interactionSource = interaction, indication = RemoteFocus) { onTap(i) }
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button, interactionSource = interaction, indication = RemoteFocus) { onTap(i) }
                     .graphicsLayer {
                         // whoever you're not on fades back a little, following the swipe too
                         val distance = abs(pagerState.currentPage + pagerState.currentPageOffsetFraction - i)

@@ -165,7 +165,7 @@ internal fun Modifier.tvClickable(
                 Modifier
             },
         )
-        .combinedClickable(interactionSource = interaction, indication = null, onLongClick = onLongClick, onClick = onClick)
+        .combinedClickable(interactionSource = interaction, indication = null, role = androidx.compose.ui.semantics.Role.Button, onLongClick = onLongClick, onClick = onClick)
 }
 
 // a cover asked for at the size it's drawn, so a wall of art doesn't decode full-size images on a tv's small gpu

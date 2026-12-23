@@ -91,7 +91,7 @@ internal fun PlaylistSideBySide(
                 .drawBehind { drawRect(background.value) }
                 .then(modifier),
         ) {
-            val coverWidth = (maxWidth * SideCoverShare).coerceIn(SideCoverMin, SideCoverMax)
+            val coverWidth = (maxWidth * SideCoverShare).coerceIn(SideCoverMin, SideCoverMax).coerceAtMost(maxWidth.coerceAtLeast(0.dp))
             Box(
                 modifier = Modifier
                     .fillMaxSize()

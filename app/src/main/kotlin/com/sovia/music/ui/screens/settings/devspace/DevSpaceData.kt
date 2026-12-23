@@ -80,6 +80,7 @@ object DevSpaceRepository {
                 failure = "GitHub's rate limit is reached, try again in a few minutes"
                 null
             } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
                 failure = failure ?: "Couldn't reach GitHub"
                 null
             }

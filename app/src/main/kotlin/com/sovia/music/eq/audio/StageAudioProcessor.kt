@@ -30,7 +30,7 @@ class StageAudioProcessor(private val service: AudioFxService) : AudioProcessor 
     private var idle = true
 
     override fun configure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
-        if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT) return notSet()
+        if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT || inputAudioFormat.sampleRate <= 0) return notSet()
         return when (inputAudioFormat.channelCount) {
             // defer loading libmochystage until stage is actually turned on
             2 -> {

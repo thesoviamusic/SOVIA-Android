@@ -182,7 +182,7 @@ private fun DonateLinkRow(
                 .heightIn(min = 54.dp)
                 .clip(RoundedCornerShape(18.dp))
                 .background(MenuRowSurface)
-                .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
+                .clickable(role = androidx.compose.ui.semantics.Role.Button, interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
                 .padding(horizontal = 11.dp, vertical = 10.dp),
     ) {
         // plain white, not themed: the brand marks inside only read on a light badge

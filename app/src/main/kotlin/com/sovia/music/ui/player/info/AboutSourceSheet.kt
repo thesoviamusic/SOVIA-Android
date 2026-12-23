@@ -94,7 +94,7 @@ private fun SourceRow(source: AboutSource, preview: String, isSelected: Boolean,
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .background(MenuRowSurface)
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus, onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
         when (source) {

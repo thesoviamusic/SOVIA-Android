@@ -336,7 +336,7 @@ private fun WordChip(
                 drawRoundRect(
                     color = colour,
                     topLeft = Offset(inset, inset),
-                    size = Size(size.width - inset * 2f, size.height - inset * 2f),
+                    size = Size((size.width - inset * 2f).coerceAtLeast(0f), (size.height - inset * 2f).coerceAtLeast(0f)),
                     cornerRadius = CornerRadius(RingCorner.toPx() - inset),
                     style = Stroke(stroke),
                     alpha = ring.coerceIn(0f, 1f),
@@ -384,7 +384,7 @@ private fun MakeItCard(
             .pressBounce(interaction)
             .clip(RoundedCornerShape(14.dp))
             .drawBehind { drawRect(lerp(MenuRowSurface, CardLit, lit.value.coerceIn(0f, 1f))) }
-            .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
+            .clickable(interactionSource = interaction, indication = RemoteFocus, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
     ) {
         AnimatedContent(

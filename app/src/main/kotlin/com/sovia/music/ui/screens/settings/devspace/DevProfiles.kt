@@ -189,7 +189,7 @@ private fun ProfileHeader(person: DevPerson, scrollState: ScrollState, bannerHei
                 .height(bannerHeight)
                 .graphicsLayer {
                     translationY = scrollState.value * 0.45f
-                    alpha = 1f - (scrollState.value / bannerHeight.toPx()).coerceIn(0f, 1f) * 0.6f
+                    alpha = 1f - (scrollState.value / bannerHeight.toPx().coerceAtLeast(1f)).coerceIn(0f, 1f) * 0.6f
                 }
                 .background(Color(0xFF4A4A4A)),
         ) {
@@ -214,7 +214,7 @@ private fun ProfileHeader(person: DevPerson, scrollState: ScrollState, bannerHei
                 .offset(x = DevSideInset - 2.dp)
                 .size(AvatarSize)
                 .graphicsLayer {
-                    val p = (scrollState.value / bannerHeight.toPx()).coerceIn(0f, 1f)
+                    val p = (scrollState.value / bannerHeight.toPx().coerceAtLeast(1f)).coerceIn(0f, 1f)
                     val s = 1f - 0.18f * p
                     scaleX = s
                     scaleY = s
@@ -246,7 +246,7 @@ private fun DevLinkRow(label: String, onClick: () -> Unit) {
             .height(42.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(DevCard)
-            .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
             .padding(horizontal = 18.dp),
     ) {
         Text(label, style = devText(15f, FontWeight.SemiBold, DevLinkText, -0.4f), maxLines = 1)

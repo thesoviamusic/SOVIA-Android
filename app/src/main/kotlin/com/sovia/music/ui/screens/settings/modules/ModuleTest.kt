@@ -25,7 +25,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,12 +63,12 @@ private class TestSong(val id: String?, val track: TrackQuery, val cover: String
 
 @Composable
 internal fun ModuleTest(entry: ModuleEntry, viewModel: ModulesViewModel) {
-    val steps by viewModel.steps.collectAsState()
-    val testing by viewModel.testing.collectAsState()
-    val found by viewModel.found.collectAsState()
-    val searching by viewModel.searching.collectAsState()
+    val steps by viewModel.steps.collectAsStateWithLifecycle()
+    val testing by viewModel.testing.collectAsStateWithLifecycle()
+    val found by viewModel.found.collectAsStateWithLifecycle()
+    val searching by viewModel.searching.collectAsStateWithLifecycle()
     val connection = LocalPlayerConnection.current
-    val playing = connection?.mediaMetadata?.collectAsState()?.value
+    val playing = connection?.mediaMetadata?.collectAsStateWithLifecycle()?.value
     val signedIn = entry.account is AccountState.SignedIn
     var query by remember { mutableStateOf("") }
     var tested by remember { mutableStateOf<String?>(null) }
@@ -179,7 +179,7 @@ private fun ResultRow(song: TestSong, running: Boolean, enabled: Boolean, onTest
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .clickable(enabled = enabled, onClick = onTest)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, enabled = enabled, onClick = onTest)
             .padding(vertical = 8.dp, horizontal = 2.dp),
     ) {
         Box(Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.18f))) {

@@ -41,6 +41,7 @@ internal class AudioPrinter {
     private var count = 0
 
     fun feed(pcm: ShortBuffer, channels: Int, sampleRate: Int, presentationUs: Long) {
+        if (channels <= 0 || sampleRate <= 0 || !pcm.hasRemaining()) return
         if (originMs == null) originMs = presentationUs / 1000
         val current = resampler?.takeIf { it.inputRate == sampleRate }
             ?: StereoResampler(sampleRate, AudioPrints.SampleRate, CutoffHz).also { resampler = it }

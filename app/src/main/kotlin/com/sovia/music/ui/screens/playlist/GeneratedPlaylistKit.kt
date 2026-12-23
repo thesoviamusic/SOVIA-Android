@@ -198,7 +198,7 @@ fun GeneratedSearchCapsule(
                     .size(24.dp)
                     .clip(CircleShape)
                     .background(Color.White.copy(alpha = 0.16f))
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus) {
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button, interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus) {
                         onQueryChange(TextFieldValue())
                     },
             ) {

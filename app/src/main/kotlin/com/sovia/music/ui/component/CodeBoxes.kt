@@ -142,10 +142,10 @@ private fun CodeBox(digit: Char?, active: Boolean, masked: Boolean, color: Color
         if (digit != null) {
             Box(
                 modifier = Modifier.graphicsLayer {
-                    val s = 0.45f + 0.55f * pop
+                    val s = 0.45f + 0.55f * (pop.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                     scaleX = s
                     scaleY = s
-                    alpha = pop.coerceIn(0f, 1f)
+                    alpha = (pop.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                 },
                 contentAlignment = Alignment.Center,
             ) {

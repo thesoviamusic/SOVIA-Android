@@ -90,7 +90,7 @@ internal fun SpeedDialHeroPage(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clickable(interactionSource = null, indication = null, onClick = onSummon)
+                .clickable(role = androidx.compose.ui.semantics.Role.Button, interactionSource = null, indication = null, onClick = onSummon)
                 .pageMediaDrift(pageOffset, peek)
                 .coverTintBackground(item.covers.take(2), seed = "speed_dial", darkening = HeroTintDarkening)
         ) {

@@ -94,6 +94,8 @@ fun PlaylistScreenHeader(
                     }
                     extractedColor?.let { onColorExtracted(it) }
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (_: Exception) {
             }
         }

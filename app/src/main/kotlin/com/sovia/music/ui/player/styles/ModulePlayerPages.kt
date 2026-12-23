@@ -105,7 +105,7 @@ private fun ModulePlayerPage(
         Modifier
             .fillMaxSize()
             .graphicsLayer {
-                val p = shown.value.coerceIn(0f, 1f)
+                val p = (shown.value.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)
                 alpha = p
                 translationY = (1f - p) * 48.dp.toPx()
                 // each draw fades on its own instead of the whole page going through one buffer

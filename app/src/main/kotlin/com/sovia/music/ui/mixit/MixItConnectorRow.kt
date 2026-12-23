@@ -125,7 +125,7 @@ internal fun MixItTransitionConnectorRow(
                     color = if (isCustom) MixItColors.Gold.copy(alpha = 0.65f) else Color.White.copy(alpha = 0.14f),
                     shape = CircleShape,
                 )
-                .clickable(interactionSource = interaction, indication = null, onClick = onEditClick)
+                .clickable(interactionSource = interaction, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClick = onEditClick)
                 .padding(horizontal = 12.dp),
         ) {
             Text(
@@ -161,7 +161,7 @@ internal fun MixItActiveBanner(
             .clip(CircleShape)
             .background(MixItColors.Gold.copy(alpha = 0.14f))
             .border(1.dp, MixItColors.Gold.copy(alpha = 0.45f), CircleShape)
-            .clickable(interactionSource = interaction, indication = null, onClick = onOpenMixIt)
+            .clickable(interactionSource = interaction, indication = null, role = androidx.compose.ui.semantics.Role.Button, onClick = onOpenMixIt)
             .padding(horizontal = 14.dp, vertical = 8.dp),
     ) {
         Icon(

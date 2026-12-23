@@ -891,7 +891,7 @@ private fun AboutPillRow(
                 .height(44.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(MenuRowSurface)
-                .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
+                .clickable(role = androidx.compose.ui.semantics.Role.Button, interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
                 .padding(horizontal = 18.dp),
     ) {
         Text(
@@ -920,7 +920,7 @@ private fun AboutCardButton(
                 .height(54.dp)
                 .clip(RoundedCornerShape(20.dp))
                 .background(MenuRowSurface)
-                .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
+                .clickable(role = androidx.compose.ui.semantics.Role.Button, interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
                 .padding(horizontal = 18.dp),
     ) {
         Text(
@@ -950,7 +950,7 @@ private fun PersonRow(
             Modifier
                 .pressBounce(interaction, pressedScale = 0.98f)
                 .fillMaxWidth()
-                .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
+                .clickable(role = androidx.compose.ui.semantics.Role.Button, interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
         GithubAvatar(
@@ -1005,7 +1005,7 @@ private fun AndMoreRow(
                 .height(54.dp)
                 .clip(RoundedCornerShape(20.dp))
                 .background(MenuRowSurface)
-                .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
+                .clickable(role = androidx.compose.ui.semantics.Role.Button, interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
                 .padding(horizontal = 16.dp),
     ) {
         Box(
@@ -1047,7 +1047,7 @@ private fun LicenseCard(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(22.dp))
                 .background(MenuRowSurface)
-                .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
+                .clickable(role = androidx.compose.ui.semantics.Role.Button, interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
                 .padding(horizontal = 18.dp, vertical = 16.dp),
     ) {
         Column(modifier = Modifier.weight(1f)) {

@@ -209,8 +209,8 @@ private suspend fun AwaitPointerEventScope.dragHold(
 ) {
     editor.held = part.id
     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-    val start = values[key]?.toFloatOrNull()?.coerceIn(range.start, range.end) ?: range.start
-    val span = DragSpan.toPx()
+    val start = values[key]?.toFloatOrNull()?.takeIf { it.isFinite() }?.coerceIn(range.start, range.end) ?: range.start
+    val span = DragSpan.toPx().coerceAtLeast(1f)
     var value = start
     var atEnd = false
     try {
@@ -219,7 +219,8 @@ private suspend fun AwaitPointerEventScope.dragHold(
             change.consume()
             if (!change.pressed) break
             val raw = start + (startY - change.position.y) / span * (range.end - range.start)
-            val stepped = range.step?.let { step -> range.start + ((raw - range.start) / step).roundToInt() * step } ?: raw
+            if (!raw.isFinite()) continue
+            val stepped = range.step?.takeIf { it.isFinite() && it > 0f }?.let { step -> range.start + ((raw - range.start) / step).roundToInt() * step } ?: raw
             value = stepped.coerceIn(range.start, range.end)
             val end = value <= range.start || value >= range.end
             if (end && !atEnd) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -234,7 +235,10 @@ private suspend fun AwaitPointerEventScope.dragHold(
 
 /** 1.25 stays 1.25 and 2.0 reads as 2, the way the settings page writes a slider's value */
 internal fun formatSetting(value: Float): String {
-    val rounded = (value * 100f).roundToInt() / 100f
+    val scaled = value.toDouble() * 100.0
+    if (!scaled.isFinite()) return "0"
+    if (scaled < Int.MIN_VALUE || scaled > Int.MAX_VALUE) return value.toString()
+    val rounded = scaled.roundToInt() / 100f
     return if (rounded == rounded.toInt().toFloat()) rounded.toInt().toString() else rounded.toString()
 }
 

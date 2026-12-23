@@ -71,6 +71,7 @@ fun LibraryArtistGridItem(
     modifier = modifier
         .fillMaxWidth()
         .combinedClickable(
+            role = androidx.compose.ui.semantics.Role.Button, 
             onClick = {
                 navController.navigate("artist/${artist.id}")
             },
@@ -143,6 +144,7 @@ fun LibraryAlbumGridItem(
     modifier = modifier
         .fillMaxWidth()
         .combinedClickable(
+            role = androidx.compose.ui.semantics.Role.Button, 
             onClick = {
                 navController.navigate("album/${album.id}")
             },
@@ -248,6 +250,7 @@ fun LibraryPlaylistGridItem(
     modifier = modifier
         .fillMaxWidth()
         .combinedClickable(
+            role = androidx.compose.ui.semantics.Role.Button, 
             onClick = {
                 if (!playlist.playlist.isEditable && playlist.songCount == 0 && playlist.playlist.remoteSongCount != 0)
                     navController.navigate("online_playlist/${playlist.playlist.browseId}")

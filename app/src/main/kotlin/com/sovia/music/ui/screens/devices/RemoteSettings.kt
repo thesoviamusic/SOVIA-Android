@@ -139,9 +139,10 @@ private fun ChoiceRow(setting: RemoteSetting, onPick: (String) -> Unit) {
 // a length in seconds, sent once the finger lets go so the device isn't asked on every step
 @Composable
 private fun SecondsRow(setting: RemoteSetting, onPick: (Float) -> Unit) {
-    val stored = (setting.value as? Number)?.toFloat() ?: setting.min
+    if (!setting.min.isFinite() || !setting.max.isFinite() || setting.max <= setting.min) return
+    val stored = ((setting.value as? Number)?.toFloat()?.takeIf { it.isFinite() } ?: setting.min).coerceIn(setting.min, setting.max)
     var dragged by remember(setting.key, stored) { mutableFloatStateOf(stored) }
-    val steps = ((setting.max - setting.min) / setting.step).roundToInt() - 1
+    val steps = if (setting.step.isFinite() && setting.step > 0f) (((setting.max - setting.min) / setting.step).coerceIn(1f, 201f).roundToInt() - 1) else 0
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(setting.title, fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White, modifier = Modifier.weight(1f))

@@ -101,6 +101,8 @@ private const val TwoPi = (2 * PI).toFloat()
 private const val LoopSeconds = 8f
 
 private fun smoothstep(from: Float, to: Float, x: Float): Float {
+    if (!from.isFinite() || !to.isFinite() || !x.isFinite()) return 0f
+    if (to == from) return if (x >= to) 1f else 0f
     val t = ((x - from) / (to - from)).coerceIn(0f, 1f)
     return t * t * (3 - 2 * t)
 }

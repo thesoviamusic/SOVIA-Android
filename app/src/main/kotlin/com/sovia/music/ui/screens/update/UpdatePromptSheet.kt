@@ -281,6 +281,7 @@ private fun PromptButton(
             .clip(RoundedCornerShape(50))
             .background(CardSurface)
             .clickable(
+                role = androidx.compose.ui.semantics.Role.Button,
                 enabled = enabled,
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,

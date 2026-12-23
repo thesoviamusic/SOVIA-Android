@@ -85,7 +85,7 @@ internal fun DonatePillButton(
             .height(48.dp)
             .clip(CircleShape)
             .background(MenuRowSurface)
-            .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick),
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, interactionSource = interaction, indication = RemoteFocus, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(

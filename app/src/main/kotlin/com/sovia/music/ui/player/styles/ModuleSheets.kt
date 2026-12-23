@@ -204,8 +204,8 @@ private fun OwnSheet(request: ModuleSheetRequest, sheet: SkinSheet, module: Acti
         Box(
             Modifier
                 .fillMaxSize()
-                .graphicsLayer { alpha = shown.value.coerceIn(0f, 1f) }
-                .background(Color.Black.copy(alpha = sheet.dim))
+                .graphicsLayer { alpha = (shown.value.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f) }
+                .background(Color.Black.copy(alpha = (sheet.dim.takeIf { it.isFinite() } ?: 0f).coerceIn(0f, 1f)))
                 .pointerInput(dismiss) { detectTapGestures { dismiss() } },
         )
         Box(

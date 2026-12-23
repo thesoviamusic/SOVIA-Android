@@ -162,6 +162,8 @@ private fun languageItem(): SettingsItem {
                     AppLanguage.select(activity, tag)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
                 } catch (_: Exception) {
                     Toast.makeText(context, failure, Toast.LENGTH_LONG).show()
                 }

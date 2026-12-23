@@ -5,6 +5,7 @@ package com.sovia.music.ui.screens.settings.modules
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -80,7 +81,7 @@ internal fun EnableCard(entry: ModuleEntry, onChange: (Boolean) -> Unit) {
     PageCard(padding = 14) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.clickable(enabled = signedIn) { onChange(!on) },
+            modifier = Modifier.toggleable(value = on, enabled = signedIn, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onChange),
         ) {
             Box(
                 Modifier.size(24.dp).clip(CircleShape).background(Color.White.copy(alpha = if (on) 0.9f else 0.35f)),
@@ -239,7 +240,7 @@ internal fun PillButton(
             .height(46.dp)
             .clip(RoundedCornerShape(23.dp))
             .background(if (filled && enabled) Color.White else PageCardColor)
-            .clickable(enabled = enabled && !busy, onClick = onClick)
+            .clickable(enabled = enabled && !busy, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp),
     ) {
         val ink = when {

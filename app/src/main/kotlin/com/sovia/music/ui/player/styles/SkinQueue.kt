@@ -138,7 +138,7 @@ private fun QueueRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .then(if (onTap != null) Modifier.clickable(onClick = onTap) else Modifier),
+            .then(if (onTap != null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onTap) else Modifier),
     ) {
         if (block.numbers) {
             Text(

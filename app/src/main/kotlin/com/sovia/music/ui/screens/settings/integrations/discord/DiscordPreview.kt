@@ -532,7 +532,7 @@ private fun CanvasPreview(picture: PresencePicture.Canvas, modifier: Modifier) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             runCatching {
                 com.sovia.music.discord.CanvasVideo.find(context, picture.title, picture.artist, picture.durationSec, picture.source)
-            }.getOrNull()
+            }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()
         }
     }.value
     Box(modifier) {

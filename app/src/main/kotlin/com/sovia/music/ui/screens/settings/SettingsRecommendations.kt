@@ -364,7 +364,7 @@ private fun RecommendationRow(recommendation: RecommendedSetting, onClick: () ->
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(10.dp),
     ) {
         Box(

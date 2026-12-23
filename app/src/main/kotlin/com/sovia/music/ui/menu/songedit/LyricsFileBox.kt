@@ -84,6 +84,7 @@ fun LyricsFileBox(
             }
             .clip(RoundedCornerShape(18.dp))
             .clickable(
+                role = androidx.compose.ui.semantics.Role.Button, 
                 interactionSource = remember { MutableInteractionSource() },
                 indication = RemoteFocus,
                 onClick = { picker.launch(LyricsFileTypes) },
@@ -121,7 +122,7 @@ fun LyricsFileBox(
                 modifier = Modifier
                     .size(32.dp)
                     .clip(RoundedCornerShape(50))
-                    .clickable(onClick = onRemove)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onRemove)
                     .padding(6.dp),
             )
         }
