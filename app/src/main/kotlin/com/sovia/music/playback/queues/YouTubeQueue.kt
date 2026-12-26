@@ -10,11 +10,12 @@ import com.music.innertube.pages.NextResult
 import com.sovia.music.extensions.toMediaItem
 import com.mochyy.mochymusic.models.MediaMetadata
 import com.sovia.music.utils.NotRecommended
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-class YouTubeQueue(
+private suspend inline fun <T> runCatchingCancellable(crossinline block: suspend () -> T): Result<T> = try {\n    Result.success(block())\n} catch (e: CancellationException) {\n    throw e\n} catch (e: Exception) {\n    Result.failure(e)\n}\n\nclass YouTubeQueue(
     private var endpoint: WatchEndpoint,
     override val preloadItem: MediaMetadata? = null,
 ) : Queue {
@@ -135,15 +136,15 @@ class YouTubeQueue(
         relatedEndpoint: com.music.innertube.models.BrowseEndpoint?,
     ): List<MediaItem> {
         val resolvedRelated = relatedEndpoint
-            ?: runCatching { YouTube.next(WatchEndpoint(videoId = seedId)).getOrNull()?.relatedEndpoint }.getOrNull()
+            ?: runCatchingCancellable { YouTube.next(WatchEndpoint(videoId = seedId)).getOrNull()?.relatedEndpoint }.getOrNull()
         val relatedSongs = resolvedRelated?.let { ep ->
-            runCatching { YouTube.related(ep).getOrNull()?.songs.orEmpty().map { it.toMediaItem() } }
+            runCatchingCancellable { YouTube.related(ep).getOrNull()?.songs.orEmpty().map { it.toMediaItem() } }
                 .getOrDefault(emptyList())
         }.orEmpty()
         if (relatedSongs.isNotEmpty()) return relatedSongs
 
         val artistId = preloadItem?.artists?.firstNotNullOfOrNull { it.id } ?: return emptyList()
-        return runCatching {
+        return runCatchingCancellable {
             YouTube.artist(artistId).getOrNull()?.sections.orEmpty()
                 .flatMap { it.items }
                 .filterIsInstance<SongItem>()
