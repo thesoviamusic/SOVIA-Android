@@ -20,7 +20,10 @@ object YouTubePlaylistMirror {
             // songs from files on this phone have no youtube video to add
             .filterNot { it.song.song.isLocal }
             .map { it.map.songId }
-        if (ids.isEmpty()) {\n            database.update(current.copy(browseId = newBrowseId))\n            return true\n        }
+        if (ids.isEmpty()) {
+            database.update(current.copy(browseId = newBrowseId))
+            return true
+        }
         val addedPairs = YouTube.addVideosToPlaylistWithSetVideoIds(newBrowseId, ids).onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull() ?: return false
         if (addedPairs.isNotEmpty()) {
             val queues = addedPairs.groupBy({ it.first }, { it.second }).mapValues { ArrayDeque(it.value) }

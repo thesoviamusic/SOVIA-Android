@@ -15,7 +15,15 @@ import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-private suspend inline fun <T> runCatchingCancellable(crossinline block: suspend () -> T): Result<T> = try {\n    Result.success(block())\n} catch (e: CancellationException) {\n    throw e\n} catch (e: Exception) {\n    Result.failure(e)\n}\n\nclass YouTubeQueue(
+private suspend inline fun <T> runCatchingCancellable(crossinline block: suspend () -> T): Result<T> = try {
+    Result.success(block())
+} catch (e: CancellationException) {
+    throw e
+} catch (e: Exception) {
+    Result.failure(e)
+}
+
+class YouTubeQueue(
     private var endpoint: WatchEndpoint,
     override val preloadItem: MediaMetadata? = null,
 ) : Queue {
@@ -96,6 +104,8 @@ private suspend inline fun <T> runCatchingCancellable(crossinline block: suspend
                         items = items.filterIndexed { i, item -> i == index || item.mediaId !in hidden },
                         mediaItemIndex = index - items.take(index).count { it.mediaId in hidden },
                     )
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     lastException = e
                     // If RDAMVM failed, retry with bare videoId; if bare videoId failed, retry with RDAMVM.
@@ -168,6 +178,8 @@ private suspend inline fun <T> runCatchingCancellable(crossinline block: suspend
                     failedPageLoads = 0
                     val items = nextResult.items.map { it.toMediaItem() }
                     return@withContext if (isMix()) items.filter { it.mediaId !in NotRecommended } else items
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     lastException = e
                     if (attempt < MAX_RETRIES) delay(RETRY_DELAY_MS * (attempt + 1))
