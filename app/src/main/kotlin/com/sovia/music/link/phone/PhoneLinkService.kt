@@ -1,6 +1,6 @@
 // PhoneLinkService.kt
 
-package com.mochyy.mochymusic.link.phone
+package com.sovia.music.link.phone
 
 import android.app.Service
 import android.content.BroadcastReceiver

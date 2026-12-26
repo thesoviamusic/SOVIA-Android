@@ -1,6 +1,6 @@
 // VoicePlayActivity.kt
 
-package com.mochyy.mochymusic.playback.voice
+package com.sovia.music.playback.voice
 
 import android.app.Activity
 import android.app.SearchManager

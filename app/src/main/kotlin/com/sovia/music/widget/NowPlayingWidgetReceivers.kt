@@ -1,6 +1,6 @@
 // NowPlayingWidgetReceivers.kt
 
-package com.mochyy.mochymusic.widget
+package com.sovia.music.widget
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager

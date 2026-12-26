@@ -1118,7 +1118,7 @@
 
         <!-- mochy's own android auto screens: tabs, lists, the player and lyrics, all from google's car templates -->
         <service
-            android:name="com.mochyy.mochymusic.car.MochyCarAppService"
+            android:name="com.sovia.music.car.SoviaCarAppService"
             android:exported="true"
             tools:ignore="ExportedService">
             <intent-filter>
@@ -1129,7 +1129,7 @@
 
         <!-- "hey google, play … on mochy" on the phone: the assistant only offers apps that take this intent with no data, and the phone is often locked in the car -->
         <activity
-            android:name="com.mochyy.mochymusic.playback.voice.VoicePlayActivity"
+            android:name="com.sovia.music.playback.voice.VoicePlayActivity"
             android:exported="true"
             android:excludeFromRecents="true"
             android:noHistory="true"
@@ -1145,12 +1145,12 @@
 
         <!-- keeps a paired tv able to reach this phone while mochy is closed -->
         <service
-            android:name="com.mochyy.mochymusic.link.phone.PhoneLinkService"
+            android:name="com.sovia.music.link.phone.PhoneLinkService"
             android:exported="false"
             android:foregroundServiceType="connectedDevice" />
 
         <receiver
-            android:name="com.mochyy.mochymusic.link.phone.PhoneLinkBootReceiver"
+            android:name="com.sovia.music.link.phone.PhoneLinkBootReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -1159,7 +1159,7 @@
         </receiver>
 
         <service
-            android:name="com.mochyy.mochymusic.playback.ExoDownloadService"
+            android:name="com.sovia.music.playback.ExoDownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync">
             <intent-filter>
@@ -1185,7 +1185,7 @@
             android:value="8" />
         <!-- Music Widget -->
         <receiver
-            android:name="com.mochyy.mochymusic.widget.MusicWidgetReceiver"
+            android:name="com.sovia.music.widget.MusicWidgetReceiver"
             android:exported="true"
             android:label="@string/widget_music_player">
             <intent-filter>
@@ -1202,7 +1202,7 @@
 
         <!-- Turntable Widget -->
         <receiver
-            android:name="com.mochyy.mochymusic.widget.TurntableWidgetReceiver"
+            android:name="com.sovia.music.widget.TurntableWidgetReceiver"
             android:exported="true"
             android:label="@string/widget_turntable">
             <intent-filter>
@@ -1219,7 +1219,7 @@
 
         <!-- Now playing widgets: 2x2 card, 4x1 pill, 4x2 card -->
         <receiver
-            android:name="com.mochyy.mochymusic.widget.NowPlaying2x2WidgetReceiver"
+            android:name="com.sovia.music.widget.NowPlaying2x2WidgetReceiver"
             android:exported="true"
             android:label="@string/widget_np_2x2">
             <intent-filter>
@@ -1232,7 +1232,7 @@
         </receiver>
 
         <receiver
-            android:name="com.mochyy.mochymusic.widget.NowPlaying4x1WidgetReceiver"
+            android:name="com.sovia.music.widget.NowPlaying4x1WidgetReceiver"
             android:exported="true"
             android:label="@string/widget_np_4x1">
             <intent-filter>
@@ -1245,7 +1245,7 @@
         </receiver>
 
         <receiver
-            android:name="com.mochyy.mochymusic.widget.NowPlaying4x2WidgetReceiver"
+            android:name="com.sovia.music.widget.NowPlaying4x2WidgetReceiver"
             android:exported="true"
             android:label="@string/widget_np_4x2">
             <intent-filter>

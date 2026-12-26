@@ -1,6 +1,6 @@
 // MusicWidgetReceiver.kt
 
-package com.mochyy.mochymusic.widget
+package com.sovia.music.widget
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider

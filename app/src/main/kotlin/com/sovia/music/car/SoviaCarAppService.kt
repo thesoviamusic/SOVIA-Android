@@ -1,6 +1,6 @@
 // MochyCarAppService.kt
 
-package com.mochyy.mochymusic.car
+package com.sovia.music.car
 
 import android.content.pm.ApplicationInfo
 import androidx.car.app.CarAppService
@@ -19,7 +19,7 @@ import javax.inject.Inject
 // mochy's own android auto screens, drawn by the car from google's media templates so they look and size like every other car app
 @UnstableApi
 @AndroidEntryPoint
-class MochyCarAppService : CarAppService() {
+class SoviaCarAppService : CarAppService() {
     @Inject lateinit var database: MusicDatabase
     @Inject lateinit var lyricsHelper: LyricsHelper
     @Inject lateinit var pairing: PhonePairing

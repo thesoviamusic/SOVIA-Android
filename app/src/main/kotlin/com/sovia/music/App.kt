@@ -153,7 +153,7 @@ class App : Application(), SingletonImageLoader.Factory {
             if (isTelevision() || !com.sovia.music.link.phone.PhoneLinkHost.shouldStartInBackground(this@App)) return@launch
             com.sovia.music.ui.launch.LaunchGate.awaitIntro()
             phoneLink.get().refresh()
-            com.mochyy.mochymusic.link.phone.PhoneLinkService.start(this@App)
+            com.sovia.music.link.phone.PhoneLinkService.start(this@App)
         }
 
         applicationScope.launch(Dispatchers.IO) {

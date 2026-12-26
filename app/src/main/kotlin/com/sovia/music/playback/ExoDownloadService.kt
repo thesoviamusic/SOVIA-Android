@@ -1,6 +1,6 @@
 // ExoDownloadService.kt
 
-package com.mochyy.mochymusic.playback
+package com.sovia.music.playback
 
 import android.app.Notification
 import android.app.PendingIntent
