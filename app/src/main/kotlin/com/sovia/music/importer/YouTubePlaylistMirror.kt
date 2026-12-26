@@ -15,8 +15,6 @@ object YouTubePlaylistMirror {
     suspend fun mirror(database: MusicDatabase, playlistId: String, name: String): Boolean {
         val current = database.playlist(playlistId).first()?.playlist ?: return false
         val newBrowseId = runCatching { YouTube.createPlaylist(name) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull() ?: return false
-        database.update(current.copy(browseId = newBrowseId))
-
         val ids = database.playlistSongs(playlistId).first()
             .sortedBy { it.map.position }
             // songs from files on this phone have no youtube video to add
@@ -37,6 +35,8 @@ object YouTubePlaylistMirror {
         } else {
             attachSetVideoIds(database, playlistId, newBrowseId)
         }
+        // Link locally only after the remote playlist has been created and populated.
+        database.update(current.copy(browseId = newBrowseId))
         return true
     }
 
