@@ -1,6 +1,6 @@
 // PassSink.kt
 
-package com.mochyy.mochymusic.playback.audio.pass
+package com.sovia.music.playback.audio.pass
 
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.AuxEffectInfo

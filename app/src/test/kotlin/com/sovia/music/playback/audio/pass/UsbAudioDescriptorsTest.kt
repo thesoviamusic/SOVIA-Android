@@ -1,4 +1,4 @@
-package com.mochyy.mochymusic.playback.audio.pass
+package com.sovia.music.playback.audio.pass
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

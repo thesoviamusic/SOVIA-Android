@@ -1,6 +1,6 @@
 // AudioPass.kt
 
-package com.mochyy.mochymusic.playback.audio.pass
+package com.sovia.music.playback.audio.pass
 
 import android.content.Context
 import android.media.AudioDeviceInfo

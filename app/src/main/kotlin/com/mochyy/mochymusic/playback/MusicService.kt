@@ -213,15 +213,15 @@ import com.sovia.music.playback.audio.SilenceDetectorAudioProcessor
 import com.sovia.music.playback.audio.HapticAudioProcessor
 import com.sovia.music.playback.audio.CrossmixClockSink
 import com.sovia.music.playback.audio.CrossmixTransitionAudioProcessor
-import com.mochyy.mochymusic.playback.audio.pass.LabSound
-import com.mochyy.mochymusic.playback.audio.pass.AudioPass
-import com.mochyy.mochymusic.playback.audio.pass.PassRouterSink
-import com.mochyy.mochymusic.playback.audio.pass.PassSink
-import com.mochyy.mochymusic.playback.audio.pass.PassBlocker
-import com.mochyy.mochymusic.playback.audio.pass.clearPassBlockers
-import com.mochyy.mochymusic.playback.audio.pass.PassBlockersBefore
-import com.mochyy.mochymusic.playback.audio.pass.restorePassBlockers
-import com.mochyy.mochymusic.playback.audio.pass.passBlockersOf
+import com.sovia.music.playback.audio.pass.LabSound
+import com.sovia.music.playback.audio.pass.AudioPass
+import com.sovia.music.playback.audio.pass.PassRouterSink
+import com.sovia.music.playback.audio.pass.PassSink
+import com.sovia.music.playback.audio.pass.PassBlocker
+import com.sovia.music.playback.audio.pass.clearPassBlockers
+import com.sovia.music.playback.audio.pass.PassBlockersBefore
+import com.sovia.music.playback.audio.pass.restorePassBlockers
+import com.sovia.music.playback.audio.pass.passBlockersOf
 import com.sovia.music.constants.MusicHapticsEnabledKey
 import com.sovia.music.constants.MusicHapticsSensitivityKey
 import com.sovia.music.constants.HapticSensitivity
@@ -1350,7 +1350,7 @@ class MusicService :
         }.combine(audioLab.mixer.state) { lab, mixer -> lab.copy(mixer = mixer.enabled) }
         combine(dataStore.data, labSound, playerVolume, activePlaylistMixItEnabledFlow) { prefs, lab, volume, mixIt ->
             val blockers = passBlockersOf(prefs, lab, volume)
-            if (mixIt) blockers + com.mochyy.mochymusic.playback.audio.pass.PassBlocker.TRANSITIONS else blockers
+            if (mixIt) blockers + com.sovia.music.playback.audio.pass.PassBlocker.TRANSITIONS else blockers
         }
             .distinctUntilChanged()
             .collect(scope) { _passBlockers.value = it }
@@ -1361,7 +1361,7 @@ class MusicService :
                 mode = prefs[AudioPassModeKey].toEnum(AudioPassMode.Default),
                 blocked = blockers.isNotEmpty(),
                 fixedVolume = prefs[AudioPassFixedVolumeKey] ?: false,
-                driver = prefs[UsbDriverKey].toEnum(com.mochyy.mochymusic.playback.audio.pass.UsbDriver.MOCHY),
+                driver = prefs[UsbDriverKey].toEnum(com.sovia.music.playback.audio.pass.UsbDriver.MOCHY),
             )
         }.distinctUntilChanged().collect(scope) { audioPass.update(it.enabled, it.mode, it.blocked, it.fixedVolume, it.driver) }
 
@@ -6282,7 +6282,7 @@ private data class PassSettings(
     val mode: AudioPassMode,
     val blocked: Boolean,
     val fixedVolume: Boolean,
-    val driver: com.mochyy.mochymusic.playback.audio.pass.UsbDriver,
+    val driver: com.sovia.music.playback.audio.pass.UsbDriver,
 )
 
 // reads a restore point from an older version even if fields were added since

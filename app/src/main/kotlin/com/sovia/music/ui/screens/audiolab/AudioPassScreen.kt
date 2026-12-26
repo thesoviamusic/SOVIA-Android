@@ -66,9 +66,9 @@ import com.sovia.music.playback.audio.BluetoothCodecWatcher
 import com.sovia.music.playback.audio.LdacQuality
 import com.sovia.music.playback.audio.UsbDacDetails
 import com.sovia.music.playback.audio.UsbDacReader
-import com.mochyy.mochymusic.playback.audio.pass.AudioPass
-import com.mochyy.mochymusic.playback.audio.pass.PassBlocker
-import com.mochyy.mochymusic.playback.audio.pass.UsbDriver
+import com.sovia.music.playback.audio.pass.AudioPass
+import com.sovia.music.playback.audio.pass.PassBlocker
+import com.sovia.music.playback.audio.pass.UsbDriver
 import com.sovia.music.ui.component.AppSwitch
 import com.sovia.music.ui.component.LocalZoomOutOverlayState
 import com.sovia.music.ui.theme.InterFontFamily

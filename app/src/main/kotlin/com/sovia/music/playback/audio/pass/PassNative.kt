@@ -1,6 +1,6 @@
 // PassNative.kt
 
-package com.mochyy.mochymusic.playback.audio.pass
+package com.sovia.music.playback.audio.pass
 
 import java.nio.ByteBuffer
 
@@ -8,7 +8,7 @@ import java.nio.ByteBuffer
 internal object PassNative {
 
     /** loads the library the first time a native output is wanted, so nobody else pays for it */
-    val loaded: Boolean by lazy { runCatching { System.loadLibrary("mochypass") }.isSuccess }
+    val loaded: Boolean by lazy { runCatching { System.loadLibrary("soviapass") }.isSuccess }
 
     /** [driver] is [UsbDriver.native]: mochy's own usbdevfs calls or libusb */
     external fun usbOpen(fd: Int, plans: IntArray, bcdUsb: Int, driver: Int): Long

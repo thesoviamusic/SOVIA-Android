@@ -1,6 +1,6 @@
 // UsbAudioDescriptors.kt
 
-package com.mochyy.mochymusic.playback.audio.pass
+package com.sovia.music.playback.audio.pass
 
 /** reads a usb audio dac's raw descriptors (class 1, 2, or a class 3 basic device like apple's usb-c adapter): which setting, endpoint and clock carry a song, and where its volume knob is */
 internal object UsbAudioDescriptors {
