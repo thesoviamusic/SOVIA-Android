@@ -10,12 +10,6 @@ import kotlinx.coroutines.sync.withLock
 /** the developer token apple's web player signs its catalog calls with, read from music.apple.com once per run because the baked-in one is rotated every few months */
 object AppleMusicToken {
 
-    // read from the web player on 10 oct 2026 and good until 10 dec 2026, only used while the page can't be reached
-    private const val FALLBACK =
-        "eyJ0eXAiOiJKV1QiLCJhbGciOiJFUzI1NiIsImtpZCI6IldlYlBsYXlLaWQifQ" +
-            ".eyJpc3MiOiJBTVBXZWJQbGF5IiwiaWF0IjoxNzkwODk0NTM2LCJleHAiOjE3OTY5NDI1MzYsInJvb3RfaHR0cHNfb3JpZ2luIjpbImFwcGxlLmNvbSJdfQ" +
-            ".VPhwMsGxew0uPgpC1HvhCyQmaWNI5AmJsCxSRT3NFlbF79Gtfdg2O1r-QZv6Gbj7lzYtCSxsmcVDbWA9ujHsHA"
-
     private const val USER_AGENT =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
 
@@ -25,20 +19,29 @@ object AppleMusicToken {
     // after a failed read, wait a while before trying the page again instead of on every call
     @Volatile private var retryAfterMs: Long = 0L
 
-    suspend fun get(client: HttpClient): String {
+    suspend fun get(client: HttpClient): String? {
         val now = System.currentTimeMillis()
         cached?.takeIf { now < expiresAtMs - 60_000 }?.let { return it }
         return mutex.withLock {
-            cached?.takeIf { System.currentTimeMillis() < expiresAtMs - 60_000 }?.let { return@withLock it }
-            if (System.currentTimeMillis() < retryAfterMs) return@withLock cached ?: FALLBACK
-            val fresh = runCatching { read(client) }.getOrNull()
+            val currentTime = System.currentTimeMillis()
+            cached?.takeIf { currentTime < expiresAtMs - 60_000 }?.let { return@withLock it }
+            if (currentTime < retryAfterMs) return@withLock null
+
+            val fresh = try {
+                read(client)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
+
             if (fresh != null) {
                 cached = fresh.first
                 expiresAtMs = fresh.second
                 fresh.first
             } else {
                 retryAfterMs = System.currentTimeMillis() + 10 * 60_000
-                cached ?: FALLBACK
+                null
             }
         }
     }

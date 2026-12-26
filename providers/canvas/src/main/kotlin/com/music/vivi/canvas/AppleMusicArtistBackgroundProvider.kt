@@ -128,7 +128,7 @@ object AppleMusicArtistBackgroundProvider {
 
     private suspend fun authorizedGet(url: String, params: Map<String, String>): JsonObject? {
         repeat(2) { attempt ->
-            val token = AppleMusicToken.get(client)
+            val token = AppleMusicToken.get(client) ?: return null
             val response = client.get(url) {
                 header("Authorization", "Bearer $token")
                 header("Origin", "https://music.apple.com")
