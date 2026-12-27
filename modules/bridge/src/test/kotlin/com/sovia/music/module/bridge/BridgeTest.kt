@@ -21,6 +21,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -199,6 +200,26 @@ class BridgeTest {
             delay(20)
         }
         fail("the module kept going")
+    }
+
+    @Test
+    fun closingTheBridgeCancelsOutstandingCalls() = runBlocking {
+        val (module, host) = open()
+        val pending = async { module.resolve(TrackQuery("slow", emptyList()), emptyMap()) }
+        delay(200)
+        module.close()
+
+        try {
+            withTimeout(2_000) { pending.await() }
+            fail("closing the bridge must stop an outstanding request")
+        } catch (_: CancellationException) {
+            // Closing the bridge cancels the suspended host-side call.
+        }
+        repeat(50) {
+            if (synchronized(host.logs) { "slow search cancelled" in host.logs }) return@runBlocking
+            delay(20)
+        }
+        fail("the module kept working after bridge shutdown")
     }
 
     @Test
