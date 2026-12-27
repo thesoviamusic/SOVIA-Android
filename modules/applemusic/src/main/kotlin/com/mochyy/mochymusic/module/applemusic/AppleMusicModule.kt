@@ -17,8 +17,8 @@ import com.mochyy.mochymusic.module.StreamDrm
 import com.mochyy.mochymusic.module.StreamFormat
 import com.mochyy.mochymusic.module.StreamOption
 import com.mochyy.mochymusic.module.TrackQuery
-import com.mochyy.mochymusic.module.CatalogTrack
-import com.mochyy.mochymusic.module.TrackMatcher
+import com.sovia.music.audio.matching.CatalogTrack
+import com.sovia.music.audio.matching.SoviaTrackMatcher as TrackMatcher
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
