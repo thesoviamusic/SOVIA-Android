@@ -12,6 +12,7 @@ import java.io.Serializable
 import java.time.LocalDateTime
 
 @Immutable
+/** Serialized media metadata: its historical class name is part of the persisted queue format. */
 data class MediaMetadata(
     val id: String,
     val title: String,
