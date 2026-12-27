@@ -4,13 +4,13 @@ package com.sovia.music.modules
 
 import android.content.Context
 import androidx.core.content.edit
-import com.mochyy.mochymusic.module.AccountState
-import com.mochyy.mochymusic.module.ModuleFeature
-import com.mochyy.mochymusic.module.ResolveResult
-import com.mochyy.mochymusic.module.SourceModule
-import com.mochyy.mochymusic.module.SourceStream
-import com.mochyy.mochymusic.module.StreamFormat
-import com.mochyy.mochymusic.module.TrackQuery
+import com.sovia.music.module.api.AccountState
+import com.sovia.music.module.api.ModuleFeature
+import com.sovia.music.module.api.ResolveResult
+import com.sovia.music.module.api.SourceModule
+import com.sovia.music.module.api.SourceStream
+import com.sovia.music.module.api.StreamFormat
+import com.sovia.music.module.api.TrackQuery
 import com.sovia.music.module.applemusic.AppleMusicModule
 import com.sovia.music.module.monochrome.MonochromeModule
 import com.sovia.music.modules.security.ModuleUrlGuard
