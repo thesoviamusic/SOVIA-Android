@@ -17,7 +17,7 @@ struct NativeType {
     const sovia_fx_processor* api = nullptr;
 };
 
-// opens the library once and lists its processors; empty with [error] filled when it isn't a mochy one
+// opens the library once and lists its processors; empty with [error] filled when it does not expose a supported SOVIA or legacy ABI
 std::vector<NativeType> loadNativeLibrary(const std::string& path, std::string* error);
 
 const NativeType* findNative(const std::string& key);
