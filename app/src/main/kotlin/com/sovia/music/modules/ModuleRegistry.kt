@@ -13,24 +13,24 @@ import com.sovia.music.constants.EnableMonochromeBackendKey
 import com.sovia.music.eq.mixer.ModuleProcessors
 import com.sovia.music.lyrics.LyricsProviderRegistry
 import com.sovia.music.lyrics.ModuleLyricsProvider
-import com.mochyy.mochymusic.module.AccountState
-import com.mochyy.mochymusic.module.HttpRequest
-import com.mochyy.mochymusic.module.HttpResponse
-import com.mochyy.mochymusic.module.LookModule
-import com.mochyy.mochymusic.module.LyricsModule
-import com.mochyy.mochymusic.module.MODULE_API_VERSION
-import com.mochyy.mochymusic.module.MetadataModule
-import com.mochyy.mochymusic.module.MochyModule
-import com.mochyy.mochymusic.module.ModuleArt
-import com.mochyy.mochymusic.module.ModuleFeature
-import com.mochyy.mochymusic.module.ModuleField
-import com.mochyy.mochymusic.module.ModuleFields
-import com.mochyy.mochymusic.module.ModuleHost
-import com.mochyy.mochymusic.module.ModuleStorage
-import com.mochyy.mochymusic.module.applemusic.AppleMusicModule
-import com.mochyy.mochymusic.module.bridge.BridgedModule
+import com.sovia.music.module.api.AccountState
+import com.sovia.music.module.api.HttpRequest
+import com.sovia.music.module.api.HttpResponse
+import com.sovia.music.module.api.LookModule
+import com.sovia.music.module.api.LyricsModule
+import com.sovia.music.module.api.MODULE_API_VERSION
+import com.sovia.music.module.api.MetadataModule
+import com.sovia.music.module.api.MochyModule
+import com.sovia.music.module.api.ModuleArt
+import com.sovia.music.module.api.ModuleFeature
+import com.sovia.music.module.api.ModuleField
+import com.sovia.music.module.api.ModuleFields
+import com.sovia.music.module.api.ModuleHost
+import com.sovia.music.module.api.ModuleStorage
+import com.sovia.music.module.api.applemusic.AppleMusicModule
+import com.sovia.music.module.api.bridge.BridgedModule
 import com.sovia.music.module.jiosaavn.JioSaavnModule
-import com.mochyy.mochymusic.module.monochrome.MonochromeModule
+import com.sovia.music.module.api.monochrome.MonochromeModule
 import com.sovia.music.modules.code.CodeModules
 import com.sovia.music.modules.code.CodeSkinModule
 import com.sovia.music.modules.local.LocalModule
@@ -752,7 +752,7 @@ class ModuleRegistry @Inject constructor(
     // blocks module apks from touching internal app classes while keeping the module api and kotlin runtime visible
     private class ApiOnlyParent(parent: ClassLoader) : ClassLoader(parent) {
         override fun loadClass(name: String, resolve: Boolean): Class<*> {
-            val isMochyInternal = name.startsWith("com.mochyy.mochymusic.") && !name.startsWith("com.mochyy.mochymusic.module.")
+            val isMochyInternal = name.startsWith("com.mochyy.mochymusic.") && !name.startsWith("com.sovia.music.module.api.")
             val isInnerTube = name.startsWith("com.music.innertube.")
             val isSoviaInternal = name == "com.sovia.music" || name.startsWith("com.sovia.music.")
             if (isMochyInternal || isSoviaInternal || isInnerTube) throw ClassNotFoundException("lol nope: $name")
@@ -775,6 +775,6 @@ class ModuleRegistry @Inject constructor(
         // a release with a debug and a release zip: debug, fast and profileable builds are signed with the debug key
         private val PreferDebugZips = com.sovia.music.BuildConfig.BUILD_TYPE != "release"
         const val ModuleAction = "com.mochyy.mochymusic.SOURCE_MODULE"
-        const val EntryMetaKey = "com.mochyy.mochymusic.module.entry"
+        const val EntryMetaKey = "com.sovia.music.module.api.entry"
     }
 }
