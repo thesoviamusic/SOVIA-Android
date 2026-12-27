@@ -4,6 +4,7 @@ package com.mochyy.mochymusic.models
 
 import java.io.Serializable
 
+/** Serialized queue model: retain this package and class name to restore existing saved queues. */
 data class PersistQueue(
     val title: String?,
     val items: List<MediaMetadata>,
