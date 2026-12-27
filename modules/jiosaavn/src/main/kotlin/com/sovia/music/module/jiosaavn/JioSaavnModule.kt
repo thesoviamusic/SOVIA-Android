@@ -1,7 +1,7 @@
 package com.sovia.music.module.jiosaavn
 
 import com.mochyy.mochymusic.module.AccountState
-import com.mochyy.mochymusic.module.CatalogTrack
+import com.sovia.music.audio.matching.CatalogTrack
 import com.mochyy.mochymusic.module.DiagnosticStep
 import com.mochyy.mochymusic.module.HttpRequest
 import com.mochyy.mochymusic.module.MatchedTrack
@@ -14,7 +14,7 @@ import com.mochyy.mochymusic.module.SourceModule
 import com.mochyy.mochymusic.module.SourceStream
 import com.mochyy.mochymusic.module.StreamFormat
 import com.mochyy.mochymusic.module.StreamOption
-import com.mochyy.mochymusic.module.TrackMatcher
+import com.sovia.music.audio.matching.SoviaTrackMatcher as TrackMatcher
 import com.mochyy.mochymusic.module.TrackQuery
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
