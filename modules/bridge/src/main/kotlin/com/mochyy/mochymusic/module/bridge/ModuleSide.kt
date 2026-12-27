@@ -1,6 +1,6 @@
 // the module's side of the bridge, packed into its zip: makes the module from its own code and answers SOVIA's calls with it, in json
 
-package com.sovia.music.module.api.bridge
+package com.sovia.music.module.bridge
 
 import com.sovia.music.module.api.HttpRequest
 import com.sovia.music.module.api.HttpResponse
@@ -16,12 +16,12 @@ import com.sovia.music.module.api.ModuleStorage
 import com.sovia.music.module.api.ServerListModule
 import com.sovia.music.module.api.SourceModule
 import com.sovia.music.module.api.SurfaceModule
-import com.sovia.music.module.api.bridge.Wire.obj
-import com.sovia.music.module.api.bridge.Wire.text
-import com.sovia.music.module.api.bridge.shared.BridgeReply
-import com.sovia.music.module.api.bridge.shared.HostBridge
-import com.sovia.music.module.api.bridge.shared.ModuleBridge
-import com.sovia.music.module.api.bridge.shared.SurfaceBridge
+import com.sovia.music.module.bridge.Wire.obj
+import com.sovia.music.module.bridge.Wire.text
+import com.mochyy.mochymusic.module.bridge.shared.BridgeReply
+import com.mochyy.mochymusic.module.bridge.shared.HostBridge
+import com.mochyy.mochymusic.module.bridge.shared.ModuleBridge
+import com.mochyy.mochymusic.module.bridge.shared.SurfaceBridge
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
