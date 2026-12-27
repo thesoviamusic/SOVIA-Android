@@ -1896,7 +1896,7 @@ class MusicService :
                     }
                 }
 
-                player.volume = if (isMuted.value) 0f else playerVolume.value
+                player.volume = SoviaAudioVolumePolicy.calculate(playerVolume.value, muted = isMuted.value, ducked = false)
                 lastAudioFocusState = focusChange
             }
 
@@ -1923,7 +1923,7 @@ class MusicService :
                 hasAudioFocus = false
                 wasPlayingBeforeAudioFocusLoss = player.isPlaying
                 if (player.isPlaying) {
-                    player.volume = if (isMuted.value) 0f else (playerVolume.value * 0.2f)
+                    player.volume = SoviaAudioVolumePolicy.calculate(playerVolume.value, muted = isMuted.value, ducked = true)
                 }
                 lastAudioFocusState = focusChange
             }
@@ -1937,11 +1937,11 @@ class MusicService :
     }
 
     /** the volume the playing song should be at now: the user's, nothing while muted, a fifth while ducked */
-    private fun targetVolume(): Float = when {
-        isMuted.value -> 0f
-        !hasAudioFocus && lastAudioFocusState == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> playerVolume.value * 0.2f
-        else -> playerVolume.value
-    }
+    private fun targetVolume(): Float = SoviaAudioVolumePolicy.calculate(
+        userVolume = playerVolume.value,
+        muted = isMuted.value,
+        ducked = !hasAudioFocus && lastAudioFocusState == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK,
+    )
 
     private fun requestAudioFocus(): Boolean {
         // mixing never asks, holding focus is exactly what lets android pause or fade us for another app
