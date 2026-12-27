@@ -2,15 +2,15 @@
 
 package com.sovia.music.modules.local
 
-import com.mochyy.mochymusic.module.AccountState
-import com.mochyy.mochymusic.module.LookModule
-import com.mochyy.mochymusic.module.ModuleArt
-import com.mochyy.mochymusic.module.ModuleFeature
-import com.mochyy.mochymusic.module.ModuleField
-import com.mochyy.mochymusic.module.ModuleFields
-import com.mochyy.mochymusic.module.ModuleHost
-import com.mochyy.mochymusic.module.ModuleInfo
-import com.mochyy.mochymusic.module.NO_ACCOUNT_LABEL
+import com.sovia.music.module.api.AccountState
+import com.sovia.music.module.api.LookModule
+import com.sovia.music.module.api.ModuleArt
+import com.sovia.music.module.api.ModuleFeature
+import com.sovia.music.module.api.ModuleField
+import com.sovia.music.module.api.ModuleFields
+import com.sovia.music.module.api.ModuleHost
+import com.sovia.music.module.api.ModuleInfo
+import com.sovia.music.module.api.NO_ACCOUNT_LABEL
 import com.sovia.music.modules.AudioModule
 import com.sovia.music.modules.ModuleAudio
 import com.sovia.music.modules.skin.ModuleSkin
