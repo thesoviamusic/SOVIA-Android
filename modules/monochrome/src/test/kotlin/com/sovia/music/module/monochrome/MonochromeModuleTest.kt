@@ -81,6 +81,21 @@ class MonochromeModuleTest {
     }
 
     @Test
+    fun `server URLs with credentials or fragments are rejected before network access`() = runBlocking {
+        val (module, host) = module { null }
+
+        assertEquals(
+            ServerProblem.NotALink,
+            module.addServer("https://user:password@server.example.test"),
+        )
+        assertEquals(
+            ServerProblem.NotALink,
+            module.addServer("https://server.example.test/path#fragment"),
+        )
+        assertTrue(host.requests.isEmpty())
+    }
+
+    @Test
     fun `a file that isn't FLAC isn't played`() = runBlocking {
         val (module, _) = module { if ("/track/" in it.url) HttpResponse(200, "<html".toByteArray()) else null }
         assertTrue(module.resolve(eastside, emptyMap()) is ResolveResult.Unavailable)
