@@ -6,7 +6,7 @@ import androidx.compose.runtime.Immutable
 import com.music.innertube.models.SongItem
 import com.music.innertube.models.WatchEndpoint.WatchEndpointMusicSupportedConfigs.WatchEndpointMusicConfig.Companion.MUSIC_VIDEO_TYPE_ATV
 import com.sovia.music.db.entities.Song
-import com.mochyy.mochymusic.db.entities.SongEntity
+import com.sovia.music.db.entities.SongEntity
 import com.sovia.music.ui.utils.resize
 import java.io.Serializable
 import java.time.LocalDateTime
