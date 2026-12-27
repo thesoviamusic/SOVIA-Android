@@ -35,6 +35,10 @@ class TrackMatcherTest {
             TrackMatcher.core("Midnight City (feat. Someone) - Official Music Video"),
         )
         assertEquals(
+            "midnight city",
+            TrackMatcher.core("Midnight City feat. Someone"),
+        )
+        assertEquals(
             1f,
             TrackMatcher.score(query(), track("Midnight City (Remastered)")),
             0.0001f,
