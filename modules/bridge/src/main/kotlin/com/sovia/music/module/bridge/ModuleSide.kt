@@ -60,7 +60,10 @@ class ModuleSide : ModuleBridge, SurfaceBridge {
             .getDeclaredConstructor()
             .newInstance() as? SoviaModule
             ?: throw IllegalArgumentException("The entry class does not implement the SOVIA module API")
-        require(instance is SourceModule) { "A source module must implement SourceModule" }
+        if (instance !is SourceModule) {
+            closeModule(instance)
+            throw IllegalArgumentException("A source module must implement SourceModule")
+        }
 
         try {
             Wire.aboutToJson(instance).toString().also { module = instance }
