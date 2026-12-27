@@ -79,17 +79,17 @@ internal const val AppTermsVersion = 1
 private val TermsUpdatedOn: LocalDate = LocalDate.of(2026, 11, 27)
 // only the top is rounded: the card carries on off the bottom of the screen under the fade
 private val TermsShape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp)
-private val MascotWidth = 124.dp
-// both mascot pictures are 480 by 459
-private const val MascotAspect = 459f / 480f
+private val MascotWidth = 104.dp
+// SOVIA's square mark is used in place of the upstream mascot.
+private const val MascotAspect = 1f
 // the card's bottom, where the tick and the button float over the words as they darken away
 private val FooterRoom = 150.dp
-// a slow start and a long soft landing, so she rises in without a bounce
+// a slow start and a long soft landing, so the SOVIA mark rises in without a bounce
 private val RiseEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 
 @Composable
 internal fun TermsPage(
-    // 0 while the wipe still covers the page, 1 once it's gone; mochy pops up as it uncovers her
+    // 0 while the wipe still covers the page, 1 once it's gone; the SOVIA mark appears as it uncovers
     entrance: () -> Float,
     onAgree: () -> Unit,
 ) {
@@ -108,7 +108,7 @@ internal fun TermsPage(
                 .padding(horizontal = side)
                 .padding(top = Onb.TopClearance + 4.dp),
         ) {
-            PoppingMascot(R.drawable.mochy_reading, entrance)
+            PoppingMascot(R.drawable.ic_sovia_mark, entrance)
             Spacer(Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.terms_of_use_title),

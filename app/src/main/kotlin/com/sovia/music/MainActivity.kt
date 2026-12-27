@@ -1715,11 +1715,6 @@ private fun HomeUpdatePrompt(currentRoute: String?) {
     if (noticeHidden) return
 
     val updateState by com.sovia.music.ui.screens.update.rememberUpdateState()
-    // once the new mochy is out its migration sheet asks first; waiting for that answer keeps this app's update sheet from flashing up before it
-    val newMochyState by com.sovia.music.ui.screens.update.rememberNewMochyState()
-    if (newMochyState is com.sovia.music.core.updater.UpdateState.Checking) return
-    if (com.sovia.music.ui.screens.update.HomeNewMochyPrompt(newMochyState)) return
-
     val (snoozedAt, setSnoozedAt) = rememberPreference(
         com.sovia.music.constants.UpdatePromptSnoozedAtKey,
         defaultValue = 0L,
