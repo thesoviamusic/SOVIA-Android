@@ -287,9 +287,11 @@ internal object Wire {
         put("format", stream.format.name)
         put("headers", mapToJson(stream.headers))
         (stream.drm as? StreamDrm.Widevine)?.let { drm ->
+            require(drm.initData.size <= MaxInitDataItems) { "The module supplied too many DRM initialization blocks" }
+            require(drm.initData.all { it.size <= MaxInitDataBytes }) { "The module supplied oversized DRM initialization data" }
             put("widevine", buildJsonObject {
                 put("license", licenseId(drm.license))
-                put("initData", strings(drm.initData.map { Base64.encode(it) }))
+                put("initData", JsonArray(drm.initData.map { JsonPrimitive(Base64.encode(it)) }))
             })
         }
         put("sourceLabel", stream.sourceLabel)
