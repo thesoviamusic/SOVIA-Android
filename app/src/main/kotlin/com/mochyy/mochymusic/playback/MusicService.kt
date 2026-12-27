@@ -1867,7 +1867,11 @@ class MusicService :
     }
 
     private fun targetVolume(): Float =
-        if (::audioFocusController.isInitialized) audioFocusController.targetVolume() else 0f
+        if (::audioFocusController.isInitialized) {
+            audioFocusController.targetVolume()
+        } else {
+            SoviaAudioVolumePolicy.calculate(playerVolume.value, muted = isMuted.value, ducked = false)
+        }
 
     private fun startMixingWithOtherApps() {
         if (::audioFocusController.isInitialized) audioFocusController.onMixingStarted()
