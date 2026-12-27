@@ -4867,7 +4867,7 @@ class MusicService :
         playReporter.onSongStop()
         connectivityObserver.unregister()
         callWatcher.stop()
-        abandonAudioFocus()
+        if (::audioFocusController.isInitialized) audioFocusController.release() else abandonAudioFocus()
         releaseLoudnessEnhancer()
         releaseEightDReverb()
         if (mixItPreviewInit) mixItPreview.stop()
