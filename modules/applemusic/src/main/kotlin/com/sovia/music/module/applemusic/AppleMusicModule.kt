@@ -124,7 +124,7 @@ class AppleMusicModule : SourceModule {
                     capturedDeveloperToken = token
                 }
             }
-            "media-user-token" -> if (trimmed.length in MinUserTokenLength..MaxTokenLength && trimmed.none(Char::isWhitespace)) {
+            "media-user-token" -> if (trimmed.length in MinUserTokenLength..MaxTokenLength && trimmed.none { it.isWhitespace() }) {
                 userToken = trimmed
                 host.storage.set("expired", null)
             }
