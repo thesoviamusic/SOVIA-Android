@@ -1,14 +1,14 @@
 package com.sovia.music.module.applemusic
 
-import com.mochyy.mochymusic.module.AccountState
-import com.mochyy.mochymusic.module.HttpRequest
-import com.mochyy.mochymusic.module.HttpResponse
-import com.mochyy.mochymusic.module.ModuleHost
-import com.mochyy.mochymusic.module.ModuleStorage
-import com.mochyy.mochymusic.module.ResolveResult
-import com.mochyy.mochymusic.module.StreamDrm
-import com.mochyy.mochymusic.module.StreamFormat
-import com.mochyy.mochymusic.module.TrackQuery
+import com.sovia.music.module.api.AccountState
+import com.sovia.music.module.api.HttpRequest
+import com.sovia.music.module.api.HttpResponse
+import com.sovia.music.module.api.ModuleHost
+import com.sovia.music.module.api.ModuleStorage
+import com.sovia.music.module.api.ResolveResult
+import com.sovia.music.module.api.StreamDrm
+import com.sovia.music.module.api.StreamFormat
+import com.sovia.music.module.api.TrackQuery
 import com.sovia.music.audio.matching.CatalogTrack
 import com.sovia.music.audio.matching.SoviaTrackMatcher as TrackMatcher
 import com.sovia.music.audio.hls.AppleHls
