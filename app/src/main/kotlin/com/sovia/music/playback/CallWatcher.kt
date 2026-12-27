@@ -98,9 +98,15 @@ class CallWatcher(
         }
 
         manager.addOnModeChangedListener(ContextCompat.getMainExecutor(context), listener)
+        val initialState = try {
+            manager.mode != AudioManager.MODE_NORMAL
+        } catch (error: Exception) {
+            runCatching { manager.removeOnModeChangedListener(listener) }
+            throw error
+        }
         return Registration(
             stop = { manager.removeOnModeChangedListener(listener) },
-            initialInCallState = manager.mode != AudioManager.MODE_NORMAL,
+            initialInCallState = initialState,
         )
     }
 
