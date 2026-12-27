@@ -25,7 +25,7 @@ class SoviaTrackMatcherTest {
 
     @Test
     fun exactRecordingRanksAsMatch() {
-        val result = SoviaSoviaTrackMatcher.best(query(), listOf(track()))
+        val result = SoviaTrackMatcher.best(query(), listOf(track()))
         assertNotNull(result)
         assertEquals(1f, result!!.score, 0.0001f)
     }
