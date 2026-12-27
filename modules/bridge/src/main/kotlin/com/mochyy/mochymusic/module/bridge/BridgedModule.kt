@@ -1,35 +1,35 @@
 // mochy's side of the bridge: a module that came with its own code, every call crossing as json and coming back the same way
 
-package com.mochyy.mochymusic.module.bridge
+package com.sovia.music.module.api.bridge
 
-import com.mochyy.mochymusic.module.AccountState
-import com.mochyy.mochymusic.module.DiagnosticStep
-import com.mochyy.mochymusic.module.ItemListModule
-import com.mochyy.mochymusic.module.ItemsAdded
-import com.mochyy.mochymusic.module.LicenseServer
-import com.mochyy.mochymusic.module.LookModule
-import com.mochyy.mochymusic.module.LyricsModule
-import com.mochyy.mochymusic.module.MODULE_API_VERSION
-import com.mochyy.mochymusic.module.MetadataModule
-import com.mochyy.mochymusic.module.ModuleArt
-import com.mochyy.mochymusic.module.ModuleChoice
-import com.mochyy.mochymusic.module.ModuleField
-import com.mochyy.mochymusic.module.ModuleFields
-import com.mochyy.mochymusic.module.ModuleHost
-import com.mochyy.mochymusic.module.ModuleItem
-import com.mochyy.mochymusic.module.ModuleServer
-import com.mochyy.mochymusic.module.ResolveResult
-import com.mochyy.mochymusic.module.ServerListModule
-import com.mochyy.mochymusic.module.ServerProblem
-import com.mochyy.mochymusic.module.SourceModule
-import com.mochyy.mochymusic.module.TrackMetadata
-import com.mochyy.mochymusic.module.TrackQuery
-import com.mochyy.mochymusic.module.bridge.Wire.text
-import com.mochyy.mochymusic.module.bridge.shared.BridgeReply
-import com.mochyy.mochymusic.module.bridge.shared.BridgeResponse
-import com.mochyy.mochymusic.module.bridge.shared.HostBridge
-import com.mochyy.mochymusic.module.bridge.shared.ModuleBridge
-import com.mochyy.mochymusic.module.bridge.shared.SurfaceBridge
+import com.sovia.music.module.api.AccountState
+import com.sovia.music.module.api.DiagnosticStep
+import com.sovia.music.module.api.ItemListModule
+import com.sovia.music.module.api.ItemsAdded
+import com.sovia.music.module.api.LicenseServer
+import com.sovia.music.module.api.LookModule
+import com.sovia.music.module.api.LyricsModule
+import com.sovia.music.module.api.MODULE_API_VERSION
+import com.sovia.music.module.api.MetadataModule
+import com.sovia.music.module.api.ModuleArt
+import com.sovia.music.module.api.ModuleChoice
+import com.sovia.music.module.api.ModuleField
+import com.sovia.music.module.api.ModuleFields
+import com.sovia.music.module.api.ModuleHost
+import com.sovia.music.module.api.ModuleItem
+import com.sovia.music.module.api.ModuleServer
+import com.sovia.music.module.api.ResolveResult
+import com.sovia.music.module.api.ServerListModule
+import com.sovia.music.module.api.ServerProblem
+import com.sovia.music.module.api.SourceModule
+import com.sovia.music.module.api.TrackMetadata
+import com.sovia.music.module.api.TrackQuery
+import com.sovia.music.module.api.bridge.Wire.text
+import com.sovia.music.module.api.bridge.shared.BridgeReply
+import com.sovia.music.module.api.bridge.shared.BridgeResponse
+import com.sovia.music.module.api.bridge.shared.HostBridge
+import com.sovia.music.module.api.bridge.shared.ModuleBridge
+import com.sovia.music.module.api.bridge.shared.SurfaceBridge
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -177,7 +177,7 @@ open class BridgedModule private constructor(private val bridge: ModuleBridge, a
 
     companion object {
         /** the class mochy makes from a zip's code, the module's side of the bridge */
-        const val ModuleSideClass = "com.mochyy.mochymusic.module.bridge.ModuleSide"
+        const val ModuleSideClass = "com.sovia.music.module.api.bridge.ModuleSide"
 
         /** makes the module named [entry] on the far side of [bridge]; throws when it can't run in this mochy */
         fun open(bridge: ModuleBridge, entry: String): BridgedModule {
