@@ -1,4 +1,4 @@
-package com.sovia.music.module.api.bridge
+package com.sovia.music.module.bridge
 
 import com.sovia.music.module.api.AccountState
 import com.sovia.music.module.api.DiagnosticStep
@@ -16,7 +16,7 @@ import com.sovia.music.module.api.ServerListModule
 import com.sovia.music.module.api.StreamDrm
 import com.sovia.music.module.api.StreamFormat
 import com.sovia.music.module.api.TrackQuery
-import com.sovia.music.module.api.bridge.shared.ModuleBridge
+import com.mochyy.mochymusic.module.bridge.shared.ModuleBridge
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
