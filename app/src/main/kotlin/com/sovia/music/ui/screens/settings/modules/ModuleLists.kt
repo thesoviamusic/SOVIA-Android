@@ -32,9 +32,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sovia.music.R
-import com.mochyy.mochymusic.module.ItemListModule
-import com.mochyy.mochymusic.module.ModuleItem
-import com.mochyy.mochymusic.module.ModuleServer
+import com.sovia.music.module.api.ItemListModule
+import com.sovia.music.module.api.ModuleItem
+import com.sovia.music.module.api.ModuleServer
 import com.sovia.music.modules.ModuleEntry
 import com.sovia.music.ui.component.LocalZoomOutOverlayState
 import com.sovia.music.ui.component.SwipeAction
