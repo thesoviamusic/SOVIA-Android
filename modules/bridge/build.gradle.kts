@@ -1,4 +1,5 @@
-// the bridge to a module that brings its own code in a zip: mochy and the module both build it, but only its shared package crosses at runtime
+// The bridge for code modules packaged in a zip: SOVIA and the module compile this separately;
+// only the small shared interface package crosses the class-loader boundary.
 plugins {
     id("kotlin")
 }
