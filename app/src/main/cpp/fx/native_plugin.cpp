@@ -1,4 +1,4 @@
-// opens a code module's native library and runs its processors through the mochy_fx.h table
+// loads a module's native processors through the SOVIA ABI
 #include "native_plugin.h"
 
 #include <dlfcn.h>
@@ -19,25 +19,25 @@ std::deque<NativeType>& registry() {
 
 std::string text(const char* s) { return s ? std::string(s) : std::string(); }
 
-PluginInfo infoOf(const mochy_fx_processor& p) {
+PluginInfo infoOf(const sovia_fx_processor& p) {
     PluginInfo info;
     info.id = text(p.id);
     info.name = text(p.name);
     info.category = text(p.category);
     info.description = text(p.description);
     for (int i = 0; i < p.param_count; i++) {
-        const mochy_fx_param& q = p.params[i];
+        const sovia_fx_param& q = p.params[i];
         ParamInfo param{text(q.id), text(q.name), text(q.unit), q.min, q.max, q.def, static_cast<Scale>(q.scale), text(q.choices)};
         if (!(param.max > param.min)) param.max = param.min + 1.0f;
         param.def = param.clamp(param.def);
         info.params.push_back(param);
     }
     for (int i = 0; i < p.meter_count; i++) {
-        const mochy_fx_meter& m = p.meters[i];
+        const sovia_fx_meter& m = p.meters[i];
         info.meters.push_back(MeterInfo{text(m.id), text(m.name), text(m.unit), m.min, m.max});
     }
-    info.stereoOnly = (p.flags & MOCHY_FX_STEREO_ONLY) != 0;
-    info.showsTail = (p.flags & MOCHY_FX_SHOWS_TAIL) != 0;
+    info.stereoOnly = (p.flags & SOVIA_FX_STEREO_ONLY) != 0;
+    info.showsTail = (p.flags & SOVIA_FX_SHOWS_TAIL) != 0;
     return info;
 }
 
@@ -55,13 +55,16 @@ std::vector<NativeType> loadNativeLibrary(const std::string& path, std::string* 
         if (error) *error = text(dlerror());
         return found;
     }
-    auto entry = reinterpret_cast<mochy_fx_processors_fn>(dlsym(library, MOCHY_FX_ENTRY));
+    // Prefer the SOVIA symbol; retain loading support for already-installed legacy modules.
+    void* entrySymbol = dlsym(library, SOVIA_FX_ENTRY);
+    if (entrySymbol == nullptr) entrySymbol = dlsym(library, "mochy_fx_processors");
+    auto entry = reinterpret_cast<sovia_fx_processors_fn>(entrySymbol);
     int count = 0;
-    const mochy_fx_processor* const* list = entry ? entry(&count) : nullptr;
+    const sovia_fx_processor* const* list = entry ? entry(&count) : nullptr;
     for (int i = 0; list && i < count; i++) {
-        const mochy_fx_processor* p = list[i];
+        const sovia_fx_processor* p = list[i];
         // a processor built for a newer table than this mochy knows could read past what's there
-        if (p == nullptr || p->abi != MOCHY_FX_ABI || p->id == nullptr || p->create == nullptr || p->destroy == nullptr || p->process == nullptr) continue;
+        if (p == nullptr || p->abi != SOVIA_FX_ABI || p->id == nullptr || p->create == nullptr || p->destroy == nullptr || p->process == nullptr) continue;
         NativeType type{path + "|" + p->id, infoOf(*p), p};
         registry().push_back(type);
         found.push_back(type);
