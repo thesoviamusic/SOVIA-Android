@@ -8,7 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import com.mochyy.mochymusic.db.AllMigrations
-import com.mochyy.mochymusic.db.MusicDatabaseVersion
+import com.sovia.music.db.MusicDatabaseVersion
 import com.sovia.music.playback.StoragePlaces
 import com.sovia.music.playback.StoredKind
 import dagger.hilt.android.qualifiers.ApplicationContext
