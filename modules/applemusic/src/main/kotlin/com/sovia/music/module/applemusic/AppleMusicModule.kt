@@ -391,13 +391,14 @@ class AppleMusicModule : SourceModule {
     private fun refreshDeveloperToken(): Boolean {
         val page = runCatching { host.http(HttpRequest("https://music.apple.com/us/browse", headers = webHeaders)) }.getOrNull()
             ?.takeIf { it.ok } ?: return false
-        val scripts = Regex("""/assets/index(?:-legacy)?[~-][a-zA-Z0-9_-]+\.js""").findAll(page.text).map { it.value }.distinct()
+        if (page.text.length > MaxPageChars) return false
+        val scripts = AssetScriptPattern.findAll(page.text).map { it.value }.distinct().take(MaxScripts).toList()
         for (path in scripts) {
             val script = runCatching { host.http(HttpRequest("https://music.apple.com$path", headers = webHeaders)) }.getOrNull()
-                ?.takeIf { it.ok } ?: continue
-            val token = Regex("""eyJ[a-zA-Z0-9_-]+\.eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+""").findAll(script.text)
+                ?.takeIf { it.ok && it.text.length <= MaxScriptChars } ?: continue
+            val token = DeveloperTokenPattern.findAll(script.text)
                 .map { it.value }
-                .filter { jwtExpiryMs(it) > System.currentTimeMillis() }
+                .filter { it.length <= MaxTokenLength && jwtExpiryMs(it) > System.currentTimeMillis() }
                 .sortedByDescending { jwtPayload(it)?.contains("AMPWebPlay") == true }
                 .firstOrNull()
             if (token != null) {
@@ -408,10 +409,14 @@ class AppleMusicModule : SourceModule {
         return false
     }
 
-    private fun parse(response: HttpResponse): JsonObject =
-        runCatching { json.parseToJsonElement(response.text).jsonObject }.getOrElse { JsonObject(emptyMap()) }
+    private fun parse(response: HttpResponse): JsonObject {
+        if (response.body.size > MaxJsonBytes) return JsonObject(emptyMap())
+        return runCatching { json.parseToJsonElement(response.text).jsonObject }
+            .getOrElse { JsonObject(emptyMap()) }
+    }
 
-    private fun JsonObject.string(name: String): String? = (this[name] as? JsonPrimitive)?.contentOrNull
+    private fun JsonObject.string(name: String): String? =
+        (this[name] as? JsonPrimitive)?.contentOrNull?.takeIf { it.length <= MaxTextFieldLength }
     private fun JsonObject.array(name: String): JsonArray? = this[name] as? JsonArray
     /** the object, or an empty one: Apple leaves fields out freely */
     private val JsonElement.jsonObject: JsonObject get() = this as? JsonObject ?: JsonObject(emptyMap())
@@ -444,9 +449,14 @@ class AppleMusicModule : SourceModule {
             "User-Agent" to "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
         )
 
-        internal fun jwtPayload(token: String): String? = runCatching {
-            String(Base64.getUrlDecoder().decode(token.split(".")[1]), Charsets.UTF_8)
+        internal fun jwtPayload(token: String): String? {
+        if (token.length > MaxTokenLength) return null
+        return runCatching {
+            val parts = token.split(".")
+            if (parts.size != 3) return null
+            String(Base64.getUrlDecoder().decode(parts[1]), Charsets.UTF_8)
         }.getOrNull()
+    }
 
         internal fun jwtExpiryMs(token: String): Long =
             jwtPayload(token)?.let { Regex(""""exp":(\d+)""").find(it)?.groupValues?.get(1)?.toLongOrNull() }?.times(1000) ?: 0L
