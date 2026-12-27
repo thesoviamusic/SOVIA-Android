@@ -1,4 +1,4 @@
-package com.sovia.music.module.api.bridge
+package com.sovia.music.module.bridge
 
 import com.sovia.music.module.api.AccountState
 import com.sovia.music.module.api.DiagnosticStep
