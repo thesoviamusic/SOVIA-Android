@@ -83,6 +83,26 @@ class SpeedDialDatabaseTest {
     }
 
     @Test
+    fun suspendingDatabaseTransactionsRollBackOnFailure() = runBlocking {
+        try {
+            database.withTransaction {
+                speedDialDao.insert(
+                    SpeedDialItem(
+                        id = "rollback",
+                        title = "Rollback",
+                        type = "SONG",
+                    ),
+                )
+                throw IllegalStateException("force rollback")
+            }
+        } catch (_: IllegalStateException) {
+            // Expected: Room rolls back the transaction.
+        }
+
+        assertEquals(0, room.speedDialDao.count())
+    }
+
+    @Test
     fun invalidItemKindsAreRejectedBeforePersistence() = runBlocking {
         try {
             database.pinToSpeedDial(
