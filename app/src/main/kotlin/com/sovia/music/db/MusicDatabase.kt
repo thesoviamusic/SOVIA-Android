@@ -3,14 +3,12 @@ package com.sovia.music.db
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import com.mochyy.mochymusic.db.InternalDatabase
 import com.sovia.music.db.daos.SpeedDialDao
-import com.sovia.music.db.entities.PlaylistEntity
 import com.sovia.music.db.entities.SpeedDialItem
 import com.music.innertube.models.YTItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.coroutineContext
 
 /**
  * App-facing database facade. Room schema ownership stays in the legacy InternalDatabase
