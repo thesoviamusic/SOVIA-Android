@@ -17,6 +17,7 @@ import com.sovia.music.module.api.StreamDrm
 import com.sovia.music.module.api.StreamFormat
 import com.sovia.music.module.api.TrackQuery
 import com.mochyy.mochymusic.module.bridge.shared.ModuleBridge
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
