@@ -165,7 +165,9 @@ class ModuleSide : ModuleBridge, SurfaceBridge {
             }
             Wire.resultToJson(result, ::rememberLicense)
         }
-        "lyrics" -> JsonPrimitive((active as LyricsModule).lyrics(Wire.trackFrom(args.obj("track"))))
+        "lyrics" -> (active as? LyricsModule)
+            ?.lyrics(Wire.trackFrom(args.obj("track")))
+            ?.let(::JsonPrimitive) ?: JsonNull
         "metadata" -> Wire.metadataToJson(
             (active as? MetadataModule)?.metadata(Wire.trackFrom(args.obj("track"))),
         )
