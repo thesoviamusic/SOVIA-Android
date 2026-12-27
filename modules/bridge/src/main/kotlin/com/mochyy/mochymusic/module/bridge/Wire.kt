@@ -105,7 +105,7 @@ internal object Wire {
         put("author", info.author)
     }
 
-    // a module too old to say its api version reads as version 0, and mochy turns that away
+    // a module too old to say its api version reads as version 0, and SOVIA rejects that API version
     private fun infoFrom(o: JsonObject) = ModuleInfo(
         id = o.text("id").orEmpty(),
         name = o.text("name").orEmpty(),
@@ -202,7 +202,7 @@ internal object Wire {
         },
     )
 
-    // a kind this mochy doesn't know yet reads as a line to type in, the one every value fits
+    // a kind SOVIA doesn't know yet reads as a line to type in, the one every value fits
     fun fieldsFrom(element: JsonElement): List<ModuleField> = element.objects().mapNotNull { o ->
         val id = o.text("id")?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
         ModuleField(
@@ -263,7 +263,7 @@ internal object Wire {
         videoId = o.text("videoId"),
     )
 
-    /** a stream's license server can't cross as json, so it goes as an id the module hands out and mochy asks back with */
+    /** a stream's license server can't cross as json, so it goes as an id the module hands out and SOVIA requests again with */
     fun resultToJson(result: ResolveResult, licenseId: (LicenseServer) -> String) = buildJsonObject {
         when (result) {
             is ResolveResult.Found -> put("found", streamToJson(result.stream, licenseId))
@@ -387,7 +387,7 @@ internal object Wire {
         return ItemsAdded.Problem(o.text("problem")?.let { enumOrNull<ItemProblem>(it) } ?: ItemProblem.Broken)
     }
 
-    // ---- what the module reaches through mochy ----
+    // ---- what the module reaches through SOVIA ----
 
     fun requestToJson(request: HttpRequest) = buildJsonObject {
         put("url", request.url)
