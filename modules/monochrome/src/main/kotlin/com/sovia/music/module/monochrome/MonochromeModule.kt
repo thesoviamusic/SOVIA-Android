@@ -34,7 +34,6 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import java.net.URI
 import java.net.URLEncoder
-import java.util.concurrent.ConcurrentHashMap
 
 // lossless flac from monochrome's own track streamer, and from any server people add off a monochrome site (docs/notes/modules.md)
 class MonochromeModule : SourceModule, ServerListModule {
@@ -57,8 +56,8 @@ class MonochromeModule : SourceModule, ServerListModule {
 
     private lateinit var host: ModuleHost
     private val json = Json { ignoreUnknownKeys = true }
-    private val matches = ConcurrentHashMap<String, CatalogTrack>()
-    private val misses = ConcurrentHashMap<String, Long>()
+    private val matches = BoundedCache<String, CatalogTrack>(MaxMatchEntries)
+    private val misses = BoundedCache<String, Long>(MaxMissEntries)
 
     // the servers people added, tried before the built-in one since they were added for a reason
     @Volatile
@@ -116,12 +115,21 @@ class MonochromeModule : SourceModule, ServerListModule {
     }
 
     private fun resolveOn(server: Server, track: TrackQuery, report: (DiagnosticStep) -> Unit): ResolveResult {
-        val key = "${server.url}|${track.title}|${track.artists.joinToString(",")}"
+        val key = listOf(
+            server.url,
+            TrackMatcher.core(track.title),
+            track.artists.joinToString("|") { it.trim().lowercase() },
+            track.album.orEmpty().trim().lowercase(),
+            track.durationMs?.toString().orEmpty(),
+            track.isrc.orEmpty().trim().uppercase(),
+        ).joinToString("|")
+        val now = System.currentTimeMillis()
         val missedAt = misses[key]
-        if (missedAt != null && System.currentTimeMillis() - missedAt < MissMemoryMs) {
+        if (missedAt != null && now - missedAt < MissMemoryMs) {
             report(DiagnosticStep("Find the song", false, "Not on ${server.name}"))
             return ResolveResult.NotFound("Not on Monochrome")
         }
+        if (missedAt != null) misses.remove(key)
 
         report(DiagnosticStep("Find the song", null, "Searching ${server.name}…"))
         val found = matches[key] ?: run {
@@ -139,7 +147,7 @@ class MonochromeModule : SourceModule, ServerListModule {
             clearDown(server.url)
             val best = TrackMatcher.ranked(track, tracksIn(server.kind, response.text)).firstOrNull()
             if (best == null) {
-                misses[key] = System.currentTimeMillis()
+                misses[key] = now
                 report(DiagnosticStep("Find the song", false, "No matching recording of “${track.title}”"))
                 return ResolveResult.NotFound("No matching recording on Monochrome")
             }
@@ -209,7 +217,7 @@ class MonochromeModule : SourceModule, ServerListModule {
     internal fun tracksIn(text: String): List<CatalogTrack> {
         val root = runCatching { json.parseToJsonElement(text) as? JsonObject }.getOrNull() ?: return emptyList()
         val tracks = root["tracks"] as? JsonArray ?: return emptyList()
-        return tracks.mapNotNull { element ->
+        return tracks.asSequence().take(SearchLimit).mapNotNull { element ->
             val t = element as? JsonObject ?: return@mapNotNull null
             if ((t["playable"] as? JsonPrimitive)?.booleanOrNull == false) return@mapNotNull null
             val id = t.string("trackId") ?: t.string("id") ?: return@mapNotNull null
@@ -224,14 +232,14 @@ class MonochromeModule : SourceModule, ServerListModule {
                 durationMs = duration,
                 isrc = t.string("isrc"),
             )
-        }
+        }.toList()
     }
 
     // the relay's search: every artist on one line joined by a bare &, and seconds
     internal fun relayTracksIn(text: String): List<CatalogTrack> {
         val root = runCatching { json.parseToJsonElement(text) as? JsonObject }.getOrNull() ?: return emptyList()
         val rows = root["data"] as? JsonArray ?: return emptyList()
-        return rows.mapNotNull { element ->
+        return rows.asSequence().take(SearchLimit).mapNotNull { element ->
             val t = element as? JsonObject ?: return@mapNotNull null
             CatalogTrack(
                 id = t.string("id") ?: return@mapNotNull null,
@@ -241,7 +249,7 @@ class MonochromeModule : SourceModule, ServerListModule {
                 durationMs = (t["duration"] as? JsonPrimitive)?.longOrNull?.let { if (it > 10_000) it else it * 1000 },
                 isrc = t.string("isrc"),
             )
-        }
+        }.toList()
     }
 
     // ---- servers people add ---------------------------------------------------------------------
@@ -266,8 +274,8 @@ class MonochromeModule : SourceModule, ServerListModule {
         added = added.filterNot { it.url == url }
         saveServers()
         clearDown(url)
-        matches.keys.removeIf { it.startsWith("$url|") }
-        misses.keys.removeIf { it.startsWith("$url|") }
+        matches.removeIf { it.startsWith("$url|") }
+        misses.removeIf { it.startsWith("$url|") }
     }
 
     // which kind of server answers a search at this link, if either does
@@ -298,7 +306,12 @@ class MonochromeModule : SourceModule, ServerListModule {
     private fun linkParts(link: String): Pair<String, String>? {
         val text = link.trim().replace(" ", "%20").let { if ("://" in it) it else "https://$it" }
         val uri = runCatching { URI(text) }.getOrNull() ?: return null
-        if (uri.scheme !in setOf("https", "http") || uri.host.isNullOrBlank()) return null
+        if (
+            uri.scheme !in setOf("https", "http") ||
+            uri.host.isNullOrBlank() ||
+            uri.rawUserInfo != null ||
+            uri.rawFragment != null
+        ) return null
         val origin = "${uri.scheme}://${uri.rawAuthority}"
         return (origin + uri.rawPath.orEmpty()).trimEnd('/') to origin
     }
@@ -308,8 +321,12 @@ class MonochromeModule : SourceModule, ServerListModule {
         saved.mapNotNull { element ->
             val o = element as? JsonObject ?: return@mapNotNull null
             val kind = Kind.entries.firstOrNull { it.name == o.string("kind") } ?: return@mapNotNull null
-            Server(o.string("url") ?: return@mapNotNull null, kind, o.string("name").orEmpty())
-        }
+            val rawUrl = o.string("url") ?: return@mapNotNull null
+            val base = linkParts(rawUrl)?.first ?: return@mapNotNull null
+            if (base.length > MaxServerUrlLength) return@mapNotNull null
+            val name = o.string("name").orEmpty().take(MaxServerNameLength).ifBlank { hostOf(base) }
+            Server(base, kind, name)
+        }.take(MaxSavedServers)
     }.getOrDefault(emptyList())
 
     private fun saveServers() {
@@ -330,7 +347,7 @@ class MonochromeModule : SourceModule, ServerListModule {
     // one small search, and the server's mark set or cleared by how it went
     private fun reachable(server: Server): Boolean {
         val response = host.httpOrNull(searchRequest(server, "test", 1))
-        if (response?.ok == true) {
+        if (response?.ok == true && answersSearch(server.kind, response.text)) {
             clearDown(server.url)
             return true
         }
@@ -381,6 +398,11 @@ class MonochromeModule : SourceModule, ServerListModule {
         private const val DownKey = "unreachable@"
         private const val DownAtKey = "unreachable_at@"
         private const val SearchLimit = 8
+        private const val MaxMatchEntries = 512
+        private const val MaxMissEntries = 1_024
+        private const val MaxSavedServers = 32
+        private const val MaxServerUrlLength = 2_048
+        private const val MaxServerNameLength = 128
         private const val MissMemoryMs = 30L * 60 * 1000
         // how long a server that didn't answer is left alone before it's tried again
         private const val UnreachableRetryMs = 10L * 60 * 1000
