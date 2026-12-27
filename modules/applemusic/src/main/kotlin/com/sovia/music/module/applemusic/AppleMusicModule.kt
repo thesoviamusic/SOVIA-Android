@@ -18,6 +18,7 @@ import com.sovia.music.module.api.StreamFormat
 import com.sovia.music.module.api.StreamOption
 import com.sovia.music.module.api.TrackQuery
 import com.sovia.music.audio.matching.CatalogTrack
+import com.sovia.music.collections.BoundedCache
 import com.sovia.music.audio.matching.SoviaTrackMatcher as TrackMatcher
 import com.sovia.music.audio.hls.AppleHls
 import com.sovia.music.audio.hls.indexOf
@@ -32,9 +33,9 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import java.io.IOException
+import java.net.URI
 import java.net.URLEncoder
 import java.util.Base64
-import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Plays the user's own Apple Music subscription inside Mochy.
@@ -60,8 +61,8 @@ class AppleMusicModule : SourceModule {
 
     private lateinit var host: ModuleHost
     private val json = Json { ignoreUnknownKeys = true }
-    private val matches = ConcurrentHashMap<String, CatalogTrack>()
-    private val misses = ConcurrentHashMap<String, Long>()
+    private val matches = BoundedCache<String, CatalogTrack>(MaxMatchEntries)
+    private val misses = BoundedCache<String, Long>(MaxMissEntries)
 
     override fun attach(host: ModuleHost) {
         this.host = host
@@ -114,13 +115,16 @@ class AppleMusicModule : SourceModule {
     }
 
     override fun onSignInHeader(name: String, value: String, url: String): Boolean {
+        if (!isAllowedTokenOrigin(url) || value.length > MaxTokenLength) return false
         val trimmed = value.trim()
         when (name.trim().lowercase()) {
             "authorization" -> {
-                val token = trimmed.removePrefix("Bearer ").removePrefix("bearer ").trim()
-                if (token.startsWith("eyJ") && jwtExpiryMs(token) > System.currentTimeMillis()) capturedDeveloperToken = token
+                val token = trimmed.removePrefixIgnoreCase("Bearer ").trim()
+                if (token.startsWith("eyJ") && jwtExpiryMs(token) > System.currentTimeMillis()) {
+                    capturedDeveloperToken = token
+                }
             }
-            "media-user-token" -> if (trimmed.length >= 20) {
+            "media-user-token" -> if (trimmed.length in MinUserTokenLength..MaxTokenLength && trimmed.none(Char::isWhitespace)) {
                 userToken = trimmed
                 host.storage.set("expired", null)
             }
