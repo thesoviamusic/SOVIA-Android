@@ -425,7 +425,7 @@ class MonochromeModule : SourceModule, ServerListModule {
         private const val MaxSavedServers = 32
         private const val MaxServerUrlLength = 2_048
         private const val MaxServerNameLength = 128
-        private const val MaxServerStorageChars = 64 * 1_024
+        private const val MaxServerStorageChars = 128 * 1_024
         private const val MaxSearchResponseChars = 1_048_576
         private const val MaxSiteHtmlChars = 1_048_576
         private const val MaxTextFieldLength = 16_384
