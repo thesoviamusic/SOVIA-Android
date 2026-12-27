@@ -1,4 +1,4 @@
-// mochy's side of the bridge: a module that came with its own code, every call crossing as json and coming back the same way
+// SOVIA's side of the bridge: a module that came with its own code, every call crossing as json and coming back the same way
 
 package com.sovia.music.module.api.bridge
 
@@ -153,7 +153,7 @@ open class BridgedModule private constructor(private val bridge: ModuleBridge, a
         Base64.decode((answer as? JsonPrimitive)?.contentOrNull ?: throw IOException("The module gave no license"))
     }
 
-    // mochy's host as the module reaches it, one call at a time across the bridge
+    // SOVIA's host as the module reaches it, one call at a time across the bridge
     private class HostEnd(private val host: ModuleHost) : HostBridge {
         override fun get(key: String): String? = host.storage.get(key)
 
@@ -176,10 +176,10 @@ open class BridgedModule private constructor(private val bridge: ModuleBridge, a
     private class WithBoth(bridge: ModuleBridge, about: Wire.About) : BridgedModule(bridge, about), ServerListModule, ItemListModule
 
     companion object {
-        /** the class mochy makes from a zip's code, the module's side of the bridge */
+        /** the class SOVIA creates from a zip's code, the module's side of the bridge */
         const val ModuleSideClass = "com.sovia.music.module.api.bridge.ModuleSide"
 
-        /** makes the module named [entry] on the far side of [bridge]; throws when it can't run in this mochy */
+        /** makes the module named [entry] on the far side of [bridge]; throws when it can't run in this SOVIA build */
         fun open(bridge: ModuleBridge, entry: String): BridgedModule {
             val about = Wire.aboutFrom(Wire.objectOf(bridge.open(entry)))
             val version = about.info.apiVersion
@@ -195,7 +195,7 @@ open class BridgedModule private constructor(private val bridge: ModuleBridge, a
     }
 }
 
-/** the parent of a zip module's class loader: the phone's own java and android classes and the bridge's shared package, nothing else of mochy's */
+/** the parent of a zip module's class loader: the phone's own java and android classes and the bridge's shared package, nothing else from SOVIA's application class loader */
 class BridgeOnlyParent(private val mochy: ClassLoader) : ClassLoader(String::class.java.classLoader) {
     override fun loadClass(name: String, resolve: Boolean): Class<*> =
         if (name.startsWith(SharedPackage)) mochy.loadClass(name) else super.loadClass(name, resolve)
