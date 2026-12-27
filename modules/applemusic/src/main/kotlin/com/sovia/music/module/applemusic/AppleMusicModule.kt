@@ -260,14 +260,21 @@ class AppleMusicModule : SourceModule {
         val answer = parse(response)
         val entry = answer.array("songList")?.firstOrNull()?.jsonObject
             ?: return StreamAttempt.Problem(answer.string("customerMessage") ?: "Web playback has no stream for this song")
-        val assets = entry.array("assets").orEmpty().map { it.jsonObject }
+        val assets = entry.array("assets").orEmpty().take(MaxAssets).map { it.jsonObject }
         val wantedFlavor = if (quality == OptionHe64) "ctrp64" else "ctrp256"
         val asset = assets.firstOrNull { it.string("flavor")?.endsWith(wantedFlavor) == true }
             ?: assets.firstOrNull { it.string("flavor")?.contains("ctrp") == true }
             ?: return StreamAttempt.Problem("Web playback offers only ${assets.mapNotNull { it.string("flavor") }.joinToString()}")
         val url = asset.string("URL") ?: return StreamAttempt.Problem("Web playback stream has no address")
-        val media = host.http(HttpRequest(url, headers = webHeaders))
+        val streamUri = runCatching { URI(url) }.getOrNull()
+        if (streamUri?.scheme != "https" || streamUri.host.isNullOrBlank() || streamUri.rawUserInfo != null) {
+            return StreamAttempt.Problem("Web playback returned an invalid stream address")
+        }
+        val media = runCatching { host.http(HttpRequest(url, headers = webHeaders)) }.getOrElse {
+            return StreamAttempt.Problem("Web playback playlist could not be opened")
+        }
         if (!media.ok) return StreamAttempt.Problem("Web playback playlist answered ${media.code}")
+        if (media.body.size > MaxPlaylistBytes) return StreamAttempt.Problem("Web playback playlist is too large")
         val (keyUri, keyId) = AppleHls.legacyKey(media.text)
             ?: return StreamAttempt.Problem("Web playback stream has no Widevine key")
         val pssh = AppleHls.psshFor(keyId)
@@ -320,21 +327,24 @@ class AppleMusicModule : SourceModule {
         return TrackMatcher.ranked(track, songs)
     }
 
-    private fun songsIn(data: JsonArray?): List<CatalogTrack> = data.orEmpty().mapNotNull { element ->
-        val obj = element.jsonObject
-        val a = obj["attributes"]?.jsonObject ?: return@mapNotNull null
-        CatalogTrack(
-            id = obj.string("id") ?: return@mapNotNull null,
-            title = a.string("name") ?: return@mapNotNull null,
-            artist = a.string("artistName").orEmpty(),
-            album = a.string("albumName"),
-            durationMs = (a["durationInMillis"] as? JsonPrimitive)?.longOrNull,
-            isrc = a.string("isrc"),
-        )
-    }
+    private fun songsIn(data: JsonArray?): List<CatalogTrack> =
+        data.orEmpty().asSequence().take(MaxCatalogSongs).mapNotNull { element ->
+            val obj = element.jsonObject
+            val a = obj["attributes"]?.jsonObject ?: return@mapNotNull null
+            CatalogTrack(
+                id = obj.string("id") ?: return@mapNotNull null,
+                title = a.string("name") ?: return@mapNotNull null,
+                artist = a.string("artistName").orEmpty(),
+                album = a.string("albumName"),
+                durationMs = (a["durationInMillis"] as? JsonPrimitive)?.longOrNull,
+                isrc = a.string("isrc"),
+            )
+        }.toList()
 
     /** trades the CDM's challenge for a license, for whichever of the song's keys it's asking about */
     private fun acquireLicense(challenge: ByteArray, keys: List<AppleHls.WidevineKey>, songId: String, token: String): ByteArray {
+        if (challenge.isEmpty() || challenge.size > MaxLicenseBytes) throw IOException("Apple's license challenge is too large")
+        if (keys.isEmpty()) throw IOException("Apple's stream did not provide a DRM key")
         val key = keys.firstOrNull { challenge.indexOf(it.keyId) >= 0 } ?: keys.last()
         val body = buildJsonObject {
             put("challenge", Base64.getEncoder().encodeToString(challenge))
@@ -357,6 +367,7 @@ class AppleMusicModule : SourceModule {
             )
         )
         if (!response.ok) throw IOException("Apple's license server answered ${response.code}")
+        if (response.body.size > MaxLicenseResponseBytes) throw IOException("Apple's license response is too large")
         val answer = parse(response)
         val status = (answer["status"] as? JsonPrimitive)?.intOrNull
         val license = answer.string("license")
@@ -365,7 +376,10 @@ class AppleMusicModule : SourceModule {
             if (status == -1002) host.storage.set("expired", message)
             throw IOException("Apple refused the license: $message")
         }
-        return Base64.getDecoder().decode(license)
+        if (license.length > MaxLicenseBase64Characters) throw IOException("Apple's license response is too large")
+        return Base64.getDecoder().decode(license).also {
+            if (it.isEmpty() || it.size > MaxLicenseResponseBytes) throw IOException("Apple's license response is invalid")
+        }
     }
 
     // ---- HTTP ----------------------------------------------------------------------------------
