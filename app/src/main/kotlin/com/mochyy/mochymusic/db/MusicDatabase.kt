@@ -59,7 +59,7 @@ import java.util.Date
 
 class MusicDatabase(
     private val delegate: InternalDatabase,
-) : DatabaseDao by delegate.dao {
+) : com.sovia.music.db.DatabaseDao by delegate.dao {
     val speedDialDao: SpeedDialDao
         get() = delegate.speedDialDao
 
@@ -164,7 +164,7 @@ const val MusicDatabaseVersion = 49
 )
 @TypeConverters(Converters::class)
 abstract class InternalDatabase : RoomDatabase() {
-    abstract val dao: DatabaseDao
+    abstract val dao: com.sovia.music.db.DatabaseDao
     abstract val speedDialDao: SpeedDialDao
 
     companion object {
