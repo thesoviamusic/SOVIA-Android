@@ -8,7 +8,7 @@ import java.nio.ByteBuffer
 internal object MixerNative {
 
     /** loads the library the first time the mixer is wanted, so nobody else pays for it */
-    val loaded: Boolean by lazy { runCatching { System.loadLibrary("mochyfx") }.isSuccess }
+    val loaded: Boolean by lazy { runCatching { System.loadLibrary("soviafx") }.isSuccess }
 
     /** the master's id, after the sixteen mix buses; the same as model.h */
     const val Master = 16
