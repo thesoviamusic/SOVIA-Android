@@ -11,6 +11,7 @@ import com.mochyy.mochymusic.module.StreamFormat
 import com.mochyy.mochymusic.module.TrackQuery
 import com.sovia.music.audio.matching.CatalogTrack
 import com.sovia.music.audio.matching.SoviaTrackMatcher as TrackMatcher
+import com.sovia.music.audio.hls.AppleHls
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
