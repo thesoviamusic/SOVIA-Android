@@ -1,3 +1,62 @@
+package com.mochyy.mochymusic.db
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import androidx.core.content.contentValuesOf
+import androidx.room.AutoMigration
+import androidx.room.Database
+import androidx.room.DeleteColumn
+import androidx.room.DeleteTable
+import androidx.room.RenameColumn
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
+import androidx.room.migration.AutoMigrationSpec
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteOpenHelper
+import com.sovia.music.db.Converters
+import com.sovia.music.db.daos.SpeedDialDao
+import com.sovia.music.db.entities.AlbumArtistMap
+import com.sovia.music.db.entities.AlbumEntity
+import com.sovia.music.db.entities.ArtistEntity
+import com.sovia.music.db.entities.Event
+import com.sovia.music.db.entities.SoviaCloudOwner
+import com.sovia.music.db.entities.FormatEntity
+import com.sovia.music.db.entities.LyricsEntity
+import com.sovia.music.db.entities.PlayCountEntity
+import com.sovia.music.db.entities.PlaylistEntity
+import com.sovia.music.db.entities.ImportSession
+import com.sovia.music.db.entities.ImportSessionSong
+import com.sovia.music.db.entities.ImportedPlaylist
+import com.sovia.music.db.entities.ImportedPlaylistTrack
+import com.sovia.music.db.entities.ImportedSong
+import com.sovia.music.db.entities.PlaylistEvent
+import com.sovia.music.db.entities.PlaylistSongMap
+import com.sovia.music.db.entities.PlaylistSongMapPreview
+import com.sovia.music.db.entities.PlaylistTransition
+import com.sovia.music.db.entities.RecognitionHistory
+import com.sovia.music.db.entities.RelatedSongMap
+import com.sovia.music.db.entities.SearchHistory
+import com.sovia.music.db.entities.SetVideoIdEntity
+import com.sovia.music.db.entities.SongAlbumMap
+import com.sovia.music.db.entities.SongArtistMap
+import com.mochyy.mochymusic.db.entities.SongEdit
+import com.mochyy.mochymusic.db.entities.SongEntity
+import com.sovia.music.db.entities.SpeedDialItem
+import com.sovia.music.db.entities.SortedSongAlbumMap
+import com.sovia.music.db.entities.SortedSongArtistMap
+import com.sovia.music.extensions.toSQLiteQuery
+import com.music.innertube.models.YTItem
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import timber.log.Timber
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneOffset
+import java.util.Date
+
 // bump this with every schema change and add its migration to AllMigrations, the import checks old exports against it too
 const val MusicDatabaseVersion = 49
 
