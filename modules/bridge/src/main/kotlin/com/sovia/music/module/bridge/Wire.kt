@@ -61,7 +61,10 @@ internal object Wire {
 
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
-    fun parse(text: String): JsonElement = runCatching { json.parseToJsonElement(text) }.getOrDefault(JsonNull)
+    fun parse(text: String): JsonElement {
+        if (text.length > MaxJsonCharacters) return JsonNull
+        return runCatching { json.parseToJsonElement(text) }.getOrDefault(JsonNull)
+    }
 
     fun objectOf(text: String): JsonObject = parse(text) as? JsonObject ?: Empty
 
@@ -310,7 +313,13 @@ internal object Wire {
             url = o.text("url").orEmpty(),
             format = o.text("format")?.let { enumOrNull<StreamFormat>(it) } ?: StreamFormat.Progressive,
             headers = mapFrom(o["headers"]),
-            drm = widevine?.let { StreamDrm.Widevine(license(it.text("license").orEmpty()), it.strings("initData").map { data -> Base64.decode(data) }) },
+            drm = widevine?.let { drmObject ->
+                val encodedInitData = drmObject.strings("initData").take(MaxInitDataItems)
+                StreamDrm.Widevine(
+                    license(drmObject.text("license").orEmpty()),
+                    encodedInitData.map(::decodeInitData),
+                )
+            },
             sourceLabel = o.text("sourceLabel").orEmpty(),
             qualityLabel = o.text("qualityLabel").orEmpty(),
             matched = MatchedTrack(
@@ -404,12 +413,27 @@ internal object Wire {
         contentType = o.text("contentType"),
     )
 
-    fun mapToJson(map: Map<String, String>) = JsonObject(map.mapValues { JsonPrimitive(it.value) })
+    fun mapToJson(map: Map<String, String>) = JsonObject(
+        map.entries.asSequence()
+            .take(MaxMapEntries)
+            .filter { (key, value) -> key.length <= MaxMapKeyLength && value.length <= MaxMapValueLength }
+            .associate { (key, value) -> key to JsonPrimitive(value) },
+    )
 
     fun mapFrom(element: JsonElement?): Map<String, String> =
-        (element as? JsonObject)?.mapNotNull { (key, value) -> (value as? JsonPrimitive)?.contentOrNull?.let { key to it } }?.toMap().orEmpty()
+        (element as? JsonObject)
+            ?.entries
+            ?.asSequence()
+            ?.take(MaxMapEntries)
+            ?.mapNotNull { (key, value) ->
+                val text = (value as? JsonPrimitive)?.contentOrNull ?: return@mapNotNull null
+                if (key.length > MaxMapKeyLength || text.length > MaxMapValueLength) null else key to text
+            }
+            ?.toMap()
+            .orEmpty()
 
-    fun JsonObject.text(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
+    fun JsonObject.text(key: String): String? =
+        (this[key] as? JsonPrimitive)?.contentOrNull?.takeIf { it.length <= MaxTextLength }
 
     fun JsonObject.obj(key: String): JsonObject = this[key] as? JsonObject ?: Empty
 
@@ -417,13 +441,42 @@ internal object Wire {
 
     private fun JsonObject.bool(key: String): Boolean = (this[key] as? JsonPrimitive)?.booleanOrNull == true
 
-    private fun JsonObject.strings(key: String): List<String> = (this[key] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
+    private fun JsonObject.strings(key: String): List<String> =
+        (this[key] as? JsonArray)
+            ?.asSequence()
+            ?.take(MaxCollectionEntries)
+            ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.takeIf { value -> value.length <= MaxTextLength } }
+            ?.toList()
+            .orEmpty()
 
-    private fun JsonElement?.objects(): List<JsonObject> = (this as? JsonArray)?.filterIsInstance<JsonObject>().orEmpty()
+    private fun JsonElement?.objects(): List<JsonObject> =
+        (this as? JsonArray)?.asSequence()
+            ?.take(MaxCollectionEntries)
+            ?.filterIsInstance<JsonObject>()
+            ?.toList()
+            .orEmpty()
 
-    private fun strings(values: Iterable<String>) = JsonArray(values.map(::JsonPrimitive))
+    private fun strings(values: Iterable<String>) =
+        JsonArray(values.asSequence().take(MaxCollectionEntries).map { it.take(MaxTextLength) }.map(::JsonPrimitive).toList())
 
-    private inline fun <reified T : Enum<T>> enumOrNull(name: String): T? = enumValues<T>().firstOrNull { it.name == name }
+    private fun decodeInitData(encoded: String): ByteArray {
+        require(encoded.length <= MaxInitDataBase64Characters) { "The module sent oversized DRM initialization data" }
+        return Base64.decode(encoded).also {
+            require(it.size <= MaxInitDataBytes) { "The module sent oversized DRM initialization data" }
+        }
+    }
 
+    private inline fun <reified T : Enum<T>> enumOrNull(name: String): T? =
+        enumValues<T>().firstOrNull { it.name == name }
+
+    private const val MaxJsonCharacters = 1_048_576
+    private const val MaxTextLength = 16_384
+    private const val MaxCollectionEntries = 512
+    private const val MaxMapEntries = 128
+    private const val MaxMapKeyLength = 256
+    private const val MaxMapValueLength = 8_192
+    private const val MaxInitDataItems = 4
+    private const val MaxInitDataBytes = 256 * 1_024
+    private const val MaxInitDataBase64Characters = ((MaxInitDataBytes + 2) / 3) * 4 + 4
     private const val NoAnswer = "The module gave no answer"
 }
