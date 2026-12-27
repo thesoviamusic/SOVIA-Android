@@ -153,8 +153,10 @@ open class BridgedModule private constructor(private val bridge: ModuleBridge, a
         if (closed.get()) throw IOException("The module bridge is closed")
         val id = callIds.incrementAndGet()
         val answer = suspendCancellableCoroutine { continuation ->
+            val cancelled = AtomicBoolean(false)
             pending[id] = continuation
             continuation.invokeOnCancellation {
+                cancelled.set(true)
                 pending.remove(id, continuation)
                 runCatching { bridge.cancel(id) }
             }
@@ -187,7 +189,7 @@ open class BridgedModule private constructor(private val bridge: ModuleBridge, a
                         }
                     }
                 })
-                if (!continuation.isActive) runCatching { bridge.cancel(id) }
+                if (cancelled.get()) runCatching { bridge.cancel(id) }
             } catch (error: Throwable) {
                 if (pending.remove(id, continuation)) continuation.resumeWithException(error)
             }
