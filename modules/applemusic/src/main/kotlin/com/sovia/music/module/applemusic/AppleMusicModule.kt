@@ -101,7 +101,7 @@ class AppleMusicModule : SourceModule {
         set(value) = host.storage.set("user_token", value?.takeIf { it.length in MinUserTokenLength..MaxTokenLength })
 
     private var capturedDeveloperToken: String?
-        get() = host.storage.get("developer_token")?.takeIf { it.length <= MaxTokenLength && jwtExpiryMs(it) > System.currentTimeMillis() }
+        get() = host.storage.get("developer_token")?.takeIf { it.length <= MaxTokenLength && DeveloperTokenPattern.matches(it) && jwtExpiryMs(it) > System.currentTimeMillis() }
         set(value) = host.storage.set("developer_token", value?.takeIf { it.length <= MaxTokenLength })
 
     private var storefront: String?
@@ -120,7 +120,7 @@ class AppleMusicModule : SourceModule {
         when (name.trim().lowercase()) {
             "authorization" -> {
                 val token = trimmed.removePrefixIgnoreCase("Bearer ").trim()
-                if (token.startsWith("eyJ") && jwtExpiryMs(token) > System.currentTimeMillis()) {
+                if (DeveloperTokenPattern.matches(token) && jwtExpiryMs(token) > System.currentTimeMillis()) {
                     capturedDeveloperToken = token
                 }
             }
@@ -515,7 +515,9 @@ class AppleMusicModule : SourceModule {
 
         internal fun jwtPayload(token: String): String? {
         if (token.length > MaxTokenLength) return null
-        val payload = token.split(".").getOrNull(1) ?: return null
+        val parts = token.split(".")
+        if (parts.size != 3) return null
+        val payload = parts[1]
         return runCatching {
             String(Base64.getUrlDecoder().decode(payload), Charsets.UTF_8)
         }.getOrNull()
