@@ -1,9 +1,8 @@
-
 name: SOVIA Android playback test
 
 on:
   push:
-    branches: [main, sovia-refactor]
+    branches: [main, sovia-refactor, sovia-r53-brand-cleanup]
   workflow_dispatch:
     inputs:
       ad_qa:
@@ -56,31 +55,19 @@ jobs:
           set -euo pipefail
           umask 077
           : "${SOVIA_KEYSTORE:?SOVIA signing secret missing}"
-
           mkdir -p "$HOME/.android"
-
           TEMP_KEYSTORE="$(mktemp "$HOME/.android/sovia-key.XXXXXX")"
           trap 'rm -f "$TEMP_KEYSTORE"' EXIT
-
           printf '%s' "$SOVIA_KEYSTORE" | base64 --decode > "$TEMP_KEYSTORE"
           unset SOVIA_KEYSTORE
-
           EXPECTED="57b6b3395fe316a8ebecc0a06bd00db554f2354f97ed63ab806c0c35149d31b5"
-
-          ACTUAL="$(keytool -exportcert \
-            -alias androiddebugkey \
-            -keystore "$TEMP_KEYSTORE" \
-            -storepass android \
-            | sha256sum | cut -d ' ' -f1)"
-
+          ACTUAL="$(keytool -exportcert -alias androiddebugkey -keystore "$TEMP_KEYSTORE" -storepass android | sha256sum | cut -d ' ' -f1)"
           if [ "$ACTUAL" != "$EXPECTED" ]; then
             echo "::error::Original SOVIA certificate mismatch"
             exit 1
           fi
-
           mv -f "$TEMP_KEYSTORE" "$HOME/.android/debug.keystore"
           chmod 600 "$HOME/.android/debug.keystore"
-
           echo "Original SOVIA signing key verified successfully."
 
       - name: Restore SOVIA Firebase client configuration
@@ -113,7 +100,7 @@ jobs:
           "$RUNNER_TEMP/sovia-native-dsp-test" | tee validation/native-dsp-test.txt
 
       - name: Resolve refactor dependency inventory
-        if: github.ref_name == 'sovia-refactor'
+        if: github.ref_name == 'sovia-refactor' || github.ref_name == 'sovia-r53-brand-cleanup'
         shell: bash
         run: |
           set -euo pipefail
@@ -121,14 +108,14 @@ jobs:
           bash ./gradlew :app:dependencies --configuration universalGmsFastRuntimeClasspath --max-workers=2 --console=plain > validation/runtime-dependencies.txt
 
       - name: Run refactor unit tests
-        if: github.ref_name == 'sovia-refactor'
+        if: github.ref_name == 'sovia-refactor' || github.ref_name == 'sovia-r53-brand-cleanup'
         shell: bash
         run: |
           set -euo pipefail
           bash ./gradlew :app:testUniversalGmsFastUnitTest -Pandroid.onlyEnableUnitTestForTheTestedBuildType=false --max-workers=2 --console=plain 2>&1 | tee validation/unit-test-log.txt
 
       - name: Upload refactor validation reports
-        if: always() && github.ref_name == 'sovia-refactor'
+        if: always() && (github.ref_name == 'sovia-refactor' || github.ref_name == 'sovia-r53-brand-cleanup')
         uses: actions/upload-artifact@v4
         with:
           name: SOVIA-refactor-validation
@@ -153,17 +140,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p cloud-artifacts
-
           mapfile -t apks < <(find app/build/outputs/apk -type f -name '*.apk')
-
           if [ "${#apks[@]}" -ne 1 ]; then
             printf '%s\n' "${apks[@]}"
             echo "::error::Expected exactly one APK"
             exit 1
           fi
-
           cp "${apks[0]}" cloud-artifacts/SOVIA-Universal-Test.apk
-
           cd cloud-artifacts
           sha256sum SOVIA-Universal-Test.apk > SHA256SUMS.txt
 
@@ -171,24 +154,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
           SIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
-
           RESULT="$("$SIGNER" verify --print-certs cloud-artifacts/SOVIA-Universal-Test.apk)"
           printf '%s\n' "$RESULT"
-
           EXPECTED="Signer #1 certificate SHA-256 digest: 57b6b3395fe316a8ebecc0a06bd00db554f2354f97ed63ab806c0c35149d31b5"
-
           if ! grep -Fxq "$EXPECTED" <<< "$RESULT"; then
             echo "::error::Final APK signing certificate mismatch"
             exit 1
           fi
-
           if [ "$(grep -cE '^Signer #[0-9]+ certificate SHA-256 digest:' <<< "$RESULT")" -ne 1 ]; then
             echo "::error::Unexpected number of APK signers"
             exit 1
           fi
-
           echo "Original SOVIA APK signature verified successfully."
 
       - name: Record signed test APK provenance inventory
@@ -221,4 +198,3 @@ jobs:
         shell: bash
         run: |
           rm -f "$HOME/.android/debug.keystore" app/google-services.json
-          
