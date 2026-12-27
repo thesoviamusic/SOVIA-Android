@@ -55,8 +55,8 @@ import com.sovia.music.db.entities.SetVideoIdEntity
 import com.sovia.music.db.entities.Song
 import com.sovia.music.db.entities.SongAlbumMap
 import com.sovia.music.db.entities.SongArtistMap
-import com.mochyy.mochymusic.db.entities.SongEdit
-import com.mochyy.mochymusic.db.entities.SongEntity
+import com.sovia.music.db.entities.SongEdit
+import com.sovia.music.db.entities.SongEntity
 import com.sovia.music.db.entities.SongWithStats
 import com.sovia.music.extensions.reversed
 import com.sovia.music.extensions.toSQLiteQuery
