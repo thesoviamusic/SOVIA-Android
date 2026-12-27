@@ -15,7 +15,6 @@ import androidx.room.TypeConverters
 import androidx.room.migration.AutoMigrationSpec
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import androidx.sqlite.db.SupportSQLiteOpenHelper
 import com.sovia.music.db.Converters
 import com.sovia.music.db.daos.SpeedDialDao
 import com.sovia.music.db.entities.AlbumArtistMap
@@ -48,9 +47,6 @@ import com.sovia.music.db.entities.SpeedDialItem
 import com.sovia.music.db.entities.SortedSongAlbumMap
 import com.sovia.music.db.entities.SortedSongArtistMap
 import com.sovia.music.extensions.toSQLiteQuery
-import com.music.innertube.models.YTItem
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
 import timber.log.Timber
 import java.time.Instant
 import java.time.LocalDateTime
