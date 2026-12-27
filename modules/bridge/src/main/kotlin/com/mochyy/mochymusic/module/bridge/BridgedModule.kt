@@ -196,9 +196,9 @@ open class BridgedModule private constructor(private val bridge: ModuleBridge, a
 }
 
 /** the parent of a zip module's class loader: the phone's own java and android classes and the bridge's shared package, nothing else from SOVIA's application class loader */
-class BridgeOnlyParent(private val mochy: ClassLoader) : ClassLoader(String::class.java.classLoader) {
+class BridgeOnlyParent(private val hostClassLoader: ClassLoader) : ClassLoader(String::class.java.classLoader) {
     override fun loadClass(name: String, resolve: Boolean): Class<*> =
-        if (name.startsWith(SharedPackage)) mochy.loadClass(name) else super.loadClass(name, resolve)
+        if (name.startsWith(SharedPackage)) hostClassLoader.loadClass(name) else super.loadClass(name, resolve)
 
     private companion object {
         val SharedPackage = ModuleBridge::class.java.name.substringBeforeLast('.') + "."
