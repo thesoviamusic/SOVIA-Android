@@ -9,7 +9,7 @@ import androidx.media3.datasource.cache.SimpleCache
 import androidx.room.Room
 import com.sovia.music.constants.MaxSongCacheSizeKey
 import com.mochyy.mochymusic.db.InternalDatabase
-import com.mochyy.mochymusic.db.MusicDatabase
+import com.sovia.music.db.MusicDatabase
 
 import com.sovia.music.utils.dataStore
 import com.sovia.music.utils.get
