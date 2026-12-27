@@ -179,18 +179,32 @@ class AppleMusicModule : SourceModule {
         }
         report(DiagnosticStep("Account", true, host.storage.get("account_label") ?: "Signed in"))
 
-        val region = picks[ChoiceRegion]?.takeIf { it != RegionAuto } ?: storefront ?: "us"
-        val quality = picks[ChoiceQuality] ?: OptionAac256
-        val key = "$region|${track.title}|${track.artists.joinToString(",")}"
+        val requestedRegion = picks[ChoiceRegion]
+        val region = when {
+            requestedRegion == null || requestedRegion == RegionAuto -> storefront ?: "us"
+            Regions.any { it.first == requestedRegion } -> requestedRegion
+            else -> storefront ?: "us"
+        }
+        val quality = picks[ChoiceQuality]?.takeIf { it == OptionAac256 || it == OptionHe64 } ?: OptionAac256
+        val key = listOf(
+            region,
+            TrackMatcher.core(track.title),
+            track.artists.joinToString("|") { it.trim().lowercase() },
+            track.album.orEmpty().trim().lowercase(),
+            track.durationMs?.toString().orEmpty(),
+            track.isrc.orEmpty().trim().uppercase(),
+        ).joinToString("|")
+        val now = System.currentTimeMillis()
         val missedAt = misses[key]
-        if (missedAt != null && System.currentTimeMillis() - missedAt < MissMemoryMs) {
+        if (missedAt != null && now - missedAt < MissMemoryMs) {
             report(DiagnosticStep("Find the song", false, "Not on Apple Music"))
             return ResolveResult.NotFound("Not on Apple Music")
         }
+        if (missedAt != null) misses.remove(key)
         report(DiagnosticStep("Find the song", null, "Searching Apple Music ($region)…"))
-        val ranked = matches[key]?.let { listOf(TrackMatcher.Scored(it, 1f)) } ?: match(track, region)
+        val ranked = matches[key]?.let { listOf(TrackMatcher.Scored(it, TrackMatcher.score(track, it))) } ?: match(track, region)
         if (ranked.isEmpty()) {
-            misses[key] = System.currentTimeMillis()
+            misses[key] = now
             report(DiagnosticStep("Find the song", false, "No matching recording of “${track.title}” in $region"))
             return ResolveResult.NotFound("No matching recording on Apple Music")
         }
