@@ -3,8 +3,8 @@
 package com.sovia.music.lyrics
 
 import android.content.Context
-import com.mochyy.mochymusic.module.LyricsModule
-import com.mochyy.mochymusic.module.TrackQuery
+import com.sovia.music.module.api.LyricsModule
+import com.sovia.music.module.api.TrackQuery
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
