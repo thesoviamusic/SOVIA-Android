@@ -1,12 +1,21 @@
 // loads a module's native processors through the SOVIA ABI
 #include "native_plugin.h"
+#include "mochy_fx.h"
 
+#include <cstddef>
 #include <dlfcn.h>
 
 #include <deque>
 #include <mutex>
 
 namespace fx {
+
+static_assert(sizeof(sovia_fx_param) == sizeof(mochy_fx_param));
+static_assert(sizeof(sovia_fx_meter) == sizeof(mochy_fx_meter));
+static_assert(sizeof(sovia_fx_processor) == sizeof(mochy_fx_processor));
+static_assert(offsetof(sovia_fx_processor, create) == offsetof(mochy_fx_processor, create));
+static_assert(offsetof(sovia_fx_processor, process_all) == offsetof(mochy_fx_processor, process_all));
+static_assert(offsetof(sovia_fx_processor, read_meters) == offsetof(mochy_fx_processor, read_meters));
 
 namespace {
 
