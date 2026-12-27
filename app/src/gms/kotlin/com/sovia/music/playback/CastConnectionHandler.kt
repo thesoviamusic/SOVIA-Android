@@ -485,7 +485,7 @@ class CastConnectionHandler(
     }
 
     private fun publishTargets() {
-        if (released) {
+        if (released || !discoveryActive) {
             _targets.value = emptyList()
             return
         }
