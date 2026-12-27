@@ -44,7 +44,7 @@ internal object CodeModules {
         return null
     }
 
-    /** true when the apk is signed with exactly the keys this copy of mochy is signed with */
+    /** true when the apk is signed with exactly the keys this SOVIA app is signed with */
     fun signedWithCurrentAppKey(context: Context, apk: File): Boolean =
         signedWithCurrentAppKey(context, context.packageManager.getPackageArchiveInfo(apk.path, SignatureFlags))
 
