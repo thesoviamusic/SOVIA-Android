@@ -5,6 +5,7 @@ import androidx.sqlite.db.SupportSQLiteOpenHelper
 import com.mochyy.mochymusic.db.InternalDatabase
 import com.sovia.music.db.daos.SpeedDialDao
 import com.sovia.music.db.entities.SpeedDialItem
+import com.sovia.music.db.entities.SpeedDialType
 import com.music.innertube.models.YTItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -22,6 +23,9 @@ class MusicDatabase(
         get() = delegate.speedDialDao
 
     suspend fun pinToSpeedDial(item: SpeedDialItem) {
+        require(item.id.isNotBlank()) { "A speed dial item must have an ID" }
+        require(item.title.isNotBlank()) { "A speed dial item must have a title" }
+        require(SpeedDialType.fromStored(item.type) != null) { "Unsupported speed dial type: ${item.type}" }
         delegate.withTransaction {
             if (!speedDialDao.isPinnedNow(item.id) && speedDialDao.count() >= SpeedDialDao.MaxPinned) {
                 speedDialDao.oldest()?.let { speedDialDao.delete(it.id) }
