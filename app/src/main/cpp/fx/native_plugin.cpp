@@ -24,7 +24,7 @@ constexpr int kMaxNativeParams = 64;
 constexpr int kMaxNativeMeters = 32;
 
 bool validProcessor(const sovia_fx_processor* p) {
-    if (p == nullptr || p->abi != SOVIA_FX_ABI || p->id == nullptr || p->id[0] == '\\0' ||
+    if (p == nullptr || p->abi != SOVIA_FX_ABI || p->id == nullptr || p->id[0] == '\0' ||
         p->create == nullptr || p->destroy == nullptr || p->process == nullptr) {
         return false;
     }
