@@ -3,6 +3,8 @@ package com.mochyy.mochymusic.module.monochrome
 import com.mochyy.mochymusic.module.AccountState
 import com.mochyy.mochymusic.module.CatalogTrack
 import com.mochyy.mochymusic.module.DiagnosticStep
+import com.mochyy.mochymusic.module.FlacStreamInfo
+import com.mochyy.mochymusic.module.FlacStreamInfoParser
 import com.mochyy.mochymusic.module.HttpRequest
 import com.mochyy.mochymusic.module.HttpResponse
 import com.mochyy.mochymusic.module.MatchedTrack
@@ -351,26 +353,8 @@ class MonochromeModule : SourceModule, ServerListModule {
         return reason.takeIf { System.currentTimeMillis() - markedAt < UnreachableRetryMs }
     }
 
-    /** what a FLAC file's STREAMINFO says: its bit depth and sample rate */
-    internal class FlacInfo(val bitsPerSample: Int, val sampleRate: Int) {
-        val hiRes: Boolean get() = bitsPerSample > 16 || sampleRate > 48_000
-        private val rate: String get() = if (sampleRate % 1000 == 0) "${sampleRate / 1000}" else String.format("%.1f", sampleRate / 1000.0)
-        val shortLabel: String get() = if (hiRes) "Hi-Res FLAC" else "FLAC"
-        val label: String get() = "$shortLabel · $bitsPerSample-bit / $rate kHz"
-    }
-
-    /**
-     * "fLaC", then the STREAMINFO block: 4 bytes of header, then (after the block and frame
-     * sizes, 10 bytes) 20 bits of sample rate, 3 of channels - 1, 5 of bits per sample - 1.
-     */
-    internal fun flacInfo(bytes: ByteArray): FlacInfo? {
-        if (bytes.size < 4 || bytes.copyOfRange(0, 4).decodeToString() != "fLaC") return null
-        if (bytes.size < 4 + 4 + 18) return FlacInfo(16, 44_100)
-        val b = bytes.copyOfRange(8, 26).map { it.toInt() and 0xff }
-        val sampleRate = (b[10] shl 12) or (b[11] shl 4) or (b[12] shr 4)
-        val bits = (((b[12] and 0x01) shl 4) or (b[13] shr 4)) + 1
-        return if (sampleRate in 8_000..768_000 && bits in 8..32) FlacInfo(bits, sampleRate) else FlacInfo(16, 44_100)
-    }
+    internal typealias FlacInfo = FlacStreamInfo
+    internal fun flacInfo(bytes: ByteArray): FlacInfo? = FlacStreamInfoParser.parse(bytes)
 
     private fun JsonObject.string(name: String): String? = (this[name] as? JsonPrimitive)?.contentOrNull
 
