@@ -20,7 +20,7 @@ import com.sovia.music.module.api.SignInSpec
 import com.sovia.music.module.api.SourceModule
 import com.sovia.music.module.api.TrackMetadata
 import com.sovia.music.module.api.TrackQuery
-import com.sovia.music.module.api.bridge.BridgedModule
+import com.sovia.music.module.bridge.BridgedModule
 import com.sovia.music.modules.AudioModule
 import com.sovia.music.modules.ModuleAudio
 import com.sovia.music.modules.skin.ModuleSkin
