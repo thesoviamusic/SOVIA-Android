@@ -489,7 +489,7 @@ class AppleMusicModule : SourceModule {
         )
         private val AssetScriptPattern = Regex("""/assets/index(?:-legacy)?[~-][a-zA-Z0-9_-]+\.js""")
         private val DeveloperTokenPattern = Regex("""eyJ[a-zA-Z0-9_-]+\.eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+""")
-        private val JwtExpiryPattern = Regex(""""exp":(\\d+)""")
+        private val JwtExpiryPattern = Regex(""""exp":(\d+)""")
 
         /** Apple turns non-browser clients away; the web player's own headers */
         private val webHeaders = mapOf(
@@ -500,10 +500,9 @@ class AppleMusicModule : SourceModule {
 
         internal fun jwtPayload(token: String): String? {
         if (token.length > MaxTokenLength) return null
+        val payload = token.split(".").getOrNull(1) ?: return null
         return runCatching {
-            val parts = token.split(".")
-            if (parts.size != 3) return null
-            String(Base64.getUrlDecoder().decode(parts[1]), Charsets.UTF_8)
+            String(Base64.getUrlDecoder().decode(payload), Charsets.UTF_8)
         }.getOrNull()
     }
 
