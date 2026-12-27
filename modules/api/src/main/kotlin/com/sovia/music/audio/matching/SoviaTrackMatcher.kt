@@ -105,7 +105,7 @@ object SoviaTrackMatcher {
         value = featureSuffixPattern.replace(value, " ")
         value = suffixDecorationPattern.replace(value, " ")
         phraseDecorations.forEach { phrase ->
-            value = value.replace(Regex("""(?i)\\b${Regex.escape(phrase)}\\b"""), " ")
+            value = value.replace(Regex("""(?i)\b${Regex.escape(phrase)}\b"""), " ")
         }
         val tokens = tokenPattern.findAll(value).map { it.value }.toList()
         val kept = tokens.filterNot { it in decorationMarkers || it == "the" || it == "and" }
