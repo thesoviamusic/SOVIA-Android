@@ -151,19 +151,16 @@ object TrackMatcher {
         val catalog = artistTokens(catalogArtists)
         if (catalog.isEmpty()) return 0f
 
-        val requested = queryArtists.map(::artistTokens).filter { it.isNotEmpty() }
+        val requested = queryArtists.flatMap(::artistTokens).toSet()
         if (requested.isEmpty()) return 0f
 
-        // One credited artist may be written as a joined string in a provider response.
-        val bestSingle = requested.maxOfOrNull { artist ->
-            val shared = artist.count { it in catalog }.toFloat()
-            shared / artist.size.toFloat()
-        } ?: 0f
-
-        val requestedUnion = requested.flatten().toSet()
-        val catalogCoverage = requestedUnion.count { it in catalog }.toFloat() /
-            requestedUnion.size.coerceAtLeast(1).toFloat()
-        return max(bestSingle, catalogCoverage * 0.92f).coerceIn(0f, 1f)
+        // F1 balances missing requested performers against extra catalog-side credits.
+        val shared = requested.count { it in catalog }.toFloat()
+        val recall = shared / requested.size.toFloat()
+        val precision = shared / catalog.size.toFloat()
+        val denominator = precision + recall
+        if (denominator == 0f) return 0f
+        return (2f * precision * recall / denominator).coerceIn(0f, 1f)
     }
 
     private fun artistTokens(value: String): List<String> =
