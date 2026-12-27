@@ -38,7 +38,7 @@ class MusicDatabase(
         combine(speedDialDao.getAll(), playlistsByCreateDateAsc()) { pinned, playlists ->
             val covers = playlists.associate { it.id to it.thumbnailUrl }
             pinned.map { item ->
-                val cover = if (item.type == "PLAYLIST") covers[item.id] ?: item.thumbnailUrl else item.thumbnailUrl
+                val cover = if (item.type == SpeedDialType.PLAYLIST.storedValue) covers[item.id] ?: item.thumbnailUrl else item.thumbnailUrl
                 item.copy(thumbnailUrl = cover).toYTItem()
             }
         }
