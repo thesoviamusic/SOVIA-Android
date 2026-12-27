@@ -5901,7 +5901,7 @@ class MusicService :
             // the tempo is set before anything plays: changing it later drains and resets the
             // audio chain, which would cut into the transition
             incoming.playbackParameters = parameters
-            incoming.volume = if (isMuted.value) 0f else playerVolume.value
+            incoming.volume = SoviaAudioVolumePolicy.calculate(playerVolume.value, muted = isMuted.value, ducked = false)
             updateTrackLevel(incoming)
             incoming.playWhenReady = false
             // not prepared here: the director arms its renderer first, so not even the audio it
