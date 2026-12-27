@@ -136,7 +136,9 @@ class AppleMusicModule : SourceModule {
 
     private fun verifyAccount(retried: Boolean): AccountState {
         if (userToken == null) return AccountState.SignedOut
-        val response = api("/v1/me/storefront")
+        val response = runCatching { api("/v1/me/storefront") }.getOrElse {
+            return AccountState.Expired("Apple Music couldn't be reached")
+        }
         if (response.code == 401 || response.code == 403) {
             // the developer token may just have rotated; try the current one, once, before giving up
             if (!retried && refreshDeveloperToken()) return verifyAccount(retried = true)
@@ -202,7 +204,11 @@ class AppleMusicModule : SourceModule {
         }
         if (missedAt != null) misses.remove(key)
         report(DiagnosticStep("Find the song", null, "Searching Apple Music ($region)…"))
-        val ranked = matches[key]?.let { listOf(TrackMatcher.Scored(it, TrackMatcher.score(track, it))) } ?: match(track, region)
+        val ranked = matches[key]?.let { listOf(TrackMatcher.Scored(it, TrackMatcher.score(track, it))) }
+            ?: runCatching { match(track, region) }.getOrElse {
+                report(DiagnosticStep("Find the song", false, "Apple Music search could not be completed"))
+                return ResolveResult.Unavailable("Apple Music search could not be completed")
+            }
         if (ranked.isEmpty()) {
             misses[key] = now
             report(DiagnosticStep("Find the song", false, "No matching recording of “${track.title}” in $region"))
@@ -247,15 +253,19 @@ class AppleMusicModule : SourceModule {
             put("salableAdamId", song.id)
             put("language", "en-US")
         }.toString().toByteArray()
-        val response = host.http(
-            HttpRequest(
-                WebPlaybackUrl,
+        val response = runCatching {
+            host.http(
+                HttpRequest(
+                    WebPlaybackUrl,
                 method = "POST",
                 headers = webHeaders + mapOf("Authorization" to "Bearer ${developerToken()}", "Media-User-Token" to token),
                 body = body,
-                contentType = "application/json",
+                    contentType = "application/json",
+                )
             )
-        )
+        }.getOrElse {
+            return StreamAttempt.Problem("Apple web playback could not be reached")
+        }
         if (!response.ok) return StreamAttempt.Problem("Web playback answered ${response.code}")
         val answer = parse(response)
         val entry = answer.array("songList")?.firstOrNull()?.jsonObject
@@ -370,7 +380,7 @@ class AppleMusicModule : SourceModule {
         if (response.body.size > MaxLicenseResponseBytes) throw IOException("Apple's license response is too large")
         val answer = parse(response)
         val status = (answer["status"] as? JsonPrimitive)?.intOrNull
-        val license = answer.string("license")
+        val license = answer.string("license", MaxLicenseBase64Characters)
         if (status != 0 || license == null) {
             val message = answer.string("customerMessage") ?: "status $status"
             if (status == -1002) host.storage.set("expired", message)
@@ -429,8 +439,10 @@ class AppleMusicModule : SourceModule {
             .getOrElse { JsonObject(emptyMap()) }
     }
 
-    private fun JsonObject.string(name: String): String? =
-        (this[name] as? JsonPrimitive)?.contentOrNull?.takeIf { it.length <= MaxTextFieldLength }
+    private fun JsonObject.string(
+        name: String,
+        maxLength: Int = MaxTextFieldLength,
+    ): String? = (this[name] as? JsonPrimitive)?.contentOrNull?.takeIf { it.length <= maxLength }
     private fun JsonObject.array(name: String): JsonArray? = this[name] as? JsonArray
     /** the object, or an empty one: Apple leaves fields out freely */
     private val JsonElement.jsonObject: JsonObject get() = this as? JsonObject ?: JsonObject(emptyMap())
@@ -478,7 +490,7 @@ class AppleMusicModule : SourceModule {
         private const val MaxJsonBytes = 1_048_576
         private const val MaxPlaylistBytes = 1_048_576
         private const val MaxLicenseBytes = 512 * 1_024
-        private const val MaxLicenseResponseBytes = 1 * 1_024 * 1_024
+        private const val MaxLicenseResponseBytes = 512 * 1_024
         private const val MaxLicenseBase64Characters = ((MaxLicenseResponseBytes + 2) / 3) * 4 + 4
         private val StorefrontPattern = Regex("^[a-z]{2}$")
         private val AllowedTokenHosts = setOf(
@@ -489,7 +501,7 @@ class AppleMusicModule : SourceModule {
         )
         private val AssetScriptPattern = Regex("""/assets/index(?:-legacy)?[~-][a-zA-Z0-9_-]+\.js""")
         private val DeveloperTokenPattern = Regex("""eyJ[a-zA-Z0-9_-]+\.eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+""")
-        private val JwtExpiryPattern = Regex(""""exp":(\d+)""")
+        private val JwtExpiryPattern = Regex(""""exp"\s*:\s*(\d+)""")
 
         /** Apple turns non-browser clients away; the web player's own headers */
         private val webHeaders = mapOf(
