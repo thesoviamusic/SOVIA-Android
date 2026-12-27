@@ -48,6 +48,14 @@ class TrackMatcherTest {
     }
 
     @Test
+    fun everyRequestedPerformerContributesToArtistConfidence() {
+        val wanted = query(artists = listOf("Benny Blanco", "Halsey", "Khalid"))
+        val fullCredits = track(artist = "Benny Blanco & Halsey & Khalid")
+        val partialCredits = track(artist = "Benny Blanco")
+        assertTrue(TrackMatcher.score(wanted, fullCredits) > TrackMatcher.score(wanted, partialCredits))
+    }
+
+    @Test
     fun durationMismatchReducesConfidenceAndCanRejectCandidate() {
         val farLonger = track(durationMs = 300_000L)
         assertTrue(TrackMatcher.score(query(), farLonger) < TrackMatcher.score(query(), track()))
