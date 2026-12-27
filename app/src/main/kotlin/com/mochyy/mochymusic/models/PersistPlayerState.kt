@@ -4,6 +4,7 @@ package com.mochyy.mochymusic.models
 
 import java.io.Serializable
 
+/** Serialized player state: retain this package and class name for upgrade compatibility. */
 data class PersistPlayerState(
     val playWhenReady: Boolean,
     val repeatMode: Int,
