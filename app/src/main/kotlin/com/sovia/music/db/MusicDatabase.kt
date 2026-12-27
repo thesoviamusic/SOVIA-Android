@@ -7,10 +7,8 @@ import com.sovia.music.db.daos.SpeedDialDao
 import com.sovia.music.db.entities.SpeedDialItem
 import com.sovia.music.db.entities.SpeedDialType
 import com.music.innertube.models.YTItem
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.withContext
 
 /**
  * App-facing database facade. Room schema ownership stays in the legacy InternalDatabase
@@ -62,16 +60,11 @@ class MusicDatabase(
             }
         }
 
-    suspend fun withTransaction(block: suspend MusicDatabase.() -> Unit) =
-        with(delegate) {
-            withContext(Dispatchers.IO) {
-                runInTransaction {
-                    kotlinx.coroutines.runBlocking {
-                        block(this@MusicDatabase)
-                    }
-                }
-            }
+    suspend fun withTransaction(block: suspend MusicDatabase.() -> Unit) {
+        delegate.withTransaction {
+            block(this@MusicDatabase)
         }
+    }
 
     fun close() = delegate.close()
 }
