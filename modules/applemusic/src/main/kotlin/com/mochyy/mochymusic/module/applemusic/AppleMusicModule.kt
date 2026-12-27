@@ -19,6 +19,8 @@ import com.mochyy.mochymusic.module.StreamOption
 import com.mochyy.mochymusic.module.TrackQuery
 import com.sovia.music.audio.matching.CatalogTrack
 import com.sovia.music.audio.matching.SoviaTrackMatcher as TrackMatcher
+import com.sovia.music.audio.hls.AppleHls
+import com.sovia.music.audio.hls.indexOf
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
