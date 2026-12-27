@@ -208,19 +208,19 @@
         <item>Módulos de pago</item>
         <item>Los módulos de pago se adquieren a través de sus creadores en Discord.</item>
         <item>Versiones oficiales</item>
-        <item>La tienda solo está disponible en compilaciones oficiales de Mochy.</item>
+        <item>La tienda solo está disponible en compilaciones oficiales de SOVIA.</item>
         <item>Cambios</item>
         <item>Estos términos pueden actualizarse en el futuro.</item>
     </string-array>
     <string name="module_store_next">Siguiente</string>
     <string name="module_store_read_first">Lee hasta el final para continuar</string>
     <string name="module_store_fork_title">Estás usando un fork</string>
-    <string name="module_store_fork_body">Esta versión de Mochy no es una compilación oficial.</string>
+    <string name="module_store_fork_body">Esta versión de SOVIA no es una compilación oficial.</string>
     <string name="module_store_fork_users_title">Lo que esto significa para ti</string>
     <string name="module_store_fork_users">No puedes abrir la Tienda de Módulos en esta versión. Todo lo demás funciona normalmente.</string>
-    <string name="module_store_fork_devs_title">¿Creando tu propia versión de Mochy?</string>
+    <string name="module_store_fork_devs_title">¿Creando tu propia versión de SOVIA?</string>
     <string name="module_store_fork_devs">La tienda solo responde a compilaciones oficiales con firmas autorizadas.</string>
-    <string name="module_store_fork_get">Obtener Mochy oficial</string>
+    <string name="module_store_fork_get">Obtener SOVIA oficial</string>
     <string name="experimental_simulate_fork_title">Simular ser un fork</string>
     <string name="experimental_simulate_fork_desc">La tienda tratará este dispositivo como un fork para pruebas.</string>
     <string name="module_store_update_title">Hay una actualización</string>
@@ -242,7 +242,7 @@
 
     <string name="module_page_play">Reproducir</string>
     <string name="module_page_shuffle">Aleatorio</string>
-    <string name="module_page_original">Abrir página de Mochy</string>
+    <string name="module_page_original">Abrir página de SOVIA</string>
     <string name="module_page_use_player">Usar este reproductor</string>
     <string name="module_page_more_songs">Mostrar más</string>
     <string name="module_page_no_player">Activa este módulo para ver su reproductor aquí.</string>

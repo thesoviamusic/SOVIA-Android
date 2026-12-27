@@ -196,7 +196,7 @@
     <!-- buttons and notes on a module's own pages, and on pages a module shows in place of Mochy's -->
     <string name="module_page_play">Reproduzir</string>
     <string name="module_page_shuffle">Aleatório</string>
-    <string name="module_page_original">Abrir página do Mochy</string>
+    <string name="module_page_original">Abrir página do SOVIA</string>
     <string name="module_page_use_player">Usar este reprodutor</string>
     <string name="module_page_more_songs">Mostrar mais</string>
     <string name="module_page_no_player">Ative este módulo para ver o reprodutor dele aqui.</string>
