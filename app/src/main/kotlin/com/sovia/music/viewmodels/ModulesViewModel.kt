@@ -9,21 +9,21 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
-import com.mochyy.mochymusic.module.AccountState
-import com.mochyy.mochymusic.module.DiagnosticStep
-import com.mochyy.mochymusic.module.ItemListModule
-import com.mochyy.mochymusic.module.ItemProblem
-import com.mochyy.mochymusic.module.ItemsAdded
-import com.mochyy.mochymusic.module.LyricsModule
-import com.mochyy.mochymusic.module.MetadataModule
-import com.mochyy.mochymusic.module.ModuleFeature
-import com.mochyy.mochymusic.module.ModuleItem
-import com.mochyy.mochymusic.module.ModuleServer
-import com.mochyy.mochymusic.module.ResolveResult
-import com.mochyy.mochymusic.module.ServerListModule
-import com.mochyy.mochymusic.module.ServerProblem
-import com.mochyy.mochymusic.module.StreamDrm
-import com.mochyy.mochymusic.module.TrackQuery
+import com.sovia.music.module.api.AccountState
+import com.sovia.music.module.api.DiagnosticStep
+import com.sovia.music.module.api.ItemListModule
+import com.sovia.music.module.api.ItemProblem
+import com.sovia.music.module.api.ItemsAdded
+import com.sovia.music.module.api.LyricsModule
+import com.sovia.music.module.api.MetadataModule
+import com.sovia.music.module.api.ModuleFeature
+import com.sovia.music.module.api.ModuleItem
+import com.sovia.music.module.api.ModuleServer
+import com.sovia.music.module.api.ResolveResult
+import com.sovia.music.module.api.ServerListModule
+import com.sovia.music.module.api.ServerProblem
+import com.sovia.music.module.api.StreamDrm
+import com.sovia.music.module.api.TrackQuery
 import com.sovia.music.modules.ModuleRegistry
 import com.sovia.music.modules.SourceModules
 import com.music.innertube.YouTube
@@ -465,7 +465,7 @@ class ModulesViewModel @Inject constructor(
      * whole path playback takes (playlist, segments, DRM sessions, the decoder), nothing faked.
      */
     @androidx.annotation.OptIn(UnstableApi::class)
-    private suspend fun checkPlayback(stream: com.mochyy.mochymusic.module.SourceStream): String {
+    private suspend fun checkPlayback(stream: com.sovia.music.module.api.SourceStream): String {
         val safe = com.sovia.music.modules.security.ModuleUrlGuard.sanitizeStream(stream)
             ?: throw java.io.IOException("Blocked unsafe stream URL")
         val drm = safe.drm as? StreamDrm.Widevine
@@ -487,7 +487,7 @@ class ModulesViewModel @Inject constructor(
             val item = androidx.media3.common.MediaItem.Builder()
                 .setUri(safe.url)
                 .apply {
-                    if (safe.format == com.mochyy.mochymusic.module.StreamFormat.Hls) setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
+                    if (safe.format == com.sovia.music.module.api.StreamFormat.Hls) setMimeType(androidx.media3.common.MimeTypes.APPLICATION_M3U8)
                     if (drm != null) setDrmConfiguration(
                         androidx.media3.common.MediaItem.DrmConfiguration.Builder(C.WIDEVINE_UUID).setMultiSession(true).build()
                     )
