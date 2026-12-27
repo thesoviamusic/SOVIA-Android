@@ -60,7 +60,7 @@ class TrackMatcherTest {
     }
 
     @Test
-    fun durationMismatchReducesConfidenceAndCanRejectCandidate() {
+    fun durationMismatchReducesConfidence() {
         val farLonger = track(durationMs = 300_000L)
         assertTrue(TrackMatcher.score(query(), farLonger) < TrackMatcher.score(query(), track()))
     }
