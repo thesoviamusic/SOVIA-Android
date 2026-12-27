@@ -1,21 +1,21 @@
 package com.sovia.music.module.jiosaavn
 
-import com.mochyy.mochymusic.module.AccountState
+import com.sovia.music.module.api.AccountState
 import com.sovia.music.audio.matching.CatalogTrack
-import com.mochyy.mochymusic.module.DiagnosticStep
-import com.mochyy.mochymusic.module.HttpRequest
-import com.mochyy.mochymusic.module.MatchedTrack
-import com.mochyy.mochymusic.module.ModuleChoice
-import com.mochyy.mochymusic.module.ModuleHost
-import com.mochyy.mochymusic.module.ModuleInfo
-import com.mochyy.mochymusic.module.NO_ACCOUNT_LABEL
-import com.mochyy.mochymusic.module.ResolveResult
-import com.mochyy.mochymusic.module.SourceModule
-import com.mochyy.mochymusic.module.SourceStream
-import com.mochyy.mochymusic.module.StreamFormat
-import com.mochyy.mochymusic.module.StreamOption
+import com.sovia.music.module.api.DiagnosticStep
+import com.sovia.music.module.api.HttpRequest
+import com.sovia.music.module.api.MatchedTrack
+import com.sovia.music.module.api.ModuleChoice
+import com.sovia.music.module.api.ModuleHost
+import com.sovia.music.module.api.ModuleInfo
+import com.sovia.music.module.api.NO_ACCOUNT_LABEL
+import com.sovia.music.module.api.ResolveResult
+import com.sovia.music.module.api.SourceModule
+import com.sovia.music.module.api.SourceStream
+import com.sovia.music.module.api.StreamFormat
+import com.sovia.music.module.api.StreamOption
 import com.sovia.music.audio.matching.SoviaTrackMatcher as TrackMatcher
-import com.mochyy.mochymusic.module.TrackQuery
+import com.sovia.music.module.api.TrackQuery
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
