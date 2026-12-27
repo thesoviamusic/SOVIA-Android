@@ -51,7 +51,7 @@ class CastConnectionHandler(
     private var castSession: CastSession? = null
     private var initialized = false
     @Volatile private var released = false
-    private var discoveryActive = false
+    @Volatile private var discoveryActive = false
 
     private val _isCasting = MutableStateFlow(false)
     val isCasting: StateFlow<Boolean> = _isCasting.asStateFlow()
