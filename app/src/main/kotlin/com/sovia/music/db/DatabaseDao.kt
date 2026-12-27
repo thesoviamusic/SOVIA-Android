@@ -96,34 +96,10 @@ interface DatabaseDao {
         descending: Boolean,
     ) = when (sortType) {
         SongSortType.CREATE_DATE -> songsByCreateDateAsc()
-        SongSortType.NAME ->
-            songsByNameAsc().map { songs ->
-                val collator = Collator.getInstance(Locale.getDefault())
-                collator.strength = Collator.PRIMARY
-                songs.sortedWith(compareBy(collator) { it.song.title })
-            }
-
-        SongSortType.ARTIST ->
-            songsByRowIdAsc().map { songs ->
-                val collator = Collator.getInstance(Locale.getDefault())
-                collator.strength = Collator.PRIMARY
-                songs
-                    .sortedWith(
-                        compareBy(collator) { song ->
-                            song.artists.joinToString("") { it.name }
-                        },
-                    ).groupBy { it.album?.title }
-                    .flatMap { (_, songsByAlbum) ->
-                        songsByAlbum.sortedBy { album ->
-                            album.artists.joinToString(
-                                "",
-                            ) { it.name }
-                        }
-                    }
-            }
-
+        SongSortType.NAME -> songsByNameAsc()
+        SongSortType.ARTIST -> songsByRowIdAsc()
         SongSortType.PLAY_TIME -> songsByPlayTimeAsc()
-    }.map { it.reversed(descending) }
+    }.map { rows -> SongListOrdering.order(rows, sortType, descending) }
 
     @Transaction
     @Query("SELECT * FROM song WHERE isLocal = 1 ORDER BY rowId")
@@ -146,34 +122,10 @@ interface DatabaseDao {
         descending: Boolean,
     ) = when (sortType) {
         SongSortType.CREATE_DATE -> localSongsByCreateDateAsc()
-        SongSortType.NAME ->
-            localSongsByNameAsc().map { songs ->
-                val collator = Collator.getInstance(Locale.getDefault())
-                collator.strength = Collator.PRIMARY
-                songs.sortedWith(compareBy(collator) { it.song.title })
-            }
-
-        SongSortType.ARTIST ->
-            localSongsByRowIdAsc().map { songs ->
-                val collator = Collator.getInstance(Locale.getDefault())
-                collator.strength = Collator.PRIMARY
-                songs
-                    .sortedWith(
-                        compareBy(collator) { song ->
-                            song.artists.joinToString("") { it.name }
-                        },
-                    ).groupBy { it.album?.title }
-                    .flatMap { (_, songsByAlbum) ->
-                        songsByAlbum.sortedBy { album ->
-                            album.artists.joinToString(
-                                "",
-                            ) { it.name }
-                        }
-                    }
-            }
-
+        SongSortType.NAME -> localSongsByNameAsc()
+        SongSortType.ARTIST -> localSongsByRowIdAsc()
         SongSortType.PLAY_TIME -> localSongsByPlayTimeAsc()
-    }.map { it.reversed(descending) }
+    }.map { rows -> SongListOrdering.order(rows, sortType, descending) }
 
     @Transaction
     @Query("SELECT * FROM song WHERE liked ORDER BY rowId")
