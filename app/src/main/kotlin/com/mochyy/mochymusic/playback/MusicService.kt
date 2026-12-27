@@ -4855,6 +4855,7 @@ class MusicService :
         selfControllerFuture?.let { MediaController.releaseFuture(it) }
         selfControllerFuture = null
 
+        if (::audioFocusController.isInitialized) audioFocusController.release()
         audioManager.unregisterAudioDeviceCallback(audioDeviceCallback)
         audioOutputs.release()
         audioPass.release()
@@ -4867,7 +4868,6 @@ class MusicService :
         playReporter.onSongStop()
         connectivityObserver.unregister()
         callWatcher.stop()
-        if (::audioFocusController.isInitialized) audioFocusController.release() else abandonAudioFocus()
         releaseLoudnessEnhancer()
         releaseEightDReverb()
         if (mixItPreviewInit) mixItPreview.stop()
