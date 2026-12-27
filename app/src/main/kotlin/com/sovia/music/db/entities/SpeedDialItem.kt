@@ -21,15 +21,15 @@ data class SpeedDialItem(
     val createDate: Long = System.currentTimeMillis()
 ) {
     fun toYTItem(): YTItem {
-        return when (type) {
-            "SONG" -> SongItem(
+        return when (SpeedDialType.fromStored(type)) {
+            SpeedDialType.SONG -> SongItem(
                 id = id,
                 title = title,
                 artists = subtitle?.split(", ")?.map { Artist(name = it, id = null) } ?: emptyList(),
                 thumbnail = thumbnailUrl ?: "",
                 explicit = explicit
             )
-            "ALBUM" -> AlbumItem(
+            SpeedDialType.ALBUM -> AlbumItem(
                 browseId = id,
                 playlistId = secondaryId ?: "",
                 title = title,
@@ -37,14 +37,14 @@ data class SpeedDialItem(
                 thumbnail = thumbnailUrl ?: "",
                 explicit = explicit
             )
-            "ARTIST" -> ArtistItem(
+            SpeedDialType.ARTIST -> ArtistItem(
                 id = id,
                 title = title,
                 thumbnail = thumbnailUrl,
                 shuffleEndpoint = null,
                 radioEndpoint = null
             )
-            "PLAYLIST" -> PlaylistItem(
+            SpeedDialType.PLAYLIST -> PlaylistItem(
                 id = id,
                 title = title,
                 author = subtitle?.let { Artist(name = it, id = null) },
@@ -54,7 +54,7 @@ data class SpeedDialItem(
                 shuffleEndpoint = null,
                 radioEndpoint = null
             )
-            else -> throw IllegalArgumentException("Unknown type: $type")
+            else -> throw IllegalArgumentException("Unsupported speed dial type: $type")
         }
     }
 
@@ -66,7 +66,7 @@ data class SpeedDialItem(
                     title = item.title,
                     subtitle = item.artists.joinToString(", ") { it.name },
                     thumbnailUrl = item.thumbnail,
-                    type = "SONG",
+                    type = SpeedDialType.SONG.storedValue,
                     explicit = item.explicit
                 )
                 is AlbumItem -> SpeedDialItem(
@@ -75,21 +75,21 @@ data class SpeedDialItem(
                     title = item.title,
                     subtitle = item.artists?.joinToString(", ") { it.name },
                     thumbnailUrl = item.thumbnail,
-                    type = "ALBUM",
+                    type = SpeedDialType.ALBUM.storedValue,
                     explicit = item.explicit
                 )
                 is ArtistItem -> SpeedDialItem(
                     id = item.id,
                     title = item.title,
                     thumbnailUrl = item.thumbnail,
-                    type = "ARTIST"
+                    type = SpeedDialType.ARTIST.storedValue
                 )
                 is PlaylistItem -> SpeedDialItem(
                     id = item.id,
                     title = item.title,
                     subtitle = item.author?.name,
                     thumbnailUrl = item.thumbnail,
-                    type = "PLAYLIST"
+                    type = SpeedDialType.PLAYLIST.storedValue
                 )
             }
         }
