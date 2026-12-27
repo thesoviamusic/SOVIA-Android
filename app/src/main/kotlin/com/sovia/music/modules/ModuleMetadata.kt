@@ -2,9 +2,9 @@
 
 package com.sovia.music.modules
 
-import com.mochyy.mochymusic.module.MetadataModule
-import com.mochyy.mochymusic.module.TrackMetadata
-import com.mochyy.mochymusic.module.TrackQuery
+import com.sovia.music.module.api.MetadataModule
+import com.sovia.music.module.api.TrackMetadata
+import com.sovia.music.module.api.TrackQuery
 import com.sovia.music.modules.security.ModuleUrlGuard
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
