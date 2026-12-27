@@ -42,10 +42,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.SubcomposeAsyncImage
 import com.sovia.music.R
-import com.mochyy.mochymusic.module.AccountState
-import com.mochyy.mochymusic.module.ModuleFeature
-import com.mochyy.mochymusic.module.applemusic.AppleMusicModule
-import com.mochyy.mochymusic.module.monochrome.MonochromeModule
+import com.sovia.music.module.api.AccountState
+import com.sovia.music.module.api.ModuleFeature
+import com.sovia.music.module.api.applemusic.AppleMusicModule
+import com.sovia.music.module.api.monochrome.MonochromeModule
 import com.sovia.music.modules.ModuleEntry
 import com.sovia.music.modules.ModuleOrigin
 import com.sovia.music.modules.browser.ModuleFeed
