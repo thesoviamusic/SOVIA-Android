@@ -348,7 +348,7 @@ internal object Wire {
 
     fun serversFrom(element: JsonElement) = element.objects().map { ModuleServer(it.text("url").orEmpty(), it.text("name").orEmpty(), it.bool("builtIn")) }
 
-    // a problem a newer module knows and this mochy doesn't still reads as one
+    // a problem a newer module knows and SOVIA doesn't still reads as one
     fun serverProblemFrom(element: JsonElement): ServerProblem? =
         (element as? JsonPrimitive)?.contentOrNull?.let { enumOrNull<ServerProblem>(it) ?: ServerProblem.NotAServer }
 
