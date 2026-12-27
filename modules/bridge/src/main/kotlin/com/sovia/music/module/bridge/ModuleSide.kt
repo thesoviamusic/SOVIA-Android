@@ -109,7 +109,7 @@ class ModuleSide : ModuleBridge, SurfaceBridge {
             }
             "license" -> {
                 val server = licenseFor(args.text("id"))
-                val challenge = decodeLicensePayload(args.text("challenge").orEmpty())
+                val challenge = decodeLicensePayload((args["challenge"] as? JsonPrimitive)?.contentOrNull.orEmpty())
                 JsonPrimitive(encodeLicensePayload(server.acquire(challenge)))
             }
             else -> throw IllegalArgumentException("Unsupported module request: $method")
