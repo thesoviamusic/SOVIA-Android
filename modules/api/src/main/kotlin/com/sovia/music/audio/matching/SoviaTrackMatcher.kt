@@ -41,9 +41,11 @@ object SoviaTrackMatcher {
         Orchestral(setOf("orchestral", "symphonic")),
     }
 
-    private val phraseDecorations = listOf(
+    private val phraseDecorationPatterns = listOf(
         "official music video", "music video", "lyric video", "lyrics video", "official lyrics",
-    )
+    ).map { Regex("""(?i)\b${Regex.escape(it)}\b""") }
+    private val artistStopWords = setOf("the", "and", "with", "feat", "featuring", "ft", "x")
+    private val whitespacePattern = Regex("\\s+")
     private val decorationMarkers = setOf(
         "official", "video", "audio", "lyrics", "lyric", "visualizer", "visualiser",
         "hd", "4k", "explicit", "clean", "remaster", "remastered",
@@ -104,8 +106,8 @@ object SoviaTrackMatcher {
         value = featurePattern.replace(value, " ")
         value = featureSuffixPattern.replace(value, " ")
         value = suffixDecorationPattern.replace(value, " ")
-        phraseDecorations.forEach { phrase ->
-            value = value.replace(Regex("""(?i)\b${Regex.escape(phrase)}\b"""), " ")
+        phraseDecorationPatterns.forEach { pattern ->
+            value = pattern.replace(value, " ")
         }
         val tokens = tokenPattern.findAll(value).map { it.value }.toList()
         val kept = tokens.filterNot { it in decorationMarkers || it == "the" || it == "and" }
@@ -179,7 +181,7 @@ object SoviaTrackMatcher {
     private fun artistTokens(value: String): List<String> =
         tokenPattern.findAll(fold(value))
             .map { it.value }
-            .filterNot { it in setOf("the", "and", "with", "feat", "featuring", "ft", "x") }
+            .filterNot { it in artistStopWords }
             .toList()
 
     private fun runtimeSimilarity(wantedMs: Long?, actualMs: Long?): Float {
@@ -217,7 +219,7 @@ object SoviaTrackMatcher {
         return decomposed
             .filterNot { Character.getType(it) == Character.NON_SPACING_MARK.toInt() }
             .replace('&', ' ')
-            .replace(Regex("\\s+"), " ")
+            .replace(whitespacePattern, " ")
             .trim()
     }
 
