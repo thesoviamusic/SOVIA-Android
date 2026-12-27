@@ -465,7 +465,12 @@ class CastConnectionHandler(
         val router = mediaRouter ?: return
         val selector = routeSelector ?: return
         if (!discoveryActive) {
-            router.addCallback(selector, discoveryCallback, MediaRouter.CALLBACK_FLAG_REQUEST_DISCOVERY)
+            val registered = runCatching {
+                router.addCallback(selector, discoveryCallback, MediaRouter.CALLBACK_FLAG_REQUEST_DISCOVERY)
+            }.onFailure {
+                Timber.e(it, "Failed to start Cast route discovery")
+            }.isSuccess
+            if (!registered) return
             discoveryActive = true
         }
         publishTargets()
@@ -858,5 +863,18 @@ class CastConnectionHandler(
         routeSelector = null
         castContext = null
         initialized = false
+        _isCasting.value = false
+        _isConnecting.value = false
+        _castDeviceName.value = null
+        _castPosition.value = 0L
+        _castDuration.value = 0L
+        _castIsPlaying.value = false
+        _castIsBuffering.value = false
+        _castVolume.value = 1.0f
+        _targets.value = emptyList()
+        isSyncingFromCast = false
+        currentMediaId = null
+        lastCastItemId = -1
+        isReloadingQueue = false
     }
 }
