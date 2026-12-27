@@ -215,7 +215,7 @@ class MonochromeModule : SourceModule, ServerListModule {
     }
 
     internal fun tracksIn(text: String): List<CatalogTrack> {
-        val root = runCatching { json.parseToJsonElement(text) as? JsonObject }.getOrNull() ?: return emptyList()
+        val root = parseObject(text) ?: return emptyList()
         val tracks = root["tracks"] as? JsonArray ?: return emptyList()
         return tracks.asSequence().take(SearchLimit).mapNotNull { element ->
             val t = element as? JsonObject ?: return@mapNotNull null
@@ -237,7 +237,7 @@ class MonochromeModule : SourceModule, ServerListModule {
 
     // the relay's search: every artist on one line joined by a bare &, and seconds
     internal fun relayTracksIn(text: String): List<CatalogTrack> {
-        val root = runCatching { json.parseToJsonElement(text) as? JsonObject }.getOrNull() ?: return emptyList()
+        val root = parseObject(text) ?: return emptyList()
         val rows = root["data"] as? JsonArray ?: return emptyList()
         return rows.asSequence().take(SearchLimit).mapNotNull { element ->
             val t = element as? JsonObject ?: return@mapNotNull null
@@ -286,12 +286,14 @@ class MonochromeModule : SourceModule, ServerListModule {
 
     // a real search answer of that kind, not a web page or some other api that happens to say 200
     private fun answersSearch(kind: Kind, text: String): Boolean {
-        val root = runCatching { json.parseToJsonElement(text) as? JsonObject }.getOrNull() ?: return false
+        val root = parseObject(text) ?: return false
         return root[if (kind == Kind.Streamer) "tracks" else "data"] is JsonArray
     }
 
     // a monochrome site names its server in its own scripts, so each server-looking link in them gets tried
-    private fun serverInSite(origin: String, html: String): Server? = ScriptSrc.findAll(html)
+    private fun serverInSite(origin: String, html: String): Server? {
+        if (html.length > MaxSiteHtmlChars) return null
+        return ScriptSrc.findAll(html)
         .mapNotNull { runCatching { URI("$origin/").resolve(it.groupValues[1]).toString() }.getOrNull() }
         .filter { it.startsWith("$origin/") }
         .take(MaxScripts)
@@ -301,9 +303,11 @@ class MonochromeModule : SourceModule, ServerListModule {
         .distinct()
         .take(MaxCandidates)
         .firstNotNullOfOrNull { identify(it) }
+    }
 
     // a pasted link as its own base and its site's origin, spaces and a missing https:// forgiven
     private fun linkParts(link: String): Pair<String, String>? {
+        if (link.length > MaxServerUrlLength) return null
         val text = link.trim().replace(" ", "%20").let { if ("://" in it) it else "https://$it" }
         val uri = runCatching { URI(text) }.getOrNull() ?: return null
         if (
@@ -317,7 +321,9 @@ class MonochromeModule : SourceModule, ServerListModule {
     }
 
     private fun readServers(): List<Server> = runCatching {
-        val saved = json.parseToJsonElement(host.storage.get(ServersKey) ?: return emptyList()) as JsonArray
+        val raw = host.storage.get(ServersKey) ?: return emptyList()
+        if (raw.length > MaxServerStorageChars) return emptyList()
+        val saved = json.parseToJsonElement(raw) as JsonArray
         saved.mapNotNull { element ->
             val o = element as? JsonObject ?: return@mapNotNull null
             val kind = Kind.entries.firstOrNull { it.name == o.string("kind") } ?: return@mapNotNull null
@@ -381,7 +387,13 @@ class MonochromeModule : SourceModule, ServerListModule {
     internal fun flacInfo(bytes: ByteArray): FlacInfo? =
         FlacStreamInfoParser.parse(bytes)?.let(::FlacInfo)
 
-    private fun JsonObject.string(name: String): String? = (this[name] as? JsonPrimitive)?.contentOrNull
+    private fun parseObject(text: String): JsonObject? {
+        if (text.length > MaxSearchResponseChars) return null
+        return runCatching { json.parseToJsonElement(text) as? JsonObject }.getOrNull()
+    }
+
+    private fun JsonObject.string(name: String): String? =
+        (this[name] as? JsonPrimitive)?.contentOrNull?.takeIf { it.length <= MaxTextFieldLength }
 
     private fun ModuleHost.httpOrNull(request: HttpRequest): HttpResponse? = runCatching { http(request) }.getOrNull()
 
@@ -403,6 +415,10 @@ class MonochromeModule : SourceModule, ServerListModule {
         private const val MaxSavedServers = 32
         private const val MaxServerUrlLength = 2_048
         private const val MaxServerNameLength = 128
+        private const val MaxServerStorageChars = 64 * 1_024
+        private const val MaxSearchResponseChars = 1_048_576
+        private const val MaxSiteHtmlChars = 1_048_576
+        private const val MaxTextFieldLength = 16_384
         private const val MissMemoryMs = 30L * 60 * 1000
         // how long a server that didn't answer is left alone before it's tried again
         private const val UnreachableRetryMs = 10L * 60 * 1000
