@@ -49,6 +49,9 @@ class CastConnectionHandler(
     private var routeSelector: MediaRouteSelector? = null
     private var remoteMediaClient: RemoteMediaClient? = null
     private var castSession: CastSession? = null
+    private var initialized = false
+    private var released = false
+    private var discoveryActive = false
 
     private val _isCasting = MutableStateFlow(false)
     val isCasting: StateFlow<Boolean> = _isCasting.asStateFlow()
@@ -380,33 +383,50 @@ class CastConnectionHandler(
         override fun onSessionSuspended(session: CastSession, reason: Int) {}
     }
 
+    @Synchronized
     fun initialize(): Boolean {
+        if (released) return false
+        if (initialized) return true
+
         return try {
-            castContext = CastContext.getSharedInstance(context)
-            sessionManager = castContext?.sessionManager
-            mediaRouter = MediaRouter.getInstance(context)
-            routeSelector = MediaRouteSelector.Builder()
-                .addControlCategory(CastMediaControlIntent.categoryForCast(CastMediaControlIntent.DEFAULT_MEDIA_RECEIVER_APPLICATION_ID))
+            val sharedContext = CastContext.getSharedInstance(context)
+            val manager = sharedContext.sessionManager
+            val router = MediaRouter.getInstance(context)
+            val selector = MediaRouteSelector.Builder()
+                .addControlCategory(
+                    CastMediaControlIntent.categoryForCast(
+                        CastMediaControlIntent.DEFAULT_MEDIA_RECEIVER_APPLICATION_ID,
+                    ),
+                )
                 .build()
 
-            sessionManager?.addSessionManagerListener(sessionManagerListener, CastSession::class.java)
+            castContext = sharedContext
+            sessionManager = manager
+            mediaRouter = router
+            routeSelector = selector
 
-            sessionManager?.currentCastSession?.let { session ->
+            manager.addSessionManagerListener(sessionManagerListener, CastSession::class.java)
+            initialized = true
+
+            manager.currentCastSession?.let { session ->
+                castSession = session
                 _isCasting.value = true
+                _isConnecting.value = false
                 _castDeviceName.value = session.castDevice?.friendlyName
                 remoteMediaClient = session.remoteMediaClient
                 remoteMediaClient?.registerCallback(remoteMediaClientCallback)
                 startPositionUpdates()
             }
-
             true
-        } catch (e: Exception) {
-            Timber.e(e, "Failed to initialize Cast")
+        } catch (error: Exception) {
+            Timber.e(error, "Failed to initialize Cast")
+            cleanupResources()
             false
         }
     }
 
     fun getAvailableRoutes(): List<MediaRouter.RouteInfo> {
+        if (released) return emptyList()
         val router = mediaRouter ?: return emptyList()
         val selector = routeSelector ?: return emptyList()
 
@@ -428,18 +448,31 @@ class CastConnectionHandler(
     }
 
     // only while the device sheet is open: active discovery keeps the wifi radio busy
+    @Synchronized
     fun startDiscovery() {
-        if (mediaRouter == null) initialize()
+        if (released || !initialize()) return
+        val router = mediaRouter ?: return
         val selector = routeSelector ?: return
-        mediaRouter?.addCallback(selector, discoveryCallback, MediaRouter.CALLBACK_FLAG_REQUEST_DISCOVERY)
+        if (!discoveryActive) {
+            router.addCallback(selector, discoveryCallback, MediaRouter.CALLBACK_FLAG_REQUEST_DISCOVERY)
+            discoveryActive = true
+        }
         publishTargets()
     }
 
+    @Synchronized
     fun stopDiscovery() {
-        mediaRouter?.removeCallback(discoveryCallback)
+        if (!discoveryActive) return
+        runCatching { mediaRouter?.removeCallback(discoveryCallback) }
+        discoveryActive = false
+        _targets.value = emptyList()
     }
 
     private fun publishTargets() {
+        if (released) {
+            _targets.value = emptyList()
+            return
+        }
         _targets.value = getAvailableRoutes().map { CastTarget(it.id, it.name, it.description?.takeIf { d -> d.isNotBlank() }) }
     }
 
@@ -448,16 +481,29 @@ class CastConnectionHandler(
     }
 
     fun connectToRoute(route: MediaRouter.RouteInfo) {
-
-        if (mediaRouter == null) {
-            initialize()
+        if (released || !initialize()) {
+            _isConnecting.value = false
+            return
         }
+        val router = mediaRouter ?: return
+        val selector = routeSelector ?: return
+        if (route.isDefault || !route.matchesSelector(selector)) return
+
         _isConnecting.value = true
-        mediaRouter?.selectRoute(route)
+        runCatching { router.selectRoute(route) }
+            .onFailure {
+                _isConnecting.value = false
+                Timber.e(it, "Failed to select Cast route")
+            }
     }
 
     fun disconnect() {
-        sessionManager?.endCurrentSession(true)
+        if (released) return
+        runCatching { sessionManager?.endCurrentSession(true) }
+            .onFailure {
+                _isConnecting.value = false
+                Timber.e(it, "Failed to disconnect Cast session")
+            }
     }
 
     fun loadCurrentMedia() {
@@ -747,9 +793,41 @@ class CastConnectionHandler(
         positionUpdateJob = null
     }
 
+    @Synchronized
     fun release() {
+        if (released) return
+        released = true
+        cleanupResources()
+        _isCasting.value = false
+        _isConnecting.value = false
+        _castDeviceName.value = null
+        _castPosition.value = 0L
+        _castDuration.value = 0L
+        _castIsPlaying.value = false
+        _castIsBuffering.value = false
+        _castVolume.value = 1.0f
+        _targets.value = emptyList()
+        isSyncingFromCast = false
+        currentMediaId = null
+        lastCastItemId = -1
+        isReloadingQueue = false
+    }
+
+    private fun cleanupResources() {
         stopPositionUpdates()
-        remoteMediaClient?.unregisterCallback(remoteMediaClientCallback)
-        sessionManager?.removeSessionManagerListener(sessionManagerListener, CastSession::class.java)
+        syncResetJob?.cancel()
+        syncResetJob = null
+        stopDiscovery()
+        runCatching { remoteMediaClient?.unregisterCallback(remoteMediaClientCallback) }
+        runCatching {
+            sessionManager?.removeSessionManagerListener(sessionManagerListener, CastSession::class.java)
+        }
+        remoteMediaClient = null
+        castSession = null
+        sessionManager = null
+        mediaRouter = null
+        routeSelector = null
+        castContext = null
+        initialized = false
     }
 }
