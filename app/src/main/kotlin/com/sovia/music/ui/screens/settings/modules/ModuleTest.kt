@@ -48,9 +48,9 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.sovia.music.LocalPlayerConnection
 import com.sovia.music.R
-import com.mochyy.mochymusic.module.AccountState
-import com.mochyy.mochymusic.module.DiagnosticStep
-import com.mochyy.mochymusic.module.TrackQuery
+import com.sovia.music.module.api.AccountState
+import com.sovia.music.module.api.DiagnosticStep
+import com.sovia.music.module.api.TrackQuery
 import com.sovia.music.utils.youtubeIdOrNull
 import com.sovia.music.modules.ModuleEntry
 import com.sovia.music.playback.queues.YouTubeQueue
