@@ -62,7 +62,7 @@ class FlacStreamInfoTest {
     @Test
     fun rejectsInvalidStreamProperties() {
         assertNull(FlacStreamInfoParser.parse(header(0, 16)))
-        assertNull(FlacStreamInfoParser.parse(header(44_100, 33)))
-        assertNull(FlacStreamInfoParser.parse(header(44_100, 16, channels = 9)))
+        assertNull(FlacStreamInfoParser.parse(header(44_100, 2)))
+        assertNull(FlacStreamInfoParser.parse(header(900_000, 16)))
     }
 }
