@@ -240,15 +240,33 @@ open class BridgedModule private constructor(private val bridge: ModuleBridge, a
 
         /** makes the module named [entry] on the far side of [bridge]; throws when it can't run in this SOVIA build */
         fun open(bridge: ModuleBridge, entry: String): BridgedModule {
-            val about = Wire.aboutFrom(Wire.objectOf(bridge.open(entry)))
+            val about = try {
+                Wire.aboutFrom(Wire.objectOf(bridge.open(entry)))
+            } catch (error: Throwable) {
+                runCatching { bridge.close() }
+                throw error
+            }
+
             val version = about.info.apiVersion
-            if (version != MODULE_API_VERSION) throw IOException("It's made for module API $version, this SOVIA build has $MODULE_API_VERSION")
-            if (about.info.id.isBlank()) throw IOException("It doesn't say what it is")
-            return when {
-                about.servers && about.items -> WithBoth(bridge, about)
-                about.servers -> WithServers(bridge, about)
-                about.items -> WithItems(bridge, about)
-                else -> BridgedModule(bridge, about)
+            if (version != MODULE_API_VERSION) {
+                runCatching { bridge.close() }
+                throw IOException("It's made for module API $version, this SOVIA build has $MODULE_API_VERSION")
+            }
+            if (about.info.id.isBlank()) {
+                runCatching { bridge.close() }
+                throw IOException("The module did not provide an identifier")
+            }
+
+            return try {
+                when {
+                    about.servers && about.items -> WithBoth(bridge, about)
+                    about.servers -> WithServers(bridge, about)
+                    about.items -> WithItems(bridge, about)
+                    else -> BridgedModule(bridge, about)
+                }
+            } catch (error: Throwable) {
+                runCatching { bridge.close() }
+                throw error
             }
         }
     }
