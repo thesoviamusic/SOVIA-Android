@@ -1,12 +1,13 @@
 package com.mochyy.mochymusic.module
 
-import kotlin.math.abs
+import java.text.Normalizer
+import kotlin.math.max
+import kotlin.math.min
 
-/** A song in a service's catalog, as its search returns it. */
+/** A recording returned by a source module's catalog. */
 class CatalogTrack(
     val id: String,
     val title: String,
-    /** every credited artist, as one line ("benny blanco, Halsey & Khalid") */
     val artist: String,
     val album: String? = null,
     val durationMs: Long? = null,
@@ -14,88 +15,215 @@ class CatalogTrack(
 )
 
 /**
- * Finds the catalog song that is the same recording as the one Mochy is playing, for any
- * module. Shared so every source matches alike. Titles are
- * compared without the decorations sources add ("feat.", "Remastered", "Official Video"), but the
- * words that make it a different recording (remix, live, acoustic, sped up...) count against it.
+ * SOVIA's catalog identity resolver.
+ *
+ * It compares title shape, credited performers, recording-version markers and runtime.
+ * The score is deliberately conservative: a false negative can try another source, while
+ * a false positive can play a different recording.
  */
 object TrackMatcher {
-
-    private val versionWords = listOf(
-        "remix", "live", "acoustic", "instrumental", "karaoke", "sped up", "slowed", "nightcore",
-        "demo", "cover", "edit", "mix", "version", "unplugged", "orchestral", "piano",
-    )
-    private val versionPatterns = versionWords.map { Regex("""\b${Regex.escape(it)}\b""") }
-
     class Scored(val track: CatalogTrack, val score: Float)
 
-    fun best(query: TrackQuery, candidates: List<CatalogTrack>): Scored? = ranked(query, candidates).firstOrNull()
+    private enum class Version(val markers: Set<String>) {
+        Remix(setOf("remix", "rework", "refix")),
+        Live(setOf("live", "concert")),
+        Acoustic(setOf("acoustic", "unplugged")),
+        Instrumental(setOf("instrumental", "karaoke")),
+        Speed(setOf("sped up", "speed up", "slowed", "nightcore", "daycore")),
+        Demo(setOf("demo", "rough")),
+        Cover(setOf("cover", "tribute")),
+        Piano(setOf("piano")),
+        Orchestral(setOf("orchestral", "symphonic")),
+    }
 
-    /**
-     * Every acceptable match, best first. The same recording often sits in the catalog several
-     * times (the single, the album, a deluxe, a compilation), and they differ in which streams they
-     * carry, so the caller tries the near-equal ones in turn.
-     */
+    private val decorationMarkers = setOf(
+        "official", "video", "audio", "lyrics", "lyric", "visualizer", "visualiser",
+        "music video", "hd", "4k", "explicit", "clean", "remaster", "remastered",
+    )
+
+    private val tokenPattern = Regex("[\\p{L}\\p{N}]+")
+    private val featurePattern = Regex(
+        """(?i)\\s*(?:\\(|\\[)\\s*(?:feat(?:uring)?|ft|with|prod(?:uced)? by)\\b[^)\\]]*[)\\]]"""
+    )
+    private val suffixDecorationPattern = Regex(
+        """(?i)\\s+[-–|:]\\s+.*\\b(?:official|video|audio|lyrics?|visuali[sz]er|remaster(?:ed)?)\\b.*$"""
+    )
+    private val artistSeparators = Regex("""(?i)\\s*(?:,|&|\\band\\b|\\bx\\b|\\bfeat(?:uring)?\\b|\\bft\\.?\\b)\\s*""")
+
+    fun best(query: TrackQuery, candidates: List<CatalogTrack>): Scored? =
+        ranked(query, candidates).firstOrNull()
+
+    /** Returns acceptable candidates in descending score, preserving input order for ties. */
     fun ranked(query: TrackQuery, candidates: List<CatalogTrack>): List<Scored> {
-        val isrc = query.isrc
-        val scored = candidates.map { song ->
-            Scored(song, if (isrc != null && song.isrc.equals(isrc, ignoreCase = true)) 1f else score(query, song))
-        }
-        return scored.filter { it.score >= 0.7f }.sortedByDescending { it.score }
+        val wantedIsrc = query.isrc.normalizedIsrc()
+        return candidates.map { candidate ->
+            val candidateIsrc = candidate.isrc.normalizedIsrc()
+            val value = if (wantedIsrc != null && wantedIsrc == candidateIsrc) {
+                1f
+            } else {
+                score(query, candidate)
+            }
+            Scored(candidate, value)
+        }.filter { it.score >= ACCEPTANCE_SCORE }
+            .sortedByDescending { it.score }
     }
 
     fun score(query: TrackQuery, song: CatalogTrack): Float {
-        val qTitle = core(query.title)
-        val sTitle = core(song.title)
-        val title = similarity(qTitle, sTitle)
-        if (title < 0.55f) return 0f
+        val wantedTitle = core(query.title)
+        val candidateTitle = core(song.title)
+        if (wantedTitle.isEmpty() || candidateTitle.isEmpty()) return 0f
 
-        val songArtists = words(song.artist)
-        val artist = query.artists.maxOfOrNull { a ->
-            val w = words(a)
-            if (w.isEmpty()) 0f else w.count { it in songArtists }.toFloat() / w.size
-        } ?: 0f
-        if (artist < 0.5f) return 0f
+        val titleScore = titleSimilarity(wantedTitle, candidateTitle)
+        if (titleScore < MIN_TITLE_SCORE) return 0f
 
-        val wantMs = query.durationMs
-        val haveMs = song.durationMs
-        val duration = if (wantMs != null && haveMs != null) {
-            val diff = abs(wantMs - haveMs) / 1000f
-            when {
-                diff <= 2f -> 1f
-                diff >= 15f -> 0f
-                else -> 1f - (diff - 2f) / 13f
-            }
-        } else 0.6f
+        val artistScore = artistSimilarity(query.artists, song.artist)
+        if (artistScore < MIN_ARTIST_SCORE) return 0f
 
-        // a remix for an original (or the other way round) is a different recording; whole words
-        // only, so "Alive" isn't "live" and a remix isn't also a "mix"
-        val qRaw = query.title.lowercase()
-        val sRaw = song.title.lowercase()
-        val mismatch = versionPatterns.count { it.containsMatchIn(qRaw) != it.containsMatchIn(sRaw) }
-        val penalty = 0.25f * mismatch
+        val runtimeScore = runtimeSimilarity(query.durationMs, song.durationMs)
+        val versionPenalty = versionMismatch(query.title, song.title)
 
-        return (0.5f * title + 0.3f * artist + 0.2f * duration - penalty).coerceIn(0f, 1f)
+        return (
+            TITLE_WEIGHT * titleScore +
+                ARTIST_WEIGHT * artistScore +
+                DURATION_WEIGHT * runtimeScore -
+                versionPenalty
+            ).coerceIn(0f, 1f)
     }
 
-    /** the title without what sources hang on it */
+    /** Normalized title used to build source search queries and compare catalog entries. */
     fun core(title: String): String {
-        var t = title.lowercase()
-        t = t.replace(Regex("""[(\[](?:feat|ft|with|prod)\.?\s[^)\]]*[)\]]"""), " ")
-        t = t.replace(Regex("""\s[-–]\s.*\b(?:remaster(?:ed)?|official|video|audio|lyrics?|visuali[sz]er|mv)\b.*$"""), " ")
-        t = t.replace(Regex("""[(\[][^)\]]*\b(?:remaster(?:ed)?|official|video|audio|lyrics?|visuali[sz]er|mv|explicit|clean)\b[^)\]]*[)\]]"""), " ")
-        t = t.replace(Regex("""\b(?:feat|ft)\.?\s.*$"""), " ")
-        return words(t).joinToString(" ")
+        var value = fold(title)
+        value = featurePattern.replace(value, " ")
+        value = suffixDecorationPattern.replace(value, " ")
+        val tokens = tokenPattern.findAll(value).map { it.value }.toList()
+        val kept = tokens.filterNot { it in decorationMarkers || it == "the" || it == "and" }
+        return kept.joinToString(" ")
     }
 
-    private fun words(text: String): List<String> =
-        text.lowercase().split(Regex("""[^\p{L}\p{N}]+""")).filter { it.isNotEmpty() && it != "the" && it != "and" }
+    private fun titleSimilarity(left: String, right: String): Float {
+        if (left == right) return 1f
+        val leftTokens = left.split(' ').filter(String::isNotBlank)
+        val rightTokens = right.split(' ').filter(String::isNotBlank)
+        if (leftTokens.isEmpty() || rightTokens.isEmpty()) return 0f
 
-    private fun similarity(a: String, b: String): Float {
-        if (a == b) return 1f
-        val wa = a.split(' ').filter { it.isNotEmpty() }.toSet()
-        val wb = b.split(' ').filter { it.isNotEmpty() }.toSet()
-        if (wa.isEmpty() || wb.isEmpty()) return 0f
-        return (wa intersect wb).size.toFloat() / (wa union wb).size
+        val leftSet = leftTokens.toSet()
+        val rightSet = rightTokens.toSet()
+        val overlap = (leftSet intersect rightSet).size.toFloat()
+        val dice = (2f * overlap) / (leftSet.size + rightSet.size).toFloat()
+        val edit = normalizedEditSimilarity(left, right)
+        return (0.62f * dice + 0.38f * edit).coerceIn(0f, 1f)
     }
+
+    private fun normalizedEditSimilarity(left: String, right: String): Float {
+        val longest = max(left.length, right.length)
+        if (longest == 0) return 1f
+        if (min(left.length, right.length) == 0) return 0f
+
+        // Two rolling rows keep memory bounded by the shorter title.
+        val a: String
+        val b: String
+        if (left.length >= right.length) {
+            a = left
+            b = right
+        } else {
+            a = right
+            b = left
+        }
+
+        var previous = IntArray(b.length + 1) { it }
+        var current = IntArray(b.length + 1)
+        for (i in a.indices) {
+            current[0] = i + 1
+            for (j in b.indices) {
+                val substitution = if (a[i] == b[j]) 0 else 1
+                current[j + 1] = min(
+                    min(current[j] + 1, previous[j + 1] + 1),
+                    previous[j] + substitution,
+                )
+            }
+            val swap = previous
+            previous = current
+            current = swap
+        }
+        return (1f - previous[b.length].toFloat() / longest.toFloat()).coerceIn(0f, 1f)
+    }
+
+    private fun artistSimilarity(queryArtists: List<String>, catalogArtists: String): Float {
+        val catalog = artistTokens(catalogArtists)
+        if (catalog.isEmpty()) return 0f
+
+        val requested = queryArtists.map(::artistTokens).filter { it.isNotEmpty() }
+        if (requested.isEmpty()) return 0f
+
+        // One credited artist may be written as a joined string in a provider response.
+        val bestSingle = requested.maxOfOrNull { artist ->
+            val shared = artist.count { it in catalog }.toFloat()
+            shared / artist.size.toFloat()
+        } ?: 0f
+
+        val requestedUnion = requested.flatten().toSet()
+        val catalogCoverage = requestedUnion.count { it in catalog }.toFloat() /
+            requestedUnion.size.coerceAtLeast(1).toFloat()
+        return max(bestSingle, catalogCoverage * 0.92f).coerceIn(0f, 1f)
+    }
+
+    private fun artistTokens(value: String): List<String> =
+        tokenPattern.findAll(fold(value))
+            .map { it.value }
+            .filterNot { it == "the" || it == "and" || it == "with" }
+            .toList()
+
+    private fun runtimeSimilarity(wantedMs: Long?, actualMs: Long?): Float {
+        if (wantedMs == null || actualMs == null || wantedMs <= 0L || actualMs <= 0L) {
+            return UNKNOWN_RUNTIME_SCORE
+        }
+        val deltaSeconds = kotlin.math.abs(wantedMs.toDouble() - actualMs.toDouble()) / 1_000.0
+        return when {
+            deltaSeconds <= RUNTIME_TOLERANCE_SECONDS -> 1f
+            deltaSeconds >= RUNTIME_REJECTION_SECONDS -> 0f
+            else -> (1.0 - (deltaSeconds - RUNTIME_TOLERANCE_SECONDS) /
+                (RUNTIME_REJECTION_SECONDS - RUNTIME_TOLERANCE_SECONDS)).toFloat()
+        }
+    }
+
+    private fun versionMismatch(wanted: String, actual: String): Float {
+        val wantedMarkers = versionMarkers(wanted)
+        val actualMarkers = versionMarkers(actual)
+        val differences = (wantedMarkers - actualMarkers).size + (actualMarkers - wantedMarkers).size
+        return (differences * VERSION_MISMATCH_PENALTY).coerceAtMost(MAX_VERSION_PENALTY)
+    }
+
+    private fun versionMarkers(value: String): Set<Version> {
+        val normalized = " ${fold(value)} "
+        return Version.entries.filterTo(mutableSetOf()) { version ->
+            version.markers.any { marker ->
+                val needle = " ${fold(marker)} "
+                normalized.contains(needle)
+            }
+        }
+    }
+
+    private fun fold(value: String): String {
+        val decomposed = Normalizer.normalize(value.lowercase(), Normalizer.Form.NFKD)
+        return decomposed
+            .filterNot { Character.getType(it) == Character.NON_SPACING_MARK.toInt() }
+            .replace('&', ' ')
+            .replace(Regex("\\s+"), " ")
+            .trim()
+    }
+
+    private fun String?.normalizedIsrc(): String? =
+        this?.uppercase()?.filter(Char::isLetterOrDigit)?.takeIf { it.length == 12 }
+
+    private const val ACCEPTANCE_SCORE = 0.70f
+    private const val MIN_TITLE_SCORE = 0.55f
+    private const val MIN_ARTIST_SCORE = 0.50f
+    private const val TITLE_WEIGHT = 0.50f
+    private const val ARTIST_WEIGHT = 0.30f
+    private const val DURATION_WEIGHT = 0.20f
+    private const val UNKNOWN_RUNTIME_SCORE = 0.60f
+    private const val RUNTIME_TOLERANCE_SECONDS = 2.0
+    private const val RUNTIME_REJECTION_SECONDS = 15.0
+    private const val VERSION_MISMATCH_PENALTY = 0.22f
+    private const val MAX_VERSION_PENALTY = 0.66f
 }
