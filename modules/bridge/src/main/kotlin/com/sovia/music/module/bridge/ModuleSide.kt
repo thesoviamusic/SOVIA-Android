@@ -1,5 +1,3 @@
-// the module's side of the bridge, packed into its zip: makes the module from its own code and answers SOVIA's calls with it, in json
-
 package com.sovia.music.module.bridge
 
 import com.sovia.music.module.api.HttpRequest
@@ -9,15 +7,13 @@ import com.sovia.music.module.api.LicenseServer
 import com.sovia.music.module.api.LookModule
 import com.sovia.music.module.api.LyricsModule
 import com.sovia.music.module.api.MetadataModule
-import com.sovia.music.module.api.SoviaModule
 import com.sovia.music.module.api.ModuleFields
 import com.sovia.music.module.api.ModuleHost
 import com.sovia.music.module.api.ModuleStorage
 import com.sovia.music.module.api.ServerListModule
 import com.sovia.music.module.api.SourceModule
+import com.sovia.music.module.api.SoviaModule
 import com.sovia.music.module.api.SurfaceModule
-import com.sovia.music.module.bridge.Wire.obj
-import com.sovia.music.module.bridge.Wire.text
 import com.mochyy.mochymusic.module.bridge.shared.BridgeReply
 import com.mochyy.mochymusic.module.bridge.shared.HostBridge
 import com.mochyy.mochymusic.module.bridge.shared.ModuleBridge
@@ -39,81 +35,150 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.io.encoding.Base64
 
+/** Runtime endpoint embedded in each code-module package. */
 class ModuleSide : ModuleBridge, SurfaceBridge {
-
-    private lateinit var module: SoviaModule
-
     private val work = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val calls = ConcurrentHashMap<Long, Job>()
-
-    // license servers handed out with streams, by the id SOVIA requests again with; only the latest few, a stream that old has long been replaced
     private val licenses = object : LinkedHashMap<String, LicenseServer>() {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, LicenseServer>) = size > MaxLicenses
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, LicenseServer>): Boolean =
+            size > MaxLicenses
     }
     private val licenseIds = AtomicLong()
 
+    @Volatile
+    private var module: SoviaModule? = null
+
+    @Volatile
+    private var closed = false
+
     override fun open(entry: String): String {
-        module = Class.forName(entry, true, javaClass.classLoader).getDeclaredConstructor().newInstance() as SoviaModule
-        return Wire.aboutToJson(module).toString()
+        check(!closed) { "The module bridge is closed" }
+        check(module == null) { "The module bridge has already been opened" }
+
+        val instance = Class.forName(entry, true, javaClass.classLoader)
+            .getDeclaredConstructor()
+            .newInstance() as? SoviaModule
+            ?: throw IllegalArgumentException("The entry class does not implement the SOVIA module API")
+        require(instance is SourceModule) { "A source module must implement SourceModule" }
+
+        return try {
+            Wire.aboutToJson(instance).toString().also { module = instance }
+        } catch (error: Throwable) {
+            closeModule(instance)
+            throw error
+        }
     }
 
-    override fun attach(host: HostBridge) = module.attach(HostOverBridge(host))
-
-    // anything the module throws goes back as a plain java exception, so SOVIA never has to know a class from this side
-    override fun ask(method: String, args: String): String = try {
-        answer(method, Wire.objectOf(args)).toString()
-    } catch (e: Throwable) {
-        throw IllegalStateException(e.message ?: e.javaClass.simpleName)
+    override fun attach(host: HostBridge) {
+        requireModule().attach(HostOverBridge(host))
     }
 
-    private fun answer(method: String, args: JsonObject): JsonElement = when (method) {
-        "accountState" -> Wire.accountToJson(module.accountState())
-        "onSignInHeader" -> JsonPrimitive(module.onSignInHeader(args.text("name").orEmpty(), args.text("value").orEmpty(), args.text("url").orEmpty()))
-        "signOut" -> JsonNull.also { module.signOut() }
-        "choices" -> Wire.choicesToJson(module.choices)
-        "look" -> Wire.mapToJson((module as? LookModule)?.look.orEmpty())
-        "fields" -> Wire.fieldsToJson((module as? ModuleFields)?.fields.orEmpty())
-        "onFields" -> JsonNull.also { (module as? ModuleFields)?.onFields(Wire.mapFrom(args["values"])) }
-        "servers" -> Wire.serversToJson((module as? ServerListModule)?.servers.orEmpty())
-        "removeServer" -> JsonNull.also { (module as? ServerListModule)?.removeServer(args.text("url").orEmpty()) }
-        "items" -> Wire.itemsToJson((module as? ItemListModule)?.items.orEmpty())
-        "removeItem" -> JsonNull.also { (module as? ItemListModule)?.removeItem(args.text("id").orEmpty()) }
-        "license" -> JsonPrimitive(Base64.encode(licenseFor(args.text("id")).acquire(Base64.decode(args.text("challenge").orEmpty()))))
-        else -> throw IllegalArgumentException("$method isn't something a module answers")
+    override fun ask(method: String, args: String): String {
+        val active = requireModule()
+        return try {
+            answer(active, method, Wire.objectOf(args)).toString()
+        } catch (error: Throwable) {
+            throw IllegalStateException(error.message ?: error.javaClass.simpleName, error)
+        }
     }
+
+    private fun answer(active: SoviaModule, method: String, args: JsonObject): JsonElement =
+        when (method) {
+            "accountState" -> Wire.accountToJson(active.accountState())
+            "onSignInHeader" -> JsonPrimitive(
+                active.onSignInHeader(
+                    args.text("name").orEmpty(),
+                    args.text("value").orEmpty(),
+                    args.text("url").orEmpty(),
+                ),
+            )
+            "signOut" -> JsonNull.also { active.signOut() }
+            "choices" -> Wire.choicesToJson(active.choices)
+            "look" -> Wire.mapToJson((active as? LookModule)?.look.orEmpty())
+            "fields" -> Wire.fieldsToJson((active as? ModuleFields)?.fields.orEmpty())
+            "onFields" -> JsonNull.also {
+                (active as? ModuleFields)?.onFields(Wire.mapFrom(args["values"]))
+            }
+            "servers" -> Wire.serversToJson((active as? ServerListModule)?.servers.orEmpty())
+            "removeServer" -> JsonNull.also {
+                (active as? ServerListModule)?.removeServer(args.text("url").orEmpty())
+            }
+            "items" -> Wire.itemsToJson((active as? ItemListModule)?.items.orEmpty())
+            "removeItem" -> JsonNull.also {
+                (active as? ItemListModule)?.removeItem(args.text("id").orEmpty())
+            }
+            "license" -> {
+                val server = licenseFor(args.text("id"))
+                val challenge = Base64.decode(args.text("challenge").orEmpty())
+                JsonPrimitive(Base64.encode(server.acquire(challenge)))
+            }
+            else -> throw IllegalArgumentException("Unsupported module request: $method")
+        }
 
     override fun start(id: Long, method: String, args: String, data: ByteArray?, reply: BridgeReply) {
-        val job = work.launch(start = CoroutineStart.LAZY) {
-            val answer = try {
-                run(method, Wire.objectOf(args), data, reply)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Throwable) {
-                reply.failed(e.message ?: e.javaClass.simpleName)
-                return@launch
-            }
-            reply.done(answer.toString())
+        if (closed) {
+            reply.failed("The module bridge is closed")
+            return
         }
-        calls[id] = job
-        job.invokeOnCompletion { calls.remove(id) }
+        val active = runCatching(::requireModule).getOrElse {
+            reply.failed(it.message ?: "The module is not open")
+            return
+        }
+
+        val job = work.launch(start = CoroutineStart.LAZY) {
+            try {
+                val result = execute(active, method, Wire.objectOf(args), data, reply)
+                reply.done(result.toString())
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Throwable) {
+                reply.failed(error.message ?: error.javaClass.simpleName)
+            }
+        }
+
+        calls.put(id, job)?.cancel()
+        job.invokeOnCompletion { calls.remove(id, job) }
         job.start()
     }
 
-    private suspend fun run(method: String, args: JsonObject, data: ByteArray?, reply: BridgeReply): JsonElement = when (method) {
-        "verifyAccount" -> Wire.accountToJson(module.verifyAccount())
-        "resolve" -> Wire.resultToJson(source().resolve(Wire.trackFrom(args.obj("track")), Wire.mapFrom(args["picks"])), ::licenseId)
+    private suspend fun execute(
+        active: SoviaModule,
+        method: String,
+        args: JsonObject,
+        data: ByteArray?,
+        reply: BridgeReply,
+    ): JsonElement = when (method) {
+        "verifyAccount" -> Wire.accountToJson(active.verifyAccount())
+        "resolve" -> Wire.resultToJson(
+            (active as SourceModule).resolve(
+                Wire.trackFrom(args.obj("track")),
+                Wire.mapFrom(args["picks"]),
+            ),
+            ::rememberLicense,
+        )
         "diagnose" -> {
-            val result = source().diagnose(Wire.trackFrom(args.obj("track")), Wire.mapFrom(args["picks"])) { step ->
+            val result = (active as SourceModule).diagnose(
+                Wire.trackFrom(args.obj("track")),
+                Wire.mapFrom(args["picks"]),
+            ) { step ->
                 reply.step(Wire.stepToJson(step).toString())
             }
-            Wire.resultToJson(result, ::licenseId)
+            Wire.resultToJson(result, ::rememberLicense)
         }
-        "lyrics" -> JsonPrimitive((module as LyricsModule).lyrics(Wire.trackFrom(args.obj("track"))))
-        "metadata" -> Wire.metadataToJson((module as? MetadataModule)?.metadata(Wire.trackFrom(args.obj("track"))))
-        "addServer" -> JsonPrimitive((module as ServerListModule).addServer(args.text("link").orEmpty())?.name)
-        "addZip" -> Wire.addedToJson((module as ItemListModule).addZip(args.text("fileName").orEmpty(), data ?: ByteArray(0)))
-        "addLink" -> Wire.addedToJson((module as ItemListModule).addLink(args.text("link").orEmpty()))
-        else -> throw IllegalArgumentException("$method isn't something a module answers")
+        "lyrics" -> JsonPrimitive((active as LyricsModule).lyrics(Wire.trackFrom(args.obj("track"))))
+        "metadata" -> Wire.metadataToJson(
+            (active as? MetadataModule)?.metadata(Wire.trackFrom(args.obj("track"))),
+        )
+        "addServer" -> JsonPrimitive(
+            (active as ServerListModule).addServer(args.text("link").orEmpty())?.name,
+        )
+        "addZip" -> Wire.addedToJson(
+            (active as ItemListModule).addZip(args.text("fileName").orEmpty(), data ?: ByteArray(0)),
+        )
+        "addLink" -> Wire.addedToJson(
+            (active as ItemListModule).addLink(args.text("link").orEmpty()),
+        )
+        else -> throw IllegalArgumentException("Unsupported asynchronous module request: $method")
     }
 
     override fun cancel(id: Long) {
@@ -121,9 +186,16 @@ class ModuleSide : ModuleBridge, SurfaceBridge {
     }
 
     override fun close() {
+        if (closed) return
+        closed = true
+        calls.values.forEach(Job::cancel)
+        calls.clear()
         work.cancel()
-        (module as? AutoCloseable)?.close()
+
+        val previous = module
+        module = null
         synchronized(licenses) { licenses.clear() }
+        if (previous != null) closeModule(previous)
     }
 
     override fun hasSurface(): Boolean = module is SurfaceModule
@@ -131,7 +203,8 @@ class ModuleSide : ModuleBridge, SurfaceBridge {
     override fun surfaceStart(assetPath: String, dataDir: String, extraPaths: Array<String>?): Int =
         (module as? SurfaceModule)?.surfaceStart(assetPath, dataDir, extraPaths?.toList().orEmpty()) ?: -1
 
-    override fun surfaceSize(): IntArray = (module as? SurfaceModule)?.surfaceSize() ?: intArrayOf(320, 200)
+    override fun surfaceSize(): IntArray =
+        (module as? SurfaceModule)?.surfaceSize() ?: intArrayOf(DefaultSurfaceWidth, DefaultSurfaceHeight)
 
     override fun surfaceTick(): Boolean = (module as? SurfaceModule)?.surfaceTick() ?: false
 
@@ -150,37 +223,55 @@ class ModuleSide : ModuleBridge, SurfaceBridge {
         (module as? SurfaceModule)?.surfaceTurn(delta)
     }
 
-    override fun surfaceLastError(): String = (module as? SurfaceModule)?.surfaceLastError().orEmpty()
+    override fun surfaceLastError(): String =
+        (module as? SurfaceModule)?.surfaceLastError().orEmpty()
 
-    private fun source(): SourceModule = module as SourceModule
+    private fun requireModule(): SoviaModule =
+        checkNotNull(module) { "The module bridge has not been opened" }
 
-    private fun licenseId(server: LicenseServer): String {
+    private fun rememberLicense(server: LicenseServer): String {
         val id = licenseIds.incrementAndGet().toString()
         synchronized(licenses) { licenses[id] = server }
         return id
     }
 
-    private fun licenseFor(id: String?): LicenseServer =
-        synchronized(licenses) { licenses[id] } ?: throw IllegalStateException("That stream's license is gone, start it again")
+    private fun licenseFor(id: String?): LicenseServer {
+        if (id.isNullOrBlank()) {
+            throw IllegalStateException("The stream did not provide a license reference")
+        }
+        return synchronized(licenses) { licenses[id] }
+            ?: throw IllegalStateException("That stream's license is no longer available; start it again")
+    }
 
-    // what the module sees as SOVIA: the same host every module gets, each call crossing the bridge
+    private fun closeModule(instance: SoviaModule) {
+        if (instance is AutoCloseable) runCatching { instance.close() }
+    }
+
+    /** Host operations are exposed to the module without sharing host-side implementation classes. */
     private class HostOverBridge(private val bridge: HostBridge) : ModuleHost {
-        override val storage = object : ModuleStorage {
+        override val storage: ModuleStorage = object : ModuleStorage {
             override fun get(key: String): String? = bridge.get(key)
             override fun set(key: String, value: String?) = bridge.set(key, value)
         }
 
         override fun http(request: HttpRequest): HttpResponse {
-            val answer = bridge.http(Wire.requestToJson(request).toString(), request.body)
-            return HttpResponse(answer.code, answer.body, Wire.mapFrom(Wire.parse(answer.headers)))
+            val response = bridge.http(Wire.requestToJson(request).toString(), request.body)
+            return HttpResponse(
+                code = response.code,
+                body = response.body,
+                headers = Wire.mapFrom(Wire.parse(response.headers)),
+            )
         }
 
         override fun log(message: String) = bridge.log(message)
 
-        override val folder = File(bridge.folder())
+        override val folder: File
+            get() = File(bridge.folder())
     }
 
     private companion object {
         const val MaxLicenses = 32
+        const val DefaultSurfaceWidth = 320
+        const val DefaultSurfaceHeight = 200
     }
 }
