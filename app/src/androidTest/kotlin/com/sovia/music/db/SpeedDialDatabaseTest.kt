@@ -12,6 +12,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.fail
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -79,6 +80,20 @@ class SpeedDialDatabaseTest {
         assertEquals(SpeedDialDao.MaxPinned, room.speedDialDao.count())
         assertTrue(room.speedDialDao.isPinnedNow("item-1"))
         assertTrue(room.speedDialDao.isPinnedNow("item-9"))
+    }
+
+    @Test
+    fun invalidItemKindsAreRejectedBeforePersistence() = runBlocking {
+        try {
+            database.pinToSpeedDial(
+                SpeedDialItem(id = "invalid", title = "Invalid", type = "VIDEO"),
+            )
+            fail("Unsupported speed dial type should be rejected")
+        } catch (_: IllegalArgumentException) {
+            // Expected: invalid data never reaches Room.
+        }
+
+        assertEquals(0, room.speedDialDao.count())
     }
 
     @Test
