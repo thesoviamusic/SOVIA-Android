@@ -420,7 +420,7 @@ class AppleMusicModule : SourceModule {
         for (path in scripts) {
             val script = runCatching { host.http(HttpRequest("https://music.apple.com$path", headers = webHeaders)) }.getOrNull()
                 ?.takeIf { it.ok && it.body.size <= MaxScriptBytes && it.text.length <= MaxScriptChars } ?: continue
-            val token = DeveloperTokenPattern.findAll(script.text)
+            val token = DeveloperTokenPattern.findAll(script.text).take(MaxDeveloperTokenCandidates)
                 .map { it.value }
                 .filter { it.length <= MaxTokenLength && jwtExpiryMs(it) > System.currentTimeMillis() }
                 .sortedByDescending { jwtPayload(it)?.contains("AMPWebPlay") == true }
@@ -482,6 +482,7 @@ class AppleMusicModule : SourceModule {
         private const val MaxCatalogSongs = 64
         private const val MaxAssets = 32
         private const val MaxScripts = 8
+        private const val MaxDeveloperTokenCandidates = 16
         private const val MinUserTokenLength = 20
         private const val MaxTokenLength = 16_384
         private const val MaxTextFieldLength = 16_384
