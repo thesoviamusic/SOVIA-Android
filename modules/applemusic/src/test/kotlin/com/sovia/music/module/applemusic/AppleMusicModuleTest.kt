@@ -15,6 +15,7 @@ import com.sovia.music.audio.hls.AppleHls
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -29,6 +30,23 @@ class AppleMusicModuleTest {
 
     private fun resource(name: String): String =
         requireNotNull(javaClass.classLoader?.getResource(name)) { "missing fixture $name" }.readText()
+
+    @Test
+    fun tokenCaptureRejectsUntrustedOriginsAndOversizedHeaders() {
+        val host = FakeHost { HttpResponse(200, ByteArray(0)) }
+        val module = AppleMusicModule()
+        module.attach(host)
+
+        assertFalse(module.onSignInHeader("media-user-token", "A".repeat(40), "https://evil.example.test"))
+        assertFalse(module.onSignInHeader("media-user-token", "A".repeat(20_000), "https://music.apple.com"))
+        assertTrue(module.accountState() is AccountState.SignedOut)
+    }
+
+    @Test
+    fun malformedDeveloperTokensHaveNoExpiry() {
+        assertEquals(0L, AppleMusicModule.jwtExpiryMs("eyJ.header"))
+        assertEquals(0L, AppleMusicModule.jwtExpiryMs("eyJ.eyJ.not-a-jwt"))
+    }
 
     private class FakeHost(val routes: (HttpRequest) -> HttpResponse) : ModuleHost {
         val requests = ArrayList<HttpRequest>()
