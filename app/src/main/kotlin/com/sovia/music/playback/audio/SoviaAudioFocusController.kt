@@ -24,6 +24,7 @@ internal class SoviaAudioFocusController(
     private var focusRequest: AudioFocusRequest? = null
     private var legacyListener: AudioManager.OnAudioFocusChangeListener? = null
     private var reentrantGainPending = false
+    private var released = false
 
     var hasAudioFocus: Boolean = false
         private set
@@ -34,6 +35,7 @@ internal class SoviaAudioFocusController(
     private var lastFocusState: Int = AudioManager.AUDIOFOCUS_NONE
 
     fun setup() {
+        check(!released) { "The audio-focus controller has been released" }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
                 .setAudioAttributes(
@@ -52,6 +54,7 @@ internal class SoviaAudioFocusController(
     }
 
     fun request(): Boolean {
+        if (released) return false
         if (isMixing() || hasAudioFocus) return true
 
         val result = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -91,6 +94,7 @@ internal class SoviaAudioFocusController(
     )
 
     fun onMixingStarted() {
+        if (released) return
         abandon()
         wasPlayingBeforeAudioFocusLoss = false
         if (lastFocusState == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
@@ -99,10 +103,14 @@ internal class SoviaAudioFocusController(
         lastFocusState = AudioManager.AUDIOFOCUS_NONE
     }
 
-    fun release() = abandon()
+    fun release() {
+        if (released) return
+        released = true
+        abandon()
+    }
 
     private fun onFocusChange(change: Int) {
-        if (isMixing()) return
+        if (released || isMixing()) return
 
         when (change) {
             AudioManager.AUDIOFOCUS_GAIN,
