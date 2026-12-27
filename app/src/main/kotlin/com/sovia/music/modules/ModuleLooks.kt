@@ -35,7 +35,7 @@ import com.sovia.music.constants.PlaylistStyleKey
 import com.sovia.music.constants.PureBlackKey
 import com.sovia.music.constants.SelectedThemeColorKey
 import com.sovia.music.constants.ThumbnailCornerRadiusKey
-import com.mochyy.mochymusic.module.LookSetting
+import com.sovia.music.module.api.LookSetting
 import com.sovia.music.modules.skin.parseHexColor
 import com.sovia.music.utils.dataStore
 import kotlinx.coroutines.sync.Mutex
