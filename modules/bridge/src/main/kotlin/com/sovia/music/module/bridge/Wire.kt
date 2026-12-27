@@ -479,7 +479,7 @@ internal object Wire {
     private const val MaxMapKeyLength = 256
     private const val MaxMapValueLength = 8_192
     private const val MaxInitDataItems = 4
-    private const val MaxInitDataBytes = 256 * 1_024
+    private const val MaxInitDataBytes = 128 * 1_024
     private const val MaxInitDataBase64Characters = ((MaxInitDataBytes + 2) / 3) * 4 + 4
     private const val NoAnswer = "The module gave no answer"
 }
