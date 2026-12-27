@@ -41,9 +41,12 @@ object SoviaTrackMatcher {
         Orchestral(setOf("orchestral", "symphonic")),
     }
 
+    private val phraseDecorations = listOf(
+        "official music video", "music video", "lyric video", "lyrics video", "official lyrics",
+    )
     private val decorationMarkers = setOf(
         "official", "video", "audio", "lyrics", "lyric", "visualizer", "visualiser",
-        "music video", "hd", "4k", "explicit", "clean", "remaster", "remastered",
+        "hd", "4k", "explicit", "clean", "remaster", "remastered",
     )
 
     private val tokenPattern = Regex("[\\p{L}\\p{N}]+")
@@ -101,6 +104,9 @@ object SoviaTrackMatcher {
         value = featurePattern.replace(value, " ")
         value = featureSuffixPattern.replace(value, " ")
         value = suffixDecorationPattern.replace(value, " ")
+        phraseDecorations.forEach { phrase ->
+            value = value.replace(Regex("""(?i)\\b${Regex.escape(phrase)}\\b"""), " ")
+        }
         val tokens = tokenPattern.findAll(value).map { it.value }.toList()
         val kept = tokens.filterNot { it in decorationMarkers || it == "the" || it == "and" }
         return kept.joinToString(" ")
