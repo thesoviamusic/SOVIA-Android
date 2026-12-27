@@ -19,6 +19,28 @@ std::deque<NativeType>& registry() {
 
 std::string text(const char* s) { return s ? std::string(s) : std::string(); }
 
+constexpr int kMaxNativeProcessors = 64;
+constexpr int kMaxNativeParams = 64;
+constexpr int kMaxNativeMeters = 32;
+
+bool validProcessor(const sovia_fx_processor* p) {
+    if (p == nullptr || p->abi != SOVIA_FX_ABI || p->id == nullptr || p->id[0] == '\\0' ||
+        p->create == nullptr || p->destroy == nullptr || p->process == nullptr) {
+        return false;
+    }
+    if (p->param_count < 0 || p->param_count > kMaxNativeParams ||
+        (p->param_count > 0 && p->params == nullptr)) {
+        return false;
+    }
+    if (p->meter_count < 0 || p->meter_count > kMaxNativeMeters ||
+        (p->meter_count > 0 && p->meters == nullptr)) {
+        return false;
+    }
+    if ((p->flags & SOVIA_FX_ALL_CHANNELS) != 0 && p->process_all == nullptr) return false;
+    if ((p->flags & SOVIA_FX_BITSTREAM) != 0 && p->bitstream == nullptr) return false;
+    return true;
+}
+
 PluginInfo infoOf(const sovia_fx_processor& p) {
     PluginInfo info;
     info.id = text(p.id);
@@ -59,12 +81,23 @@ std::vector<NativeType> loadNativeLibrary(const std::string& path, std::string* 
     void* entrySymbol = dlsym(library, SOVIA_FX_ENTRY);
     if (entrySymbol == nullptr) entrySymbol = dlsym(library, "mochy_fx_processors");
     auto entry = reinterpret_cast<sovia_fx_processors_fn>(entrySymbol);
+    if (entry == nullptr) {
+        if (error) *error = "entry_not_found";
+        dlclose(library);
+        return found;
+    }
+
     int count = 0;
-    const sovia_fx_processor* const* list = entry ? entry(&count) : nullptr;
-    for (int i = 0; list && i < count; i++) {
+    const sovia_fx_processor* const* list = entry(&count);
+    if (count < 0 || count > kMaxNativeProcessors || (count > 0 && list == nullptr)) {
+        if (error) *error = "invalid_processor_table";
+        dlclose(library);
+        return found;
+    }
+
+    for (int i = 0; i < count; i++) {
         const sovia_fx_processor* p = list[i];
-        // a processor built for a newer table than this host supports could read past what's there
-        if (p == nullptr || p->abi != SOVIA_FX_ABI || p->id == nullptr || p->create == nullptr || p->destroy == nullptr || p->process == nullptr) continue;
+        if (!validProcessor(p)) continue;
         NativeType type{path + "|" + p->id, infoOf(*p), p};
         registry().push_back(type);
         found.push_back(type);
