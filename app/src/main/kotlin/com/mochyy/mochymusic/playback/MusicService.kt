@@ -1933,6 +1933,9 @@ class MusicService :
         return ::audioFocusController.isInitialized && audioFocusController.hasAudioFocus
     }
 
+    private fun wasPlayingBeforeFocusLoss(): Boolean =
+        ::audioFocusController.isInitialized && audioFocusController.wasPlayingBeforeAudioFocusLoss
+
     private fun waitOnNetworkError() {
         if (waitingForNetworkConnection.value) return
 
@@ -3806,7 +3809,7 @@ class MusicService :
 
         // whether it was playing, read before the pause below wipes it: the recovery used to go
         // by the audio-focus flag instead, so it re-prepared the song and left it paused
-        val resume = player.playWhenReady || audioFocusController.wasPlayingBeforeAudioFocusLoss
+        val resume = player.playWhenReady || wasPlayingBeforeFocusLoss()
         retryJob?.cancel()
         retryJob = scope.launch {
             try {
