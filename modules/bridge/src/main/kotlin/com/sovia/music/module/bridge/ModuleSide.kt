@@ -44,6 +44,7 @@ class ModuleSide : ModuleBridge, SurfaceBridge {
             size > MaxLicenses
     }
     private val licenseIds = AtomicLong()
+    private val lifecycleLock = Any()
 
     @Volatile
     private var module: SoviaModule? = null
@@ -51,7 +52,7 @@ class ModuleSide : ModuleBridge, SurfaceBridge {
     @Volatile
     private var closed = false
 
-    override fun open(entry: String): String {
+    override fun open(entry: String): String = synchronized(lifecycleLock) {
         check(!closed) { "The module bridge is closed" }
         check(module == null) { "The module bridge has already been opened" }
 
@@ -61,7 +62,7 @@ class ModuleSide : ModuleBridge, SurfaceBridge {
             ?: throw IllegalArgumentException("The entry class does not implement the SOVIA module API")
         require(instance is SourceModule) { "A source module must implement SourceModule" }
 
-        return try {
+        try {
             Wire.aboutToJson(instance).toString().also { module = instance }
         } catch (error: Throwable) {
             closeModule(instance)
@@ -188,14 +189,14 @@ class ModuleSide : ModuleBridge, SurfaceBridge {
     }
 
     override fun close() {
-        if (closed) return
-        closed = true
+        val previous = synchronized(lifecycleLock) {
+            if (closed) return
+            closed = true
+            module.also { module = null }
+        }
         calls.values.forEach { it.cancel() }
         calls.clear()
         work.cancel()
-
-        val previous = module
-        module = null
         synchronized(licenses) { licenses.clear() }
         if (previous != null) closeModule(previous)
     }
