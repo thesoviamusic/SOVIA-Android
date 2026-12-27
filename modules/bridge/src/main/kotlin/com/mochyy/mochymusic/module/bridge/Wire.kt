@@ -1,34 +1,34 @@
 // the module api as json both ways, for the bridge; anything missing reads as its default, so an older or newer side still gets along
 
-package com.mochyy.mochymusic.module.bridge
+package com.sovia.music.module.api.bridge
 
-import com.mochyy.mochymusic.module.AccountState
-import com.mochyy.mochymusic.module.DiagnosticStep
-import com.mochyy.mochymusic.module.FieldKind
-import com.mochyy.mochymusic.module.HttpRequest
-import com.mochyy.mochymusic.module.ItemListModule
-import com.mochyy.mochymusic.module.ItemProblem
-import com.mochyy.mochymusic.module.ItemsAdded
-import com.mochyy.mochymusic.module.LicenseServer
-import com.mochyy.mochymusic.module.MatchedTrack
-import com.mochyy.mochymusic.module.MochyModule
-import com.mochyy.mochymusic.module.ModuleArt
-import com.mochyy.mochymusic.module.ModuleChoice
-import com.mochyy.mochymusic.module.ModuleField
-import com.mochyy.mochymusic.module.ModuleFeature
-import com.mochyy.mochymusic.module.ModuleInfo
-import com.mochyy.mochymusic.module.ModuleItem
-import com.mochyy.mochymusic.module.ModuleServer
-import com.mochyy.mochymusic.module.ResolveResult
-import com.mochyy.mochymusic.module.ServerListModule
-import com.mochyy.mochymusic.module.ServerProblem
-import com.mochyy.mochymusic.module.SignInSpec
-import com.mochyy.mochymusic.module.SourceStream
-import com.mochyy.mochymusic.module.StreamDrm
-import com.mochyy.mochymusic.module.StreamFormat
-import com.mochyy.mochymusic.module.StreamOption
-import com.mochyy.mochymusic.module.TrackMetadata
-import com.mochyy.mochymusic.module.TrackQuery
+import com.sovia.music.module.api.AccountState
+import com.sovia.music.module.api.DiagnosticStep
+import com.sovia.music.module.api.FieldKind
+import com.sovia.music.module.api.HttpRequest
+import com.sovia.music.module.api.ItemListModule
+import com.sovia.music.module.api.ItemProblem
+import com.sovia.music.module.api.ItemsAdded
+import com.sovia.music.module.api.LicenseServer
+import com.sovia.music.module.api.MatchedTrack
+import com.sovia.music.module.api.SoviaModule
+import com.sovia.music.module.api.ModuleArt
+import com.sovia.music.module.api.ModuleChoice
+import com.sovia.music.module.api.ModuleField
+import com.sovia.music.module.api.ModuleFeature
+import com.sovia.music.module.api.ModuleInfo
+import com.sovia.music.module.api.ModuleItem
+import com.sovia.music.module.api.ModuleServer
+import com.sovia.music.module.api.ResolveResult
+import com.sovia.music.module.api.ServerListModule
+import com.sovia.music.module.api.ServerProblem
+import com.sovia.music.module.api.SignInSpec
+import com.sovia.music.module.api.SourceStream
+import com.sovia.music.module.api.StreamDrm
+import com.sovia.music.module.api.StreamFormat
+import com.sovia.music.module.api.StreamOption
+import com.sovia.music.module.api.TrackMetadata
+import com.sovia.music.module.api.TrackQuery
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -67,7 +67,7 @@ internal object Wire {
 
     // ---- the module itself ----
 
-    fun aboutToJson(module: MochyModule): JsonObject = buildJsonObject {
+    fun aboutToJson(module: SoviaModule): JsonObject = buildJsonObject {
         put("info", infoToJson(module.info))
         put("adds", strings(module.adds.map { it.name }))
         module.signIn?.let { put("signIn", signInToJson(it)) }
