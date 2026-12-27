@@ -31,7 +31,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sovia.music.R
-import com.mochyy.mochymusic.module.ItemProblem
+import com.sovia.music.module.api.ItemProblem
 import com.sovia.music.modules.security.ScriptVerdict
 import com.sovia.music.ui.component.LocalZoomOutOverlayState
 import com.sovia.music.ui.component.PopupSheetHandle
