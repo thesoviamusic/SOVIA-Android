@@ -4,6 +4,7 @@
 
 package com.mochyy.mochymusic.playback
 
+import com.sovia.music.playback.audio.SoviaAudioFocusController
 import com.sovia.music.playback.audio.SoviaAudioVolumePolicy
 
 import android.app.Notification
@@ -16,7 +17,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.database.SQLException
-import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.audiofx.AudioEffect
 import android.media.audiofx.LoudnessEnhancer
@@ -385,12 +385,7 @@ class MusicService :
     lateinit var widgetManager: MochyWidgetManager
 
     private lateinit var audioManager: AudioManager
-    private var audioFocusRequest: AudioFocusRequest? = null
-    private var legacyFocusListener: AudioManager.OnAudioFocusChangeListener? = null
-    private var lastAudioFocusState = AudioManager.AUDIOFOCUS_NONE
-    private var wasPlayingBeforeAudioFocusLoss = false
-    private var hasAudioFocus = false
-    private var reentrantFocusGain = false
+    private lateinit var audioFocusController: SoviaAudioFocusController
     private var mixWithOtherApps = false
     private var wasPlayingBeforeCall = false
     private val callWatcher by lazy { CallWatcher(this, ::onCallChanged) }
@@ -1128,7 +1123,19 @@ class MusicService :
         Timber.tag(TAG).d("Player successfully initialized")
 
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        setupAudioFocusRequest()
+        audioFocusController = SoviaAudioFocusController(
+            audioManager = audioManager,
+            scope = scope,
+            isMixing = { mixWithOtherApps },
+            isMuted = { isMuted.value },
+            userVolume = { playerVolume.value },
+            isPlaying = { player.isPlaying },
+            isCasting = { castConnectionHandler?.isCasting?.value == true },
+            play = { player.play() },
+            pause = { player.pause() },
+            setVolume = { player.volume = it },
+        )
+        audioFocusController.setup()
 
         mediaLibrarySessionCallback.apply {
             service = this@MusicService
@@ -1852,145 +1859,18 @@ class MusicService :
         }
     }
 
-    private fun setupAudioFocusRequest() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            audioFocusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-                .setAudioAttributes(
-                    android.media.AudioAttributes.Builder()
-                        .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
-                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
-                        .build()
-                )
-                .setOnAudioFocusChangeListener { focusChange ->
-                    handleAudioFocusChange(focusChange)
-                }
-                .setAcceptsDelayedFocusGain(true)
-                .build()
-        } else {
-            @Suppress("DEPRECATION")
-            legacyFocusListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
-                handleAudioFocusChange(focusChange)
-            }
-        }
-    }
-
-    private fun handleAudioFocusChange(focusChange: Int) {
-        // a callback still on its way after mixing let go of focus, it would pause us for the other app
-        if (mixWithOtherApps) return
-        when (focusChange) {
-
-            AudioManager.AUDIOFOCUS_GAIN,
-            AudioManager.AUDIOFOCUS_GAIN_TRANSIENT -> {
-                hasAudioFocus = true
-
-                if (wasPlayingBeforeAudioFocusLoss && !player.isPlaying && !reentrantFocusGain) {
-                    reentrantFocusGain = true
-                    scope.launch {
-                        delay(300)
-                        if (hasAudioFocus && wasPlayingBeforeAudioFocusLoss && !player.isPlaying) {
-
-                            if (castConnectionHandler?.isCasting?.value != true) {
-                                player.play()
-                            }
-                            wasPlayingBeforeAudioFocusLoss = false
-                        }
-                        reentrantFocusGain = false
-                    }
-                }
-
-                player.volume = SoviaAudioVolumePolicy.calculate(playerVolume.value, muted = isMuted.value, ducked = false)
-                lastAudioFocusState = focusChange
-            }
-
-            AudioManager.AUDIOFOCUS_LOSS -> {
-                hasAudioFocus = false
-                wasPlayingBeforeAudioFocusLoss = player.isPlaying
-                if (player.isPlaying) {
-                    player.pause()
-                }
-                abandonAudioFocus()
-                lastAudioFocusState = focusChange
-            }
-
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
-                hasAudioFocus = false
-                wasPlayingBeforeAudioFocusLoss = player.isPlaying
-                if (player.isPlaying) {
-                    player.pause()
-                }
-                lastAudioFocusState = focusChange
-            }
-
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
-                hasAudioFocus = false
-                wasPlayingBeforeAudioFocusLoss = player.isPlaying
-                if (player.isPlaying) {
-                    player.volume = SoviaAudioVolumePolicy.calculate(playerVolume.value, muted = isMuted.value, ducked = true)
-                }
-                lastAudioFocusState = focusChange
-            }
-
-            AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK -> {
-                hasAudioFocus = true
-                player.volume = SoviaAudioVolumePolicy.calculate(playerVolume.value, muted = isMuted.value, ducked = false)
-                lastAudioFocusState = focusChange
-            }
-        }
-    }
-
-    /** the volume the playing song should be at now: the user's, nothing while muted, a fifth while ducked */
-    private fun targetVolume(): Float = SoviaAudioVolumePolicy.calculate(
-        userVolume = playerVolume.value,
-        muted = isMuted.value,
-        ducked = !hasAudioFocus && lastAudioFocusState == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK,
-    )
-
-    private fun requestAudioFocus(): Boolean {
-        // mixing never asks, holding focus is exactly what lets android pause or fade us for another app
-        if (mixWithOtherApps) return true
-        if (hasAudioFocus) return true
-
-        val result = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val request = audioFocusRequest ?: return false
-            audioManager.requestAudioFocus(request)
-        } else {
-            @Suppress("DEPRECATION")
-            audioManager.requestAudioFocus(
-                legacyFocusListener,
-                AudioManager.STREAM_MUSIC,
-                AudioManager.AUDIOFOCUS_GAIN
-            )
-        }
-        hasAudioFocus = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-        // granted straight back after a duck: no GAIN callback follows, and the player stayed
-        // at a fifth of its volume for good
-        if (hasAudioFocus && lastAudioFocusState == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
-            player.volume = if (isMuted.value) 0f else playerVolume.value
-            lastAudioFocusState = AudioManager.AUDIOFOCUS_GAIN
-        }
-        return hasAudioFocus
-    }
+    private fun requestAudioFocus(): Boolean =
+        if (::audioFocusController.isInitialized) audioFocusController.request() else false
 
     private fun abandonAudioFocus() {
-        // let go even after a short loss, or the request stays queued and android hands focus back later
-        if (!::audioManager.isInitialized) return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            audioFocusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
-        } else {
-            @Suppress("DEPRECATION")
-            legacyFocusListener?.let { audioManager.abandonAudioFocus(it) }
-        }
-        hasAudioFocus = false
+        if (::audioFocusController.isInitialized) audioFocusController.abandon()
     }
 
-    // holding focus while mixing would get us faded out on android 12+ the moment another app starts
+    private fun targetVolume(): Float =
+        if (::audioFocusController.isInitialized) audioFocusController.targetVolume() else 0f
+
     private fun startMixingWithOtherApps() {
-        abandonAudioFocus()
-        wasPlayingBeforeAudioFocusLoss = false
-        if (lastAudioFocusState == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
-            player.volume = if (isMuted.value) 0f else playerVolume.value
-        }
-        lastAudioFocusState = AudioManager.AUDIOFOCUS_NONE
+        if (::audioFocusController.isInitialized) audioFocusController.onMixingStarted()
         callWatcher.start()
     }
 
@@ -2046,7 +1926,7 @@ class MusicService :
     }
 
     fun hasAudioFocusForPlayback(): Boolean {
-        return hasAudioFocus
+        return ::audioFocusController.isInitialized && audioFocusController.hasAudioFocus
     }
 
     private fun waitOnNetworkError() {
@@ -3922,7 +3802,7 @@ class MusicService :
 
         // whether it was playing, read before the pause below wipes it: the recovery used to go
         // by the audio-focus flag instead, so it re-prepared the song and left it paused
-        val resume = player.playWhenReady || wasPlayingBeforeAudioFocusLoss
+        val resume = player.playWhenReady || audioFocusController.wasPlayingBeforeAudioFocusLoss
         retryJob?.cancel()
         retryJob = scope.launch {
             try {
@@ -3950,7 +3830,7 @@ class MusicService :
 
                     if (resume) {
                         delay(500)
-                        if ((hasAudioFocus || requestAudioFocus()) && playerInitialized.value) {
+                        if ((audioFocusController.hasAudioFocus || requestAudioFocus()) && playerInitialized.value) {
                             if (castConnectionHandler?.isCasting?.value != true) {
                                 player.play()
                             }
