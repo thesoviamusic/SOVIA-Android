@@ -1,22 +1,22 @@
-package com.mochyy.mochymusic.module.bridge
+package com.sovia.music.module.api.bridge
 
-import com.mochyy.mochymusic.module.AccountState
-import com.mochyy.mochymusic.module.DiagnosticStep
-import com.mochyy.mochymusic.module.HttpRequest
-import com.mochyy.mochymusic.module.HttpResponse
-import com.mochyy.mochymusic.module.ItemListModule
-import com.mochyy.mochymusic.module.ItemProblem
-import com.mochyy.mochymusic.module.ItemsAdded
-import com.mochyy.mochymusic.module.MochyModule
-import com.mochyy.mochymusic.module.ModuleFeature
-import com.mochyy.mochymusic.module.ModuleHost
-import com.mochyy.mochymusic.module.ModuleStorage
-import com.mochyy.mochymusic.module.ResolveResult
-import com.mochyy.mochymusic.module.ServerListModule
-import com.mochyy.mochymusic.module.StreamDrm
-import com.mochyy.mochymusic.module.StreamFormat
-import com.mochyy.mochymusic.module.TrackQuery
-import com.mochyy.mochymusic.module.bridge.shared.ModuleBridge
+import com.sovia.music.module.api.AccountState
+import com.sovia.music.module.api.DiagnosticStep
+import com.sovia.music.module.api.HttpRequest
+import com.sovia.music.module.api.HttpResponse
+import com.sovia.music.module.api.ItemListModule
+import com.sovia.music.module.api.ItemProblem
+import com.sovia.music.module.api.ItemsAdded
+import com.sovia.music.module.api.SoviaModule
+import com.sovia.music.module.api.ModuleFeature
+import com.sovia.music.module.api.ModuleHost
+import com.sovia.music.module.api.ModuleStorage
+import com.sovia.music.module.api.ResolveResult
+import com.sovia.music.module.api.ServerListModule
+import com.sovia.music.module.api.StreamDrm
+import com.sovia.music.module.api.StreamFormat
+import com.sovia.music.module.api.TrackQuery
+import com.sovia.music.module.api.bridge.shared.ModuleBridge
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -68,7 +68,7 @@ class BridgeTest {
     // the module's own copy of everything it runs on, mochy's classes only reachable through the shared package
     private fun isolated(): URLClassLoader {
         val homes = listOf(
-            ModuleSide::class.java, FakeModule::class.java, MochyModule::class.java, KotlinVersion::class.java,
+            ModuleSide::class.java, FakeModule::class.java, SoviaModule::class.java, KotlinVersion::class.java,
             Job::class.java, Json::class.java, SerializationException::class.java,
         ).map { it.protectionDomain.codeSource.location }.distinct()
         return URLClassLoader(homes.toTypedArray(), BridgeOnlyParent(javaClass.classLoader))
@@ -194,7 +194,7 @@ class BridgeTest {
         assertEquals("https://rich.example/icon.png", module.icon)
         assertEquals("https://rich.example/banner.webp", module.banner)
         assertEquals(listOf("region", "token"), module.fields.map { it.id })
-        assertEquals(com.mochyy.mochymusic.module.FieldKind.Select, module.fields[0].kind)
+        assertEquals(com.sovia.music.module.api.FieldKind.Select, module.fields[0].kind)
         assertEquals(listOf("us", "jp"), module.fields[0].options.map { it.id })
         assertEquals("Paste it", module.fields[1].hint)
         module.onFields(mapOf("region" to "jp", "token" to "abc"))
