@@ -503,13 +503,13 @@ class MusicService :
         val newMutedState = !isMuted.value
         isMuted.value = newMutedState
 
-        player.volume = if (newMutedState) 0f else playerVolume.value
+        player.volume = SoviaAudioVolumePolicy.calculate(playerVolume.value, muted = newMutedState, ducked = false)
     }
 
     fun setMuted(muted: Boolean) {
         isMuted.value = muted
 
-        player.volume = if (muted) 0f else playerVolume.value
+        player.volume = SoviaAudioVolumePolicy.calculate(playerVolume.value, muted = muted, ducked = false)
     }
 
     /** audio pass's "turn these off": every setting that keeps songs off the exclusive output goes back to neutral, remembering how it was */
@@ -1932,7 +1932,7 @@ class MusicService :
 
             AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK -> {
                 hasAudioFocus = true
-                player.volume = if (isMuted.value) 0f else playerVolume.value
+                player.volume = SoviaAudioVolumePolicy.calculate(playerVolume.value, muted = isMuted.value, ducked = false)
                 lastAudioFocusState = focusChange
             }
         }
