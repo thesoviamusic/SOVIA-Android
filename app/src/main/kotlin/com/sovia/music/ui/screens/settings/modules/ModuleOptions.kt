@@ -43,9 +43,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sovia.music.R
-import com.mochyy.mochymusic.module.FieldKind
-import com.mochyy.mochymusic.module.ModuleField
-import com.mochyy.mochymusic.module.StreamOption
+import com.sovia.music.module.api.FieldKind
+import com.sovia.music.module.api.ModuleField
+import com.sovia.music.module.api.StreamOption
 import com.sovia.music.modules.ModuleEntry
 import com.sovia.music.modules.web.FieldRange
 import com.sovia.music.ui.component.AppSwitch
