@@ -3,8 +3,8 @@ package com.mochyy.mochymusic.module.monochrome
 import com.mochyy.mochymusic.module.AccountState
 import com.mochyy.mochymusic.module.CatalogTrack
 import com.mochyy.mochymusic.module.DiagnosticStep
-import com.mochyy.mochymusic.module.FlacStreamInfo
-import com.mochyy.mochymusic.module.FlacStreamInfoParser
+import com.sovia.music.audio.flac.FlacStreamInfo
+import com.sovia.music.audio.flac.FlacStreamInfoParser
 import com.mochyy.mochymusic.module.HttpRequest
 import com.mochyy.mochymusic.module.HttpResponse
 import com.mochyy.mochymusic.module.MatchedTrack
