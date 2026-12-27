@@ -145,6 +145,9 @@ class MonochromeModule : SourceModule, ServerListModule {
                 report(DiagnosticStep("Find the song", false, "${server.name} answered ${response.code}"))
                 return ResolveResult.Unavailable("${server.name} answered ${response.code}")
             }
+            if (response.body.size > MaxSearchResponseChars) {
+                return ResolveResult.Unavailable("${server.name} returned an oversized search response")
+            }
             clearDown(server.url)
             val best = TrackMatcher.ranked(track, tracksIn(server.kind, response.text)).firstOrNull()
             if (best == null) {
@@ -267,6 +270,7 @@ class MonochromeModule : SourceModule, ServerListModule {
         val found = direct ?: run {
             val page = host.httpOrNull(HttpRequest(origin, headers = pageHeaders)) ?: return ServerProblem.Unreachable
             if (!page.ok) return ServerProblem.NotAServer
+            if (page.body.size > MaxSiteHtmlChars || page.text.length > MaxSiteHtmlChars) return ServerProblem.NotAServer
             serverInSite(origin, page.text)?.copy(name = hostOf(origin))
         } ?: return ServerProblem.NotAServer
         if (all.any { it.url == found.url }) return ServerProblem.AlreadyAdded
@@ -287,7 +291,9 @@ class MonochromeModule : SourceModule, ServerListModule {
     // which kind of server answers a search at this link, if either does
     private fun identify(base: String): Server? = Kind.entries.firstNotNullOfOrNull { kind ->
         val server = Server(base, kind, hostOf(base))
-        host.httpOrNull(searchRequest(server, "test", 1))?.takeIf { it.ok && answersSearch(kind, it.text) }?.let { server }
+        host.httpOrNull(searchRequest(server, "test", 1))
+            ?.takeIf { it.ok && it.body.size <= MaxSearchResponseChars && answersSearch(kind, it.text) }
+            ?.let { server }
     }
 
     // a real search answer of that kind, not a web page or some other api that happens to say 200
@@ -305,7 +311,7 @@ class MonochromeModule : SourceModule, ServerListModule {
         .take(MaxScripts)
         .mapNotNull { script ->
             host.httpOrNull(HttpRequest(script, headers = pageHeaders))
-                ?.takeIf { it.ok && it.text.length <= MaxScriptChars }
+                ?.takeIf { it.ok && it.body.size <= MaxScriptChars && it.text.length <= MaxScriptChars }
                 ?.text
         }
         .flatMap { script -> ServerLink.findAll(script).map { it.value } }
@@ -363,7 +369,7 @@ class MonochromeModule : SourceModule, ServerListModule {
     // one small search, and the server's mark set or cleared by how it went
     private fun reachable(server: Server): Boolean {
         val response = host.httpOrNull(searchRequest(server, "test", 1))
-        if (response?.ok == true && answersSearch(server.kind, response.text)) {
+        if (response?.ok == true && response.body.size <= MaxSearchResponseChars && answersSearch(server.kind, response.text)) {
             clearDown(server.url)
             return true
         }
