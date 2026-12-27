@@ -11,8 +11,8 @@ import com.mochyy.mochymusic.module.SourceModule
 import com.mochyy.mochymusic.module.SourceStream
 import com.mochyy.mochymusic.module.StreamFormat
 import com.mochyy.mochymusic.module.TrackQuery
-import com.mochyy.mochymusic.module.applemusic.AppleMusicModule
-import com.mochyy.mochymusic.module.monochrome.MonochromeModule
+import com.sovia.music.module.applemusic.AppleMusicModule
+import com.sovia.music.module.monochrome.MonochromeModule
 import com.sovia.music.modules.security.ModuleUrlGuard
 import com.sovia.music.utils.DataSaver
 import dagger.hilt.android.qualifiers.ApplicationContext
