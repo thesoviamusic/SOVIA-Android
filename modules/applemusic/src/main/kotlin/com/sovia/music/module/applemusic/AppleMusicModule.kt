@@ -451,8 +451,9 @@ class AppleMusicModule : SourceModule {
 
     private fun isAllowedTokenOrigin(url: String): Boolean {
         val uri = runCatching { URI(url) }.getOrNull() ?: return false
+        val host = uri.host?.lowercase() ?: return false
         return uri.scheme.equals("https", ignoreCase = true) &&
-            uri.host?.lowercase() in AllowedTokenHosts &&
+            host in AllowedTokenHosts &&
             uri.rawUserInfo == null
     }
 
