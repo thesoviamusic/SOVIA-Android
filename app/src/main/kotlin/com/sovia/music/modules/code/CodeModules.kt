@@ -10,8 +10,8 @@ import android.net.Uri
 import android.os.Build
 import android.os.Process
 import androidx.annotation.RequiresApi
-import com.mochyy.mochymusic.module.bridge.BridgeOnlyParent
-import com.mochyy.mochymusic.module.bridge.BridgedModule
+import com.sovia.music.module.bridge.BridgeOnlyParent
+import com.sovia.music.module.bridge.BridgedModule
 import com.mochyy.mochymusic.module.bridge.shared.ModuleBridge
 import com.sovia.music.modules.ModuleRegistry
 import com.sovia.music.modules.security.ModuleSanitizer
@@ -83,7 +83,12 @@ internal object CodeModules {
         val entry = info?.applicationInfo?.metaData?.getString(ModuleRegistry.EntryMetaKey) ?: return null
         val optimized = File(context.codeCacheDir, "code_modules").apply { mkdirs() }
         val loader = DexClassLoader(apk.path, optimized.path, nativeLibs(apk, dir)?.path, BridgeOnlyParent(CodeModules::class.java.classLoader!!))
-        val bridge = loader.loadClass(BridgedModule.ModuleSideClass).getDeclaredConstructor().newInstance() as ModuleBridge
+        val moduleSideClass = try {
+            loader.loadClass(BridgedModule.ModuleSideClass)
+        } catch (_: ClassNotFoundException) {
+            loader.loadClass(BridgedModule.LegacyModuleSideClass)
+        }
+        val bridge = moduleSideClass.getDeclaredConstructor().newInstance() as ModuleBridge
         val opened = BridgedModule.open(bridge, entry)
         if (!ModuleSanitizer.isValidModuleId(opened.info.id)) {
             opened.close()
