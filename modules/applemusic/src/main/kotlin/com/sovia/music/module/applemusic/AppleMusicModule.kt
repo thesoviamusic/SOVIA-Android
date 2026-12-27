@@ -97,12 +97,12 @@ class AppleMusicModule : SourceModule {
     // ---- account ------------------------------------------------------------------------------
 
     private var userToken: String?
-        get() = host.storage.get("user_token")
-        set(value) = host.storage.set("user_token", value)
+        get() = host.storage.get("user_token")?.takeIf { it.length in MinUserTokenLength..MaxTokenLength }
+        set(value) = host.storage.set("user_token", value?.takeIf { it.length in MinUserTokenLength..MaxTokenLength })
 
     private var capturedDeveloperToken: String?
-        get() = host.storage.get("developer_token")
-        set(value) = host.storage.set("developer_token", value)
+        get() = host.storage.get("developer_token")?.takeIf { it.length <= MaxTokenLength && jwtExpiryMs(it) > System.currentTimeMillis() }
+        set(value) = host.storage.set("developer_token", value?.takeIf { it.length <= MaxTokenLength })
 
     private var storefront: String?
         get() = host.storage.get("storefront")
@@ -145,8 +145,8 @@ class AppleMusicModule : SourceModule {
         }
         if (!response.ok) return AccountState.Expired("Apple Music didn't answer (${response.code})")
         val front = parse(response).array("data")?.firstOrNull()?.jsonObject
-        val id = front?.string("id")
-        val country = front?.get("attributes")?.jsonObject?.string("name")
+        val id = front?.string("id")?.takeIf(StorefrontPattern::matches)
+        val country = front?.get("attributes")?.jsonObject?.string("name")?.take(MaxTextFieldLength)
         if (id != null) storefront = id
         val label = "Signed in${country?.let { " · $it" }.orEmpty()}"
         host.storage.set("account_label", label)
