@@ -337,6 +337,7 @@ private const val PositionWakeUs = 100_000L
 data class StreamFailure(val startedAt: Long, val timeoutMs: Long)
 
 @AndroidEntryPoint
+/** Manifest-pinned service entry point retained so existing installs keep their playback service identity. */
 class MusicService :
     MediaLibraryService(),
     Player.Listener,
