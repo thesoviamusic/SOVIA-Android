@@ -56,6 +56,7 @@ import java.util.Date
 // bump this with every schema change and add its migration to AllMigrations, the import checks old exports against it too
 const val MusicDatabaseVersion = 49
 
+// Keep InternalDatabase's qualified name stable while Room schema history remains under its legacy export path.
 @Database(
     entities = [
         SongEntity::class,
@@ -99,7 +100,8 @@ abstract class InternalDatabase : RoomDatabase() {
     abstract val speedDialDao: SpeedDialDao
 
     companion object {
-        const val DB_NAME = "mochy.db"
+        // Keep this filename stable so upgraded installs reopen their existing on-device database.
+const val DB_NAME = "mochy.db"
 
         fun newInstance(context: Context): MusicDatabase =
             MusicDatabase(
