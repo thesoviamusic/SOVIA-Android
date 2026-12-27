@@ -41,6 +41,10 @@ class SoviaTrackMatcherTest {
             SoviaTrackMatcher.core("Midnight City feat. Someone"),
         )
         assertEquals(
+            "midnight city",
+            SoviaTrackMatcher.core("Midnight City Official Music Video"),
+        )
+        assertEquals(
             1f,
             SoviaTrackMatcher.score(query(), track("Midnight City (Remastered)")),
             0.0001f,
