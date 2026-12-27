@@ -50,7 +50,7 @@ class CastConnectionHandler(
     private var remoteMediaClient: RemoteMediaClient? = null
     private var castSession: CastSession? = null
     private var initialized = false
-    private var released = false
+    @Volatile private var released = false
     private var discoveryActive = false
 
     private val _isCasting = MutableStateFlow(false)
@@ -87,6 +87,7 @@ class CastConnectionHandler(
 
     private val remoteMediaClientCallback = object : RemoteMediaClient.Callback() {
         override fun onStatusUpdated() {
+            if (released) return
             remoteMediaClient?.let { client ->
                 val mediaStatus = client.mediaStatus
                 val playerState = mediaStatus?.playerState
@@ -110,10 +111,12 @@ class CastConnectionHandler(
         }
 
         override fun onMediaError(error: com.google.android.gms.cast.MediaError) {
+            if (released) return
             Timber.e("Cast media error: ${error.reason}")
         }
 
         override fun onQueueStatusUpdated() {
+            if (released) return
             Timber.d("Cast queue status updated")
         }
     }
@@ -309,11 +312,13 @@ class CastConnectionHandler(
 
     private val sessionManagerListener = object : SessionManagerListener<CastSession> {
         override fun onSessionStarting(session: CastSession) {
+            if (released) return
             Timber.d("Cast session starting")
             _isConnecting.value = true
         }
 
         override fun onSessionStarted(session: CastSession, sessionId: String) {
+            if (released) return
             Timber.d("Cast session started: $sessionId")
             _isCasting.value = true
             _isConnecting.value = false
@@ -330,12 +335,14 @@ class CastConnectionHandler(
         }
 
         override fun onSessionStartFailed(session: CastSession, error: Int) {
+            if (released) return
             Timber.e("Cast session start failed: $error")
             _isCasting.value = false
             _isConnecting.value = false
         }
 
         override fun onSessionEnding(session: CastSession) {
+            if (released) return
             Timber.d("Cast session ending")
 
             val castPosition = remoteMediaClient?.approximateStreamPosition ?: _castPosition.value
@@ -347,6 +354,7 @@ class CastConnectionHandler(
         }
 
         override fun onSessionEnded(session: CastSession, error: Int) {
+            if (released) return
             Timber.d("Cast session ended: error=$error")
             _isCasting.value = false
             _isConnecting.value = false
@@ -362,10 +370,12 @@ class CastConnectionHandler(
         }
 
         override fun onSessionResuming(session: CastSession, sessionId: String) {
+            if (released) return
             _isConnecting.value = true
         }
 
         override fun onSessionResumed(session: CastSession, wasSuspended: Boolean) {
+            if (released) return
             _isCasting.value = true
             _isConnecting.value = false
             _castDeviceName.value = session.castDevice?.friendlyName
@@ -377,10 +387,11 @@ class CastConnectionHandler(
         }
 
         override fun onSessionResumeFailed(session: CastSession, error: Int) {
+            if (released) return
             _isConnecting.value = false
         }
 
-        override fun onSessionSuspended(session: CastSession, reason: Int) {}
+        override fun onSessionSuspended(session: CastSession, reason: Int) { if (released) return }
     }
 
     @Synchronized
@@ -477,7 +488,12 @@ class CastConnectionHandler(
     }
 
     fun connectTo(id: String) {
-        getAvailableRoutes().firstOrNull { it.id == id }?.let(::connectToRoute)
+        val route = getAvailableRoutes().firstOrNull { it.id == id }
+        if (route == null) {
+            _isConnecting.value = false
+            return
+        }
+        connectToRoute(route)
     }
 
     fun connectToRoute(route: MediaRouter.RouteInfo) {
@@ -485,9 +501,18 @@ class CastConnectionHandler(
             _isConnecting.value = false
             return
         }
-        val router = mediaRouter ?: return
-        val selector = routeSelector ?: return
-        if (route.isDefault || !route.matchesSelector(selector)) return
+        val router = mediaRouter ?: run {
+            _isConnecting.value = false
+            return
+        }
+        val selector = routeSelector ?: run {
+            _isConnecting.value = false
+            return
+        }
+        if (route.isDefault || !route.matchesSelector(selector)) {
+            _isConnecting.value = false
+            return
+        }
 
         _isConnecting.value = true
         runCatching { router.selectRoute(route) }
@@ -499,6 +524,10 @@ class CastConnectionHandler(
 
     fun disconnect() {
         if (released) return
+        if (sessionManager == null) {
+            _isConnecting.value = false
+            return
+        }
         runCatching { sessionManager?.endCurrentSession(true) }
             .onFailure {
                 _isConnecting.value = false
