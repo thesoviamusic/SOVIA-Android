@@ -109,8 +109,8 @@ class ModuleSide : ModuleBridge, SurfaceBridge {
             }
             "license" -> {
                 val server = licenseFor(args.text("id"))
-                val challenge = Base64.decode(args.text("challenge").orEmpty())
-                JsonPrimitive(Base64.encode(server.acquire(challenge)))
+                val challenge = decodeLicensePayload(args.text("challenge").orEmpty())
+                JsonPrimitive(encodeLicensePayload(server.acquire(challenge)))
             }
             else -> throw IllegalArgumentException("Unsupported module request: $method")
         }
@@ -235,6 +235,18 @@ class ModuleSide : ModuleBridge, SurfaceBridge {
         return id
     }
 
+    private fun decodeLicensePayload(encoded: String): ByteArray {
+        require(encoded.length <= MaxLicenseBase64Characters) { "The license challenge is too large" }
+        return Base64.decode(encoded).also {
+            require(it.size <= MaxLicenseBytes) { "The license challenge is too large" }
+        }
+    }
+
+    private fun encodeLicensePayload(payload: ByteArray): String {
+        require(payload.size <= MaxLicenseBytes) { "The license response is too large" }
+        return Base64.encode(payload)
+    }
+
     private fun licenseFor(id: String?): LicenseServer {
         if (id.isNullOrBlank()) {
             throw IllegalStateException("The stream did not provide a license reference")
@@ -273,5 +285,7 @@ class ModuleSide : ModuleBridge, SurfaceBridge {
         const val MaxLicenses = 32
         const val DefaultSurfaceWidth = 320
         const val DefaultSurfaceHeight = 200
+        const val MaxLicenseBytes = 512 * 1_024
+        const val MaxLicenseBase64Characters = ((MaxLicenseBytes + 2) / 3) * 4 + 4
     }
 }
