@@ -24,7 +24,6 @@ import com.sovia.music.module.api.ServerProblem
 import com.sovia.music.module.api.SourceModule
 import com.sovia.music.module.api.TrackMetadata
 import com.sovia.music.module.api.TrackQuery
-import com.sovia.music.module.bridge.Wire.text
 import com.mochyy.mochymusic.module.bridge.shared.BridgeReply
 import com.mochyy.mochymusic.module.bridge.shared.BridgeResponse
 import com.mochyy.mochymusic.module.bridge.shared.HostBridge
