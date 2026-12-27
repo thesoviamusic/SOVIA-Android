@@ -50,11 +50,11 @@ import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.sovia.music.LocalPlayerAwareWindowInsets
 import com.sovia.music.R
-import com.mochyy.mochymusic.module.AccountState
-import com.mochyy.mochymusic.module.ItemListModule
-import com.mochyy.mochymusic.module.ModuleFeature
-import com.mochyy.mochymusic.module.ServerListModule
-import com.mochyy.mochymusic.module.applemusic.AppleMusicModule
+import com.sovia.music.module.api.AccountState
+import com.sovia.music.module.api.ItemListModule
+import com.sovia.music.module.api.ModuleFeature
+import com.sovia.music.module.api.ServerListModule
+import com.sovia.music.module.api.applemusic.AppleMusicModule
 import com.sovia.music.modules.ModuleEntry
 import com.sovia.music.ui.component.LocalZoomOutOverlayState
 import com.sovia.music.ui.component.coverTintBackground
