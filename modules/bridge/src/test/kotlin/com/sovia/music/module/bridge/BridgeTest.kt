@@ -36,7 +36,7 @@ import java.io.IOException
 import java.net.URLClassLoader
 import kotlin.io.path.createTempDirectory
 
-// a module behind the bridge in a class loader of its own, the way mochy loads one from a zip: if anything but the shared package crossed, these would throw
+// a module behind the bridge in a class loader of its own, the way SOVIA loads one from a zip: if anything but the shared package crossed, these would throw
 class BridgeTest {
 
     private class FakeHost : ModuleHost {
@@ -65,7 +65,7 @@ class BridgeTest {
 
     private val song = TrackQuery("Espresso", listOf("Sabrina Carpenter"), durationMs = 175_000)
 
-    // the module's own copy of everything it runs on, mochy's classes only reachable through the shared package
+    // the module's own copy of everything it runs on, legacy shared ABI classes only reachable through the shared package
     private fun isolated(): URLClassLoader {
         val homes = listOf(
             ModuleSide::class.java, FakeModule::class.java, SoviaModule::class.java, KotlinVersion::class.java,
@@ -80,6 +80,30 @@ class BridgeTest {
         val host = FakeHost()
         module.attach(host)
         return module to host
+    }
+
+    @Test
+    fun closingAnUnopenedSideIsSafeAndIdempotent() {
+        val side = ModuleSide()
+        side.close()
+        side.close()
+        assertFalse(side.hasSurface())
+    }
+
+    @Test
+    fun aSideCanOnlyBeOpenedOnce() {
+        val side = ModuleSide()
+        try {
+            side.open(FakeModule::class.java.name)
+            try {
+                side.open(FakeModule::class.java.name)
+                fail("a second module must not replace the first")
+            } catch (error: IllegalStateException) {
+                assertTrue(error.message.orEmpty().contains("already been opened"))
+            }
+        } finally {
+            side.close()
+        }
     }
 
     @Test
@@ -100,7 +124,7 @@ class BridgeTest {
         assertEquals("Scripts", (module as ItemListModule).itemsLabel)
         assertEquals(AccountState.SignedIn("ready"), module.accountState())
         assertEquals(listOf("quality"), module.choices.map { it.id })
-        // attach reached mochy's storage and its private folder
+        // attach reached the host storage and its private folder
         assertEquals(host.folder.path, host.saved["folder"])
     }
 
@@ -128,7 +152,7 @@ class BridgeTest {
         val drm = stream.drm as StreamDrm.Widevine
         assertArrayEquals(byteArrayOf(1, 2, 3), drm.initData.single())
         assertArrayEquals(byteArrayOf(3, 2, 1), drm.license.acquire(byteArrayOf(1, 2, 3)))
-        // its http went through mochy, and the answer came back with its headers
+        // its http went through the host bridge, and the answer came back with its headers
         assertEquals("https://fake.example/search?q=Espresso", host.requests.single().url)
         assertTrue(host.logs.any { it == "search said application/json {\"ok\":true}" })
     }
