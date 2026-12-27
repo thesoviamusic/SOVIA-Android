@@ -57,17 +57,19 @@ internal class SoviaAudioFocusController(
         if (released) return false
         if (isMixing() || hasAudioFocus) return true
 
-        val result = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val request = focusRequest ?: return false
-            audioManager.requestAudioFocus(request)
-        } else {
-            @Suppress("DEPRECATION")
-            audioManager.requestAudioFocus(
-                legacyListener ?: return false,
-                AudioManager.STREAM_MUSIC,
-                AudioManager.AUDIOFOCUS_GAIN,
-            )
-        }
+        val result = runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val request = focusRequest ?: return false
+                audioManager.requestAudioFocus(request)
+            } else {
+                @Suppress("DEPRECATION")
+                audioManager.requestAudioFocus(
+                    legacyListener ?: return false,
+                    AudioManager.STREAM_MUSIC,
+                    AudioManager.AUDIOFOCUS_GAIN,
+                )
+            }
+        }.getOrElse { return false }
 
         hasAudioFocus = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         if (hasAudioFocus && lastFocusState == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
@@ -78,11 +80,13 @@ internal class SoviaAudioFocusController(
     }
 
     fun abandon() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            focusRequest?.let(audioManager::abandonAudioFocusRequest)
-        } else {
-            @Suppress("DEPRECATION")
-            legacyListener?.let(audioManager::abandonAudioFocus)
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                focusRequest?.let(audioManager::abandonAudioFocusRequest)
+            } else {
+                @Suppress("DEPRECATION")
+                legacyListener?.let(audioManager::abandonAudioFocus)
+            }
         }
         hasAudioFocus = false
     }
