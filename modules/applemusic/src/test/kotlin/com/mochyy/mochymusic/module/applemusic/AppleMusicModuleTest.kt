@@ -9,8 +9,8 @@ import com.mochyy.mochymusic.module.ResolveResult
 import com.mochyy.mochymusic.module.StreamDrm
 import com.mochyy.mochymusic.module.StreamFormat
 import com.mochyy.mochymusic.module.TrackQuery
-import com.mochyy.mochymusic.module.CatalogTrack
-import com.mochyy.mochymusic.module.TrackMatcher
+import com.sovia.music.audio.matching.CatalogTrack
+import com.sovia.music.audio.matching.SoviaTrackMatcher as TrackMatcher
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
