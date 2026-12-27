@@ -43,12 +43,11 @@ object TrackMatcher {
 
     private val tokenPattern = Regex("[\\p{L}\\p{N}]+")
     private val featurePattern = Regex(
-        """(?i)\\s*(?:\\(|\\[)\\s*(?:feat(?:uring)?|ft|with|prod(?:uced)? by)\\b[^)\\]]*[)\\]]"""
+        """(?i)\s*(?:\(|\[)\s*(?:feat(?:uring)?|ft|with|prod(?:uced)? by)\b[^)\]]*[)\]]"""
     )
     private val suffixDecorationPattern = Regex(
-        """(?i)\\s+[-–|:]\\s+.*\\b(?:official|video|audio|lyrics?|visuali[sz]er|remaster(?:ed)?)\\b.*$"""
+        """(?i)\s+[-–|:]\s+.*\b(?:official|video|audio|lyrics?|visuali[sz]er|remaster(?:ed)?)\b.*$"""
     )
-    private val artistSeparators = Regex("""(?i)\\s*(?:,|&|\\band\\b|\\bx\\b|\\bfeat(?:uring)?\\b|\\bft\\.?\\b)\\s*""")
 
     fun best(query: TrackQuery, candidates: List<CatalogTrack>): Scored? =
         ranked(query, candidates).firstOrNull()
