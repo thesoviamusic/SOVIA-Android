@@ -1,8 +1,8 @@
 package com.sovia.music.modules.security
 
-import com.mochyy.mochymusic.module.HttpRequest
-import com.mochyy.mochymusic.module.HttpResponse
-import com.mochyy.mochymusic.module.SourceStream
+import com.sovia.music.module.api.HttpRequest
+import com.sovia.music.module.api.HttpResponse
+import com.sovia.music.module.api.SourceStream
 import okhttp3.CookieJar
 import okhttp3.Dns
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
