@@ -314,7 +314,7 @@ internal object Wire {
             format = o.text("format")?.let { enumOrNull<StreamFormat>(it) } ?: StreamFormat.Progressive,
             headers = mapFrom(o["headers"]),
             drm = widevine?.let { drmObject ->
-                val encodedInitData = drmObject.strings("initData").take(MaxInitDataItems)
+                val encodedInitData = drmObject.strings("initData", MaxInitDataBase64Characters).take(MaxInitDataItems)
                 StreamDrm.Widevine(
                     license(drmObject.text("license").orEmpty()),
                     encodedInitData.map(::decodeInitData),
@@ -441,11 +441,14 @@ internal object Wire {
 
     private fun JsonObject.bool(key: String): Boolean = (this[key] as? JsonPrimitive)?.booleanOrNull == true
 
-    private fun JsonObject.strings(key: String): List<String> =
+    private fun JsonObject.strings(
+        key: String,
+        maxLength: Int = MaxTextLength,
+    ): List<String> =
         (this[key] as? JsonArray)
             ?.asSequence()
             ?.take(MaxCollectionEntries)
-            ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.takeIf { value -> value.length <= MaxTextLength } }
+            ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.takeIf { value -> value.length <= maxLength } }
             ?.toList()
             .orEmpty()
 
