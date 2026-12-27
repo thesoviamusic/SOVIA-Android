@@ -7,9 +7,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sovia.music.R
 import com.sovia.music.importer.account.AccountService
-import com.mochyy.mochymusic.module.AccountState
-import com.mochyy.mochymusic.module.MochyModule
-import com.mochyy.mochymusic.module.applemusic.AppleMusicModule
+import com.sovia.music.module.api.AccountState
+import com.sovia.music.module.api.MochyModule
+import com.sovia.music.module.api.applemusic.AppleMusicModule
 import com.sovia.music.modules.security.ModuleUrlGuard
 import com.sovia.music.ui.component.PopupSheetState
 import com.sovia.music.ui.screens.settings.importsync.CaptureWebContent
