@@ -210,7 +210,7 @@ internal object AppleHls {
                     val length = readVarint(data, cursor) ?: return null
                     cursor = length.second
                     val size = length.first
-                    if (size > (data.size - cursor).toLong()) return null
+                    if (size < 0L || size > (data.size - cursor).toLong()) return null
                     val end = cursor + size.toInt()
                     if (field == 2 && size == KEY_ID_SIZE.toLong()) return data.copyOfRange(cursor, end)
                     cursor = end
@@ -229,6 +229,7 @@ internal object AppleHls {
         var cursor = start
         while (cursor < bytes.size && shift < 64) {
             val next = bytes[cursor++].toInt() and 0xff
+            if (shift == 63 && (next and 0xfe) != 0) return null
             value = value or ((next and 0x7f).toLong() shl shift)
             if ((next and 0x80) == 0) return value to cursor
             shift += 7
