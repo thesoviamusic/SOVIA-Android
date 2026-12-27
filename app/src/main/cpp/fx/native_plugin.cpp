@@ -63,7 +63,7 @@ std::vector<NativeType> loadNativeLibrary(const std::string& path, std::string* 
     const sovia_fx_processor* const* list = entry ? entry(&count) : nullptr;
     for (int i = 0; list && i < count; i++) {
         const sovia_fx_processor* p = list[i];
-        // a processor built for a newer table than this mochy knows could read past what's there
+        // a processor built for a newer table than this host supports could read past what's there
         if (p == nullptr || p->abi != SOVIA_FX_ABI || p->id == nullptr || p->create == nullptr || p->destroy == nullptr || p->process == nullptr) continue;
         NativeType type{path + "|" + p->id, infoOf(*p), p};
         registry().push_back(type);
