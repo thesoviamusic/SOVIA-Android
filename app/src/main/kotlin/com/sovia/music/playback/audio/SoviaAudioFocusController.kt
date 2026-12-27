@@ -107,6 +107,8 @@ internal class SoviaAudioFocusController(
         if (released) return
         released = true
         abandon()
+        focusRequest = null
+        legacyListener = null
     }
 
     private fun onFocusChange(change: Int) {
