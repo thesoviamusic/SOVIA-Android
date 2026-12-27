@@ -353,8 +353,16 @@ class MonochromeModule : SourceModule, ServerListModule {
         return reason.takeIf { System.currentTimeMillis() - markedAt < UnreachableRetryMs }
     }
 
-    internal typealias FlacInfo = FlacStreamInfo
-    internal fun flacInfo(bytes: ByteArray): FlacInfo? = FlacStreamInfoParser.parse(bytes)
+    internal class FlacInfo(private val parsed: FlacStreamInfo) {
+        val bitsPerSample: Int get() = parsed.bitsPerSample
+        val sampleRate: Int get() = parsed.sampleRate
+        val hiRes: Boolean get() = parsed.hiRes
+        val shortLabel: String get() = parsed.shortLabel
+        val label: String get() = parsed.label
+    }
+
+    internal fun flacInfo(bytes: ByteArray): FlacInfo? =
+        FlacStreamInfoParser.parse(bytes)?.let(::FlacInfo)
 
     private fun JsonObject.string(name: String): String? = (this[name] as? JsonPrimitive)?.contentOrNull
 
