@@ -32,6 +32,9 @@ object TrackMatcher {
         Speed(setOf("sped up", "speed up", "slowed", "nightcore", "daycore")),
         Demo(setOf("demo", "rough")),
         Cover(setOf("cover", "tribute")),
+        Mix(setOf("mix")),
+        Edit(setOf("edit")),
+        Alternate(setOf("version", "alternate")),
         Piano(setOf("piano")),
         Orchestral(setOf("orchestral", "symphonic")),
     }
@@ -48,6 +51,7 @@ object TrackMatcher {
     private val suffixDecorationPattern = Regex(
         """(?i)\s+[-–|:]\s+.*\b(?:official|video|audio|lyrics?|visuali[sz]er|remaster(?:ed)?)\b.*$"""
     )
+    private val featureSuffixPattern = Regex("""(?i)\s+(?:feat(?:uring)?|ft)\.?\s+.*$""")
 
     fun best(query: TrackQuery, candidates: List<CatalogTrack>): Scored? =
         ranked(query, candidates).firstOrNull()
@@ -93,6 +97,7 @@ object TrackMatcher {
     fun core(title: String): String {
         var value = fold(title)
         value = featurePattern.replace(value, " ")
+        value = featureSuffixPattern.replace(value, " ")
         value = suffixDecorationPattern.replace(value, " ")
         val tokens = tokenPattern.findAll(value).map { it.value }.toList()
         val kept = tokens.filterNot { it in decorationMarkers || it == "the" || it == "and" }
@@ -166,7 +171,7 @@ object TrackMatcher {
     private fun artistTokens(value: String): List<String> =
         tokenPattern.findAll(fold(value))
             .map { it.value }
-            .filterNot { it == "the" || it == "and" || it == "with" }
+            .filterNot { it in setOf("the", "and", "with", "feat", "featuring", "ft", "x") }
             .toList()
 
     private fun runtimeSimilarity(wantedMs: Long?, actualMs: Long?): Float {
