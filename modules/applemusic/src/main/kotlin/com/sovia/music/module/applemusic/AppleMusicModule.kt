@@ -70,7 +70,7 @@ class AppleMusicModule : SourceModule {
 
     override val signIn = SignInSpec(
         startUrl = "https://music.apple.com/us/library/playlists",
-        origins = listOf("https://music.apple.com", "https://idmsa.apple.com", "https://authorize.music.apple.com", "https://www.apple.com"),
+        origins = listOf("https://music.apple.com", "https://amp-api.music.apple.com", "https://idmsa.apple.com", "https://authorize.music.apple.com", "https://www.apple.com"),
         sessionOrigins = setOf("https://music.apple.com"),
         desktopSite = false,
         title = "Sign in to Apple Music",
@@ -495,6 +495,7 @@ class AppleMusicModule : SourceModule {
         private val StorefrontPattern = Regex("^[a-z]{2}$")
         private val AllowedTokenHosts = setOf(
             "music.apple.com",
+            "amp-api.music.apple.com",
             "idmsa.apple.com",
             "authorize.music.apple.com",
             "www.apple.com",
