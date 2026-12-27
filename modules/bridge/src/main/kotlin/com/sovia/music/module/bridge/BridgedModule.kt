@@ -30,6 +30,8 @@ import com.mochyy.mochymusic.module.bridge.shared.BridgeResponse
 import com.mochyy.mochymusic.module.bridge.shared.HostBridge
 import com.mochyy.mochymusic.module.bridge.shared.ModuleBridge
 import com.mochyy.mochymusic.module.bridge.shared.SurfaceBridge
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -38,6 +40,8 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
@@ -59,8 +63,13 @@ open class BridgedModule private constructor(private val bridge: ModuleBridge, a
     val surface: SurfaceBridge? = (bridge as? SurfaceBridge)?.takeIf { runCatching { it.hasSurface() }.getOrDefault(false) }
 
     private val callIds = AtomicLong()
+    private val closed = AtomicBoolean(false)
+    private val pending = ConcurrentHashMap<Long, CancellableContinuation<String>>()
 
-    override fun attach(host: ModuleHost) = bridge.attach(HostEnd(host))
+    override fun attach(host: ModuleHost) {
+        check(!closed.get()) { "The module bridge is closed" }
+        bridge.attach(HostEnd(host))
+    }
 
     override fun accountState(): AccountState = Wire.accountFrom(ask("accountState"))
 
@@ -120,21 +129,68 @@ open class BridgedModule private constructor(private val bridge: ModuleBridge, a
         ask("removeItem", buildJsonObject { put("id", id) })
     }
 
-    /** stops the module's work and lets go of what it holds, once it's removed or replaced */
-    fun close() = bridge.close()
+    /** Stops pending calls and releases the module exactly once. */
+    fun close() {
+        if (!closed.compareAndSet(false, true)) return
+        val waiting = pending.values.toList()
+        pending.clear()
+        waiting.forEach { it.cancel(CancellationException("The module bridge was closed")) }
+        runCatching { bridge.close() }
+    }
 
-    private fun ask(method: String, args: JsonObject = Wire.Empty): JsonElement = Wire.parse(bridge.ask(method, args.toString()))
+    private fun ask(method: String, args: JsonObject = Wire.Empty): JsonElement {
+        check(!closed.get()) { "The module bridge is closed" }
+        return Wire.parse(bridge.ask(method, args.toString()))
+    }
 
     // cancelling the caller cancels the module's work too, so a song skipped past doesn't keep searching
-    private suspend fun call(method: String, args: JsonObject = Wire.Empty, data: ByteArray? = null, onStep: (String) -> Unit = {}): JsonElement {
+    private suspend fun call(
+        method: String,
+        args: JsonObject = Wire.Empty,
+        data: ByteArray? = null,
+        onStep: (String) -> Unit = {},
+    ): JsonElement {
+        if (closed.get()) throw IOException("The module bridge is closed")
         val id = callIds.incrementAndGet()
         val answer = suspendCancellableCoroutine { continuation ->
-            continuation.invokeOnCancellation { bridge.cancel(id) }
-            bridge.start(id, method, args.toString(), data, object : BridgeReply {
-                override fun step(json: String) = onStep(json)
-                override fun done(json: String) = continuation.resume(json)
-                override fun failed(message: String) = continuation.resumeWithException(IOException(message))
-            })
+            pending[id] = continuation
+            continuation.invokeOnCancellation {
+                pending.remove(id, continuation)
+                runCatching { bridge.cancel(id) }
+            }
+
+            if (closed.get()) {
+                if (pending.remove(id, continuation)) {
+                    continuation.resumeWithException(IOException("The module bridge is closed"))
+                }
+                return@suspendCancellableCoroutine
+            }
+
+            if (!continuation.isActive) {
+                pending.remove(id, continuation)
+                return@suspendCancellableCoroutine
+            }
+
+            try {
+                bridge.start(id, method, args.toString(), data, object : BridgeReply {
+                    override fun step(json: String) {
+                        if (continuation.isActive) runCatching { onStep(json) }
+                    }
+
+                    override fun done(json: String) {
+                        if (pending.remove(id, continuation)) continuation.resume(json)
+                    }
+
+                    override fun failed(message: String) {
+                        if (pending.remove(id, continuation)) {
+                            continuation.resumeWithException(IOException(message))
+                        }
+                    }
+                })
+                if (!continuation.isActive) runCatching { bridge.cancel(id) }
+            } catch (error: Throwable) {
+                if (pending.remove(id, continuation)) continuation.resumeWithException(error)
+            }
         }
         return Wire.parse(answer)
     }
