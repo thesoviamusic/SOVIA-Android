@@ -1,6 +1,6 @@
 // the module api as json both ways, for the bridge; anything missing reads as its default, so an older or newer side still gets along
 
-package com.sovia.music.module.api.bridge
+package com.sovia.music.module.bridge
 
 import com.sovia.music.module.api.AccountState
 import com.sovia.music.module.api.DiagnosticStep
