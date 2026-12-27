@@ -1,4 +1,4 @@
-// modules that bring their own code in a zip: only an apk signed with mochy's own key gets in, it's copied into the app's files, and its code runs behind the bridge (docs/notes/modules.md)
+// modules that bring their own code in a zip: only an apk signed with SOVIA's signing key gets in, it's copied into the app's files, and its code runs behind the bridge (docs/notes/modules.md)
 
 package com.sovia.music.modules.code
 
@@ -45,8 +45,8 @@ internal object CodeModules {
     }
 
     /** true when the apk is signed with exactly the keys this copy of mochy is signed with */
-    fun signedLikeMochy(context: Context, apk: File): Boolean =
-        signedLikeMochy(context, context.packageManager.getPackageArchiveInfo(apk.path, SignatureFlags))
+    fun signedWithCurrentAppKey(context: Context, apk: File): Boolean =
+        signedWithCurrentAppKey(context, context.packageManager.getPackageArchiveInfo(apk.path, SignatureFlags))
 
     fun install(context: Context, key: String, apk: File, expectedId: String? = null): Loaded? {
         val stamp = System.currentTimeMillis().toString()
@@ -76,8 +76,8 @@ internal object CodeModules {
         if (!apk.isFile) return null
         apk.setReadOnly()
         val info = context.packageManager.getPackageArchiveInfo(apk.path, SignatureFlags or PackageManager.GET_META_DATA)
-        if (!signedLikeMochy(context, info)) {
-            Timber.tag(Tag).w("Skipping the module in $folder: not signed like Mochy")
+        if (!signedWithCurrentAppKey(context, info)) {
+            Timber.tag(Tag).w("Skipping the module in $folder: not signed with SOVIA's current app key")
             return null
         }
         val entry = info?.applicationInfo?.metaData?.getString(ModuleRegistry.EntryMetaKey) ?: return null
@@ -117,7 +117,7 @@ internal object CodeModules {
 
     private fun safe(key: String) = ModuleSanitizer.safeSegment(key)
 
-    private fun signedLikeMochy(context: Context, theirs: PackageInfo?): Boolean {
+    private fun signedWithCurrentAppKey(context: Context, theirs: PackageInfo?): Boolean {
         val own = signers(context.packageManager.getPackageInfo(context.packageName, SignatureFlags))
         return own.isNotEmpty() && own == signers(theirs)
     }
