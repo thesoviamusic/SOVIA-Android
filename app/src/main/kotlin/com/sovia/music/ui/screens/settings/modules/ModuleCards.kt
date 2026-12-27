@@ -33,9 +33,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sovia.music.R
-import com.mochyy.mochymusic.module.AccountState
-import com.mochyy.mochymusic.module.ItemListModule
-import com.mochyy.mochymusic.module.ModuleFeature
+import com.sovia.music.module.api.AccountState
+import com.sovia.music.module.api.ItemListModule
+import com.sovia.music.module.api.ModuleFeature
 import com.sovia.music.modules.ModuleEntry
 import com.sovia.music.modules.ModuleOrigin
 import com.sovia.music.modules.SourceModules
