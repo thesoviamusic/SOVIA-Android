@@ -2,25 +2,25 @@
 
 package com.sovia.music.modules.code
 
-import com.mochyy.mochymusic.module.AccountState
-import com.mochyy.mochymusic.module.DiagnosticStep
-import com.mochyy.mochymusic.module.LookModule
-import com.mochyy.mochymusic.module.LyricsModule
-import com.mochyy.mochymusic.module.MetadataModule
-import com.mochyy.mochymusic.module.MochyModule
-import com.mochyy.mochymusic.module.ModuleArt
-import com.mochyy.mochymusic.module.ModuleChoice
-import com.mochyy.mochymusic.module.ModuleFeature
-import com.mochyy.mochymusic.module.ModuleField
-import com.mochyy.mochymusic.module.ModuleFields
-import com.mochyy.mochymusic.module.ModuleHost
-import com.mochyy.mochymusic.module.ModuleInfo
-import com.mochyy.mochymusic.module.ResolveResult
-import com.mochyy.mochymusic.module.SignInSpec
-import com.mochyy.mochymusic.module.SourceModule
-import com.mochyy.mochymusic.module.TrackMetadata
-import com.mochyy.mochymusic.module.TrackQuery
-import com.mochyy.mochymusic.module.bridge.BridgedModule
+import com.sovia.music.module.api.AccountState
+import com.sovia.music.module.api.DiagnosticStep
+import com.sovia.music.module.api.LookModule
+import com.sovia.music.module.api.LyricsModule
+import com.sovia.music.module.api.MetadataModule
+import com.sovia.music.module.api.SoviaModule
+import com.sovia.music.module.api.ModuleArt
+import com.sovia.music.module.api.ModuleChoice
+import com.sovia.music.module.api.ModuleFeature
+import com.sovia.music.module.api.ModuleField
+import com.sovia.music.module.api.ModuleFields
+import com.sovia.music.module.api.ModuleHost
+import com.sovia.music.module.api.ModuleInfo
+import com.sovia.music.module.api.ResolveResult
+import com.sovia.music.module.api.SignInSpec
+import com.sovia.music.module.api.SourceModule
+import com.sovia.music.module.api.TrackMetadata
+import com.sovia.music.module.api.TrackQuery
+import com.sovia.music.module.api.bridge.BridgedModule
 import com.sovia.music.modules.AudioModule
 import com.sovia.music.modules.ModuleAudio
 import com.sovia.music.modules.skin.ModuleSkin
@@ -111,7 +111,7 @@ internal class CodeSkinModule private constructor(
 
     companion object {
         /** returns [inner] untouched when the manifest has no skin, look or art of its own (so older code zips like js modules stay as-is) */
-        fun wrap(inner: BridgedModule, manifest: WebModuleManifest?, files: File?, nativeDir: File? = null): MochyModule {
+        fun wrap(inner: BridgedModule, manifest: WebModuleManifest?, files: File?, nativeDir: File? = null): SoviaModule {
             if (manifest == null) return inner
             val hasExtras = manifest.changesLook || manifest.icon != null || manifest.banner != null || manifest.settings.isNotEmpty() || manifest.bringsAudio
             return if (hasExtras) CodeSkinModule(inner, manifest, files, nativeDir) else inner
