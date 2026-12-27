@@ -1,27 +1,27 @@
 // the module's side of the bridge, packed into its zip: makes the module from its own code and answers mochy's calls with it, in json
 
-package com.mochyy.mochymusic.module.bridge
+package com.sovia.music.module.api.bridge
 
-import com.mochyy.mochymusic.module.HttpRequest
-import com.mochyy.mochymusic.module.HttpResponse
-import com.mochyy.mochymusic.module.ItemListModule
-import com.mochyy.mochymusic.module.LicenseServer
-import com.mochyy.mochymusic.module.LookModule
-import com.mochyy.mochymusic.module.LyricsModule
-import com.mochyy.mochymusic.module.MetadataModule
-import com.mochyy.mochymusic.module.MochyModule
-import com.mochyy.mochymusic.module.ModuleFields
-import com.mochyy.mochymusic.module.ModuleHost
-import com.mochyy.mochymusic.module.ModuleStorage
-import com.mochyy.mochymusic.module.ServerListModule
-import com.mochyy.mochymusic.module.SourceModule
-import com.mochyy.mochymusic.module.SurfaceModule
-import com.mochyy.mochymusic.module.bridge.Wire.obj
-import com.mochyy.mochymusic.module.bridge.Wire.text
-import com.mochyy.mochymusic.module.bridge.shared.BridgeReply
-import com.mochyy.mochymusic.module.bridge.shared.HostBridge
-import com.mochyy.mochymusic.module.bridge.shared.ModuleBridge
-import com.mochyy.mochymusic.module.bridge.shared.SurfaceBridge
+import com.sovia.music.module.api.HttpRequest
+import com.sovia.music.module.api.HttpResponse
+import com.sovia.music.module.api.ItemListModule
+import com.sovia.music.module.api.LicenseServer
+import com.sovia.music.module.api.LookModule
+import com.sovia.music.module.api.LyricsModule
+import com.sovia.music.module.api.MetadataModule
+import com.sovia.music.module.api.SoviaModule
+import com.sovia.music.module.api.ModuleFields
+import com.sovia.music.module.api.ModuleHost
+import com.sovia.music.module.api.ModuleStorage
+import com.sovia.music.module.api.ServerListModule
+import com.sovia.music.module.api.SourceModule
+import com.sovia.music.module.api.SurfaceModule
+import com.sovia.music.module.api.bridge.Wire.obj
+import com.sovia.music.module.api.bridge.Wire.text
+import com.sovia.music.module.api.bridge.shared.BridgeReply
+import com.sovia.music.module.api.bridge.shared.HostBridge
+import com.sovia.music.module.api.bridge.shared.ModuleBridge
+import com.sovia.music.module.api.bridge.shared.SurfaceBridge
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -41,7 +41,7 @@ import kotlin.io.encoding.Base64
 
 class ModuleSide : ModuleBridge, SurfaceBridge {
 
-    private lateinit var module: MochyModule
+    private lateinit var module: SoviaModule
 
     private val work = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val calls = ConcurrentHashMap<Long, Job>()
@@ -53,7 +53,7 @@ class ModuleSide : ModuleBridge, SurfaceBridge {
     private val licenseIds = AtomicLong()
 
     override fun open(entry: String): String {
-        module = Class.forName(entry, true, javaClass.classLoader).getDeclaredConstructor().newInstance() as MochyModule
+        module = Class.forName(entry, true, javaClass.classLoader).getDeclaredConstructor().newInstance() as SoviaModule
         return Wire.aboutToJson(module).toString()
     }
 
