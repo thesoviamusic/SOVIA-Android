@@ -1,5 +1,6 @@
 package com.sovia.music.db
 
+import androidx.room.withTransaction
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import com.mochyy.mochymusic.db.InternalDatabase
 import com.sovia.music.db.daos.SpeedDialDao
@@ -21,10 +22,12 @@ class MusicDatabase(
         get() = delegate.speedDialDao
 
     suspend fun pinToSpeedDial(item: SpeedDialItem) {
-        if (speedDialDao.count() >= SpeedDialDao.MaxPinned) {
-            speedDialDao.oldest()?.let { speedDialDao.delete(it.id) }
+        delegate.withTransaction {
+            if (!speedDialDao.isPinnedNow(item.id) && speedDialDao.count() >= SpeedDialDao.MaxPinned) {
+                speedDialDao.oldest()?.let { speedDialDao.delete(it.id) }
+            }
+            speedDialDao.insert(item)
         }
-        speedDialDao.insert(item)
     }
 
     fun pinnedItems(): Flow<List<YTItem>> =
