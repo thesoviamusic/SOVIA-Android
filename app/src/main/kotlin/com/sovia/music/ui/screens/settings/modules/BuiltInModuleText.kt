@@ -4,10 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.sovia.music.R
-import com.mochyy.mochymusic.module.ModuleChoice
-import com.mochyy.mochymusic.module.applemusic.AppleMusicModule
+import com.sovia.music.module.api.ModuleChoice
+import com.sovia.music.module.api.applemusic.AppleMusicModule
 import com.sovia.music.module.jiosaavn.JioSaavnModule
-import com.mochyy.mochymusic.module.monochrome.MonochromeModule
+import com.sovia.music.module.api.monochrome.MonochromeModule
 import com.sovia.music.modules.ModuleEntry
 import com.sovia.music.modules.ModuleOrigin
 import java.util.Locale
