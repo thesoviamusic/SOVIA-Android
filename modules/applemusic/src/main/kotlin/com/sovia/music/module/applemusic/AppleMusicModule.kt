@@ -105,8 +105,8 @@ class AppleMusicModule : SourceModule {
         set(value) = host.storage.set("developer_token", value?.takeIf { it.length <= MaxTokenLength })
 
     private var storefront: String?
-        get() = host.storage.get("storefront")
-        set(value) = host.storage.set("storefront", value)
+        get() = host.storage.get("storefront")?.takeIf(StorefrontPattern::matches)
+        set(value) = host.storage.set("storefront", value?.takeIf(StorefrontPattern::matches))
 
     override fun accountState(): AccountState = when {
         userToken == null -> AccountState.SignedOut
@@ -435,7 +435,17 @@ class AppleMusicModule : SourceModule {
     /** the object, or an empty one: Apple leaves fields out freely */
     private val JsonElement.jsonObject: JsonObject get() = this as? JsonObject ?: JsonObject(emptyMap())
 
-    private fun enc(text: String) = URLEncoder.encode(text, "UTF-8").replace("+", "%20")
+    private fun enc(text: String) = URLEncoder.encode(text.take(MaxTextFieldLength), "UTF-8").replace("+", "%20")
+
+    private fun isAllowedTokenOrigin(url: String): Boolean {
+        val uri = runCatching { URI(url) }.getOrNull() ?: return false
+        return uri.scheme.equals("https", ignoreCase = true) &&
+            uri.host?.lowercase() in AllowedTokenHosts &&
+            uri.rawUserInfo == null
+    }
+
+    private fun String.removePrefixIgnoreCase(prefix: String): String =
+        if (startsWith(prefix, ignoreCase = true)) substring(prefix.length) else this
 
     companion object {
         const val Id = "applemusic"
@@ -455,6 +465,31 @@ class AppleMusicModule : SourceModule {
             "br" to "Brazil", "mx" to "Mexico",
         )
         private const val MissMemoryMs = 30L * 60 * 1000
+        private const val MaxMatchEntries = 512
+        private const val MaxMissEntries = 1_024
+        private const val MaxCatalogSongs = 64
+        private const val MaxAssets = 32
+        private const val MaxScripts = 8
+        private const val MinUserTokenLength = 20
+        private const val MaxTokenLength = 16_384
+        private const val MaxTextFieldLength = 16_384
+        private const val MaxPageChars = 1_048_576
+        private const val MaxScriptChars = 2_097_152
+        private const val MaxJsonBytes = 1_048_576
+        private const val MaxPlaylistBytes = 1_048_576
+        private const val MaxLicenseBytes = 512 * 1_024
+        private const val MaxLicenseResponseBytes = 1 * 1_024 * 1_024
+        private const val MaxLicenseBase64Characters = ((MaxLicenseResponseBytes + 2) / 3) * 4 + 4
+        private val StorefrontPattern = Regex("^[a-z]{2}$")
+        private val AllowedTokenHosts = setOf(
+            "music.apple.com",
+            "idmsa.apple.com",
+            "authorize.music.apple.com",
+            "www.apple.com",
+        )
+        private val AssetScriptPattern = Regex("""/assets/index(?:-legacy)?[~-][a-zA-Z0-9_-]+\.js""")
+        private val DeveloperTokenPattern = Regex("""eyJ[a-zA-Z0-9_-]+\.eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+""")
+        private val JwtExpiryPattern = Regex(""""exp":(\\d+)""")
 
         /** Apple turns non-browser clients away; the web player's own headers */
         private val webHeaders = mapOf(
@@ -473,6 +508,6 @@ class AppleMusicModule : SourceModule {
     }
 
         internal fun jwtExpiryMs(token: String): Long =
-            jwtPayload(token)?.let { Regex(""""exp":(\d+)""").find(it)?.groupValues?.get(1)?.toLongOrNull() }?.times(1000) ?: 0L
+            jwtPayload(token)?.let { JwtExpiryPattern.find(it)?.groupValues?.get(1)?.toLongOrNull() }?.times(1000) ?: 0L
     }
 }
