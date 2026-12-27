@@ -2,7 +2,7 @@ name: SOVIA Android playback test
 
 on:
   push:
-    branches: [main, sovia-refactor, sovia-r53-brand-cleanup]
+    branches: [main, sovia-refactor]
   workflow_dispatch:
     inputs:
       ad_qa:
