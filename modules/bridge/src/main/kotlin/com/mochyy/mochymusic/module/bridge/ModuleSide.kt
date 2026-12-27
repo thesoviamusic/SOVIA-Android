@@ -1,4 +1,4 @@
-// the module's side of the bridge, packed into its zip: makes the module from its own code and answers mochy's calls with it, in json
+// the module's side of the bridge, packed into its zip: makes the module from its own code and answers SOVIA's calls with it, in json
 
 package com.sovia.music.module.api.bridge
 
@@ -46,7 +46,7 @@ class ModuleSide : ModuleBridge, SurfaceBridge {
     private val work = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val calls = ConcurrentHashMap<Long, Job>()
 
-    // license servers handed out with streams, by the id mochy asks back with; only the latest few, a stream that old has long been replaced
+    // license servers handed out with streams, by the id SOVIA requests again with; only the latest few, a stream that old has long been replaced
     private val licenses = object : LinkedHashMap<String, LicenseServer>() {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, LicenseServer>) = size > MaxLicenses
     }
@@ -59,7 +59,7 @@ class ModuleSide : ModuleBridge, SurfaceBridge {
 
     override fun attach(host: HostBridge) = module.attach(HostOverBridge(host))
 
-    // anything the module throws goes back as a plain java exception, so mochy never has to know a class from this side
+    // anything the module throws goes back as a plain java exception, so SOVIA never has to know a class from this side
     override fun ask(method: String, args: String): String = try {
         answer(method, Wire.objectOf(args)).toString()
     } catch (e: Throwable) {
@@ -163,7 +163,7 @@ class ModuleSide : ModuleBridge, SurfaceBridge {
     private fun licenseFor(id: String?): LicenseServer =
         synchronized(licenses) { licenses[id] } ?: throw IllegalStateException("That stream's license is gone, start it again")
 
-    // what the module sees as mochy: the same host every module gets, each call crossing the bridge
+    // what the module sees as SOVIA: the same host every module gets, each call crossing the bridge
     private class HostOverBridge(private val bridge: HostBridge) : ModuleHost {
         override val storage = object : ModuleStorage {
             override fun get(key: String): String? = bridge.get(key)
