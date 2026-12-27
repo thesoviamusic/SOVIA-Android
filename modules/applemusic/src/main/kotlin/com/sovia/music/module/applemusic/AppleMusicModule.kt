@@ -414,12 +414,12 @@ class AppleMusicModule : SourceModule {
     /** reads the token the web player ships in its main script */
     private fun refreshDeveloperToken(): Boolean {
         val page = runCatching { host.http(HttpRequest("https://music.apple.com/us/browse", headers = webHeaders)) }.getOrNull()
-            ?.takeIf { it.ok } ?: return false
+            ?.takeIf { it.ok && it.body.size <= MaxPageBytes } ?: return false
         if (page.text.length > MaxPageChars) return false
         val scripts = AssetScriptPattern.findAll(page.text).map { it.value }.distinct().take(MaxScripts).toList()
         for (path in scripts) {
             val script = runCatching { host.http(HttpRequest("https://music.apple.com$path", headers = webHeaders)) }.getOrNull()
-                ?.takeIf { it.ok && it.text.length <= MaxScriptChars } ?: continue
+                ?.takeIf { it.ok && it.body.size <= MaxScriptBytes && it.text.length <= MaxScriptChars } ?: continue
             val token = DeveloperTokenPattern.findAll(script.text)
                 .map { it.value }
                 .filter { it.length <= MaxTokenLength && jwtExpiryMs(it) > System.currentTimeMillis() }
@@ -486,7 +486,9 @@ class AppleMusicModule : SourceModule {
         private const val MaxTokenLength = 16_384
         private const val MaxTextFieldLength = 16_384
         private const val MaxPageChars = 1_048_576
+        private const val MaxPageBytes = 1_048_576
         private const val MaxScriptChars = 2_097_152
+        private const val MaxScriptBytes = 2_097_152
         private const val MaxJsonBytes = 1_048_576
         private const val MaxPlaylistBytes = 1_048_576
         private const val MaxLicenseBytes = 512 * 1_024
