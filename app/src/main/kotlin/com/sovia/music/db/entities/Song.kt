@@ -1,6 +1,6 @@
 package com.sovia.music.db.entities
 
-import com.mochyy.mochymusic.db.entities.SongEntity
+import com.sovia.music.db.entities.SongEntity
 
 import androidx.compose.runtime.Immutable
 import androidx.room.Embedded
