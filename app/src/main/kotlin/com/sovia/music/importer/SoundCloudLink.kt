@@ -8,25 +8,25 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
+import java.net.URI
 import java.net.URLEncoder
 
 /** reads a public soundcloud playlist or album through the api its own website uses, with the client id that website hands every visitor */
 internal object SoundCloudLink {
 
     private const val API = "https://api-v2.soundcloud.com"
-    private val SET_REGEX = Regex("soundcloud\\.com/([^/?#]+)/sets/([^/?#]+)")
+    private val SET_PATH_REGEX = Regex("^/([^/]+)/sets/([^/]+)/?$")
     private val CLIENT_ID_REGEX = Regex("\"clientId\":\"([A-Za-z0-9]{16,})\"")
 
-    // soundcloud only sends a playlist's first few songs whole, the rest are ids to look up in batches this big
     private const val TRACK_BATCH = 50
 
-    // the id stays good for weeks, so one read per run is plenty; a 401 means it changed and it's read again
     @Volatile private var clientId: String? = null
 
     suspend fun fetch(url: String): ParsedImport {
-        val match = SET_REGEX.find(url) ?: throw LinkImportException("Paste a SoundCloud playlist or album link.")
-        val (user, set) = match.destructured
-        val page = "https://soundcloud.com/$user/sets/$set"
+        val page = canonicalPlaylistUrl(url)
+        if (!SET_PATH_REGEX.matches(URI(page).rawPath ?: "")) {
+            throw LinkImportException("Paste a SoundCloud playlist or album link.")
+        }
         val playlist = api("$API/resolve?url=${URLEncoder.encode(page, "UTF-8")}") as? JsonObject
             ?: throw LinkImportException("SoundCloud sent something we couldn't read.")
 
@@ -52,7 +52,24 @@ internal object SoundCloudLink {
         )
     }
 
-    /** the songs in playlist order, looking up the ones soundcloud only sent as ids */
+    /** Accept only the real SoundCloud host and a playlist/album path; reject lookalike hosts and credentials. */
+    internal fun canonicalPlaylistUrl(value: String): String {
+        val uri = runCatching { URI(value.trim()) }.getOrNull()
+            ?: throw LinkImportException("Paste a valid SoundCloud playlist or album link.")
+        val host = uri.host?.lowercase()
+        if (uri.scheme?.lowercase() !in setOf("http", "https") ||
+            host !in setOf("soundcloud.com", "www.soundcloud.com") ||
+            uri.rawUserInfo != null || uri.port != -1
+        ) {
+            throw LinkImportException("Paste a valid SoundCloud playlist or album link.")
+        }
+        val path = uri.rawPath.orEmpty()
+        if (!SET_PATH_REGEX.matches(path) || Regex("%2f", RegexOption.IGNORE_CASE).containsMatchIn(path)) {
+            throw LinkImportException("Paste a SoundCloud playlist or album link.")
+        }
+        return "https://soundcloud.com$path"
+    }
+
     private suspend fun readTracks(entries: List<JsonElement>, album: String?): List<ImportedTrack> {
         val full = HashMap<String, JsonObject>()
         val missing = mutableListOf<String>()
@@ -67,13 +84,11 @@ internal object SoundCloudLink {
                 obj.idString("id")?.let { full[it] = obj }
             }
         }
-        // a removed or blocked song never comes back from the lookup, so it's just left out
         return entries.mapNotNull { element -> element.obj()?.idString("id")?.let(full::get)?.toTrack(album) }
     }
 
     private fun JsonObject.toTrack(album: String?): ImportedTrack? {
         val title = string("title") ?: return null
-        // the label's credit is the real artist when there is one, the uploader is often a fan channel
         val artist = this["publisher_metadata"].obj()?.string("artist") ?: this["user"].obj()?.string("username")
         return ImportedTrack(title = title, artist = artist.orEmpty(), album = album, durationMs = long("duration"))
     }
@@ -87,7 +102,6 @@ internal object SoundCloudLink {
         )
     }
 
-    /** a call to soundcloud's api, reading a fresh client id once if the one we had stopped working */
     private suspend fun api(url: String): JsonElement {
         repeat(2) { attempt ->
             val id = clientId ?: readClientId()
