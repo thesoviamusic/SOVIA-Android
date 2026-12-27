@@ -61,7 +61,7 @@ class App : Application(), SingletonImageLoader.Factory {
     lateinit var applicationScope: CoroutineScope
 
     @Inject
-    lateinit var musicDatabase: com.mochyy.mochymusic.db.MusicDatabase
+    lateinit var musicDatabase: com.sovia.music.db.MusicDatabase
 
     // only built once a tv is paired, it pulls in the downloads
     @Inject
