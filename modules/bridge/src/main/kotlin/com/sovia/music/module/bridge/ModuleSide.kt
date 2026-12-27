@@ -188,7 +188,7 @@ class ModuleSide : ModuleBridge, SurfaceBridge {
     override fun close() {
         if (closed) return
         closed = true
-        calls.values.forEach(Job::cancel)
+        calls.values.forEach { it.cancel() }
         calls.clear()
         work.cancel()
 
