@@ -204,6 +204,13 @@ class BridgeTest {
     }
 
     @Test
+    fun optionalLyricsCapabilityReturnsNoLyricsInsteadOfCrashing() = runBlocking {
+        val (module) = open()
+        assertNull(module.lyrics(TrackQuery("track", emptyList())))
+        module.close()
+    }
+
+    @Test
     fun closingTheBridgeCancelsOutstandingCalls() = runBlocking {
         val (module, host) = open()
         val pending = async { module.resolve(TrackQuery("slow", emptyList()), emptyMap()) }
