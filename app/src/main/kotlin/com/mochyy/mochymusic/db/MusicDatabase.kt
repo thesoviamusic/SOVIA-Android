@@ -41,8 +41,8 @@ import com.sovia.music.db.entities.SearchHistory
 import com.sovia.music.db.entities.SetVideoIdEntity
 import com.sovia.music.db.entities.SongAlbumMap
 import com.sovia.music.db.entities.SongArtistMap
-import com.mochyy.mochymusic.db.entities.SongEdit
-import com.mochyy.mochymusic.db.entities.SongEntity
+import com.sovia.music.db.entities.SongEdit
+import com.sovia.music.db.entities.SongEntity
 import com.sovia.music.db.entities.SpeedDialItem
 import com.sovia.music.db.entities.SortedSongAlbumMap
 import com.sovia.music.db.entities.SortedSongArtistMap
