@@ -27,7 +27,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sovia.music.R
-import com.mochyy.mochymusic.module.ServerProblem
+import com.sovia.music.module.api.ServerProblem
 import com.sovia.music.ui.component.PopupSheetHandle
 import com.sovia.music.ui.component.PopupSheetState
 import com.sovia.music.ui.component.SheetPillButton
