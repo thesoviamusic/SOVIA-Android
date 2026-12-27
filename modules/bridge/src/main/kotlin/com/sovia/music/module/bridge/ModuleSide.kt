@@ -178,15 +178,21 @@ class ModuleSide : ModuleBridge, SurfaceBridge {
         "metadata" -> Wire.metadataToJson(
             (active as? MetadataModule)?.metadata(Wire.trackFrom(args.obj("track"))),
         )
-        "addServer" -> JsonPrimitive(
-            (active as ServerListModule).addServer(args.text("link").orEmpty())?.name,
-        )
-        "addZip" -> Wire.addedToJson(
-            (active as ItemListModule).addZip(args.text("fileName").orEmpty(), data ?: ByteArray(0)),
-        )
-        "addLink" -> Wire.addedToJson(
-            (active as ItemListModule).addLink(args.text("link").orEmpty()),
-        )
+        "addServer" -> {
+            val serverModule = active as? ServerListModule
+                ?: throw IllegalStateException("This module does not manage servers")
+            JsonPrimitive(serverModule.addServer(args.text("link").orEmpty())?.name)
+        }
+        "addZip" -> {
+            val itemModule = active as? ItemListModule
+                ?: throw IllegalStateException("This module does not manage items")
+            Wire.addedToJson(itemModule.addZip(args.text("fileName").orEmpty(), data ?: ByteArray(0)))
+        }
+        "addLink" -> {
+            val itemModule = active as? ItemListModule
+                ?: throw IllegalStateException("This module does not manage items")
+            Wire.addedToJson(itemModule.addLink(args.text("link").orEmpty()))
+        }
         else -> throw IllegalArgumentException("Unsupported asynchronous module request: $method")
     }
 
