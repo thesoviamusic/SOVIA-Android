@@ -189,6 +189,34 @@ class AppleMusicModuleTest {
     }
 
     @Test
+    fun `relative playlist resources resolve against the playlist location`() {
+        val uri = keyUri
+        val pssh = AppleHls.psshFor(ByteArray(16) { (it + 1).toByte() })
+        val playlist = """
+            #EXTM3U
+            #EXT-X-KEY:METHOD=ISO-23001-7,URI="$uri",KEYFORMAT="${AppleHls.WidevineKeyFormat}"
+            #EXT-X-MAP:URI="../init/segment.mp4",BYTERANGE="700@0"
+            media/chunk.m4s
+            #EXT-X-ENDLIST
+        """.trimIndent()
+        val rewritten = AppleHls.rewriteLegacy(
+            playlist,
+            "https://media.example.test/albums/track/index.m3u8",
+            uri,
+            pssh,
+        )
+        assertTrue(rewritten.contains("URI=\"https://media.example.test/albums/init/segment.mp4\",BYTERANGE"))
+        assertTrue(rewritten.contains("https://media.example.test/albums/track/media/chunk.m4s"))
+        assertTrue(rewritten.contains("METHOD=SAMPLE-AES-CTR"))
+    }
+
+    @Test
+    fun `malformed PSSH data does not produce a fabricated key identifier`() {
+        assertEquals(0, AppleHls.keyIdOf(byteArrayOf(1, 2, 3)).size)
+        assertEquals(0, AppleHls.keyIdOf("not-a-pssh-box".encodeToByteArray()).size)
+    }
+
+    @Test
     fun `the key method is written the way the player parses it`() {
         // Apple's AES-CTR streams name the standard; the player only knows its own names
         val iso = legacyPlaylist.replace("METHOD=SAMPLE-AES,", "METHOD=ISO-23001-7,")
