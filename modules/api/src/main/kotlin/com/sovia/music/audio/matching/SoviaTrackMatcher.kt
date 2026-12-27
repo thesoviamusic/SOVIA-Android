@@ -1,6 +1,6 @@
 package com.sovia.music.audio.matching
 
-import com.mochyy.mochymusic.module.TrackQuery
+import com.sovia.music.module.api.TrackQuery
 
 import java.text.Normalizer
 import kotlin.math.max
