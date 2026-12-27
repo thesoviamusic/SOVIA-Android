@@ -1,6 +1,6 @@
 // SOVIA's side of the bridge: a module that came with its own code, every call crossing as json and coming back the same way
 
-package com.sovia.music.module.api.bridge
+package com.sovia.music.module.bridge
 
 import com.sovia.music.module.api.AccountState
 import com.sovia.music.module.api.DiagnosticStep
@@ -24,12 +24,12 @@ import com.sovia.music.module.api.ServerProblem
 import com.sovia.music.module.api.SourceModule
 import com.sovia.music.module.api.TrackMetadata
 import com.sovia.music.module.api.TrackQuery
-import com.sovia.music.module.api.bridge.Wire.text
-import com.sovia.music.module.api.bridge.shared.BridgeReply
-import com.sovia.music.module.api.bridge.shared.BridgeResponse
-import com.sovia.music.module.api.bridge.shared.HostBridge
-import com.sovia.music.module.api.bridge.shared.ModuleBridge
-import com.sovia.music.module.api.bridge.shared.SurfaceBridge
+import com.sovia.music.module.bridge.Wire.text
+import com.mochyy.mochymusic.module.bridge.shared.BridgeReply
+import com.mochyy.mochymusic.module.bridge.shared.BridgeResponse
+import com.mochyy.mochymusic.module.bridge.shared.HostBridge
+import com.mochyy.mochymusic.module.bridge.shared.ModuleBridge
+import com.mochyy.mochymusic.module.bridge.shared.SurfaceBridge
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -177,7 +177,7 @@ open class BridgedModule private constructor(private val bridge: ModuleBridge, a
 
     companion object {
         /** the class SOVIA creates from a zip's code, the module's side of the bridge */
-        const val ModuleSideClass = "com.sovia.music.module.api.bridge.ModuleSide"
+        const val ModuleSideClass = "com.sovia.music.module.bridge.ModuleSide"
 
         /** makes the module named [entry] on the far side of [bridge]; throws when it can't run in this SOVIA build */
         fun open(bridge: ModuleBridge, entry: String): BridgedModule {
