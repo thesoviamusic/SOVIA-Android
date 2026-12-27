@@ -12,7 +12,7 @@ import android.provider.MediaStore
 import android.provider.OpenableColumns
 import androidx.media3.database.DatabaseProvider
 import com.sovia.music.BuildConfig
-import com.mochyy.mochymusic.db.MusicDatabase
+import com.sovia.music.db.MusicDatabase
 import com.sovia.music.di.ApplicationScope
 import com.sovia.music.playback.DownloadUtil
 import com.sovia.music.playback.StoragePlaces
