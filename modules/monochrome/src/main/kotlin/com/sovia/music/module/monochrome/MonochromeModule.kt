@@ -221,7 +221,12 @@ class MonochromeModule : SourceModule, ServerListModule {
             val t = element as? JsonObject ?: return@mapNotNull null
             if ((t["playable"] as? JsonPrimitive)?.booleanOrNull == false) return@mapNotNull null
             val id = t.string("trackId") ?: t.string("id") ?: return@mapNotNull null
-            val artists = (t["artistNames"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
+            val artists = (t["artistNames"] as? JsonArray)
+                ?.asSequence()
+                ?.take(MaxArtistsPerTrack)
+                ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.takeIf { name -> name.length <= MaxTextFieldLength } }
+                ?.toList()
+                .orEmpty()
             // the streamer gives milliseconds; older answers gave seconds
             val duration = (t["duration"] as? JsonPrimitive)?.longOrNull?.let { if (it > 10_000) it else it * 1000 }
             CatalogTrack(
@@ -297,7 +302,11 @@ class MonochromeModule : SourceModule, ServerListModule {
         .mapNotNull { runCatching { URI("$origin/").resolve(it.groupValues[1]).toString() }.getOrNull() }
         .filter { it.startsWith("$origin/") }
         .take(MaxScripts)
-        .mapNotNull { script -> host.httpOrNull(HttpRequest(script, headers = pageHeaders))?.takeIf { it.ok }?.text }
+        .mapNotNull { script ->
+            host.httpOrNull(HttpRequest(script, headers = pageHeaders))
+                ?.takeIf { it.ok && it.text.length <= MaxScriptChars }
+                ?.text
+        }
         .flatMap { script -> ServerLink.findAll(script).map { it.value } }
         .filter { link -> hostOf(link).let { it.startsWith("tracks.") || "relay" in it } }
         .distinct()
@@ -419,6 +428,8 @@ class MonochromeModule : SourceModule, ServerListModule {
         private const val MaxSearchResponseChars = 1_048_576
         private const val MaxSiteHtmlChars = 1_048_576
         private const val MaxTextFieldLength = 16_384
+        private const val MaxScriptChars = 1_048_576
+        private const val MaxArtistsPerTrack = 16
         private const val MissMemoryMs = 30L * 60 * 1000
         // how long a server that didn't answer is left alone before it's tried again
         private const val UnreachableRetryMs = 10L * 60 * 1000
